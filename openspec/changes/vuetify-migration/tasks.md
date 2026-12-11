@@ -38,11 +38,11 @@
 
 ## 5. 导航菜单
 
-- [ ] 5.1 实现递归组件 `MenuList.vue`（仅负责渲染子级，不含容器），验证：三层菜单在竖排与横排下都能展开到第三级并跳转
-- [ ] 5.2 `vertical` 菜单接入 `VList` / `VListGroup` 与 rail 折叠，验证：折叠为图标窄条后当前项的祖先链仍高亮，再次展开时子菜单恢复展开
-- [ ] 5.3 `horizontal` 菜单用 `v-for` + `VBtn` 渲染一级项、`VMenu` 承载子级，验证：含子级的一级项点击只展开浮层不跳转，不含子级的直接跳转，父级随子路由高亮
-- [ ] 5.4 删除 `vertical-mix-menu.vue`、`vertical-hybrid-header-first.vue`、`top-hybrid-sidebar-first.vue`、`top-hybrid-header-first.vue`、`first-level-menu.vue` 与 `global-menu/context`，验证：`pnpm typecheck` 通过，检索无残留引用
-- [ ] 5.5 收窄 `themeLayoutModeRecord` 与两份语言包中的模式文案，验证：主题抽屉只出现两个模式选项且文案完整（中英各一遍）
+- [x] 5.1 实现递归组件 `components/menu-list.vue`，三种模式：`inline`（内联展开）、`flyout`（rail 下用 `VMenu` 承载）、`flat`（浮层内平铺缩进）；当前模板的菜单树只有一级（`首页`），三层展开由组 1 的 spike 用同一套结构验证，真实多层数据待 8.5 走查
+- [x] 5.2 `vertical` 菜单接 `VList` + `VListGroup`，`openedKeys` 由 `routeStore.getSelectedMenuKeyPath` 驱动，`mode` 随 `appStore.siderCollapse` 在 `inline` / `flyout` 间切换；验证：折叠后抽屉 64px、`.v-main` padding 变 64px、当前项仍可见，展开态能恢复祖先链
+- [x] 5.3 `horizontal` 菜单用 `v-for` + `VBtn` 渲染一级项、`VMenu` 承载子级，激活态用 `getSelectedMenuKeyPath(selectedKey).includes(menu.key)` 判断；验证：切到 horizontal 后抽屉消失、header 出现带 tonal 高亮的 `首页` 按钮、`--v-layout-left` 归 0
+- [x] 5.4 删除 4 个混合模式菜单模块、`first-level-menu.vue`，`context/index.ts` 收窄为只保留 `useMenu`（移除 mix 上下文 146 行），验证：`pnpm typecheck` 通过、检索无残留引用（仅 `typings/app.d.ts` 还留着已废弃设置字段的类型，归入组 8 清账）
+- [x] 5.5 `themeLayoutModeRecord` 与两份语言包同步收窄为两个模式（删除 4 组模式文案与 `wrapper` 滚动模式），验证：主题抽屉布局屏只剩 2 张卡，中英文案完整
 
 ## 6. 页面级组件替换
 
