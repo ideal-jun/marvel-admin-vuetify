@@ -1,5 +1,11 @@
 // Vuetify SASS 变量定制入口。
+//
+// 必须用 `@forward`：vite-plugin-vuetify 会把本文件以 `@use` 注入到编译后的
+// `vuetify/styles` 里，只有 forward 出去的变量才会被组件样式读到。
+// 参考：https://vuetifyjs.com/en/features/sass-variables/
+//
 // 注意：组件外观优先走 defaults（见 design.md D9/D10），不要在这里改写组件样式。
-@use 'vuetify/settings' with (
+@forward 'vuetify/settings' with (
+  // 颜色工具类（`.bg-red` 之类）交给 UnoCSS，Vuetify 只保留主题色 CSS 变量
   $color-pack: false
 );

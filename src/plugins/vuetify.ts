@@ -1,3 +1,7 @@
+// Vuetify 全局样式（reset / utilities / layers）。必须显式引入：
+// vite-plugin-vuetify 只有在解析到 `vuetify/styles` 时才会把它重定向到 SASS，
+// 并把 `styles.configFile` 指定的 settings.scss 注入进去（见 plugin README / 官网安装文档）。
+import 'vuetify/styles';
 import { createVuetify } from 'vuetify';
 import { getVuetifyTheme, VUETIFY_THEME_NAMES } from '@/theme/vuetify';
 import { iconAliases, iconifyIconSet } from '@/theme/vuetify-icons';
