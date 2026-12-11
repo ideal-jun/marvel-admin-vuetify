@@ -36,19 +36,20 @@ const symbolId = computed(() => {
   return `#${prefix}-${icon}`;
 });
 
-/** If localIcon is passed, render localIcon first */
-const renderLocalIcon = computed(() => props.localIcon || !props.icon);
+/** localIcon 优先；没有 iconify 图标时也回落到本地 svg（保证总有一个根元素） */
+const renderLocalIcon = computed(() => !!props.localIcon || !props.icon);
 </script>
 
 <template>
-  <template v-if="renderLocalIcon">
-    <svg aria-hidden="true" width="1em" height="1em" v-bind="bindAttrs">
-      <use :xlink:href="symbolId" fill="currentColor" />
-    </svg>
-  </template>
-  <template v-else>
-    <Icon v-if="icon" :icon="icon" v-bind="bindAttrs" />
-  </template>
+  <!--
+    必须是单根元素：本组件会被 Vuetify 的 VOverlay / VMenu 等包在 <Transition> 里
+    （例如 VColorInput 的色块按钮），多根或空渲染都会触发
+    "<Transition> 要求插槽内容具有单一的元素根节点" 警告。
+  -->
+  <svg v-if="renderLocalIcon" aria-hidden="true" width="1em" height="1em" v-bind="bindAttrs">
+    <use :xlink:href="symbolId" fill="currentColor" />
+  </svg>
+  <Icon v-else :icon="icon as string" v-bind="bindAttrs" />
 </template>
 
 <style scoped></style>
