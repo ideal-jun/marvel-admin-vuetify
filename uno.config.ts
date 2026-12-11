@@ -36,5 +36,9 @@ export default defineConfig({
   transformers: [transformerDirectives(), transformerVariantGroup()],
   // presetWind4 与 @sa/uno-preset 各自引用 preset-mini / preset-wind4 的 Theme 泛型，
   // 两者类型不互通；这里显式收敛为 Preset[]，运行期不受影响。
-  presets: [presetWind4({ dark: 'class', preflights: { reset: true } }), presetSoybeanAdmin()] as Preset[]
+  // 必须显式关掉 presetWind4 的 reset（默认开启）：它含
+  // `*, ::after, ::before, ::backdrop, ::file-selector-button { padding: 0 }`，
+  // 未分层输出会压掉 Vuetify 分层布局样式——实测 `.v-main` 的 padding 被清零，
+  // 内容被侧边栏盖住。基础重置改由 src/styles/css/reset.css 承担，见 design.md D7。
+  presets: [presetWind4({ dark: 'class', preflights: { reset: false } }), presetSoybeanAdmin()] as Preset[]
 });

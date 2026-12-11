@@ -19,25 +19,15 @@ declare namespace UnionKey {
    *
    * - vertical: the vertical menu in left
    * - horizontal: the horizontal menu in top
-   * - vertical-mix: two vertical mixed menus in left
-   * - top-hybrid-sidebar-first: the vertical first level menus in left and horizontal child level menus in top
-   * - top-hybrid-header-first: the horizontal first level menus in top and vertical child level menus in left
    */
-  type ThemeLayoutMode =
-    | 'vertical'
-    | 'horizontal'
-    | 'vertical-mix'
-    | 'vertical-hybrid-header-first'
-    | 'top-hybrid-sidebar-first'
-    | 'top-hybrid-header-first';
+  type ThemeLayoutMode = 'vertical' | 'horizontal';
 
   /**
    * The scroll mode when content overflow
    *
-   * - wrapper: the wrapper component's root element overflow
-   * - content: the content component overflow
+   * 只保留 content：页面由 VMain + 文档滚动承载（见 design.md D1）
    */
-  type ThemeScrollMode = import('@sa/materials').LayoutScrollMode;
+  type ThemeScrollMode = 'content';
 
   /** Page animate mode */
   type ThemePageAnimateMode = 'fade' | 'fade-slide' | 'fade-bottom' | 'fade-scale' | 'zoom-fade' | 'zoom-out' | 'none';

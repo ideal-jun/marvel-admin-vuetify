@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { LAYOUT_SCROLL_EL_ID } from '@sa/materials';
 import { useAppStore } from '@/store/modules/app';
 import { useThemeStore } from '@/store/modules/theme';
 import { useRouteStore } from '@/store/modules/route';
@@ -26,22 +25,15 @@ const tabStore = useTabStore();
 
 const transitionName = computed(() => (themeStore.page.animate ? themeStore.page.animateMode : ''));
 
+/** 页面由文档滚动承载，切页后回到顶部 */
 function resetScroll() {
-  const el = document.querySelector(`#${LAYOUT_SCROLL_EL_ID}`);
-
-  el?.scrollTo({ left: 0, top: 0 });
+  window.scrollTo({ left: 0, top: 0 });
 }
 </script>
 
 <template>
   <RouterView v-slot="{ Component, route }">
-    <Transition
-      :name="transitionName"
-      mode="out-in"
-      @before-leave="appStore.setContentXScrollable(true)"
-      @after-leave="resetScroll"
-      @after-enter="appStore.setContentXScrollable(false)"
-    >
+    <Transition :name="transitionName" mode="out-in" @after-leave="resetScroll">
       <KeepAlive :include="routeStore.cacheRoutes" :exclude="routeStore.excludeCacheRoutes">
         <component
           :is="Component"

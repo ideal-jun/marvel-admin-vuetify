@@ -116,20 +116,8 @@ const local: App.I18n.Schema = {
         title: 'Layout Mode',
         vertical: 'Vertical Mode',
         horizontal: 'Horizontal Mode',
-        'vertical-mix': 'Vertical Mix Mode',
-        'vertical-hybrid-header-first': 'Left Hybrid Header-First',
-        'top-hybrid-sidebar-first': 'Top-Hybrid Sidebar-First',
-        'top-hybrid-header-first': 'Top-Hybrid Header-First',
         vertical_detail: 'Vertical menu layout, with the menu on the left and content on the right.',
-        'vertical-mix_detail':
-          'Vertical mix-menu layout, with the primary menu on the dark left side and the secondary menu on the lighter left side.',
-        'vertical-hybrid-header-first_detail':
-          'Left hybrid layout, with the primary menu at the top, the secondary menu on the dark left side, and the tertiary menu on the lighter left side.',
-        horizontal_detail: 'Horizontal menu layout, with the menu at the top and content below.',
-        'top-hybrid-sidebar-first_detail':
-          'Top hybrid layout, with the primary menu on the left and the secondary menu at the top.',
-        'top-hybrid-header-first_detail':
-          'Top hybrid layout, with the primary menu at the top and the secondary menu on the left.'
+        horizontal_detail: 'Horizontal menu layout, with the menu at the top and content below.'
       },
       tab: {
         title: 'Tab Settings',
@@ -177,8 +165,7 @@ const local: App.I18n.Schema = {
         title: 'Content Area Settings',
         scrollMode: {
           title: 'Scroll Mode',
-          tip: 'The theme scroll only scrolls the main part, the outer scroll can carry the header and footer together',
-          wrapper: 'Wrapper',
+          tip: 'Carried by VMain and the document scroll',
           content: 'Content'
         },
         page: {

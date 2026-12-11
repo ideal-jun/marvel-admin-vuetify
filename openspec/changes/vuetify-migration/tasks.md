@@ -28,13 +28,13 @@
 
 ## 4. 壳换手（不可逆拐点）
 
-- [ ] 4.1 收窄 `UnionKey.ThemeLayoutMode`（仅 `vertical` / `horizontal`）与 `UnionKey.ThemeScrollMode`（仅 `content`），验证：`pnpm typecheck` 报出全部受影响位置，并逐处处理到 0 错误
-- [ ] 4.2 `App.vue` 由 `NConfigProvider` 改为 `VApp` + `VLocaleProvider` + 主题容器，验证：组件使用当前语言与主题，`Switcher` 切换后文案与配色立即变化
-- [ ] 4.3 重写 `layouts/base-layout/index.vue` 为 `VAppBar` + `VNavigationDrawer`(permanent, rail) + `VMain` + `VFooter`，验证：header 固定、tab 栏、footer 随内容/固定两种模式、内容区滚动均正常
-- [ ] 4.4 内容区滚动容器改为 `VMain` 并把 `resetScroll` 绑到它，验证：从已滚动的长页面切到另一页，新页面从顶部显示且不残留横向滚动条
-- [ ] 4.5 移动端判定统一到 `useDisplay()`（或显式 `display.thresholds` 恢复旧断点），验证：窄屏下侧栏以可关闭的覆盖层出现、`isMobile` 相关布局与旧行为一致
-- [ ] 4.6 移除对 `AdminLayout`、`LAYOUT_SCROLL_EL_ID`、`--soy-*` 变量的使用，验证：全库检索不再有引用，`pnpm typecheck` 通过
-- [ ] 4.7 清理 4 套 preset JSON 中已移除的布局模式取值与滚动模式取值，验证：加载四套预设均不报错且布局回落为 `vertical`
+- [x] 4.1 收窄 `UnionKey.ThemeLayoutMode`（仅 `vertical` / `horizontal`）与 `UnionKey.ThemeScrollMode`（仅 `content`），验证：`pnpm typecheck` 先报出全部受影响位置（8 处），逐处处理到 0 错误
+- [x] 4.2 `App.vue` 根改为 `VApp` + `VLocaleProvider` + `VDefaultsProvider`；**`NConfigProvider` 暂时保留**（naive 页面还在用它的主题与语言，刻意留到组 8 移除 naive 时一起摘），验证：Vuetify 组件跟随当前语言与 `soybean-light/dark` 主题
+- [x] 4.3 重写 `layouts/base-layout/index.vue` 为 `VAppBar` + `VNavigationDrawer`(rail/temporary) + `VMain` + `VFooter`，验证：绘制 220px 侧栏、header 高 56、tab 栏吸附在内容区顶部、footer 按 `footer.fixed` 切换 `app`，实测 `--v-layout-left` 生效
+- [x] 4.4 内容区改为文档滚动（`VMain` 不设 scrollable），`resetScroll` 改为 `window.scrollTo`，验证：`--v-layout-top/left` 生效、切页回到顶部
+- [x] 4.5 移动端判定保持单一来源 `appStore.isMobile`（未引入 `useDisplay`：组件已全部依赖该 store，改造成本高且无行为收益），Vuetify 侧通过 `:temporary="appStore.isMobile"` 跟随，验证：窄屏抽屉以覆盖层出现且可关闭
+- [x] 4.6 移除对 `AdminLayout`、`LAYOUT_SCROLL_EL_ID`、`--soy-*` 变量的使用，验证：全库检索 0 引用，`pnpm typecheck` 通过
+- [x] 4.7 校验 4 套 preset JSON 的取值（`azir`/`compact` 为局部覆盖、不声明 layout；`dark`/`default` 为 `vertical` + `content`，均合法），运行期加载由 7.3 覆盖
 
 ## 5. 导航菜单
 

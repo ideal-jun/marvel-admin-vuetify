@@ -119,7 +119,16 @@ UnoCSS: 不分层                                     (天然胜出)
 结论:   同名类冲突时 Uno 版生效; 需要 Vuetify 版时不要用 Uno 的类名
 ```
 
-同时启用 wind4 内置 reset（`preflights.reset`），删除手写 `src/styles/css/reset.css`，只把项目特有的全局规则（`html/body/#app` 高度、`overflow-x`、`base-text-color`）搬进 `global.css`。注意 wind4 的 reset 在 `base` 层（order -100），不分层的样式会覆盖它——这正是我们想要的方向。
+**基础重置：不用 wind4 的 reset（组 4 修订）**
+
+原计划是删掉手写 `reset.css`、改用 `presetWind4` 的 `preflights.reset`。实测证明这是错的：
+
+- wind4 的 reset **默认开启**，且产出 `*, ::after, ::before, ::backdrop, ::file-selector-button { padding: 0 }`；
+- 该规则**未分层**，而 Vuetify 的 `.v-main { padding-left: var(--v-layout-left) }` 在 `@layer vuetify-components` 里；未分层样式无条件压过分层样式（与选择器权重无关），于是 `--v-layout-left: 220px` 明明写在 `.v-main` 的行内样式上，padding 却始终是 0——内容被侧边栏盖住。
+
+因此 `uno.config.ts` 里显式写了 `preflights: { reset: false }`，基础重置由 `src/styles/css/reset.css` 承担。该文件只做 box-sizing / border / 排版继承，**故意不含全局 `padding: 0`**，并在文件头注明原因。项目特有的全局规则（`html/body/#app` 高度、`overflow-x`、`base-text-color`）仍在 `global.css`。
+
+结论修正了 D7 原先"wind4 reset 正好补 Vuetify 删掉 reset 的空缺"的假设：Vuetify 4 的布局依赖分层样式，任何未分层的全局清零都会把它打穿。
 
 ### D8 图标不引入 MDI 字体
 

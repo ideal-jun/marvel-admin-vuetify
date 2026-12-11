@@ -47,21 +47,23 @@ const watermarkProps = computed<WatermarkProps>(() => {
 
 <template>
   <VApp class="h-full">
-    <VDefaultsProvider :defaults="roundedDefaults">
-      <NConfigProvider
-        :theme="naiveDarkTheme"
-        :theme-overrides="themeStore.naiveTheme"
-        :locale="naiveLocale"
-        :date-locale="naiveDateLocale"
-        class="h-full"
-      >
-        <AppProvider>
-          <FeedbackHost />
-          <RouterView class="bg-layout" />
-          <NWatermark v-if="themeStore.watermark.visible" v-bind="watermarkProps" />
-        </AppProvider>
-      </NConfigProvider>
-    </VDefaultsProvider>
+    <VLocaleProvider :locale="appStore.locale">
+      <VDefaultsProvider :defaults="roundedDefaults">
+        <NConfigProvider
+          :theme="naiveDarkTheme"
+          :theme-overrides="themeStore.naiveTheme"
+          :locale="naiveLocale"
+          :date-locale="naiveDateLocale"
+          class="h-full"
+        >
+          <AppProvider>
+            <FeedbackHost />
+            <RouterView class="bg-layout" />
+            <NWatermark v-if="themeStore.watermark.visible" v-bind="watermarkProps" />
+          </AppProvider>
+        </NConfigProvider>
+      </VDefaultsProvider>
+    </VLocaleProvider>
   </VApp>
 </template>
 
