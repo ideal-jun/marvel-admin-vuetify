@@ -1,0 +1,5 @@
+// Vuetify SASS 变量定制入口。
+// 注意：组件外观优先走 defaults（见 design.md D9/D10），不要在这里改写组件样式。
+@use 'vuetify/settings' with (
+  $color-pack: false
+);

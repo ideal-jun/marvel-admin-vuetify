@@ -1,0 +1,71 @@
+# Tasks
+
+> 阶段 0-3（组 1-3）为可回滚的基建阶段，应用始终可运行；组 4「壳换手」是不可逆拐点。
+
+## 1. 基线与依赖
+
+- [x] 1.1 安装 `vuetify@4.4.0` 与 `vite-plugin-vuetify`，验证 `pnpm install` 退出码为 0 且 `package.json` 中记录的确切版本为 4.4.0
+- [x] 1.2 用 3 层假菜单数据做 `VNavigationDrawer` + `rail` + 多层 `VListGroup` 的 spike，验证：rail 折叠后点击一级项能展开到三级且可跳转；把观察到的行为与备选方案（rail 下改临时抽屉）写回 `design.md` 的 Risks
+- [x] 1.3 验证 `vite-plugin-vuetify` 与现有 `additionalData: @use global.scss` 共存，验证方式：`pnpm dev` 启动无 Sass 编译错误，且构建产物同时包含项目 SCSS 与 Vuetify 样式
+- [x] 1.4 在 `build/plugins` 中启用 Vuetify 插件（`autoImport` + `styles.configFile`），`NaiveUiResolver` 暂留，验证：在任一模板里写 `<VBtn>` 无需手写 `import` 即可渲染，naive 页面仍正常工作
+
+## 2. 主题桥与样式体系
+
+- [x] 2.1 `presetWind3` 升级为 `presetWind4`，完成 theme key 迁移（`boxShadow`→`shadow`、顶层 `fontSize`→`text`），验证：`pnpm dev` 无 UnoCSS 报错，`shadow-header` 与 `text-icon-large` 在 Uno inspector 中能生成对应 CSS
+- [x] 2.2 删除 `src/styles/css/reset.css`，开启 `presetWind4({ preflights: { reset: true } })`，把项目特有规则（`html/body/#app` 高度、`overflow-x`、`base-text-color`）搬进 `global.css`，验证：首屏高度撑满、无双重 reset 造成的间距变化
+- [x] 2.3 实现 `getVuetifyTheme()`：`ThemeSetting` → `themes.light/dark`（hex 色值），并在 `darkMode` 与 `themeColors` 的 watch 中同时更新 `theme.themes.value` 与 CSS 变量，验证：运行期改主色、切换明暗后，按钮颜色与 `--primary-500-color` 同步变化且无需刷新
+- [x] 2.4 在 App 根用 defaults provider 下发 `{ global: { rounded: themeRadius } }` 并把 `themeRadius` 钳制在 0-16，验证：写入 `7` 后按钮、卡片、输入框均为 7 像素圆角，改值时无需刷新即生效
+- [x] 2.5 把两套样式体系的层序契约写入 `uno.config.ts` 注释与项目文档，验证：故意在组件上同时使用 Uno 的 `text-primary` 与组件库同名类，比对 computed color 确认为 Uno 版本生效
+- [x] 2.6 配置 `defaults.VIcon` 走现有 `SvgIcon` / iconify 图标来源，不引入图标字体，验证：断网后刷新页面，菜单与按钮图标仍正常显示且控制台无资源加载失败
+- [x] 2.7 在同一个 defaults provider 中把表单控件密度统一为 `compact`，并对支持变体的控件（文本、多行、数字、选择、自动完成、文件）统一 `variant="outlined"`，验证：登录页手机号与验证码输入并排时高度、基线、边框粗细一致；开关与复选框不受影响；没有页面单独覆盖这两项
+
+## 3. 命令式服务
+
+- [ ] 3.1 实现消息队列 + `VSnackbarQueue` 宿主（success/info/warning/error），验证：连续触发三条消息都能被看到并按超时消失
+- [ ] 3.2 实现命令式对话框 host，返回 `Promise<boolean>`，验证：确认返回 `true` 执行后续动作，Esc 或点遮罩返回 `false` 且不执行
+- [ ] 3.3 用新实现填充 `window.$message/$dialog/$notification/$loadingBar` 的外观，`$loadingBar` 映射到 nprogress，验证：接口拦截器报错、退出登录确认这两个既有场景在不改调用点的情况下正常工作
+- [ ] 3.4 用新通知实现替换 `plugins/app.ts` 中的版本更新提示（标题 + 两个动作），验证：改动构建时间后触发通知，「稍后」关闭且不刷新，「立即刷新」重载页面
+
+## 4. 壳换手（不可逆拐点）
+
+- [ ] 4.1 收窄 `UnionKey.ThemeLayoutMode`（仅 `vertical` / `horizontal`）与 `UnionKey.ThemeScrollMode`（仅 `content`），验证：`pnpm typecheck` 报出全部受影响位置，并逐处处理到 0 错误
+- [ ] 4.2 `App.vue` 由 `NConfigProvider` 改为 `VApp` + `VLocaleProvider` + 主题容器，验证：组件使用当前语言与主题，`Switcher` 切换后文案与配色立即变化
+- [ ] 4.3 重写 `layouts/base-layout/index.vue` 为 `VAppBar` + `VNavigationDrawer`(permanent, rail) + `VMain` + `VFooter`，验证：header 固定、tab 栏、footer 随内容/固定两种模式、内容区滚动均正常
+- [ ] 4.4 内容区滚动容器改为 `VMain` 并把 `resetScroll` 绑到它，验证：从已滚动的长页面切到另一页，新页面从顶部显示且不残留横向滚动条
+- [ ] 4.5 移动端判定统一到 `useDisplay()`（或显式 `display.thresholds` 恢复旧断点），验证：窄屏下侧栏以可关闭的覆盖层出现、`isMobile` 相关布局与旧行为一致
+- [ ] 4.6 移除对 `AdminLayout`、`LAYOUT_SCROLL_EL_ID`、`--soy-*` 变量的使用，验证：全库检索不再有引用，`pnpm typecheck` 通过
+- [ ] 4.7 清理 4 套 preset JSON 中已移除的布局模式取值与滚动模式取值，验证：加载四套预设均不报错且布局回落为 `vertical`
+
+## 5. 导航菜单
+
+- [ ] 5.1 实现递归组件 `MenuList.vue`（仅负责渲染子级，不含容器），验证：三层菜单在竖排与横排下都能展开到第三级并跳转
+- [ ] 5.2 `vertical` 菜单接入 `VList` / `VListGroup` 与 rail 折叠，验证：折叠为图标窄条后当前项的祖先链仍高亮，再次展开时子菜单恢复展开
+- [ ] 5.3 `horizontal` 菜单用 `v-for` + `VBtn` 渲染一级项、`VMenu` 承载子级，验证：含子级的一级项点击只展开浮层不跳转，不含子级的直接跳转，父级随子路由高亮
+- [ ] 5.4 删除 `vertical-mix-menu.vue`、`vertical-hybrid-header-first.vue`、`top-hybrid-sidebar-first.vue`、`top-hybrid-header-first.vue`、`first-level-menu.vue` 与 `global-menu/context`，验证：`pnpm typecheck` 通过，检索无残留引用
+- [ ] 5.5 收窄 `themeLayoutModeRecord` 与两份语言包中的模式文案，验证：主题抽屉只出现两个模式选项且文案完整（中英各一遍）
+
+## 6. 页面级组件替换
+
+- [ ] 6.1 登录 4 屏（pwd-login / code-login / register / reset-pwd）改用 `VForm` + `VTextField` + rule 函数，验证：必填、格式、两次密码一致性四类校验都能拦截并给出提示，提交后跳转正常
+- [ ] 6.2 首页 4 个模块（card-data / project-news / header-banner / creativity-banner）替换为等价组件，验证：数据展示与设计稿一致，无布局塌陷
+- [ ] 6.3 替换 header 与 tab 周边交互：`global-search`、`global-breadcrumb`、`user-avatar`（含 `await confirmDialog`）、`global-tab` 右键菜单、`lang-switch`、`theme-schema-switch`、`full-screen`、`button-icon`、`icon-tooltip`，验证：逐项手动点击一遍无报错，右键菜单在标签上正确弹出
+- [ ] 6.4 清零剩余的 naive 组件标签，验证：检索 `<N[A-Z]` 无结果，`pnpm typecheck` 与 `pnpm dev` 均通过
+
+## 7. 主题抽屉
+
+- [ ] 7.1 布局设置屏由 6 张模式卡改为 2 张，删除折叠宽度/混合宽度/滚动模式等失效项，验证：切换两种模式后外壳立即按新模式重排
+- [ ] 7.2 外观屏（主题色、圆角数值、明暗、灰度、色弱、水印）改用新控件，验证：圆角从 0 连续调到 16 全程即时生效、刷新后保持，其余每一项同样即时生效
+- [ ] 7.3 主题预设区域（4 套 JSON）按新字段结构重写，验证：依次应用四套预设，界面不崩溃且配色/圆角/密度按预设生效
+
+## 8. 清账与集成验证
+
+- [ ] 8.1 移除 `naive-ui` 依赖、`src/locales/naive.ts`、`src/typings/naive-ui.d.ts`、`build/plugins/unplugin.ts` 中的 `NaiveUiResolver`、以及 `components.d.ts` 中的 naive 条目，验证：`pnpm install` 成功，`pnpm typecheck` 0 错误，检索 `naive-ui` 无结果（文档说明除外）
+- [ ] 8.2 删除 `useNaiveTable` / `useNaivePaginatedTable` / `TableColumnSetting` / `TableHeaderOperation`，`useNaiveForm` 由 `VForm` 的 `validate()` 取代，验证：`pnpm typecheck` 通过，登录页校验仍生效
+- [ ] 8.3 更新 `package.json` 的 `description` / `keywords` 与 README 中关于 NaiveUI 的描述，验证：检索 `NaiveUI` / `naive-ui` 只剩历史记录性说明
+- [ ] 8.4 生产构建验证：`pnpm build` 成功，产物中不含以 `n-` 为前缀的组件样式、不含 naive-ui 代码块，包体相较迁移前无明显增大（记录前后体积对比）
+- [ ] 8.5 集成走查：登录 → 首页 → 主题切换 → 语言切换 → 标签页增删 → 侧栏折叠 → 窄屏抽屉，逐项记录结果；失败项回到对应任务组修复后重跑
+
+## Workflow follow-up
+
+- 走查通过并满足评审要求后归档本 change（`openspec archive vuetify-migration`）。
+- 归档后可考虑把 `openspec/config.yaml` 的 `context` 补上一句技术栈与两套样式体系的职责边界说明。
