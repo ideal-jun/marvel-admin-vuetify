@@ -25,12 +25,15 @@ export default defineConfig({
     colors: themeVars.colors,
     /** presetWind4 把 boxShadow 重命名为 shadow */
     shadow: themeVars.boxShadow,
-    /** 与 settings.scss 里 $body-font-family / $heading-font-family 对应 */
+    /**
+     * 与 settings.scss 里 $body-font-family / $heading-font-family 对应。
+     * 官方模板把这两项指向 Roboto（字体文件由 @fontsource/roboto 提供），
+     * mono 指向 Roboto Mono（@fontsource/roboto-mono）。
+     */
     font: {
-      body: "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
-      heading:
-        "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
-      mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"
+      body: "Roboto, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif",
+      heading: "Roboto, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif",
+      mono: "'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace"
     },
     /** presetWind4 把顶层 fontSize 移入 text.*.fontSize */
     text: {
