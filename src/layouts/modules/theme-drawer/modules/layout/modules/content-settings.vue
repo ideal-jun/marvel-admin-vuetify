@@ -5,6 +5,7 @@ import { useThemeStore } from '@/store/modules/theme';
 import { translateOptions } from '@/utils/common';
 import { $t } from '@/locales';
 import SettingItem from '../../../components/setting-item.vue';
+import SettingSectionTitle from '../../../components/setting-section-title.vue';
 
 defineOptions({
   name: 'ContentSettings'
@@ -14,16 +15,19 @@ const themeStore = useThemeStore();
 </script>
 
 <template>
-  <NDivider>{{ $t('theme.layout.content.title') }}</NDivider>
+  <SettingSectionTitle>{{ $t('theme.layout.content.title') }}</SettingSectionTitle>
   <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-12px">
     <SettingItem key="1" :label="$t('theme.layout.content.page.animate')">
-      <NSwitch v-model:value="themeStore.page.animate" />
+      <VSwitch v-model="themeStore.page.animate" density="compact" hide-details color="primary" />
     </SettingItem>
     <SettingItem v-if="themeStore.page.animate" key="2" :label="$t('theme.layout.content.page.mode.title')">
-      <NSelect
-        v-model:value="themeStore.page.animateMode"
-        :options="translateOptions(themePageAnimationModeOptions)"
-        size="small"
+      <VSelect
+        v-model="themeStore.page.animateMode"
+        :items="translateOptions(themePageAnimationModeOptions)"
+        item-title="label"
+        item-value="value"
+        density="compact"
+        hide-details
         class="w-120px"
       />
     </SettingItem>

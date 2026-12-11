@@ -2,6 +2,7 @@
 import { useThemeStore } from '@/store/modules/theme';
 import { $t } from '@/locales';
 import SettingItem from '../../../components/setting-item.vue';
+import SettingSectionTitle from '../../../components/setting-section-title.vue';
 
 defineOptions({
   name: 'FooterSettings'
@@ -11,16 +12,17 @@ const themeStore = useThemeStore();
 </script>
 
 <template>
-  <NDivider>{{ $t('theme.layout.footer.title') }}</NDivider>
-  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-12px">
+  <SettingSectionTitle>{{ $t('theme.layout.footer.title') }}</SettingSectionTitle>
+
+  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-3">
     <SettingItem key="1" :label="$t('theme.layout.footer.visible')">
-      <NSwitch v-model:value="themeStore.footer.visible" />
+      <VSwitch v-model="themeStore.footer.visible" density="compact" hide-details color="primary" />
     </SettingItem>
     <SettingItem v-if="themeStore.footer.visible" key="2" :label="$t('theme.layout.footer.fixed')">
-      <NSwitch v-model:value="themeStore.footer.fixed" />
+      <VSwitch v-model="themeStore.footer.fixed" density="compact" hide-details color="primary" />
     </SettingItem>
     <SettingItem v-if="themeStore.footer.visible" key="3" :label="$t('theme.layout.footer.height')">
-      <NInputNumber v-model:value="themeStore.footer.height" size="small" :step="1" class="w-120px" />
+      <VNumberInput v-model="themeStore.footer.height" :step="1" density="compact" hide-details class="w-120px" />
     </SettingItem>
   </TransitionGroup>
 </template>

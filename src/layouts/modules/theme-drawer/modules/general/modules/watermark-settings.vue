@@ -4,6 +4,7 @@ import { watermarkTimeFormatOptions } from '@/constants/app';
 import { useThemeStore } from '@/store/modules/theme';
 import { $t } from '@/locales';
 import SettingItem from '../../../components/setting-item.vue';
+import SettingSectionTitle from '../../../components/setting-section-title.vue';
 
 defineOptions({
   name: 'WatermarkSettings'
@@ -17,37 +18,52 @@ const isWatermarkTextVisible = computed(
 </script>
 
 <template>
-  <NDivider>{{ $t('theme.general.watermark.title') }}</NDivider>
-  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-12px">
+  <SettingSectionTitle>{{ $t('theme.general.watermark.title') }}</SettingSectionTitle>
+
+  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-3">
     <SettingItem key="1" :label="$t('theme.general.watermark.visible')">
-      <NSwitch v-model:value="themeStore.watermark.visible" />
+      <VSwitch v-model="themeStore.watermark.visible" density="compact" hide-details color="primary" />
     </SettingItem>
     <SettingItem v-if="themeStore.watermark.visible" key="2" :label="$t('theme.general.watermark.enableUserName')">
-      <NSwitch :value="themeStore.watermark.enableUserName" @update:value="themeStore.setWatermarkEnableUserName" />
+      <VSwitch
+        :model-value="themeStore.watermark.enableUserName"
+        density="compact"
+        hide-details
+        color="primary"
+        @update:model-value="themeStore.setWatermarkEnableUserName($event ?? false)"
+      />
     </SettingItem>
     <SettingItem v-if="themeStore.watermark.visible" key="3" :label="$t('theme.general.watermark.enableTime')">
-      <NSwitch :value="themeStore.watermark.enableTime" @update:value="themeStore.setWatermarkEnableTime" />
+      <VSwitch
+        :model-value="themeStore.watermark.enableTime"
+        density="compact"
+        hide-details
+        color="primary"
+        @update:model-value="themeStore.setWatermarkEnableTime($event ?? false)"
+      />
     </SettingItem>
     <SettingItem
       v-if="themeStore.watermark.visible && themeStore.watermark.enableTime"
       key="4"
       :label="$t('theme.general.watermark.timeFormat')"
     >
-      <NSelect
-        v-model:value="themeStore.watermark.timeFormat"
-        :options="watermarkTimeFormatOptions"
-        size="small"
+      <VSelect
+        v-model="themeStore.watermark.timeFormat"
+        :items="watermarkTimeFormatOptions"
+        item-title="label"
+        item-value="value"
+        density="compact"
+        hide-details
         class="w-210px"
       />
     </SettingItem>
     <SettingItem v-if="isWatermarkTextVisible" key="5" :label="$t('theme.general.watermark.text')">
-      <NInput
-        v-model:value="themeStore.watermark.text"
-        autosize
-        type="text"
-        size="small"
-        class="w-120px"
+      <VTextField
+        v-model="themeStore.watermark.text"
+        density="compact"
+        hide-details
         placeholder="SoybeanAdmin"
+        class="w-120px"
       />
     </SettingItem>
   </TransitionGroup>

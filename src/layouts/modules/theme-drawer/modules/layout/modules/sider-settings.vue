@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useThemeStore } from '@/store/modules/theme';
 import { $t } from '@/locales';
 import SettingItem from '../../../components/setting-item.vue';
+import SettingSectionTitle from '../../../components/setting-section-title.vue';
 
 defineOptions({
   name: 'SiderSettings'
@@ -14,13 +15,20 @@ const layoutMode = computed(() => themeStore.layout.mode);
 </script>
 
 <template>
-  <NDivider>{{ $t('theme.layout.sider.title') }}</NDivider>
-  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-12px">
+  <SettingSectionTitle>{{ $t('theme.layout.sider.title') }}</SettingSectionTitle>
+
+  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-3">
     <SettingItem v-if="layoutMode === 'vertical'" key="1" :label="$t('theme.layout.sider.width')">
-      <NInputNumber v-model:value="themeStore.sider.width" size="small" :step="1" class="w-120px" />
+      <VNumberInput v-model="themeStore.sider.width" :step="1" density="compact" hide-details class="w-120px" />
     </SettingItem>
     <SettingItem v-if="layoutMode === 'vertical'" key="2" :label="$t('theme.layout.sider.collapsedWidth')">
-      <NInputNumber v-model:value="themeStore.sider.collapsedWidth" size="small" :step="1" class="w-120px" />
+      <VNumberInput
+        v-model="themeStore.sider.collapsedWidth"
+        :step="1"
+        density="compact"
+        hide-details
+        class="w-120px"
+      />
     </SettingItem>
   </TransitionGroup>
 </template>

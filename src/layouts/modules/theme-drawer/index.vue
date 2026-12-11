@@ -15,28 +15,31 @@ defineOptions({
 const appStore = useAppStore();
 const activeTab = ref('appearance');
 
-const drawerWidth = computed(() => {
-  const width = 400;
-
-  // On mobile devices, use 90% of viewport width with a maximum of 400px
-  if (appStore.isMobile) {
-    return `min(90vw, ${width}px)`;
-  }
-
-  return width;
-});
+const drawerWidth = computed(() => (appStore.isMobile ? '90vw' : 400));
 </script>
 
 <template>
-  <NDrawer v-model:show="appStore.themeDrawerVisible" display-directive="show" :width="drawerWidth">
-    <NDrawerContent :title="$t('theme.themeDrawerTitle')" :native-scrollbar="false" closable>
-      <NTabs v-model:value="activeTab" type="segment" size="medium" class="mb-16px">
-        <NTab name="appearance" :tab="$t('theme.tabs.appearance')"></NTab>
-        <NTab name="layout" :tab="$t('theme.tabs.layout')"></NTab>
-        <NTab name="general" :tab="$t('theme.tabs.general')"></NTab>
-        <NTab name="preset" :tab="$t('theme.tabs.preset')"></NTab>
-      </NTabs>
+  <VNavigationDrawer
+    v-model="appStore.themeDrawerVisible"
+    temporary
+    location="right"
+    :width="drawerWidth"
+    class="flex-col-stretch"
+  >
+    <div class="flex-y-center justify-between px-4 py-3">
+      <h3 class="text-16px font-medium">{{ $t('theme.themeDrawerTitle') }}</h3>
+      <ButtonIcon icon="ph:x" @click="appStore.themeDrawerVisible = false" />
+    </div>
 
+    <VTabs v-model="activeTab" density="compact" grow class="px-2">
+      <VTab value="appearance">{{ $t('theme.tabs.appearance') }}</VTab>
+      <VTab value="layout">{{ $t('theme.tabs.layout') }}</VTab>
+      <VTab value="general">{{ $t('theme.tabs.general') }}</VTab>
+      <VTab value="preset">{{ $t('theme.tabs.preset') }}</VTab>
+    </VTabs>
+    <VDivider />
+
+    <div class="flex-1 overflow-y-auto pa-4">
       <div class="min-h-400px">
         <KeepAlive>
           <AppearanceSettings v-if="activeTab === 'appearance'" />
@@ -45,22 +48,17 @@ const drawerWidth = computed(() => {
           <PresetSettings v-else-if="activeTab === 'preset'" />
         </KeepAlive>
       </div>
+    </div>
 
-      <template #footer>
-        <ConfigOperation />
-      </template>
-    </NDrawerContent>
-  </NDrawer>
+    <VDivider />
+    <div class="pa-4">
+      <ConfigOperation />
+    </div>
+  </VNavigationDrawer>
 </template>
 
 <style scoped>
-:deep(.n-tab) {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-:deep(.n-tab-pane) {
-  padding: 0;
+:deep(.v-tab) {
+  font-size: 14px;
 }
 </style>

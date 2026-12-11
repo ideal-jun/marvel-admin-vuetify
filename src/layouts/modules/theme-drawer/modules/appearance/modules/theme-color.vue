@@ -2,6 +2,7 @@
 import { useThemeStore } from '@/store/modules/theme';
 import { $t } from '@/locales';
 import SettingItem from '../../../components/setting-item.vue';
+import SettingSectionTitle from '../../../components/setting-section-title.vue';
 
 defineOptions({
   name: 'ThemeColor'
@@ -13,49 +14,30 @@ function handleUpdateColor(color: string, key: App.Theme.ThemeColorKey) {
   themeStore.updateThemeColors(key, color);
 }
 
-const swatches: string[] = [
-  '#3b82f6',
-  '#6366f1',
-  '#8b5cf6',
-  '#a855f7',
-  '#0ea5e9',
-  '#06b6d4',
-  '#f43f5e',
-  '#ef4444',
-  '#ec4899',
-  '#d946ef',
-  '#f97316',
-  '#f59e0b',
-  '#eab308',
-  '#84cc16',
-  '#22c55e',
-  '#10b981'
+/** 推荐色板：VColorPicker 的 swatches 是二维数组 */
+const swatches: string[][] = [
+  ['#3b82f6', '#6366f1', '#8b5cf6', '#a855f7', '#0ea5e9', '#06b6d4', '#f43f5e', '#ef4444'],
+  ['#ec4899', '#d946ef', '#f97316', '#f59e0b', '#eab308', '#84cc16', '#22c55e', '#10b981']
 ];
 </script>
 
 <template>
-  <NDivider>{{ $t('theme.appearance.themeColor.title') }}</NDivider>
-  <div class="flex-col-stretch gap-12px">
+  <SettingSectionTitle>{{ $t('theme.appearance.themeColor.title') }}</SettingSectionTitle>
+
+  <div class="flex-col-stretch gap-3">
     <SettingItem key="recommend-color" :label="$t('theme.appearance.recommendColor')">
       <template #suffix>
         <IconTooltip>
           <p>
-            <span class="pr-12px">{{ $t('theme.appearance.recommendColorDesc') }}</span>
+            <span class="pr-3">{{ $t('theme.appearance.recommendColorDesc') }}</span>
             <br />
-            <NButton
-              text
-              tag="a"
-              href="https://uicolors.app/create"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-gray"
-            >
+            <a href="https://uicolors.app/create" target="_blank" rel="noopener noreferrer" class="text-primary">
               https://uicolors.app/create
-            </NButton>
+            </a>
           </p>
         </IconTooltip>
       </template>
-      <NSwitch v-model:value="themeStore.recommendColor" />
+      <VSwitch v-model="themeStore.recommendColor" density="compact" hide-details color="primary" />
     </SettingItem>
 
     <SettingItem
@@ -64,19 +46,36 @@ const swatches: string[] = [
       :label="$t(`theme.appearance.themeColor.${key}`)"
     >
       <template v-if="key === 'info'" #suffix>
-        <NCheckbox v-model:checked="themeStore.isInfoFollowPrimary">
-          {{ $t('theme.appearance.themeColor.followPrimary') }}
-        </NCheckbox>
-      </template>
-      <div class="w-90px">
-        <NColorPicker
-          :value="themeStore.themeColors[key]"
-          :disabled="key === 'info' && themeStore.isInfoFollowPrimary"
-          :show-alpha="false"
-          :swatches="swatches"
-          @update:value="handleUpdateColor($event, key)"
+        <VCheckbox
+          v-model="themeStore.isInfoFollowPrimary"
+          density="compact"
+          hide-details
+          :label="$t('theme.appearance.themeColor.followPrimary')"
         />
-      </div>
+      </template>
+
+      <VMenu :close-on-content-click="false" location="bottom end">
+        <template #activator="{ props: activatorProps }">
+          <VBtn
+            v-bind="activatorProps"
+            variant="outlined"
+            density="compact"
+            class="w-104px justify-start px-2"
+            :disabled="key === 'info' && themeStore.isInfoFollowPrimary"
+          >
+            <span class="size-16px rd-2px" :style="{ backgroundColor: themeStore.themeColors[key] }" />
+            <span class="ml-2 text-12px">{{ themeStore.themeColors[key] }}</span>
+          </VBtn>
+        </template>
+
+        <VColorPicker
+          :model-value="themeStore.themeColors[key]"
+          mode="hex"
+          :swatches="swatches"
+          :modes="['hex']"
+          @update:model-value="handleUpdateColor($event as string, key)"
+        />
+      </VMenu>
     </SettingItem>
   </div>
 </template>

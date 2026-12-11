@@ -35,7 +35,11 @@ export default defineConfig(configEnv => {
       host: '0.0.0.0',
       port: 9527,
       open: true,
-      proxy: createViteProxy(viteEnv, enableProxy)
+      proxy: createViteProxy(viteEnv, enableProxy),
+      watch: {
+        // 编辑器/工具有时会写临时文件再原子替换，watch 盯到它们会 EBUSY；忽略掉
+        ignored: ['**/*.tmpdir', '**/*.tmp']
+      }
     },
     preview: {
       port: 9725

@@ -4,6 +4,7 @@ import { defu } from 'defu';
 import { useThemeStore } from '@/store/modules/theme';
 import { themeSettings } from '@/theme/settings';
 import { $t } from '@/locales';
+import SettingSectionTitle from '../../../components/setting-section-title.vue';
 
 defineOptions({
   name: 'ThemePreset'
@@ -110,7 +111,7 @@ const applyPreset = (preset: ThemePreset): void => {
 </script>
 
 <template>
-  <NDivider>{{ $t('theme.appearance.preset.title') }}</NDivider>
+  <SettingSectionTitle>{{ $t('theme.appearance.preset.title') }}</SettingSectionTitle>
 
   <div class="flex flex-col gap-3">
     <div
@@ -123,11 +124,20 @@ const applyPreset = (preset: ThemePreset): void => {
           <h5 class="m-0 truncate text-sm text-primary font-600">
             {{ getPresetName(preset) }}
           </h5>
-          <NBadge :value="`v${preset.version}`" type="info" size="small" class="flex-shrink-0 opacity-80" />
+          <VChip size="x-small" color="info" variant="tonal" class="flex-shrink-0 opacity-80">
+            v{{ preset.version }}
+          </VChip>
         </div>
-        <NButton type="primary" size="tiny" ghost round class="ml-2 flex-shrink-0" @click="applyPreset(preset)">
+        <VBtn
+          size="x-small"
+          color="primary"
+          variant="tonal"
+          rounded="pill"
+          class="ml-2 flex-shrink-0"
+          @click="applyPreset(preset)"
+        >
           {{ $t('theme.appearance.preset.apply') }}
-        </NButton>
+        </VBtn>
       </div>
 
       <p class="line-clamp-2 mb-3 text-xs text-gray-500 leading-4">{{ getPresetDesc(preset) }}</p>

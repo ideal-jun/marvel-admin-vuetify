@@ -4,6 +4,7 @@ import { themeSchemaRecord } from '@/constants/app';
 import { useThemeStore } from '@/store/modules/theme';
 import { $t } from '@/locales';
 import SettingItem from '../../../components/setting-item.vue';
+import SettingSectionTitle from '../../../components/setting-section-title.vue';
 
 defineOptions({
   name: 'ThemeSchema'
@@ -17,48 +18,58 @@ const icons: Record<UnionKey.ThemeScheme, string> = {
   auto: 'material-symbols:hdr-auto'
 };
 
-function handleSegmentChange(value: string | number) {
+function handleSegmentChange(value: unknown) {
+  if (!value) return;
+
   themeStore.setThemeScheme(value as UnionKey.ThemeScheme);
-}
-
-function handleGrayscaleChange(value: boolean) {
-  themeStore.setGrayscale(value);
-}
-
-function handleColourWeaknessChange(value: boolean) {
-  themeStore.setColourWeakness(value);
 }
 
 const showSiderInverted = computed(() => !themeStore.darkMode && themeStore.layout.mode.includes('vertical'));
 </script>
 
 <template>
-  <NDivider>{{ $t('theme.appearance.themeSchema.title') }}</NDivider>
-  <div class="flex-col-stretch gap-16px">
+  <SettingSectionTitle>{{ $t('theme.appearance.themeSchema.title') }}</SettingSectionTitle>
+
+  <div class="flex-col-stretch gap-4">
     <div class="i-flex-center">
-      <NTabs
-        :key="themeStore.themeScheme"
-        type="segment"
-        size="small"
-        class="relative w-214px"
-        :value="themeStore.themeScheme"
-        @update:value="handleSegmentChange"
+      <VBtnToggle
+        :model-value="themeStore.themeScheme"
+        mandatory
+        density="compact"
+        variant="outlined"
+        divided
+        @update:model-value="handleSegmentChange"
       >
-        <NTab v-for="(_, key) in themeSchemaRecord" :key="key" :name="key">
+        <VBtn v-for="(_, key) in themeSchemaRecord" :key="key" :value="key">
           <SvgIcon :icon="icons[key]" class="h-23px text-icon-small" />
-        </NTab>
-      </NTabs>
+        </VBtn>
+      </VBtnToggle>
     </div>
+
     <Transition name="sider-inverted">
       <SettingItem v-if="showSiderInverted" :label="$t('theme.layout.sider.inverted')">
-        <NSwitch v-model:value="themeStore.sider.inverted" />
+        <VSwitch v-model="themeStore.sider.inverted" density="compact" hide-details color="primary" />
       </SettingItem>
     </Transition>
+
     <SettingItem :label="$t('theme.appearance.grayscale')">
-      <NSwitch :value="themeStore.grayscale" @update:value="handleGrayscaleChange" />
+      <VSwitch
+        :model-value="themeStore.grayscale"
+        density="compact"
+        hide-details
+        color="primary"
+        @update:model-value="themeStore.setGrayscale($event ?? false)"
+      />
     </SettingItem>
+
     <SettingItem :label="$t('theme.appearance.colourWeakness')">
-      <NSwitch :value="themeStore.colourWeakness" @update:value="handleColourWeaknessChange" />
+      <VSwitch
+        :model-value="themeStore.colourWeakness"
+        density="compact"
+        hide-details
+        color="primary"
+        @update:model-value="themeStore.setColourWeakness($event ?? false)"
+      />
     </SettingItem>
   </div>
 </template>
@@ -66,11 +77,15 @@ const showSiderInverted = computed(() => !themeStore.darkMode && themeStore.layo
 <style scoped>
 .sider-inverted-enter-active,
 .sider-inverted-leave-active {
-  --uno: h-22px transition-all-300;
+  --uno: transition-all-300;
 }
 
 .sider-inverted-enter-from,
 .sider-inverted-leave-to {
-  --uno: translate-x-20px opacity-0 h-0;
+  --uno: opacity-0 -translate-x-30px;
+}
+
+.sider-inverted-leave-active {
+  --uno: absolute;
 }
 </style>
