@@ -19,7 +19,7 @@ const roundedDefaults = computed(() => createRoundedDefaults(themeStore.themeRad
 </script>
 
 <template>
-  <VApp class="h-full">
+  <VApp>
     <VLocaleProvider :locale="appStore.locale">
       <VDefaultsProvider :defaults="roundedDefaults">
         <AppProvider>

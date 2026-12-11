@@ -185,10 +185,7 @@ init();
 </script>
 
 <template>
-  <DarkModeContainer
-    class="w-full shrink-0 flex-y-center px-16px shadow-tab"
-    :style="{ height: `${themeStore.tab.height}px` }"
-  >
+  <DarkModeContainer class="h-full w-full flex-y-center px-4">
     <div ref="bsWrapper" class="h-full flex-1-hidden">
       <BetterScroll ref="bsScroll" :options="{ scrollX: true, scrollY: false, click: !isPCFlag }" @click="removeFocus">
         <div

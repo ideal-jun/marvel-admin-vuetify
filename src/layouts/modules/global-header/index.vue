@@ -30,7 +30,7 @@ const { isFullscreen, toggle } = useFullscreen();
 </script>
 
 <template>
-  <DarkModeContainer class="h-full flex-y-center px-12px shadow-header">
+  <div class="h-full w-full flex-y-center px-3">
     <GlobalLogo v-if="showLogo" class="h-full" :style="{ width: themeStore.sider.width + 'px' }" />
     <MenuToggler v-if="showMenuToggler" :collapsed="appStore.siderCollapse" @click="appStore.toggleSiderCollapse" />
     <div v-if="showMenu" class="h-full flex-y-center flex-1-hidden">
@@ -56,7 +56,7 @@ const { isFullscreen, toggle } = useFullscreen();
       <ThemeButton />
       <UserAvatar />
     </div>
-  </DarkModeContainer>
+  </div>
 </template>
 
 <style scoped></style>

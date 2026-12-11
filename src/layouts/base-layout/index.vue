@@ -18,6 +18,15 @@ const themeStore = useThemeStore();
 
 const isVertical = computed(() => themeStore.layout.mode === 'vertical');
 
+/**
+ * 页签栏作为 app bar 的 extension 承载
+ *
+ * Vuetify 的布局系统会把 app bar 的 height + extensionHeight 一起注册进
+ * `--v-layout-top`，`v-main` 的 padding 由它自动算出——不需要自己再给 tab 栏设定高度、
+ * 也不用 sticky 去抵消 header。
+ */
+const tabExtensionHeight = computed(() => (themeStore.tab.visible ? themeStore.tab.height : 0));
+
 /** 移动端抽屉的开合与桌面端折叠是两个语义，这里做一层映射 */
 const drawerOpen = computed({
   get: () => (appStore.isMobile ? !appStore.siderCollapse : true),
@@ -36,6 +45,7 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
 </script>
 
 <template>
+  <!-- 布局组件按「先占位者优先」的顺序排列：drawer 先占左侧，app bar 才从它右边开始 -->
   <VNavigationDrawer
     v-if="isVertical"
     v-model="drawerOpen"
@@ -48,12 +58,20 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
     <GlobalSider />
   </VNavigationDrawer>
 
-  <VAppBar :height="themeStore.header.height" flat>
+  <VAppBar
+    :height="themeStore.header.height"
+    :extension-height="tabExtensionHeight"
+    flat
+    class="bg-container shadow-header"
+  >
     <GlobalHeader v-bind="headerProps" />
+
+    <template v-if="themeStore.tab.visible" #extension>
+      <GlobalTab />
+    </template>
   </VAppBar>
 
   <VMain class="bg-layout">
-    <GlobalTab v-if="themeStore.tab.visible" class="sticky top-0 z-10 shrink-0" />
     <GlobalContent />
   </VMain>
 
