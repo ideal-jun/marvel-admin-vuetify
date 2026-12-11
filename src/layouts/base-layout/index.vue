@@ -52,9 +52,9 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
     <GlobalHeader v-bind="headerProps" />
   </VAppBar>
 
-  <VMain class="flex-col bg-layout">
+  <VMain class="bg-layout">
     <GlobalTab v-if="themeStore.tab.visible" class="sticky top-0 z-10 shrink-0" />
-    <GlobalContent class="min-h-0 flex-1" />
+    <GlobalContent />
   </VMain>
 
   <VFooter

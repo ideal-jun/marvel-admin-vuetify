@@ -1,0 +1,21 @@
+/*
+ * 层序（照抄 create-vuetify 官方模板）：
+ * UnoCSS 的输出被 outputToCssLayers 放进 `uno-*` 层，这里声明它和 Vuetify 层的先后。
+ * 顺序决定了：Uno 的 reset 先于 Vuetify → Vuetify 组件样式覆盖它；
+ * 而 uno-shortcuts / uno-default（工具类与 shortcuts）在 vuetify-utilities 之后 → 项目样式最终生效。
+ */
+@layer uno-base;
+@layer uno-theme;
+
+@layer vuetify-core;
+@layer vuetify-components;
+
+@layer uno-icons;
+
+@layer vuetify-overrides;
+@layer vuetify-utilities;
+
+@layer uno-shortcuts;
+@layer uno-default;
+
+@layer vuetify-final;

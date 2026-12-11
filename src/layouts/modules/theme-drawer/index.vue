@@ -39,7 +39,7 @@ const drawerWidth = computed(() => (appStore.isMobile ? '90vw' : 400));
     </VTabs>
     <VDivider />
 
-    <div class="flex-1 overflow-y-auto pa-4">
+    <div class="flex-1 overflow-y-auto p-4">
       <div class="min-h-400px">
         <KeepAlive>
           <AppearanceSettings v-if="activeTab === 'appearance'" />
@@ -51,7 +51,7 @@ const drawerWidth = computed(() => (appStore.isMobile ? '90vw' : 400));
     </div>
 
     <VDivider />
-    <div class="pa-4">
+    <div class="p-4">
       <ConfigOperation />
     </div>
   </VNavigationDrawer>

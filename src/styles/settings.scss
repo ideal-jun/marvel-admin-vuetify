@@ -1,11 +1,15 @@
-// Vuetify SASS 变量定制入口。
+// Vuetify SASS 变量定制入口（对照 create-vuetify 官方 unocss-wind4 模板）。
 //
-// 必须用 `@forward`：vite-plugin-vuetify 会把本文件以 `@use` 注入到编译后的
-// `vuetify/styles` 里，只有 forward 出去的变量才会被组件样式读到。
-// 参考：https://vuetifyjs.com/en/features/sass-variables/
-//
-// 注意：组件外观优先走 defaults（见 design.md D9/D10），不要在这里改写组件样式。
-@forward 'vuetify/settings' with (
-  // 颜色工具类（`.bg-red` 之类）交给 UnoCSS，Vuetify 只保留主题色 CSS 变量
-  $color-pack: false
+// vite-plugin-vuetify 会把本文件以 `@use` 注入到编译后的 `vuetify/styles`，
+// 这里的配置对整个编译生效。
+@use 'vuetify/settings' with (
+  // 颜色工具类交给 UnoCSS
+  $color-pack: false,
+  // 注意：官方模板会写 `$utilities: false` 把工具类也交给 UnoCSS，但本项目大量使用
+  // Vuetify 的排版类（`text-body-medium` / `text-title-small` 等），实测关掉后这些类会一起消失，
+  // 所以这里保留 Vuetify utilities；只有颜色工具类（$color-pack）交给 UnoCSS。
+  // 字体变量由 UnoCSS 的 theme.font 生成，见 uno.config.ts
+  $heading-font-family: var(--font-heading),
+  $body-font-family: var(--font-body),
+  $grid-breakpoints: ('xs': 0, 'sm': 600px, 'md': 960px, 'lg': 1280px, 'xl': 1920px, 'xxl': 2560px)
 );

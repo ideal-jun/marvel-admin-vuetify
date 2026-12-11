@@ -40,7 +40,7 @@ function resetScroll() {
           v-if="appStore.reloadFlag"
           :key="tabStore.getTabIdByRoute(route)"
           :class="{ 'p-16px': showPadding }"
-          class="flex-grow bg-layout transition-300"
+          class="shrink-0 flex-grow bg-layout transition-300"
         />
       </KeepAlive>
     </Transition>

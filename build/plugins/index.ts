@@ -8,6 +8,7 @@ import { setupElegantRouter } from './router';
 import { setupUnocss } from './unocss';
 import { setupUnplugin } from './unplugin';
 import { setupVuetify } from './vuetify';
+import { setupFonts } from './fonts';
 import { setupHtmlPlugin } from './html';
 import { setupDevtoolsPlugin } from './devtools';
 
@@ -16,6 +17,7 @@ export function setupVitePlugins(viteEnv: Env.ImportMeta, buildTime: string) {
     vue({ template: { transformAssetUrls } }),
     vueJsx(),
     setupVuetify(),
+    setupFonts(),
     setupDevtoolsPlugin(viteEnv),
     setupElegantRouter(),
     setupUnocss(viteEnv),
