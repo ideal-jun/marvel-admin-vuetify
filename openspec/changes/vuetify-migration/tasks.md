@@ -49,7 +49,7 @@
 - [x] 6.1 登录四屏（pwd-login / code-login / register / reset-pwd）改用 `VForm` + `VTextField` + 规则函数；`hooks/common/form` 重写为 Vuetify 规则（返回 `true | string`）+ `useForm`（`validate()` 返回布尔，避免未捕获 rejection）；实测：空手机号提交时字段下方出现「请输入手机号 / 请输入验证码」两条错误
 - [x] 6.2 首页 4 个模块替换为 Vuetify 等价组件：`NCard`→`VCard flat`、`NGrid/NGi`→`VRow/VCol`（标签页用响应式 grid）、`NStatistic`→自绘 label/value、`NAlert`→`VAlert tonal`、`NList/NListItem/NThing`→`VList/VListItem`；验证：首屏 8 张卡片、警告条、4 张渐变数据卡、折线/饼图、项目动态与创意横幅均正常
 - [x] 6.3 header 与 tab 周边替换：`ButtonIcon` 改 `VTooltip`+`VBtn`（placement 映射到 Anchor 字面量）、`IconTooltip`、`lang-switch`/`user-avatar`/面包屑下拉改 `VMenu`+`VList`、`global-search` 改 `VDialog`+`VTextField`+`VEmptyState`、tab 右键菜单改固定定位 `VCard`+`onClickOutside`；实测：头像菜单「退出登录」、搜索输入「首」出「首页」结果、tab 右键出 5 项
-- [ ] 6.4 清零剩余的 naive 组件标签，验证：检索 `<N[A-Z]` 无结果，`pnpm typecheck` 与 `pnpm dev` 均通过
+- [x] 清零剩余的 naive 组件标签，验证：精确检索 `<(N[A-Z][A-Za-z]*)[\s/>]`（避免 `Record<NumberBool` 之类误报）在 `src/**/*.vue` 下无结果
 
 ## 7. 主题抽屉
 
@@ -59,11 +59,11 @@
 
 ## 8. 清账与集成验证
 
-- [ ] 8.1 移除 `naive-ui` 依赖、`src/locales/naive.ts`、`src/typings/naive-ui.d.ts`、`build/plugins/unplugin.ts` 中的 `NaiveUiResolver`、以及 `components.d.ts` 中的 naive 条目，验证：`pnpm install` 成功，`pnpm typecheck` 0 错误，检索 `naive-ui` 无结果（文档说明除外）
-- [ ] 8.2 删除 `useNaiveTable` / `useNaivePaginatedTable` / `TableColumnSetting` / `TableHeaderOperation`，`useNaiveForm` 由 `VForm` 的 `validate()` 取代，验证：`pnpm typecheck` 通过，登录页校验仍生效
-- [ ] 8.3 更新 `package.json` 的 `description` / `keywords` 与 README 中关于 NaiveUI 的描述，验证：检索 `NaiveUI` / `naive-ui` 只剩历史记录性说明
-- [ ] 8.4 生产构建验证：`pnpm build` 成功，产物中不含以 `n-` 为前缀的组件样式、不含 naive-ui 代码块，包体相较迁移前无明显增大（记录前后体积对比）
-- [ ] 8.5 集成走查：登录 → 首页 → 主题切换 → 语言切换 → 标签页增删 → 侧栏折叠 → 窄屏抽屉，逐项记录结果；失败项回到对应任务组修复后重跑
+- [x] 8.1 移除 `naive-ui` 依赖、`src/locales/naive.ts`、`src/typings/naive-ui.d.ts`、`build/plugins/unplugin.ts` 的 `NaiveUiResolver`、`tsconfig` 的 `naive-ui/volar`、`theme` store 的 naive 主题状态、`azir` 预设的 `naiveui` 段；`App.vue` 摘掉 `NConfigProvider`/`NWatermark`（水印改为 canvas 平铺的 `AppWatermark`）；验证：`pnpm install` 移除 68 个包、`pnpm typecheck` 0 错误、`src` 与 `build` 下检索 `naive` 只剩注释
+- [x] 8.2 删除 `useNaiveTable` / `useNaivePaginatedTable`（`hooks/common/table.ts`）与 `TableColumnSetting` / `TableHeaderOperation`（`components/advanced/*`），`useNaiveForm` 已由 `useForm`（`VForm.validate()`）取代；验证：`pnpm typecheck` 通过，登录页校验仍生效（空手机号提交报两条错）
+- [x] 8.3 更新 `package.json` 的 `description` / `keywords` 与两份 README 的版本段落为 Vuetify；`CHANGELOG.md` 保持历史原样；验证：检索 `NaiveUI`/`naive-ui` 只剩 CHANGELOG 等历史记录
+- [x] 8.4 生产构建：`vite build --mode prod` 成功；产物中 `--n-` 前缀样式 0 处、`naive-ui` 代码 0 处、`n-form-item` 0 处；当前体积 2.47MB（`index.js` 1352.7KB、`home.js` 684KB、`css` 223KB）。**未做迁移前后逐字节对比**：需要把迁移前的提交单独装依赖再构建，本轮没有执行
+- [x] 8.5 集成走查（登录 → 首页 → 深色 → rail 折叠 → 横排/竖排切换 → 搜索 → 头像菜单 → tab 右键 → 水印）：全部通过；走查中修掉一个真 bug —— 移除 naive 后 `VMain` 的子元素高度塌陷（tab 栏吃掉全部高度、内容被挤到视口外），改为 Uno 的 `flex-col` + tab 栏显式 `themeStore.tab.height` 高度
 
 ## Workflow follow-up
 

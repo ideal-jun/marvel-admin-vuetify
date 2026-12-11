@@ -4,9 +4,6 @@ declare namespace App {
   namespace Theme {
     type ColorPaletteNumber = import('@sa/color').ColorPaletteNumber;
 
-    /** NaiveUI theme overrides that can be specified in preset */
-    type NaiveUIThemeOverride = import('naive-ui').GlobalThemeOverrides;
-
     /** Theme setting */
     interface ThemeSetting {
       /** Theme scheme */
@@ -87,15 +84,7 @@ declare namespace App {
         width: number;
         /** Collapsed sider width */
         collapsedWidth: number;
-        /** Sider width when the layout is 'vertical-mix', 'top-hybrid-sidebar-first', or 'top-hybrid-header-first' */
-        mixWidth: number;
-        /**
-         * Collapsed sider width when the layout is 'vertical-mix', 'top-hybrid-sidebar-first', or
-         * 'top-hybrid-header-first'
-         */
-        mixCollapsedWidth: number;
-        /** Child menu width when the layout is 'vertical-mix', 'top-hybrid-sidebar-first', or 'top-hybrid-header-first' */
-        mixChildMenuWidth: number;
+
         /** Whether to auto select the first submenu */
         autoSelectFirstMenu: boolean;
       };
@@ -107,11 +96,6 @@ declare namespace App {
         fixed: boolean;
         /** Footer height */
         height: number;
-        /**
-         * Whether float the footer to the right when the layout is 'top-hybrid-sidebar-first' or
-         * 'top-hybrid-header-first'
-         */
-        right: boolean;
       };
       /** Watermark */
       watermark: {

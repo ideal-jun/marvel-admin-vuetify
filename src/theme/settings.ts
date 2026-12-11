@@ -46,16 +46,12 @@ export const themeSettings: App.Theme.ThemeSetting = {
     inverted: false,
     width: 220,
     collapsedWidth: 64,
-    mixWidth: 90,
-    mixCollapsedWidth: 64,
-    mixChildMenuWidth: 200,
     autoSelectFirstMenu: false
   },
   footer: {
     visible: true,
     fixed: false,
-    height: 48,
-    right: true
+    height: 48
   },
   watermark: {
     visible: false,

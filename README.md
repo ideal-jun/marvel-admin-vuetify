@@ -83,8 +83,8 @@
 
 ## 版本
 
-- **NaiveUI 版本:**
-  - [预览地址](https://naive.soybeanjs.cn/)
+- **Vuetify 版本:**（当前仓库：UI 已从 NaiveUI 迁移到 Vuetify 4）
+  - 预览地址：本地 `pnpm dev`
   - [Github 仓库](https://github.com/soybeanjs/soybean-admin)
   - [Gitee 仓库](https://gitee.com/honghuangdc/soybean-admin)
   - [Gitcode 仓库](https://gitcode.com/soybeanjs/soybean-admin)

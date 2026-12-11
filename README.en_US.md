@@ -83,8 +83,8 @@
 
 ## Version
 
-- **NaiveUI Version:**
-  - [Preview Link](https://naive.soybeanjs.cn/)
+- **Vuetify Version:** (this repo: UI migrated from NaiveUI to Vuetify 4)
+  - Preview: run `pnpm dev` locally
   - [Github Repository](https://github.com/soybeanjs/soybean-admin)
   - [Gitee Repository](https://gitee.com/honghuangdc/soybean-admin)
   - [Gitcode Repository](https://gitcode.com/soybeanjs/soybean-admin)
