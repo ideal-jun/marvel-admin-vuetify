@@ -1,6 +1,4 @@
-import { h } from 'vue';
 import type { App } from 'vue';
-import { NButton } from 'naive-ui';
 import { $t } from '@/locales';
 
 export function setupAppErrorHandle(app: App) {
@@ -33,33 +31,24 @@ export function setupAppVersionNotification() {
     isShow = true;
 
     // Show update notification
-    const n = window.$notification?.create({
+    window.$notification?.info({
       title: $t('system.updateTitle'),
       content: $t('system.updateContent'),
-      action() {
-        return h('div', { style: { display: 'flex', justifyContent: 'end', gap: '12px', width: '325px' } }, [
-          h(
-            NButton,
-            {
-              onClick() {
-                n?.destroy();
-                isShow = false;
-              }
-            },
-            () => $t('system.updateCancel')
-          ),
-          h(
-            NButton,
-            {
-              type: 'primary',
-              onClick() {
-                location.reload();
-              }
-            },
-            () => $t('system.updateConfirm')
-          )
-        ]);
-      },
+      duration: 0,
+      actions: [
+        {
+          label: $t('system.updateCancel'),
+          handler: () => {
+            isShow = false;
+          }
+        },
+        {
+          label: $t('system.updateConfirm'),
+          handler: () => {
+            location.reload();
+          }
+        }
+      ],
       onClose() {
         isShow = false;
       }

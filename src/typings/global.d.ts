@@ -4,14 +4,18 @@ declare global {
   export interface Window {
     /** NProgress instance */
     NProgress?: import('nprogress').NProgress;
-    /** Loading bar instance */
-    $loadingBar?: import('naive-ui').LoadingBarProviderInst;
+    /** Loading bar instance（由 src/utils/ui 提供，底层是 nprogress） */
+    $loadingBar?: {
+      start: () => void;
+      finish: () => void;
+      error: () => void;
+    };
     /** Dialog instance */
-    $dialog?: import('naive-ui').DialogProviderInst;
+    $dialog?: (typeof import('@/utils/ui/dialog'))['dialog'];
     /** Message instance */
-    $message?: import('naive-ui').MessageProviderInst;
+    $message?: (typeof import('@/utils/ui/message'))['message'];
     /** Notification instance */
-    $notification?: import('naive-ui').NotificationProviderInst;
+    $notification?: (typeof import('@/utils/ui/notification'))['notification'];
   }
 
   /** Build time of the project */

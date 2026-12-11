@@ -21,10 +21,10 @@
 
 ## 3. 命令式服务
 
-- [ ] 3.1 实现消息队列 + `VSnackbarQueue` 宿主（success/info/warning/error），验证：连续触发三条消息都能被看到并按超时消失
-- [ ] 3.2 实现命令式对话框 host，返回 `Promise<boolean>`，验证：确认返回 `true` 执行后续动作，Esc 或点遮罩返回 `false` 且不执行
-- [ ] 3.3 用新实现填充 `window.$message/$dialog/$notification/$loadingBar` 的外观，`$loadingBar` 映射到 nprogress，验证：接口拦截器报错、退出登录确认这两个既有场景在不改调用点的情况下正常工作
-- [ ] 3.4 用新通知实现替换 `plugins/app.ts` 中的版本更新提示（标题 + 两个动作），验证：改动构建时间后触发通知，「稍后」关闭且不刷新，「立即刷新」重载页面
+- [x] 3.1 实现消息队列 + `VSnackbarQueue` 宿主（success/info/warning/error），验证：连续触发三条消息都能被看到并按超时消失
+- [x] 3.2 实现命令式对话框 host，返回 `Promise<boolean>`，验证：确认返回 `true` 执行后续动作，Esc 或点遮罩返回 `false` 且不执行
+- [x] 3.3 用新实现填充 `window.$message/$dialog/$notification/$loadingBar` 的外观，`$loadingBar` 映射到 nprogress，验证：接口拦截器报错、退出登录确认这两个既有场景在不改调用点的情况下正常工作
+- [x] 3.4 用新通知实现替换 `plugins/app.ts` 中的版本更新提示（标题 + 两个动作），验证：改动构建时间后触发通知，「稍后」关闭且不刷新，「立即刷新」重载页面
 
 ## 4. 壳换手（不可逆拐点）
 

@@ -1,26 +1,10 @@
 <script setup lang="ts">
-import { createTextVNode, defineComponent } from 'vue';
-import { useDialog, useLoadingBar, useMessage, useNotification } from 'naive-ui';
-
 defineOptions({
   name: 'AppProvider'
 });
 
-const ContextHolder = defineComponent({
-  name: 'ContextHolder',
-  setup() {
-    function register() {
-      window.$loadingBar = useLoadingBar();
-      window.$dialog = useDialog();
-      window.$message = useMessage();
-      window.$notification = useNotification();
-    }
-
-    register();
-
-    return () => createTextVNode();
-  }
-});
+// 说明：naive 的四个 Provider 暂时保留，等 naive 组件全部替换后再移除（组 8）。
+// window.$message / $dialog / $notification / $loadingBar 已改由 src/utils/ui 提供。
 </script>
 
 <template>
@@ -28,7 +12,6 @@ const ContextHolder = defineComponent({
     <NDialogProvider>
       <NNotificationProvider>
         <NMessageProvider>
-          <ContextHolder />
           <slot></slot>
         </NMessageProvider>
       </NNotificationProvider>

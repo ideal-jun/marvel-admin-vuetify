@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { NConfigProvider, darkTheme } from 'naive-ui';
 import type { WatermarkProps } from 'naive-ui';
 import { createRoundedDefaults } from './theme/vuetify';
+import FeedbackHost from './components/common/feedback-host.vue';
 import { useAppStore } from './store/modules/app';
 import { useThemeStore } from './store/modules/theme';
 import { naiveDateLocales, naiveLocales } from './locales/naive';
@@ -55,6 +56,7 @@ const watermarkProps = computed<WatermarkProps>(() => {
         class="h-full"
       >
         <AppProvider>
+          <FeedbackHost />
           <RouterView class="bg-layout" />
           <NWatermark v-if="themeStore.watermark.visible" v-bind="watermarkProps" />
         </AppProvider>
