@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue';
 import { useRouterPush } from '@/hooks/common/router';
-import { useFormRules, useNaiveForm } from '@/hooks/common/form';
+import { useForm, useFormRules } from '@/hooks/common/form';
 import { useCaptcha } from '@/hooks/business/captcha';
 import { $t } from '@/locales';
 
@@ -10,7 +10,7 @@ defineOptions({
 });
 
 const { toggleLoginModule } = useRouterPush();
-const { formRef, validate } = useNaiveForm();
+const { formRef, validate } = useForm();
 const { label, isCounting, loading, getCaptcha } = useCaptcha();
 
 interface FormModel {
@@ -23,7 +23,7 @@ const model: FormModel = reactive({
   code: ''
 });
 
-const rules = computed<Record<keyof FormModel, App.Global.FormRule[]>>(() => {
+const rules = computed(() => {
   const { formRules } = useFormRules();
 
   return {
@@ -33,34 +33,43 @@ const rules = computed<Record<keyof FormModel, App.Global.FormRule[]>>(() => {
 });
 
 async function handleSubmit() {
-  await validate();
+  if (!(await validate())) return;
+
   // request
   window.$message?.success($t('page.login.common.validateSuccess'));
 }
 </script>
 
 <template>
-  <NForm ref="formRef" :model="model" :rules="rules" size="large" :show-label="false" @keyup.enter="handleSubmit">
-    <NFormItem path="phone">
-      <NInput v-model:value="model.phone" :placeholder="$t('page.login.common.phonePlaceholder')" />
-    </NFormItem>
-    <NFormItem path="code">
-      <div class="w-full flex-y-center gap-16px">
-        <NInput v-model:value="model.code" :placeholder="$t('page.login.common.codePlaceholder')" />
-        <NButton size="large" :disabled="isCounting" :loading="loading" @click="getCaptcha(model.phone)">
-          {{ label }}
-        </NButton>
-      </div>
-    </NFormItem>
-    <NSpace vertical :size="18" class="w-full">
-      <NButton type="primary" size="large" round block @click="handleSubmit">
-        {{ $t('common.confirm') }}
-      </NButton>
-      <NButton size="large" round block @click="toggleLoginModule('pwd-login')">
-        {{ $t('page.login.common.back') }}
-      </NButton>
-    </NSpace>
-  </NForm>
+  <VForm ref="formRef" class="flex-col gap-4" @submit.prevent="handleSubmit">
+    <VTextField
+      v-model="model.phone"
+      :rules="rules.phone"
+      :placeholder="$t('page.login.common.phonePlaceholder')"
+      density="comfortable"
+      hide-details="auto"
+    />
+    <div class="flex items-start gap-4">
+      <VTextField
+        v-model="model.code"
+        :rules="rules.code"
+        :placeholder="$t('page.login.common.codePlaceholder')"
+        density="comfortable"
+        hide-details="auto"
+        class="flex-1"
+      />
+      <VBtn variant="outlined" height="48" :disabled="isCounting" :loading="loading" @click="getCaptcha(model.phone)">
+        {{ label }}
+      </VBtn>
+    </div>
+
+    <VBtn color="primary" block size="large" rounded="pill" @click="handleSubmit">
+      {{ $t('common.confirm') }}
+    </VBtn>
+    <VBtn block size="large" rounded="pill" variant="outlined" @click="toggleLoginModule('pwd-login')">
+      {{ $t('page.login.common.back') }}
+    </VBtn>
+  </VForm>
 </template>
 
 <style scoped></style>

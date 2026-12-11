@@ -130,6 +130,8 @@ UnoCSS: 不分层                                     (天然胜出)
 
 结论修正了 D7 原先"wind4 reset 正好补 Vuetify 删掉 reset 的空缺"的假设：Vuetify 4 的布局依赖分层样式，任何未分层的全局清零都会把它打穿。
 
+**补丁（组 6 追加）**：自建 reset 本身也必须放进 `@layer base { ... }`。否则其中 `* { border-width: 0 }` 会打掉输入框描边——实测 outline 输入框完全没有边线，卡片也没有边框。放进 base 层后，组件样式（`vuetify-components`）正常覆盖它，而 Uno 工具类（不分层）仍然最强。
+
 ### D8 图标不引入 MDI 字体
 
 继续用 `unplugin-icons` + `unocss presetIcons` + `@iconify/json` 离线集合 + 本地 SVG 图标（`SvgIcon`）。Vuetify 组件里的图标通过插槽传组件实例（`<VIcon><component :is="..." /></VIcon>`）或配置 `defaults.VIcon`，不引入 `@mdi/font`，避免多一套图标字体与离线问题。

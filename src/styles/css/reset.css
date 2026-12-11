@@ -1,75 +1,80 @@
 /*
- * 最小基础重置
+ * 基础重置 —— 全部放进 `@layer base`
  *
- * 注意：这里绝不能出现 `* { padding: 0 }` 一类全局清零。
- * Vuetify 4 的布局样式都在 @layer 里，而未分层的全局 padding:0 会压掉
- * `.v-main { padding-left: var(--v-layout-left) }` 这类声明——实测后果是
- * 内容被侧边栏盖住（design.md D7 的修订记录）。
+ * 为什么必须分层：Vuetify 4 的组件样式在 @layer vuetify-components 里，
+ * 而未分层的样式（包括 `* { border-width: 0 }` 这种归一化）会无条件压过它们。
+ * 实测后果：输入框描边、卡片边框全部消失。
+ * Vuetify 自己声明的层序是 `vuetify-core, base, vuetify-components, ...`，
+ * 所以把重置放进 base 层，组件样式就能正常覆盖它。
+ *
+ * 同时不要写 `* { padding: 0 }`：那会打掉 Vuetify 的 `.v-main` 布局 padding。
  */
-*,
-::before,
-::after {
-  box-sizing: border-box;
-  border-width: 0;
-  border-style: solid;
-  border-color: var(--un-default-border-color, #e5e7eb);
-}
+@layer base {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--un-default-border-color, #e5e7eb);
+  }
 
-html {
-  line-height: 1.5;
-  -webkit-text-size-adjust: 100%;
-  tab-size: 4;
-  font-family:
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    Roboto,
-    'Helvetica Neue',
-    Arial,
-    'Noto Sans',
-    sans-serif;
-}
+  html {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    font-family:
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      Roboto,
+      'Helvetica Neue',
+      Arial,
+      'Noto Sans',
+      sans-serif;
+  }
 
-body {
-  margin: 0;
-  line-height: inherit;
-}
+  body {
+    margin: 0;
+    line-height: inherit;
+  }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-size: inherit;
-  font-weight: inherit;
-}
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
 
-a {
-  color: inherit;
-  text-decoration: inherit;
-}
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
 
-b,
-strong {
-  font-weight: bolder;
-}
+  b,
+  strong {
+    font-weight: bolder;
+  }
 
-code,
-kbd,
-samp,
-pre {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-  font-size: 1em;
-}
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    font-size: 1em;
+  }
 
-small {
-  font-size: 80%;
-}
+  small {
+    font-size: 80%;
+  }
 
-table {
-  border-color: inherit;
-  border-collapse: collapse;
+  table {
+    border-color: inherit;
+    border-collapse: collapse;
+  }
 }

@@ -281,8 +281,8 @@ declare namespace App {
       i18nKey?: I18n.I18nKey | null;
     };
 
-    /** Form rule */
-    type FormRule = import('naive-ui').FormItemRule;
+    /** Form rule：返回 true 表示通过，返回字符串表示错误信息（Vuetify 风格） */
+    type FormRule = (value: unknown) => true | string;
 
     /** The global dropdown key */
     type DropdownKey = 'closeCurrent' | 'closeOther' | 'closeLeft' | 'closeRight' | 'closeAll' | 'pin' | 'unpin';

@@ -17,6 +17,12 @@
 
 典型例子：`text-primary` 同时存在于 Vuetify 的 theme utilities 与本项目的 `themeVars.colors`，实际生效的是项目版本（`rgb(var(--primary-500-color))`）。
 
+## 重置样式必须分层
+
+`src/styles/css/reset.css` 整体包在 `@layer base { ... }` 里。原因：`* { border-width: 0 }` 这类归一化会打掉 Vuetify 的输入框描边、卡片边框（实测：outlined 输入框完全没有边线）。
+
+Vuetify 声明的层序是 `vuetify-core, base, vuetify-components, vuetify-overrides, vuetify-utilities, vuetify-final`，把重置放进 `base`，组件样式就能正常覆盖它；同时**不要**写 `* { padding: 0 }`，那会把 `.v-main` 的布局 padding 清零。
+
 ## 实践建议
 
 - 需要 Vuetify 版本的类时，不要写同名 Uno 类去"覆盖"，而是干脆不写那个类；

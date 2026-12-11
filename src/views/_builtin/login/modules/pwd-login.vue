@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { loginModuleRecord } from '@/constants/app';
 import { useAuthStore } from '@/store/modules/auth';
 import { useRouterPush } from '@/hooks/common/router';
-import { useFormRules, useNaiveForm } from '@/hooks/common/form';
+import { useForm, useFormRules } from '@/hooks/common/form';
 import { $t } from '@/locales';
 
 defineOptions({
@@ -12,7 +12,7 @@ defineOptions({
 
 const authStore = useAuthStore();
 const { toggleLoginModule } = useRouterPush();
-const { formRef, validate } = useNaiveForm();
+const { formRef, validate } = useForm();
 
 interface FormModel {
   userName: string;
@@ -24,8 +24,10 @@ const model: FormModel = reactive({
   password: '123456'
 });
 
-const rules = computed<Record<keyof FormModel, App.Global.FormRule[]>>(() => {
-  // inside computed to make locale reactive, if not apply i18n, you can define it without computed
+const showPassword = ref(false);
+const rememberMe = ref(false);
+
+const rules = computed(() => {
   const { formRules } = useFormRules();
 
   return {
@@ -35,7 +37,8 @@ const rules = computed<Record<keyof FormModel, App.Global.FormRule[]>>(() => {
 });
 
 async function handleSubmit() {
-  await validate();
+  if (!(await validate())) return;
+
   await authStore.login(model.userName, model.password);
 }
 
@@ -49,24 +52,9 @@ interface Account {
 }
 
 const accounts = computed<Account[]>(() => [
-  {
-    key: 'super',
-    label: $t('page.login.pwdLogin.superAdmin'),
-    userName: 'Super',
-    password: '123456'
-  },
-  {
-    key: 'admin',
-    label: $t('page.login.pwdLogin.admin'),
-    userName: 'Admin',
-    password: '123456'
-  },
-  {
-    key: 'user',
-    label: $t('page.login.pwdLogin.user'),
-    userName: 'User',
-    password: '123456'
-  }
+  { key: 'super', label: $t('page.login.pwdLogin.superAdmin'), userName: 'Super', password: '123456' },
+  { key: 'admin', label: $t('page.login.pwdLogin.admin'), userName: 'Admin', password: '123456' },
+  { key: 'user', label: $t('page.login.pwdLogin.user'), userName: 'User', password: '123456' }
 ]);
 
 async function handleAccountLogin(account: Account) {
@@ -75,44 +63,54 @@ async function handleAccountLogin(account: Account) {
 </script>
 
 <template>
-  <NForm ref="formRef" :model="model" :rules="rules" size="large" :show-label="false" @keyup.enter="handleSubmit">
-    <NFormItem path="userName">
-      <NInput v-model:value="model.userName" :placeholder="$t('page.login.common.userNamePlaceholder')" />
-    </NFormItem>
-    <NFormItem path="password">
-      <NInput
-        v-model:value="model.password"
-        type="password"
-        show-password-on="click"
-        :placeholder="$t('page.login.common.passwordPlaceholder')"
-      />
-    </NFormItem>
-    <NSpace vertical :size="24">
-      <div class="flex-y-center justify-between">
-        <NCheckbox>{{ $t('page.login.pwdLogin.rememberMe') }}</NCheckbox>
-        <NButton quaternary @click="toggleLoginModule('reset-pwd')">
-          {{ $t('page.login.pwdLogin.forgetPassword') }}
-        </NButton>
-      </div>
-      <NButton type="primary" size="large" round block :loading="authStore.loginLoading" @click="handleSubmit">
-        {{ $t('common.confirm') }}
-      </NButton>
-      <div class="flex-y-center justify-between gap-12px">
-        <NButton class="flex-1" block @click="toggleLoginModule('code-login')">
-          {{ $t(loginModuleRecord['code-login']) }}
-        </NButton>
-        <NButton class="flex-1" block @click="toggleLoginModule('register')">
-          {{ $t(loginModuleRecord.register) }}
-        </NButton>
-      </div>
-      <NDivider class="text-14px text-#666 !m-0">{{ $t('page.login.pwdLogin.otherAccountLogin') }}</NDivider>
-      <div class="flex-center gap-12px">
-        <NButton v-for="item in accounts" :key="item.key" type="primary" @click="handleAccountLogin(item)">
-          {{ item.label }}
-        </NButton>
-      </div>
-    </NSpace>
-  </NForm>
+  <VForm ref="formRef" class="flex-col gap-4" @submit.prevent="handleSubmit">
+    <VTextField
+      v-model="model.userName"
+      :rules="rules.userName"
+      :placeholder="$t('page.login.common.userNamePlaceholder')"
+      density="comfortable"
+      hide-details="auto"
+    />
+    <VTextField
+      v-model="model.password"
+      :rules="rules.password"
+      :type="showPassword ? 'text' : 'password'"
+      :placeholder="$t('page.login.common.passwordPlaceholder')"
+      :append-inner-icon="showPassword ? 'ph:eye-slash' : 'ph:eye'"
+      density="comfortable"
+      hide-details="auto"
+      @click:append-inner="showPassword = !showPassword"
+      @keyup.enter="handleSubmit"
+    />
+
+    <div class="flex-y-center justify-between">
+      <VCheckbox v-model="rememberMe" :label="$t('page.login.pwdLogin.rememberMe')" density="compact" hide-details />
+      <VBtn variant="text" color="primary" @click="toggleLoginModule('reset-pwd')">
+        {{ $t('page.login.pwdLogin.forgetPassword') }}
+      </VBtn>
+    </div>
+
+    <VBtn color="primary" block size="large" rounded="pill" :loading="authStore.loginLoading" @click="handleSubmit">
+      {{ $t('common.confirm') }}
+    </VBtn>
+
+    <div class="flex-y-center gap-3">
+      <VBtn class="flex-1 min-w-0" variant="outlined" @click="toggleLoginModule('code-login')">
+        {{ $t(loginModuleRecord['code-login']) }}
+      </VBtn>
+      <VBtn class="flex-1 min-w-0" variant="outlined" @click="toggleLoginModule('register')">
+        {{ $t(loginModuleRecord.register) }}
+      </VBtn>
+    </div>
+
+    <VDivider class="my-1 text-body-medium">{{ $t('page.login.pwdLogin.otherAccountLogin') }}</VDivider>
+
+    <div class="flex-center flex-wrap gap-3">
+      <VBtn v-for="item in accounts" :key="item.key" color="primary" variant="flat" @click="handleAccountLogin(item)">
+        {{ item.label }}
+      </VBtn>
+    </div>
+  </VForm>
 </template>
 
 <style scoped></style>

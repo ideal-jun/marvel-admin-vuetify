@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { useRouterPush } from '@/hooks/common/router';
-import { useFormRules, useNaiveForm } from '@/hooks/common/form';
+import { useForm, useFormRules } from '@/hooks/common/form';
 import { useCaptcha } from '@/hooks/business/captcha';
 import { $t } from '@/locales';
 
@@ -10,7 +10,7 @@ defineOptions({
 });
 
 const { toggleLoginModule } = useRouterPush();
-const { formRef, validate } = useNaiveForm();
+const { formRef, validate } = useForm();
 const { label, isCounting, loading, getCaptcha } = useCaptcha();
 
 interface FormModel {
@@ -27,7 +27,10 @@ const model: FormModel = reactive({
   confirmPassword: ''
 });
 
-const rules = computed<Record<keyof FormModel, App.Global.FormRule[]>>(() => {
+const showPassword = ref(false);
+const showConfirmPassword = ref(false);
+
+const rules = computed(() => {
   const { formRules, createConfirmPwdRule } = useFormRules();
 
   return {
@@ -39,50 +42,65 @@ const rules = computed<Record<keyof FormModel, App.Global.FormRule[]>>(() => {
 });
 
 async function handleSubmit() {
-  await validate();
-  // request to register
+  if (!(await validate())) return;
+
+  // request
   window.$message?.success($t('page.login.common.validateSuccess'));
 }
 </script>
 
 <template>
-  <NForm ref="formRef" :model="model" :rules="rules" size="large" :show-label="false" @keyup.enter="handleSubmit">
-    <NFormItem path="phone">
-      <NInput v-model:value="model.phone" :placeholder="$t('page.login.common.phonePlaceholder')" />
-    </NFormItem>
-    <NFormItem path="code">
-      <div class="w-full flex-y-center gap-16px">
-        <NInput v-model:value="model.code" :placeholder="$t('page.login.common.codePlaceholder')" />
-        <NButton size="large" :disabled="isCounting" :loading="loading" @click="getCaptcha(model.phone)">
-          {{ label }}
-        </NButton>
-      </div>
-    </NFormItem>
-    <NFormItem path="password">
-      <NInput
-        v-model:value="model.password"
-        type="password"
-        show-password-on="click"
-        :placeholder="$t('page.login.common.passwordPlaceholder')"
+  <VForm ref="formRef" class="flex-col gap-4" @submit.prevent="handleSubmit">
+    <VTextField
+      v-model="model.phone"
+      :rules="rules.phone"
+      :placeholder="$t('page.login.common.phonePlaceholder')"
+      density="comfortable"
+      hide-details="auto"
+    />
+
+    <div class="flex items-start gap-4">
+      <VTextField
+        v-model="model.code"
+        :rules="rules.code"
+        :placeholder="$t('page.login.common.codePlaceholder')"
+        density="comfortable"
+        hide-details="auto"
+        class="flex-1"
       />
-    </NFormItem>
-    <NFormItem path="confirmPassword">
-      <NInput
-        v-model:value="model.confirmPassword"
-        type="password"
-        show-password-on="click"
-        :placeholder="$t('page.login.common.confirmPasswordPlaceholder')"
-      />
-    </NFormItem>
-    <NSpace vertical :size="18" class="w-full">
-      <NButton type="primary" size="large" round block @click="handleSubmit">
-        {{ $t('common.confirm') }}
-      </NButton>
-      <NButton size="large" round block @click="toggleLoginModule('pwd-login')">
-        {{ $t('page.login.common.back') }}
-      </NButton>
-    </NSpace>
-  </NForm>
+      <VBtn variant="outlined" height="48" :disabled="isCounting" :loading="loading" @click="getCaptcha(model.phone)">
+        {{ label }}
+      </VBtn>
+    </div>
+
+    <VTextField
+      v-model="model.password"
+      :rules="rules.password"
+      :type="showPassword ? 'text' : 'password'"
+      :placeholder="$t('page.login.common.passwordPlaceholder')"
+      :append-inner-icon="showPassword ? 'ph:eye-slash' : 'ph:eye'"
+      density="comfortable"
+      hide-details="auto"
+      @click:append-inner="showPassword = !showPassword"
+    />
+    <VTextField
+      v-model="model.confirmPassword"
+      :rules="rules.confirmPassword"
+      :type="showConfirmPassword ? 'text' : 'password'"
+      :placeholder="$t('page.login.common.confirmPasswordPlaceholder')"
+      :append-inner-icon="showConfirmPassword ? 'ph:eye-slash' : 'ph:eye'"
+      density="comfortable"
+      hide-details="auto"
+      @click:append-inner="showConfirmPassword = !showConfirmPassword"
+    />
+
+    <VBtn color="primary" block size="large" rounded="pill" @click="handleSubmit">
+      {{ $t('common.confirm') }}
+    </VBtn>
+    <VBtn block size="large" rounded="pill" variant="outlined" @click="toggleLoginModule('pwd-login')">
+      {{ $t('page.login.common.back') }}
+    </VBtn>
+  </VForm>
 </template>
 
 <style scoped></style>
