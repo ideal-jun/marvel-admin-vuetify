@@ -3,7 +3,6 @@ import { computed } from 'vue';
 import { useAppStore } from '@/store/modules/app';
 import { useThemeStore } from '@/store/modules/theme';
 import GlobalHeader from '../modules/global-header/index.vue';
-import GlobalMenu from '../modules/global-menu/index.vue';
 import GlobalSider from '../modules/global-sider/index.vue';
 import GlobalTab from '../modules/global-tab/index.vue';
 import GlobalContent from '../modules/global-content/index.vue';
@@ -52,8 +51,6 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
   <VAppBar :height="themeStore.header.height" flat>
     <GlobalHeader v-bind="headerProps" />
   </VAppBar>
-
-  <GlobalMenu />
 
   <VMain class="d-flex flex-column bg-layout">
     <GlobalTab v-if="themeStore.tab.visible" class="sticky top-0 z-10" />

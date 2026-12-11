@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import type { VNode } from 'vue';
+import { onClickOutside } from '@vueuse/core';
 import { useTabStore } from '@/store/modules/tab';
 import { useSvgIcon } from '@/hooks/common/icon';
 import { $t } from '@/locales';
@@ -25,6 +26,13 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const visible = defineModel<boolean>('visible');
+
+/** naive 的坐标式下拉在 Vuetify 里没有对应物，改为固定定位的元素 + click-outside */
+const menuRef = ref<HTMLElement>();
+
+onClickOutside(menuRef, () => {
+  if (visible.value) visible.value = false;
+});
 
 const { removeTab, clearTabs, clearLeftTabs, clearRightTabs, fixTab, unfixTab, isTabRetain, homeTab } = useTabStore();
 const { SvgIconVNode } = useSvgIcon();
@@ -131,16 +139,23 @@ function handleDropdown(optionKey: App.Global.DropdownKey) {
 </script>
 
 <template>
-  <NDropdown
-    :show="visible"
-    placement="bottom-start"
-    trigger="manual"
-    :x="x"
-    :y="y"
-    :options="options"
-    @clickoutside="hideDropdown"
-    @select="handleDropdown"
-  />
+  <div v-if="visible" ref="menuRef" class="fixed z-50" :style="{ left: `${x}px`, top: `${y}px` }">
+    <VCard elevation="8" class="py-1">
+      <VList density="compact" nav>
+        <VListItem
+          v-for="option in options"
+          :key="option.key"
+          :disabled="option.disabled"
+          @click="handleDropdown(option.key)"
+        >
+          <template v-if="option.icon" #prepend>
+            <component :is="option.icon" />
+          </template>
+          <VListItemTitle>{{ option.label }}</VListItemTitle>
+        </VListItem>
+      </VList>
+    </VCard>
+  </div>
 </template>
 
 <style scoped></style>

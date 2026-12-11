@@ -22,19 +22,26 @@ const newses = computed<NewsItem[]>(() => [
 </script>
 
 <template>
-  <NCard :title="$t('page.home.projectNews.title')" :bordered="false" size="small" segmented class="card-wrapper">
-    <template #header-extra>
-      <a class="text-primary" href="javascript:;">{{ $t('page.home.projectNews.moreNews') }}</a>
-    </template>
-    <NList>
-      <NListItem v-for="item in newses" :key="item.id">
-        <template #prefix>
-          <SoybeanAvatar class="size-48px!" />
-        </template>
-        <NThing :title="item.content" :description="item.time" />
-      </NListItem>
-    </NList>
-  </NCard>
+  <VCard flat class="card-wrapper h-full">
+    <VCardItem>
+      <VCardTitle>{{ $t('page.home.projectNews.title') }}</VCardTitle>
+      <template #append>
+        <a class="text-primary text-body-medium" href="javascript:;">
+          {{ $t('page.home.projectNews.moreNews') }}
+        </a>
+      </template>
+    </VCardItem>
+
+    <VCardText class="pt-0">
+      <VList class="py-0">
+        <VListItem v-for="item in newses" :key="item.id" :title="item.content" :subtitle="item.time">
+          <template #prepend>
+            <SoybeanAvatar class="size-48px!" />
+          </template>
+        </VListItem>
+      </VList>
+    </VCardText>
+  </VCard>
 </template>
 
 <style scoped></style>

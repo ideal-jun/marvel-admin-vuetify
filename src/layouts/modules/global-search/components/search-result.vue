@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { SimpleScrollbar } from '@sa/materials';
 import { useThemeStore } from '@/store/modules/theme';
 import { $t } from '@/locales';
 
@@ -30,7 +31,7 @@ function handleTo() {
 </script>
 
 <template>
-  <NScrollbar>
+  <SimpleScrollbar>
     <div class="pb-12px">
       <template v-for="item in options" :key="item.routePath">
         <div
@@ -50,7 +51,7 @@ function handleTo() {
         </div>
       </template>
     </div>
-  </NScrollbar>
+  </SimpleScrollbar>
 </template>
 
 <style lang="scss" scoped></style>

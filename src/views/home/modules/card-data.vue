@@ -81,7 +81,7 @@ function getGradientColor(color: CardData['color']) {
 </script>
 
 <template>
-  <NCard :bordered="false" size="small" class="card-wrapper">
+  <VCard flat class="card-wrapper">
     <!-- define component start: GradientBg -->
     <DefineGradientBg v-slot="{ $slots, gradientColor }">
       <div
@@ -93,8 +93,8 @@ function getGradientColor(color: CardData['color']) {
     </DefineGradientBg>
     <!-- define component end: GradientBg -->
 
-    <NGrid cols="s:1 m:2 l:4" responsive="screen" :x-gap="16" :y-gap="16">
-      <NGi v-for="item in cardData" :key="item.key">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div v-for="item in cardData" :key="item.key">
         <GradientBg :gradient-color="getGradientColor(item.color)" class="flex-1">
           <h3 class="text-16px">{{ item.title }}</h3>
           <div class="flex justify-between pt-12px">
@@ -107,9 +107,9 @@ function getGradientColor(color: CardData['color']) {
             />
           </div>
         </GradientBg>
-      </NGi>
-    </NGrid>
-  </NCard>
+      </div>
+    </div>
+  </VCard>
 </template>
 
 <style scoped></style>

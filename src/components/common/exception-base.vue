@@ -36,7 +36,9 @@ const icon = computed(() => iconMap[props.type]);
     <div class="flex text-400px text-primary">
       <SvgIcon :local-icon="icon" />
     </div>
-    <NButton type="primary" @click="routerPushByKey('root')">{{ $t('common.backToHome') }}</NButton>
+    <VBtn color="primary" variant="flat" @click="routerPushByKey('root')">
+      {{ $t('common.backToHome') }}
+    </VBtn>
   </div>
 </template>
 

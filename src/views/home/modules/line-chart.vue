@@ -144,9 +144,9 @@ init();
 </script>
 
 <template>
-  <NCard :bordered="false" class="card-wrapper">
+  <VCard flat class="card-wrapper h-full">
     <div ref="domRef" class="h-360px overflow-hidden"></div>
-  </NCard>
+  </VCard>
 </template>
 
 <style scoped></style>

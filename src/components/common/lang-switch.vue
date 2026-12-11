@@ -25,23 +25,7 @@ type Emits = {
 
 const emit = defineEmits<Emits>();
 
-const tooltipContent = computed(() => {
-  if (!props.showTooltip) return '';
-
-  return $t('icon.lang');
-});
-
-/** Add bottom margin to all options except the last one for proper visual separation */
-const dropdownOptions = computed(() => {
-  const lastIndex = props.langOptions.length - 1;
-
-  return props.langOptions.map((option, index) => ({
-    ...option,
-    props: {
-      class: index < lastIndex ? 'mb-1' : undefined
-    }
-  }));
-});
+const tooltipContent = computed(() => (props.showTooltip ? $t('icon.lang') : ''));
 
 function changeLang(lang: App.I18n.LangType) {
   emit('changeLang', lang);
@@ -49,13 +33,25 @@ function changeLang(lang: App.I18n.LangType) {
 </script>
 
 <template>
-  <NDropdown :value="lang" :options="dropdownOptions" trigger="hover" @select="changeLang">
-    <div>
-      <ButtonIcon :tooltip-content="tooltipContent" tooltip-placement="left">
-        <SvgIcon icon="heroicons:language" />
-      </ButtonIcon>
-    </div>
-  </NDropdown>
+  <VMenu location="bottom end" :open-on-hover="true">
+    <template #activator="{ props: activatorProps }">
+      <div v-bind="activatorProps">
+        <ButtonIcon :tooltip-content="tooltipContent" tooltip-placement="left">
+          <SvgIcon icon="heroicons:language" />
+        </ButtonIcon>
+      </div>
+    </template>
+
+    <VList density="compact" nav class="py-1">
+      <VListItem
+        v-for="option in langOptions"
+        :key="option.key"
+        :title="option.label"
+        :active="option.key === lang"
+        @click="changeLang(option.key)"
+      />
+    </VList>
+  </VMenu>
 </template>
 
 <style scoped></style>

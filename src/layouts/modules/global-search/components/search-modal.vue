@@ -28,8 +28,10 @@ function search() {
   resultOptions.value = routeStore.searchMenus.filter(menu => {
     const trimKeyword = keyword.value.toLocaleLowerCase().trim();
     const title = (menu.i18nKey ? $t(menu.i18nKey) : menu.label).toLocaleLowerCase();
+
     return trimKeyword && title.includes(trimKeyword);
   });
+
   activePath.value = resultOptions.value[0]?.routePath ?? '';
 }
 
@@ -45,9 +47,11 @@ function handleClose() {
 /** key up */
 function handleUp() {
   const { length } = resultOptions.value;
+
   if (length === 0) return;
 
   const index = getActivePathIndex();
+
   if (index === -1) return;
 
   const activeIndex = index === 0 ? length - 1 : index - 1;
@@ -58,9 +62,11 @@ function handleUp() {
 /** key down */
 function handleDown() {
   const { length } = resultOptions.value;
+
   if (length === 0) return;
 
   const index = getActivePathIndex();
+
   if (index === -1) return;
 
   const activeIndex = index === length - 1 ? 0 : index + 1;
@@ -74,7 +80,8 @@ function getActivePathIndex() {
 
 /** key enter */
 function handleEnter() {
-  if (resultOptions.value?.length === 0 || activePath.value === '') return;
+  if (!resultOptions.value?.length || activePath.value === '') return;
+
   handleClose();
   router.push(activePath.value);
 }
@@ -90,34 +97,37 @@ registerShortcut();
 </script>
 
 <template>
-  <NModal
-    v-model:show="visible"
-    :segmented="{ footer: 'soft' }"
-    :closable="false"
-    preset="card"
-    auto-focus
-    footer-style="padding: 0; margin: 0"
-    class="fixed left-0 right-0"
-    :class="[isMobile ? 'size-full top-0px rounded-0' : 'w-630px top-50px']"
-    @after-leave="handleClose"
-  >
-    <NInputGroup>
-      <NInput v-model:value="keyword" clearable :placeholder="$t('common.keywordSearch')" @input="handleSearch">
-        <template #prefix>
-          <icon-uil-search class="text-15px text-#c2c2c2" />
-        </template>
-      </NInput>
-      <NButton v-if="isMobile" type="primary" ghost @click="handleClose">{{ $t('common.cancel') }}</NButton>
-    </NInputGroup>
+  <VDialog v-model="visible" :fullscreen="isMobile" :max-width="isMobile ? undefined : 630" @after-leave="handleClose">
+    <VCard>
+      <VCardText>
+        <div class="flex items-center gap-2">
+          <VTextField
+            v-model="keyword"
+            autofocus
+            clearable
+            density="comfortable"
+            hide-details
+            :placeholder="$t('common.keywordSearch')"
+            prepend-inner-icon="ph:magnifying-glass"
+            @update:model-value="handleSearch"
+          />
+          <VBtn v-if="isMobile" color="primary" variant="text" @click="handleClose">
+            {{ $t('common.cancel') }}
+          </VBtn>
+        </div>
 
-    <div class="mt-20px">
-      <NEmpty v-if="resultOptions.length === 0" :description="$t('common.noData')" />
-      <SearchResult v-else v-model:path="activePath" :options="resultOptions" @enter="handleEnter" />
-    </div>
-    <template #footer>
-      <SearchFooter v-if="!isMobile" />
-    </template>
-  </NModal>
+        <div class="mt-5">
+          <VEmptyState v-if="resultOptions.length === 0" :title="$t('common.noData')" />
+          <SearchResult v-else v-model:path="activePath" :options="resultOptions" @enter="handleEnter" />
+        </div>
+      </VCardText>
+
+      <template v-if="!isMobile">
+        <VDivider />
+        <SearchFooter />
+      </template>
+    </VCard>
+  </VDialog>
 </template>
 
 <style lang="scss" scoped></style>

@@ -25,23 +25,39 @@ function handleClickMenu(key: RouteKey) {
 </script>
 
 <template>
-  <NBreadcrumb v-if="themeStore.header.breadcrumb.visible">
+  <VBreadcrumb v-if="themeStore.header.breadcrumb.visible" class="ml-3">
     <!-- define component start: BreadcrumbContent -->
     <DefineBreadcrumbContent v-slot="{ breadcrumb }">
       <div class="i-flex-y-center align-middle">
-        <component :is="breadcrumb.icon" v-if="themeStore.header.breadcrumb.showIcon" class="mr-4px text-icon" />
+        <component
+          :is="breadcrumb.icon"
+          v-if="themeStore.header.breadcrumb.showIcon && breadcrumb.icon"
+          class="mr-1 text-icon"
+        />
         {{ breadcrumb.label }}
       </div>
     </DefineBreadcrumbContent>
     <!-- define component end: BreadcrumbContent -->
 
-    <NBreadcrumbItem v-for="item in routeStore.breadcrumbs" :key="item.key">
-      <NDropdown v-if="item.options?.length" :options="item.options" @select="handleClickMenu">
-        <BreadcrumbContent :breadcrumb="item" />
-      </NDropdown>
+    <VBreadcrumbItem v-for="item in routeStore.breadcrumbs" :key="item.key">
+      <VMenu v-if="item.options?.length" location="bottom start">
+        <template #activator="{ props: activatorProps }">
+          <div v-bind="activatorProps">
+            <BreadcrumbContent :breadcrumb="item" />
+          </div>
+        </template>
+        <VList density="compact" nav class="py-1">
+          <VListItem
+            v-for="option in item.options"
+            :key="option.key"
+            :title="option.label"
+            @click="handleClickMenu(option.routeKey)"
+          />
+        </VList>
+      </VMenu>
       <BreadcrumbContent v-else :breadcrumb="item" />
-    </NBreadcrumbItem>
-  </NBreadcrumb>
+    </VBreadcrumbItem>
+  </VBreadcrumb>
 </template>
 
 <style scoped></style>

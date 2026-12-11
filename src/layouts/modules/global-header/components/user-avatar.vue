@@ -20,39 +20,29 @@ function loginOrRegister() {
 
 type DropdownKey = 'logout';
 
-type DropdownOption =
-  | {
-      key: DropdownKey;
-      label: string;
-      icon?: () => VNode;
-    }
-  | {
-      type: 'divider';
-      key: string;
-    };
+type DropdownOption = {
+  key: DropdownKey;
+  label: string;
+  icon?: () => VNode;
+};
 
-const options = computed(() => {
-  const opts: DropdownOption[] = [
-    {
-      label: $t('common.logout'),
-      key: 'logout',
-      icon: SvgIconVNode({ icon: 'ph:sign-out', fontSize: 18 })
-    }
-  ];
+const options = computed<DropdownOption[]>(() => [
+  {
+    label: $t('common.logout'),
+    key: 'logout',
+    icon: SvgIconVNode({ icon: 'ph:sign-out', fontSize: 18 })
+  }
+]);
 
-  return opts;
-});
-
-function logout() {
-  window.$dialog?.info({
+async function logout() {
+  const confirmed = await window.$dialog?.info({
     title: $t('common.tip'),
     content: $t('common.logoutConfirm'),
     positiveText: $t('common.confirm'),
-    negativeText: $t('common.cancel'),
-    onPositiveClick: () => {
-      authStore.resetStore();
-    }
+    negativeText: $t('common.cancel')
   });
+
+  if (confirmed) authStore.resetStore();
 }
 
 function handleDropdown(key: DropdownKey) {
@@ -66,17 +56,27 @@ function handleDropdown(key: DropdownKey) {
 </script>
 
 <template>
-  <NButton v-if="!authStore.isLogin" quaternary @click="loginOrRegister">
+  <VBtn v-if="!authStore.isLogin" variant="text" @click="loginOrRegister">
     {{ $t('page.login.common.loginOrRegister') }}
-  </NButton>
-  <NDropdown v-else placement="bottom" trigger="click" :options="options" @select="handleDropdown">
-    <div>
-      <ButtonIcon>
+  </VBtn>
+
+  <VMenu v-else location="bottom end">
+    <template #activator="{ props: activatorProps }">
+      <VBtn v-bind="activatorProps" variant="text" class="px-2">
         <SvgIcon icon="ph:user-circle" class="text-icon-large" />
         <span class="text-16px font-medium">{{ authStore.userInfo.userName }}</span>
-      </ButtonIcon>
-    </div>
-  </NDropdown>
+      </VBtn>
+    </template>
+
+    <VList density="compact" nav class="py-1">
+      <VListItem v-for="option in options" :key="option.key" @click="handleDropdown(option.key)">
+        <template v-if="option.icon" #prepend>
+          <component :is="option.icon" />
+        </template>
+        <VListItemTitle>{{ option.label }}</VListItemTitle>
+      </VListItem>
+    </VList>
+  </VMenu>
 </template>
 
 <style scoped></style>

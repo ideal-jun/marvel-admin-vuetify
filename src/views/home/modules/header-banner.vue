@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useAppStore } from '@/store/modules/app';
 import { useAuthStore } from '@/store/modules/auth';
 import { $t } from '@/locales';
 
@@ -8,10 +7,7 @@ defineOptions({
   name: 'HeaderBanner'
 });
 
-const appStore = useAppStore();
 const authStore = useAuthStore();
-
-const gap = computed(() => (appStore.isMobile ? 0 : 16));
 
 interface StatisticData {
   id: number;
@@ -20,29 +16,17 @@ interface StatisticData {
 }
 
 const statisticData = computed<StatisticData[]>(() => [
-  {
-    id: 0,
-    label: $t('page.home.projectCount'),
-    value: '25'
-  },
-  {
-    id: 1,
-    label: $t('page.home.todo'),
-    value: '4/16'
-  },
-  {
-    id: 2,
-    label: $t('page.home.message'),
-    value: '12'
-  }
+  { id: 0, label: $t('page.home.projectCount'), value: '25' },
+  { id: 1, label: $t('page.home.todo'), value: '4/16' },
+  { id: 2, label: $t('page.home.message'), value: '12' }
 ]);
 </script>
 
 <template>
-  <NCard :bordered="false" class="card-wrapper">
-    <NGrid :x-gap="gap" :y-gap="16" responsive="screen" item-responsive>
-      <NGi span="24 s:24 m:18">
-        <div class="flex-y-center">
+  <VCard flat class="card-wrapper">
+    <VCardText>
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="flex-y-center flex-1">
           <div class="size-72px shrink-0 overflow-hidden rd-1/2">
             <img src="@/assets/imgs/soybean.jpg" class="size-full" />
           </div>
@@ -53,14 +37,16 @@ const statisticData = computed<StatisticData[]>(() => [
             <p class="text-#999 leading-30px">{{ $t('page.home.weatherDesc') }}</p>
           </div>
         </div>
-      </NGi>
-      <NGi span="24 s:24 m:6">
-        <NSpace :size="24" justify="end">
-          <NStatistic v-for="item in statisticData" :key="item.id" class="whitespace-nowrap" v-bind="item" />
-        </NSpace>
-      </NGi>
-    </NGrid>
-  </NCard>
+
+        <div class="flex justify-end gap-8">
+          <div v-for="item in statisticData" :key="item.id" class="text-right whitespace-nowrap">
+            <div class="text-body-medium text-medium-emphasis">{{ item.label }}</div>
+            <div class="text-4xl font-medium">{{ item.value }}</div>
+          </div>
+        </div>
+      </div>
+    </VCardText>
+  </VCard>
 </template>
 
 <style scoped></style>

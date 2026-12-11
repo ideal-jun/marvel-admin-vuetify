@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { PopoverPlacement } from 'naive-ui';
 import { $t } from '@/locales';
+
+type TooltipPlacement = 'top' | 'bottom' | 'start' | 'end' | 'bottom-start' | 'top-start';
 
 defineOptions({ name: 'ThemeSchemaSwitch' });
 
@@ -11,7 +12,7 @@ interface Props {
   /** Show tooltip */
   showTooltip?: boolean;
   /** Tooltip placement */
-  tooltipPlacement?: PopoverPlacement;
+  tooltipPlacement?: TooltipPlacement;
 }
 
 const props = withDefaults(defineProps<Props>(), {

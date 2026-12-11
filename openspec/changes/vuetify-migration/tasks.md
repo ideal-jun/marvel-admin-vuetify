@@ -46,9 +46,9 @@
 
 ## 6. 页面级组件替换
 
-- [ ] 6.1 登录 4 屏（pwd-login / code-login / register / reset-pwd）改用 `VForm` + `VTextField` + rule 函数，验证：必填、格式、两次密码一致性四类校验都能拦截并给出提示，提交后跳转正常
-- [ ] 6.2 首页 4 个模块（card-data / project-news / header-banner / creativity-banner）替换为等价组件，验证：数据展示与设计稿一致，无布局塌陷
-- [ ] 6.3 替换 header 与 tab 周边交互：`global-search`、`global-breadcrumb`、`user-avatar`（含 `await confirmDialog`）、`global-tab` 右键菜单、`lang-switch`、`theme-schema-switch`、`full-screen`、`button-icon`、`icon-tooltip`，验证：逐项手动点击一遍无报错，右键菜单在标签上正确弹出
+- [x] 6.1 登录四屏（pwd-login / code-login / register / reset-pwd）改用 `VForm` + `VTextField` + 规则函数；`hooks/common/form` 重写为 Vuetify 规则（返回 `true | string`）+ `useForm`（`validate()` 返回布尔，避免未捕获 rejection）；实测：空手机号提交时字段下方出现「请输入手机号 / 请输入验证码」两条错误
+- [x] 6.2 首页 4 个模块替换为 Vuetify 等价组件：`NCard`→`VCard flat`、`NGrid/NGi`→`VRow/VCol`（标签页用响应式 grid）、`NStatistic`→自绘 label/value、`NAlert`→`VAlert tonal`、`NList/NListItem/NThing`→`VList/VListItem`；验证：首屏 8 张卡片、警告条、4 张渐变数据卡、折线/饼图、项目动态与创意横幅均正常
+- [x] 6.3 header 与 tab 周边替换：`ButtonIcon` 改 `VTooltip`+`VBtn`（placement 映射到 Anchor 字面量）、`IconTooltip`、`lang-switch`/`user-avatar`/面包屑下拉改 `VMenu`+`VList`、`global-search` 改 `VDialog`+`VTextField`+`VEmptyState`、tab 右键菜单改固定定位 `VCard`+`onClickOutside`；实测：头像菜单「退出登录」、搜索输入「首」出「首页」结果、tab 右键出 5 项
 - [ ] 6.4 清零剩余的 naive 组件标签，验证：检索 `<N[A-Z]` 无结果，`pnpm typecheck` 与 `pnpm dev` 均通过
 
 ## 7. 主题抽屉
