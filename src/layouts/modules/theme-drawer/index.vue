@@ -31,7 +31,7 @@ const drawerWidth = computed(() => (appStore.isMobile ? '90vw' : 400));
       <ButtonIcon icon="ph:x" @click="appStore.themeDrawerVisible = false" />
     </div>
 
-    <VTabs v-model="activeTab" density="compact" grow class="px-2">
+    <VTabs v-model="activeTab" inset density="compact" grow class="px-2 py-1">
       <VTab value="appearance">{{ $t('theme.tabs.appearance') }}</VTab>
       <VTab value="layout">{{ $t('theme.tabs.layout') }}</VTab>
       <VTab value="general">{{ $t('theme.tabs.general') }}</VTab>

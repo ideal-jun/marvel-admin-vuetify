@@ -60,5 +60,7 @@ export const iconAliases: Partial<IconAliases> = {
   clock: 'ph:clock',
   eye: 'ph:eye',
   eyeOff: 'ph:eye-slash',
-  upload: 'ph:upload'
+  upload: 'ph:upload',
+  /** VColorInput 的色块按钮默认用 $color */
+  color: 'ph:palette'
 };

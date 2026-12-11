@@ -32,18 +32,19 @@ const showSiderInverted = computed(() => !themeStore.darkMode && themeStore.layo
 
   <div class="flex-col-stretch gap-4">
     <div class="i-flex-center">
-      <VBtnToggle
+      <!-- 三段式切换用 VTabs 的 inset 模式（比 VBtnToggle 更贴近 MD3 的分段控件） -->
+      <VTabs
         :model-value="themeStore.themeScheme"
-        mandatory
+        inset
         density="compact"
-        variant="outlined"
-        divided
+        show-arrows="false"
+        class="w-full"
         @update:model-value="handleSegmentChange"
       >
-        <VBtn v-for="(_, key) in themeSchemaRecord" :key="key" :value="key">
-          <SvgIcon :icon="icons[key]" class="h-23px text-icon-small" />
-        </VBtn>
-      </VBtnToggle>
+        <VTab v-for="(_, key) in themeSchemaRecord" :key="key" :value="key">
+          <SvgIcon :icon="icons[key]" class="text-icon-small" />
+        </VTab>
+      </VTabs>
     </div>
 
     <Transition name="sider-inverted">

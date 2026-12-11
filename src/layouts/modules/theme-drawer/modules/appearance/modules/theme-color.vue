@@ -14,10 +14,10 @@ function handleUpdateColor(color: string, key: App.Theme.ThemeColorKey) {
   themeStore.updateThemeColors(key, color);
 }
 
-/** 推荐色板：VColorPicker 的 swatches 是二维数组 */
+/** 推荐色板：VColorPicker 的 swatches 是二维数组（一行一数组） */
 const swatches: string[][] = [
-  ['#3b82f6', '#6366f1', '#8b5cf6', '#a855f7', '#0ea5e9', '#06b6d4', '#f43f5e', '#ef4444'],
-  ['#ec4899', '#d946ef', '#f97316', '#f59e0b', '#eab308', '#84cc16', '#22c55e', '#10b981']
+  ['#3b82f6', '#6366f1', '#8b5cf6', '#a855f7', '#d946ef', '#ec4899', '#f43f5e', '#ef4444'],
+  ['#0ea5e9', '#06b6d4', '#10b981', '#22c55e', '#84cc16', '#eab308', '#f59e0b', '#f97316']
 ];
 </script>
 
@@ -54,28 +54,20 @@ const swatches: string[][] = [
         />
       </template>
 
-      <VMenu :close-on-content-click="false" location="bottom end">
-        <template #activator="{ props: activatorProps }">
-          <VBtn
-            v-bind="activatorProps"
-            variant="outlined"
-            density="compact"
-            class="w-104px justify-start px-2"
-            :disabled="key === 'info' && themeStore.isInfoFollowPrimary"
-          >
-            <span class="size-16px rd-2px" :style="{ backgroundColor: themeStore.themeColors[key] }" />
-            <span class="ml-2 text-12px">{{ themeStore.themeColors[key] }}</span>
-          </VBtn>
-        </template>
-
-        <VColorPicker
-          :model-value="themeStore.themeColors[key]"
-          mode="hex"
-          :swatches="swatches"
-          :modes="['hex']"
-          @update:model-value="handleUpdateColor($event as string, key)"
-        />
-      </VMenu>
+      <!-- VColorInput = 文本框 + 色块按钮 + 拾色面板，文本值就是 hex -->
+      <VColorInput
+        :model-value="themeStore.themeColors[key]"
+        mode="hex"
+        :modes="['hex']"
+        color-pip
+        pip-location="prepend-inner"
+        :picker-props="{ swatches, showSwatches: true }"
+        density="compact"
+        variant="outlined"
+        hide-details
+        class="w-150px flex-none"
+        @update:model-value="handleUpdateColor($event as string, key)"
+      />
     </SettingItem>
   </div>
 </template>
