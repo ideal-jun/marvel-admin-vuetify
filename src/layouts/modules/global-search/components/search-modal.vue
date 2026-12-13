@@ -78,11 +78,21 @@ function handleSelect(item: unknown) {
       <SvgIcon icon="ph:arrow-right" class="palette-open-hint" />
     </template>
 
-    <template #input.append-inner>
-      <div class="palette-hints">
-        <VKbd size="small">↑↓</VKbd>
-        <VKbd size="small">↵</VKbd>
-        <VKbd size="small">Esc</VKbd>
+    <template #append>
+      <div class="palette-footer">
+        <span class="palette-footer__item">
+          <VKbd size="small">↵</VKbd>
+          <span>{{ $t('common.confirm') }}</span>
+        </span>
+        <span class="palette-footer__item">
+          <VKbd size="small">↑</VKbd>
+          <VKbd size="small">↓</VKbd>
+          <span>{{ $t('common.switch') }}</span>
+        </span>
+        <span class="palette-footer__item">
+          <VKbd size="small">Esc</VKbd>
+          <span>{{ $t('common.close') }}</span>
+        </span>
       </div>
     </template>
 
@@ -196,15 +206,24 @@ function handleSelect(item: unknown) {
   opacity: 0.5;
 }
 
-.search-palette .palette-hints {
+.search-palette .palette-footer {
   display: flex;
-  gap: 4px;
   align-items: center;
-  margin-inline-start: 8px;
+  gap: 18px;
+  padding: 8px 14px 10px;
+  border-top: 1px solid rgba(var(--v-border-color), 0.08);
+  color: rgb(var(--v-theme-on-surface));
+  font-size: 12px;
   opacity: 0.55;
 }
 
-.search-palette .palette-hints .v-kbd {
+.search-palette .palette-footer__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.search-palette .palette-footer .v-kbd {
   border: 1px solid rgba(var(--v-border-color), 0.16);
   border-radius: 5px;
   background: transparent;
@@ -228,7 +247,7 @@ function handleSelect(item: unknown) {
 }
 
 @media (max-width: 600px) {
-  .search-palette .palette-hints {
+  .search-palette .palette-footer {
     display: none;
   }
 
