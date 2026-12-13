@@ -118,80 +118,70 @@ onMounted(() => {
 </script>
 
 <template>
-  <div>
-    <VRow>
-      <VCol cols="12">
-        <RoleSearch v-model:model="searchParams" @search="getDataByPage" />
-      </VCol>
+  <div class="d-flex flex-column flex-grow-1 min-h-0">
+    <RoleSearch v-model:model="searchParams" @search="getDataByPage" />
 
-      <VCol cols="12">
-        <VCard>
-          <VCardTitle class="d-flex align-center">
-            {{ $t('page.manage.role.title') }}
-            <VSpacer />
-            <VBtn
-              variant="tonal"
-              color="error"
-              prepend-icon="mdi-delete-sweep-outline"
-              :disabled="!checkedRowKeys.length"
-              @click="handleBatchDelete"
-            >
-              {{ $t('common.batchDelete') }}
-            </VBtn>
-            <VBtn color="primary" variant="flat" prepend-icon="mdi-plus" class="ml-2" @click="openAddDialog">
-              {{ $t('page.manage.role.addRole') }}
-            </VBtn>
-          </VCardTitle>
+    <VCard class="d-flex flex-column flex-grow-1 min-h-0">
+      <VCardTitle class="d-flex align-center">
+        {{ $t('page.manage.role.title') }}
+        <VSpacer />
+        <VBtn
+          variant="tonal"
+          color="error"
+          prepend-icon="mdi-delete-sweep-outline"
+          :disabled="!checkedRowKeys.length"
+          @click="handleBatchDelete"
+        >
+          {{ $t('common.batchDelete') }}
+        </VBtn>
+        <VBtn color="primary" variant="flat" prepend-icon="mdi-plus" class="ml-2" @click="openAddDialog">
+          {{ $t('page.manage.role.addRole') }}
+        </VBtn>
+      </VCardTitle>
 
-          <VDataTableServer
-            v-model="checkedRowKeys"
-            v-model:page="page"
-            v-model:items-per-page="pageSize"
-            :headers="headers"
-            :items="rows"
-            :items-length="total"
-            :items-per-page-options="[10, 15, 20, 25, 30]"
-            :loading="loading"
-            item-value="id"
-            show-select
-          >
-            <template #item.index="{ index }">
-              {{ (page - 1) * pageSize + index + 1 }}
-            </template>
+      <VDataTableServer
+        v-model="checkedRowKeys"
+        v-model:page="page"
+        v-model:items-per-page="pageSize"
+        :headers="headers"
+        :items="rows"
+        :items-length="total"
+        :items-per-page-options="[10, 15, 20, 25, 30]"
+        :loading="loading"
+        item-value="id"
+        show-select
+        fixed-header
+        height="100%"
+        class="flex-grow-1 min-h-0"
+      >
+        <template #item.index="{ index }">{{ (page - 1) * pageSize + index + 1 }}</template>
 
-            <template #item.status="{ item }">
-              <VChip
-                v-if="item.status"
-                :color="item.status === '1' ? 'success' : 'warning'"
-                size="small"
-                variant="tonal"
-              >
-                {{ $t(enableStatusRecord[item.status]) }}
-              </VChip>
-            </template>
+        <template #item.status="{ item }">
+          <VChip v-if="item.status" :color="item.status === '1' ? 'success' : 'warning'" size="small" variant="tonal">
+            {{ $t(enableStatusRecord[item.status]) }}
+          </VChip>
+        </template>
 
-            <template #item.operate="{ item }">
-              <VBtn
-                icon="mdi-pencil-outline"
-                size="small"
-                variant="text"
-                color="primary"
-                :title="$t('common.edit')"
-                @click="openEditDialog(item)"
-              />
-              <VBtn
-                icon="mdi-delete-outline"
-                size="small"
-                variant="text"
-                color="error"
-                :title="$t('common.delete')"
-                @click="handleDelete()"
-              />
-            </template>
-          </VDataTableServer>
-        </VCard>
-      </VCol>
-    </VRow>
+        <template #item.operate="{ item }">
+          <VBtn
+            icon="mdi-pencil-outline"
+            size="small"
+            variant="text"
+            color="primary"
+            :title="$t('common.edit')"
+            @click="openEditDialog(item)"
+          />
+          <VBtn
+            icon="mdi-delete-outline"
+            size="small"
+            variant="text"
+            color="error"
+            :title="$t('common.delete')"
+            @click="handleDelete()"
+          />
+        </template>
+      </VDataTableServer>
+    </VCard>
 
     <RoleOperateDrawer
       v-model:visible="drawerVisible"

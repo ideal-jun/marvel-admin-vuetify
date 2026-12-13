@@ -119,87 +119,96 @@ onMounted(() => {
 </script>
 
 <template>
-  <VCard>
-    <VCardTitle class="d-flex align-center">
-      {{ $t('page.manage.menu.title') }}
-      <VSpacer />
-      <VBtn icon="mdi-refresh" variant="text" :loading="loading" :title="$t('common.refresh')" @click="getData" />
-      <VBtn
-        variant="tonal"
-        color="error"
-        prepend-icon="mdi-delete-sweep-outline"
-        :disabled="!checkedRowKeys.length"
-        @click="handleBatchDelete"
-      >
-        {{ $t('common.batchDelete') }}
-      </VBtn>
-      <VBtn color="primary" variant="flat" prepend-icon="mdi-plus" class="ml-2" @click="openAddModal">
-        {{ $t('page.manage.menu.addMenu') }}
-      </VBtn>
-    </VCardTitle>
-
-    <VDataTable
-      v-model="checkedRowKeys"
-      :headers="headers"
-      :items="rows"
-      :loading="loading"
-      item-value="id"
-      show-select
-    >
-      <template #item.menuType="{ item }">
-        <VChip :color="item.menuType === '1' ? 'default' : 'primary'" size="small" variant="tonal">
-          {{ $t(menuTypeRecord[item.menuType]) }}
-        </VChip>
-      </template>
-
-      <template #item.menuName="{ item }">
-        {{ menuNameOf(item) }}
-      </template>
-
-      <template #item.icon="{ item }">
-        <SvgIcon
-          :icon="item.iconType === '1' ? item.icon : undefined"
-          :local-icon="item.iconType === '2' ? item.icon : undefined"
-          class="text-icon"
-        />
-      </template>
-
-      <template #item.status="{ item }">
-        <VChip v-if="item.status" :color="item.status === '1' ? 'success' : 'warning'" size="small" variant="tonal">
-          {{ $t(enableStatusRecord[item.status]) }}
-        </VChip>
-      </template>
-
-      <template #item.hideInMenu="{ item }">
-        <VChip :color="item.hideInMenu ? 'error' : 'default'" size="small" variant="tonal">
-          {{ $t(yesOrNoRecord[item.hideInMenu ? 'Y' : 'N']) }}
-        </VChip>
-      </template>
-
-      <template #item.operate="{ item }">
-        <VBtn v-if="item.menuType === '1'" variant="text" color="primary" size="small" @click="openAddChildModal(item)">
-          {{ $t('page.manage.menu.addChildMenu') }}
-        </VBtn>
-        <VBtn variant="text" color="primary" size="small" @click="openEditModal(item)">
-          {{ $t('common.edit') }}
-        </VBtn>
+  <div class="d-flex flex-column flex-grow-1 min-h-0">
+    <VCard class="d-flex flex-column flex-grow-1 min-h-0">
+      <VCardTitle class="d-flex align-center">
+        {{ $t('page.manage.menu.title') }}
+        <VSpacer />
+        <VBtn icon="mdi-refresh" variant="text" :loading="loading" :title="$t('common.refresh')" @click="getData" />
         <VBtn
-          icon="mdi-delete-outline"
-          size="small"
-          variant="text"
+          variant="tonal"
           color="error"
-          :title="$t('common.delete')"
-          @click="handleDelete()"
-        />
-      </template>
-    </VDataTable>
+          prepend-icon="mdi-delete-sweep-outline"
+          :disabled="!checkedRowKeys.length"
+          @click="handleBatchDelete"
+        >
+          {{ $t('common.batchDelete') }}
+        </VBtn>
+        <VBtn color="primary" variant="flat" prepend-icon="mdi-plus" class="ml-2" @click="openAddModal">
+          {{ $t('page.manage.menu.addMenu') }}
+        </VBtn>
+      </VCardTitle>
 
-    <MenuOperateModal
-      v-model:visible="modalVisible"
-      :operate-type="operateType"
-      :row-data="editingRow"
-      :all-pages="allPages"
-      @submitted="getData"
-    />
-  </VCard>
+      <VDataTable
+        v-model="checkedRowKeys"
+        :headers="headers"
+        :items="rows"
+        :loading="loading"
+        item-value="id"
+        show-select
+        fixed-header
+        height="100%"
+        class="flex-grow-1 min-h-0"
+      >
+        <template #item.menuType="{ item }">
+          <VChip :color="item.menuType === '1' ? 'default' : 'primary'" size="small" variant="tonal">
+            {{ $t(menuTypeRecord[item.menuType]) }}
+          </VChip>
+        </template>
+
+        <template #item.menuName="{ item }">{{ menuNameOf(item) }}</template>
+
+        <template #item.icon="{ item }">
+          <SvgIcon
+            :icon="item.iconType === '1' ? item.icon : undefined"
+            :local-icon="item.iconType === '2' ? item.icon : undefined"
+            class="text-icon"
+          />
+        </template>
+
+        <template #item.status="{ item }">
+          <VChip v-if="item.status" :color="item.status === '1' ? 'success' : 'warning'" size="small" variant="tonal">
+            {{ $t(enableStatusRecord[item.status]) }}
+          </VChip>
+        </template>
+
+        <template #item.hideInMenu="{ item }">
+          <VChip :color="item.hideInMenu ? 'error' : 'default'" size="small" variant="tonal">
+            {{ $t(yesOrNoRecord[item.hideInMenu ? 'Y' : 'N']) }}
+          </VChip>
+        </template>
+
+        <template #item.operate="{ item }">
+          <VBtn
+            v-if="item.menuType === '1'"
+            variant="text"
+            color="primary"
+            size="small"
+            @click="openAddChildModal(item)"
+          >
+            {{ $t('page.manage.menu.addChildMenu') }}
+          </VBtn>
+          <VBtn variant="text" color="primary" size="small" @click="openEditModal(item)">
+            {{ $t('common.edit') }}
+          </VBtn>
+          <VBtn
+            icon="mdi-delete-outline"
+            size="small"
+            variant="text"
+            color="error"
+            :title="$t('common.delete')"
+            @click="handleDelete()"
+          />
+        </template>
+      </VDataTable>
+
+      <MenuOperateModal
+        v-model:visible="modalVisible"
+        :operate-type="operateType"
+        :row-data="editingRow"
+        :all-pages="allPages"
+        @submitted="getData"
+      />
+    </VCard>
+  </div>
 </template>

@@ -9,15 +9,6 @@ defineOptions({
   name: 'GlobalContent'
 });
 
-interface Props {
-  /** Show padding for content */
-  showPadding?: boolean;
-}
-
-withDefaults(defineProps<Props>(), {
-  showPadding: true
-});
-
 const appStore = useAppStore();
 const themeStore = useThemeStore();
 const routeStore = useRouteStore();
@@ -25,26 +16,31 @@ const tabStore = useTabStore();
 
 const transitionName = computed(() => (themeStore.page.animate ? themeStore.page.animateMode : ''));
 
-/** 页面由文档滚动承载，切页后回到顶部 */
+/** 页面由文档滚动承担，切页后回到顶部 */
 function resetScroll() {
   window.scrollTo({ left: 0, top: 0 });
+
+  // 内容区由 VContainer 内部滚动（VMain 高度固定，避免页面撑高整页）
+  document.querySelector('.v-main .v-container')?.scrollTo({ left: 0, top: 0 });
+  document.querySelector('.v-main')?.scrollTo({ left: 0, top: 0 });
 }
 </script>
 
 <template>
-  <RouterView v-slot="{ Component, route }">
-    <Transition :name="transitionName" mode="out-in" @after-leave="resetScroll">
-      <KeepAlive :include="routeStore.cacheRoutes" :exclude="routeStore.excludeCacheRoutes">
-        <component
-          :is="Component"
-          v-if="appStore.reloadFlag"
-          :key="tabStore.getTabIdByRoute(route)"
-          :class="{ 'p-4': showPadding }"
-          class="transition-300"
-        />
-      </KeepAlive>
-    </Transition>
-  </RouterView>
+  <VContainer fluid class="d-flex flex-column flex-grow-1 min-h-0 overflow-y-auto">
+    <RouterView v-slot="{ Component, route }">
+      <Transition :name="transitionName" mode="out-in" @after-leave="resetScroll">
+        <KeepAlive :include="routeStore.cacheRoutes" :exclude="routeStore.excludeCacheRoutes">
+          <component
+            :is="Component"
+            v-if="appStore.reloadFlag"
+            :key="tabStore.getTabIdByRoute(route)"
+            class="transition-300"
+          />
+        </KeepAlive>
+      </Transition>
+    </RouterView>
+  </VContainer>
 </template>
 
 <style></style>
