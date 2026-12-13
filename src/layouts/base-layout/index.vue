@@ -29,7 +29,11 @@ const tabExtensionHeight = computed(() => (themeStore.tab.visible ? themeStore.t
 
 /** 移动端抽屉的开合与桌面端折叠是两个语义，这里做一层映射 */
 const drawerOpen = computed({
-  get: () => (appStore.isMobile ? !appStore.siderCollapse : true),
+  get: () => {
+    if (!isVertical.value || appStore.fullContent) return false;
+
+    return appStore.isMobile ? !appStore.siderCollapse : true;
+  },
   set: (open: boolean) => {
     if (appStore.isMobile) appStore.setSiderCollapse(!open);
   }
@@ -47,7 +51,6 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
 <template>
   <!-- 布局组件按「先占位者优先」的顺序排列：drawer 先占左侧，app bar 才从它右边开始 -->
   <VNavigationDrawer
-    v-if="isVertical && !appStore.fullContent"
     v-model="drawerOpen"
     :rail="!appStore.isMobile && appStore.siderCollapse"
     expand-on-hover
