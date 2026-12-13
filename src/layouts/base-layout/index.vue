@@ -59,6 +59,9 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
     :rail-width="themeStore.sider.collapsedWidth"
     class="shadow-sider"
   >
+    <template #prepend>
+      <v-divider></v-divider>
+    </template>
     <GlobalSider />
   </VNavigationDrawer>
 
@@ -66,7 +69,8 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
     :height="appStore.fullContent ? 0 : themeStore.header.height"
     :extension-height="tabExtensionHeight"
     flat
-    class="bg-container shadow-header"
+    class="bg-container"
+    :class="{ 'shadow-header': !themeStore.tab.visible }"
   >
     <GlobalHeader v-if="!appStore.fullContent" v-bind="headerProps" />
 
