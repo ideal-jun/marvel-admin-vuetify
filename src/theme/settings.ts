@@ -44,8 +44,8 @@ export const themeSettings: App.Theme.ThemeSetting = {
   fixedHeaderAndTab: true,
   sider: {
     inverted: false,
-    width: 220,
-    collapsedWidth: 64,
+    width: 256,
+    collapsedWidth: 56,
     autoSelectFirstMenu: false
   },
   footer: {
