@@ -25,7 +25,7 @@ function handleClickMenu(key: RouteKey) {
 </script>
 
 <template>
-  <VBreadcrumb v-if="themeStore.header.breadcrumb.visible" class="ml-3">
+  <VBreadcrumbs v-if="themeStore.header.breadcrumb.visible" class="ml-3">
     <!-- define component start: BreadcrumbContent -->
     <DefineBreadcrumbContent v-slot="{ breadcrumb }">
       <div class="i-flex-y-center align-middle">
@@ -39,7 +39,7 @@ function handleClickMenu(key: RouteKey) {
     </DefineBreadcrumbContent>
     <!-- define component end: BreadcrumbContent -->
 
-    <VBreadcrumbItem v-for="item in routeStore.breadcrumbs" :key="item.key">
+    <VBreadcrumbsItem v-for="item in routeStore.breadcrumbs" :key="item.key">
       <VMenu v-if="item.options?.length" location="bottom start">
         <template #activator="{ props: activatorProps }">
           <div v-bind="activatorProps">
@@ -56,8 +56,8 @@ function handleClickMenu(key: RouteKey) {
         </VList>
       </VMenu>
       <BreadcrumbContent v-else :breadcrumb="item" />
-    </VBreadcrumbItem>
-  </VBreadcrumb>
+    </VBreadcrumbsItem>
+  </VBreadcrumbs>
 </template>
 
 <style scoped></style>
