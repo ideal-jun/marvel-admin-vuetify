@@ -33,7 +33,7 @@ watch(
 </script>
 
 <template>
-  <VList v-model:opened="openedKeys" nav density="compact">
+  <VList v-model:opened="openedKeys" nav density="compact" color="primary" prepend-gap="10" indent="32">
     <MenuList :menus="routeStore.menus" />
   </VList>
 </template>
