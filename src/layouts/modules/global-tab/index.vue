@@ -128,34 +128,31 @@ function setDropdown(config: Partial<DropdownConfig>) {
   Object.assign(dropdown, config);
 }
 
-let isClickContextMenu = false;
-
-function handleDropdownVisible(visible: boolean | undefined) {
-  if (!isClickContextMenu) {
-    setDropdown({ visible });
-  }
-}
-
-async function handleContextMenu(e: MouseEvent, tabId: string) {
+/**
+ * 右键菜单定位交给 VMenu 的 target 坐标点，这里只记录位置与被操作的页签。
+ * 键盘触发 contextmenu 时 clientX/clientY 为 0，回落到页签自身位置。
+ */
+function handleContextMenu(e: MouseEvent, tabId: string) {
   e.preventDefault();
 
-  const { clientX, clientY } = e;
+  const rect = (e.currentTarget as HTMLElement | null)?.getBoundingClientRect();
+  const hasPoint = Boolean(e.clientX || e.clientY);
 
-  isClickContextMenu = true;
+  const next: Partial<DropdownConfig> = {
+    tabId,
+    x: hasPoint ? e.clientX : (rect?.left ?? 0) + 4,
+    y: hasPoint ? e.clientY : (rect?.bottom ?? 0) + 4
+  };
 
-  const DURATION = dropdown.visible ? 150 : 0;
+  // 菜单已经打开时再次右键：VMenu 的 outside 处理会先把它关掉，
+  // 所以在事件派发结束后再按新坐标重新打开，表现为「菜单跟着鼠标走」。
+  if (dropdown.visible) {
+    setDropdown({ visible: false });
+    setTimeout(() => setDropdown({ ...next, visible: true }), 0);
+    return;
+  }
 
-  setDropdown({ visible: false });
-
-  setTimeout(() => {
-    setDropdown({
-      visible: true,
-      x: clientX,
-      y: clientY,
-      tabId
-    });
-    isClickContextMenu = false;
-  }, DURATION);
+  setDropdown({ ...next, visible: true });
 }
 
 function init() {
@@ -221,12 +218,11 @@ init();
     <FullScreen :full="appStore.fullContent" @click="appStore.toggleFullContent" />
   </DarkModeContainer>
   <ContextMenu
-    :visible="dropdown.visible"
+    v-model:visible="dropdown.visible"
     :tab-id="dropdown.tabId"
     :disabled-keys="getContextMenuDisabledKeys(dropdown.tabId)"
     :x="dropdown.x"
     :y="dropdown.y"
-    @update:visible="handleDropdownVisible"
   />
 </template>
 
