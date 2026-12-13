@@ -29,9 +29,10 @@ function handleClickMenu(key: RouteKey) {
     <!-- define component start: BreadcrumbContent -->
     <DefineBreadcrumbContent v-slot="{ breadcrumb }">
       <div class="i-flex-y-center align-middle">
-        <component
-          :is="breadcrumb.icon"
-          v-if="themeStore.header.breadcrumb.showIcon && breadcrumb.icon"
+        <SvgIcon
+          v-if="themeStore.header.breadcrumb.showIcon && (breadcrumb.icon || breadcrumb.localIcon)"
+          :icon="breadcrumb.icon"
+          :local-icon="breadcrumb.localIcon"
           class="mr-1 text-icon"
         />
         {{ breadcrumb.label }}

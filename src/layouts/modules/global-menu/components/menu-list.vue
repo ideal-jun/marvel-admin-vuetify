@@ -49,8 +49,8 @@ function hasSelected(menu: App.Global.Menu): boolean {
     >
       <template #activator="{ props: activatorProps }">
         <VListItem v-bind="activatorProps" :active="hasSelected(menu)">
-          <template v-if="menu.icon" #prepend>
-            <component :is="menu.icon" />
+          <template v-if="menu.icon || menu.localIcon" #prepend>
+            <SvgIcon :icon="menu.icon" :local-icon="menu.localIcon" class="text-icon" />
           </template>
         </VListItem>
       </template>
@@ -64,8 +64,8 @@ function hasSelected(menu: App.Global.Menu): boolean {
     <VListGroup v-else-if="menu.children?.length" :value="menu.key">
       <template #activator="{ props: activatorProps }">
         <VListItem v-bind="activatorProps" :title="rail ? undefined : menu.label">
-          <template v-if="menu.icon" #prepend>
-            <component :is="menu.icon" />
+          <template v-if="menu.icon || menu.localIcon" #prepend>
+            <SvgIcon :icon="menu.icon" :local-icon="menu.localIcon" class="text-icon" />
           </template>
         </VListItem>
       </template>
@@ -82,8 +82,8 @@ function hasSelected(menu: App.Global.Menu): boolean {
           :title="rail ? undefined : menu.label"
           @click="emit('select', menu.routeKey)"
         >
-          <template v-if="menu.icon" #prepend>
-            <component :is="menu.icon" />
+          <template v-if="menu.icon || menu.localIcon" #prepend>
+            <SvgIcon :icon="menu.icon" :local-icon="menu.localIcon" class="text-icon" />
           </template>
         </VListItem>
       </template>
