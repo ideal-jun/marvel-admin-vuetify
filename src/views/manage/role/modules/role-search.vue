@@ -29,18 +29,15 @@ function search() {
 </script>
 
 <template>
-  <VCard class="mb-4" variant="outlined">
-    <VCardText>
-      <VForm @submit.prevent="search">
+  <VCard>
+    <VForm @submit.prevent="search">
+      <VCardText>
         <VRow>
           <VCol cols="12" sm="6" md="3">
             <VTextField
               v-model="model.roleName"
               :label="$t('page.manage.role.roleName')"
               :placeholder="$t('page.manage.role.form.roleName')"
-              density="compact"
-              variant="outlined"
-              hide-details
               clearable
             />
           </VCol>
@@ -49,9 +46,6 @@ function search() {
               v-model="model.roleCode"
               :label="$t('page.manage.role.roleCode')"
               :placeholder="$t('page.manage.role.form.roleCode')"
-              density="compact"
-              variant="outlined"
-              hide-details
               clearable
             />
           </VCol>
@@ -61,24 +55,21 @@ function search() {
               :items="statusOptions"
               :label="$t('page.manage.role.roleStatus')"
               :placeholder="$t('page.manage.role.form.roleStatus')"
-              density="compact"
-              variant="outlined"
-              hide-details
               clearable
             />
           </VCol>
-          <VCol cols="12" sm="6" md="3" class="d-flex align-center justify-end ga-2">
-            <VBtn variant="text" prepend-icon="mdi-refresh" @click="reset">
-              {{ $t('common.reset') }}
-            </VBtn>
-            <VBtn color="primary" variant="flat" prepend-icon="mdi-magnify" @click="search">
-              {{ $t('common.search') }}
-            </VBtn>
-          </VCol>
         </VRow>
-      </VForm>
-    </VCardText>
+      </VCardText>
+
+      <VCardActions>
+        <VSpacer />
+        <VBtn variant="text" prepend-icon="mdi-refresh" @click="reset">
+          {{ $t('common.reset') }}
+        </VBtn>
+        <VBtn color="primary" variant="flat" prepend-icon="mdi-magnify" @click="search">
+          {{ $t('common.search') }}
+        </VBtn>
+      </VCardActions>
+    </VForm>
   </VCard>
 </template>
-
-<style scoped></style>

@@ -102,8 +102,6 @@ watch(visible, value => {
                 :label="$t('page.manage.role.roleName')"
                 :placeholder="$t('page.manage.role.form.roleName')"
                 :rules="[defaultRequiredRule]"
-                density="compact"
-                variant="outlined"
               />
             </VCol>
             <VCol cols="12" sm="6">
@@ -112,13 +110,10 @@ watch(visible, value => {
                 :label="$t('page.manage.role.roleCode')"
                 :placeholder="$t('page.manage.role.form.roleCode')"
                 :rules="[defaultRequiredRule]"
-                density="compact"
-                variant="outlined"
               />
             </VCol>
             <VCol cols="12">
-              <div class="text-body-2 mb-1">{{ $t('page.manage.role.roleStatus') }}</div>
-              <VRadioGroup v-model="model.status" class="ga-4" inline hide-details>
+              <VRadioGroup v-model="model.status" :label="$t('page.manage.role.roleStatus')" inline>
                 <VRadio v-for="item in statusOptions" :key="item.value" :label="item.label" :value="item.value" />
               </VRadioGroup>
             </VCol>
@@ -127,15 +122,13 @@ watch(visible, value => {
                 v-model="model.roleDesc"
                 :label="$t('page.manage.role.roleDesc')"
                 :placeholder="$t('page.manage.role.form.roleDesc')"
-                density="compact"
-                variant="outlined"
               />
             </VCol>
           </VRow>
         </VForm>
       </VCardText>
 
-      <VCardActions v-if="isEdit" class="px-6 pb-2">
+      <VCardActions v-if="isEdit">
         <VBtn variant="tonal" prepend-icon="mdi-lock-outline" @click="menuAuthVisible = true">
           {{ $t('page.manage.role.menuAuth') }}
         </VBtn>
@@ -157,5 +150,3 @@ watch(visible, value => {
     <ButtonAuthModal v-model:visible="buttonAuthVisible" :role-id="roleId" />
   </VDialog>
 </template>
-
-<style scoped></style>

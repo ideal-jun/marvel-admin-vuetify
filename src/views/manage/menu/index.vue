@@ -119,34 +119,24 @@ onMounted(() => {
 </script>
 
 <template>
-  <VCard variant="outlined">
-    <VCardTitle class="d-flex align-center justify-space-between">
-      <span class="text-title-medium">{{ $t('page.manage.menu.title') }}</span>
-      <div class="d-flex align-center ga-2">
-        <VBtn
-          icon="mdi-refresh"
-          size="small"
-          variant="text"
-          :loading="loading"
-          :title="$t('common.refresh')"
-          @click="getData"
-        />
-        <VBtn
-          color="error"
-          variant="tonal"
-          prepend-icon="mdi-delete-sweep-outline"
-          :disabled="!checkedRowKeys.length"
-          @click="handleBatchDelete"
-        >
-          {{ $t('common.batchDelete') }}
-        </VBtn>
-        <VBtn color="primary" variant="flat" prepend-icon="mdi-plus" @click="openAddModal">
-          {{ $t('page.manage.menu.addMenu') }}
-        </VBtn>
-      </div>
+  <VCard>
+    <VCardTitle class="d-flex align-center">
+      {{ $t('page.manage.menu.title') }}
+      <VSpacer />
+      <VBtn icon="mdi-refresh" variant="text" :loading="loading" :title="$t('common.refresh')" @click="getData" />
+      <VBtn
+        variant="tonal"
+        color="error"
+        prepend-icon="mdi-delete-sweep-outline"
+        :disabled="!checkedRowKeys.length"
+        @click="handleBatchDelete"
+      >
+        {{ $t('common.batchDelete') }}
+      </VBtn>
+      <VBtn color="primary" variant="flat" prepend-icon="mdi-plus" class="ml-2" @click="openAddModal">
+        {{ $t('page.manage.menu.addMenu') }}
+      </VBtn>
     </VCardTitle>
-
-    <VDivider />
 
     <VDataTable
       v-model="checkedRowKeys"
@@ -155,7 +145,6 @@ onMounted(() => {
       :loading="loading"
       item-value="id"
       show-select
-      density="compact"
     >
       <template #item.menuType="{ item }">
         <VChip :color="item.menuType === '1' ? 'default' : 'primary'" size="small" variant="tonal">
@@ -168,13 +157,11 @@ onMounted(() => {
       </template>
 
       <template #item.icon="{ item }">
-        <div class="d-flex justify-center">
-          <SvgIcon
-            :icon="item.iconType === '1' ? item.icon : undefined"
-            :local-icon="item.iconType === '2' ? item.icon : undefined"
-            class="text-icon"
-          />
-        </div>
+        <SvgIcon
+          :icon="item.iconType === '1' ? item.icon : undefined"
+          :local-icon="item.iconType === '2' ? item.icon : undefined"
+          class="text-icon"
+        />
       </template>
 
       <template #item.status="{ item }">
@@ -190,28 +177,20 @@ onMounted(() => {
       </template>
 
       <template #item.operate="{ item }">
-        <div class="d-flex justify-end align-center ga-1">
-          <VBtn
-            v-if="item.menuType === '1'"
-            size="small"
-            variant="text"
-            color="primary"
-            @click="openAddChildModal(item)"
-          >
-            {{ $t('page.manage.menu.addChildMenu') }}
-          </VBtn>
-          <VBtn size="small" variant="text" color="primary" @click="openEditModal(item)">
-            {{ $t('common.edit') }}
-          </VBtn>
-          <VBtn
-            icon="mdi-delete-outline"
-            size="small"
-            variant="text"
-            color="error"
-            :title="$t('common.delete')"
-            @click="handleDelete()"
-          />
-        </div>
+        <VBtn v-if="item.menuType === '1'" variant="text" color="primary" size="small" @click="openAddChildModal(item)">
+          {{ $t('page.manage.menu.addChildMenu') }}
+        </VBtn>
+        <VBtn variant="text" color="primary" size="small" @click="openEditModal(item)">
+          {{ $t('common.edit') }}
+        </VBtn>
+        <VBtn
+          icon="mdi-delete-outline"
+          size="small"
+          variant="text"
+          color="error"
+          :title="$t('common.delete')"
+          @click="handleDelete()"
+        />
       </template>
     </VDataTable>
 
@@ -224,9 +203,3 @@ onMounted(() => {
     />
   </VCard>
 </template>
-
-<style scoped>
-:deep(.v-data-table thead th) {
-  white-space: nowrap;
-}
-</style>

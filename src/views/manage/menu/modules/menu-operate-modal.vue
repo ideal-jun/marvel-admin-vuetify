@@ -234,8 +234,12 @@ watch(
         <VForm ref="formRef" @submit.prevent="handleSubmit">
           <VRow>
             <VCol cols="12" md="6">
-              <div class="text-body-2 mb-1">{{ $t('page.manage.menu.menuType') }}</div>
-              <VRadioGroup v-model="model.menuType" class="ga-4" inline hide-details :disabled="disabledMenuType">
+              <VRadioGroup
+                v-model="model.menuType"
+                :label="$t('page.manage.menu.menuType')"
+                :disabled="disabledMenuType"
+                inline
+              >
                 <VRadio
                   v-for="item in menuTypeOptionsTranslated"
                   :key="item.value"
@@ -251,8 +255,6 @@ watch(
                 :label="$t('page.manage.menu.menuName')"
                 :placeholder="$t('page.manage.menu.form.menuName')"
                 :rules="[defaultRequiredRule]"
-                density="compact"
-                variant="outlined"
               />
             </VCol>
 
@@ -262,8 +264,6 @@ watch(
                 :label="$t('page.manage.menu.routeName')"
                 :placeholder="$t('page.manage.menu.form.routeName')"
                 :rules="[defaultRequiredRule]"
-                density="compact"
-                variant="outlined"
               />
             </VCol>
 
@@ -273,8 +273,6 @@ watch(
                 :label="$t('page.manage.menu.routePath')"
                 :placeholder="$t('page.manage.menu.form.routePath')"
                 :rules="[defaultRequiredRule]"
-                density="compact"
-                variant="outlined"
                 disabled
               />
             </VCol>
@@ -284,8 +282,6 @@ watch(
                 v-model="model.pathParam"
                 :label="$t('page.manage.menu.pathParam')"
                 :placeholder="$t('page.manage.menu.form.pathParam')"
-                density="compact"
-                variant="outlined"
               />
             </VCol>
 
@@ -295,8 +291,6 @@ watch(
                 :items="layoutOptions"
                 :label="$t('page.manage.menu.layout')"
                 :placeholder="$t('page.manage.menu.form.layout')"
-                density="compact"
-                variant="outlined"
               />
             </VCol>
 
@@ -306,8 +300,6 @@ watch(
                 :items="pageOptions"
                 :label="$t('page.manage.menu.page')"
                 :placeholder="$t('page.manage.menu.form.page')"
-                density="compact"
-                variant="outlined"
               />
             </VCol>
 
@@ -316,8 +308,6 @@ watch(
                 v-model="model.i18nKey"
                 :label="$t('page.manage.menu.i18nKey')"
                 :placeholder="$t('page.manage.menu.form.i18nKey')"
-                density="compact"
-                variant="outlined"
               />
             </VCol>
 
@@ -326,15 +316,11 @@ watch(
                 v-model="model.order"
                 :label="$t('page.manage.menu.order')"
                 :placeholder="$t('page.manage.menu.form.order')"
-                density="compact"
-                variant="outlined"
-                hide-details
               />
             </VCol>
 
             <VCol cols="12" md="6">
-              <div class="text-body-2 mb-1">{{ $t('page.manage.menu.iconTypeTitle') }}</div>
-              <VRadioGroup v-model="model.iconType" class="ga-4" inline hide-details>
+              <VRadioGroup v-model="model.iconType" :label="$t('page.manage.menu.iconTypeTitle')" inline>
                 <VRadio
                   v-for="item in iconTypeOptionsTranslated"
                   :key="item.value"
@@ -350,11 +336,9 @@ watch(
                 v-model="model.icon"
                 :label="$t('page.manage.menu.icon')"
                 :placeholder="$t('page.manage.menu.form.icon')"
-                density="compact"
-                variant="outlined"
               >
                 <template #append-inner>
-                  <SvgIcon v-if="model.icon" :icon="model.icon" class="text-icon" />
+                  <SvgIcon v-if="model.icon" :icon="model.icon" />
                 </template>
               </VTextField>
 
@@ -364,14 +348,11 @@ watch(
                 :items="localIconOptions"
                 :label="$t('page.manage.menu.localIcon')"
                 :placeholder="$t('page.manage.menu.form.localIcon')"
-                density="compact"
-                variant="outlined"
               />
             </VCol>
 
             <VCol cols="12" md="6">
-              <div class="text-body-2 mb-1">{{ $t('page.manage.menu.menuStatus') }}</div>
-              <VRadioGroup v-model="model.status" class="ga-4" inline hide-details>
+              <VRadioGroup v-model="model.status" :label="$t('page.manage.menu.menuStatus')" inline>
                 <VRadio
                   v-for="item in statusOptionsTranslated"
                   :key="item.value"
@@ -382,16 +363,14 @@ watch(
             </VCol>
 
             <VCol cols="12" md="6">
-              <div class="text-body-2 mb-1">{{ $t('page.manage.menu.keepAlive') }}</div>
-              <VRadioGroup v-model="model.keepAlive" class="ga-4" inline hide-details>
+              <VRadioGroup v-model="model.keepAlive" :label="$t('page.manage.menu.keepAlive')" inline>
                 <VRadio :label="$t('common.yesOrNo.yes')" :value="true" />
                 <VRadio :label="$t('common.yesOrNo.no')" :value="false" />
               </VRadioGroup>
             </VCol>
 
             <VCol cols="12" md="6">
-              <div class="text-body-2 mb-1">{{ $t('page.manage.menu.constant') }}</div>
-              <VRadioGroup v-model="model.constant" class="ga-4" inline hide-details>
+              <VRadioGroup v-model="model.constant" :label="$t('page.manage.menu.constant')" inline>
                 <VRadio :label="$t('common.yesOrNo.yes')" :value="true" />
                 <VRadio :label="$t('common.yesOrNo.no')" :value="false" />
               </VRadioGroup>
@@ -402,14 +381,11 @@ watch(
                 v-model="model.href"
                 :label="$t('page.manage.menu.href')"
                 :placeholder="$t('page.manage.menu.form.href')"
-                density="compact"
-                variant="outlined"
               />
             </VCol>
 
             <VCol cols="12" md="6">
-              <div class="text-body-2 mb-1">{{ $t('page.manage.menu.hideInMenu') }}</div>
-              <VRadioGroup v-model="model.hideInMenu" class="ga-4" inline hide-details>
+              <VRadioGroup v-model="model.hideInMenu" :label="$t('page.manage.menu.hideInMenu')" inline>
                 <VRadio :label="$t('common.yesOrNo.yes')" :value="true" />
                 <VRadio :label="$t('common.yesOrNo.no')" :value="false" />
               </VRadioGroup>
@@ -421,15 +397,12 @@ watch(
                 :items="pageOptions"
                 :label="$t('page.manage.menu.activeMenu')"
                 :placeholder="$t('page.manage.menu.form.activeMenu')"
-                density="compact"
-                variant="outlined"
                 clearable
               />
             </VCol>
 
             <VCol cols="12" md="6">
-              <div class="text-body-2 mb-1">{{ $t('page.manage.menu.multiTab') }}</div>
-              <VRadioGroup v-model="model.multiTab" class="ga-4" inline hide-details>
+              <VRadioGroup v-model="model.multiTab" :label="$t('page.manage.menu.multiTab')" inline>
                 <VRadio :label="$t('common.yesOrNo.yes')" :value="true" />
                 <VRadio :label="$t('common.yesOrNo.no')" :value="false" />
               </VRadioGroup>
@@ -440,59 +413,32 @@ watch(
                 v-model="model.fixedIndexInTab"
                 :label="$t('page.manage.menu.fixedIndexInTab')"
                 :placeholder="$t('page.manage.menu.form.fixedIndexInTab')"
-                density="compact"
-                variant="outlined"
                 clearable
-                hide-details
               />
             </VCol>
 
             <VCol cols="12">
-              <div class="text-body-2 mb-2">{{ $t('page.manage.menu.query') }}</div>
+              <div class="text-subtitle-2 mb-2">{{ $t('page.manage.menu.query') }}</div>
               <div v-for="(item, index) in model.query" :key="index" class="d-flex align-center ga-2 mb-2">
-                <VTextField
-                  v-model="item.key"
-                  :placeholder="$t('page.manage.menu.form.queryKey')"
-                  density="compact"
-                  variant="outlined"
-                  hide-details
-                />
-                <VTextField
-                  v-model="item.value"
-                  :placeholder="$t('page.manage.menu.form.queryValue')"
-                  density="compact"
-                  variant="outlined"
-                  hide-details
-                />
-                <VBtn icon="mdi-plus" size="small" variant="text" @click="addQueryItem" />
-                <VBtn icon="mdi-minus" size="small" variant="text" color="error" @click="removeQueryItem(index)" />
+                <VTextField v-model="item.key" :placeholder="$t('page.manage.menu.form.queryKey')" hide-details />
+                <VTextField v-model="item.value" :placeholder="$t('page.manage.menu.form.queryValue')" hide-details />
+                <VBtn icon="mdi-plus" variant="text" @click="addQueryItem" />
+                <VBtn icon="mdi-minus" variant="text" color="error" @click="removeQueryItem(index)" />
               </div>
-              <VBtn size="small" variant="tonal" prepend-icon="mdi-plus" @click="addQueryItem">
+              <VBtn variant="tonal" prepend-icon="mdi-plus" @click="addQueryItem">
                 {{ $t('common.add') }}
               </VBtn>
             </VCol>
 
             <VCol cols="12">
-              <div class="text-body-2 mb-2">{{ $t('page.manage.menu.button') }}</div>
+              <div class="text-subtitle-2 mb-2">{{ $t('page.manage.menu.button') }}</div>
               <div v-for="(item, index) in model.buttons" :key="index" class="d-flex align-center ga-2 mb-2">
-                <VTextField
-                  v-model="item.code"
-                  :placeholder="$t('page.manage.menu.form.buttonCode')"
-                  density="compact"
-                  variant="outlined"
-                  hide-details
-                />
-                <VTextField
-                  v-model="item.desc"
-                  :placeholder="$t('page.manage.menu.form.buttonDesc')"
-                  density="compact"
-                  variant="outlined"
-                  hide-details
-                />
-                <VBtn icon="mdi-plus" size="small" variant="text" @click="addButtonItem" />
-                <VBtn icon="mdi-minus" size="small" variant="text" color="error" @click="removeButtonItem(index)" />
+                <VTextField v-model="item.code" :placeholder="$t('page.manage.menu.form.buttonCode')" hide-details />
+                <VTextField v-model="item.desc" :placeholder="$t('page.manage.menu.form.buttonDesc')" hide-details />
+                <VBtn icon="mdi-plus" variant="text" @click="addButtonItem" />
+                <VBtn icon="mdi-minus" variant="text" color="error" @click="removeButtonItem(index)" />
               </div>
-              <VBtn size="small" variant="tonal" prepend-icon="mdi-plus" @click="addButtonItem">
+              <VBtn variant="tonal" prepend-icon="mdi-plus" @click="addButtonItem">
                 {{ $t('common.add') }}
               </VBtn>
             </VCol>
@@ -508,5 +454,3 @@ watch(
     </VCard>
   </VDialog>
 </template>
-
-<style scoped></style>

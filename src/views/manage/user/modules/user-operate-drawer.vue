@@ -123,8 +123,6 @@ watch(visible, value => {
                 :label="$t('page.manage.user.userName')"
                 :placeholder="$t('page.manage.user.form.userName')"
                 :rules="[defaultRequiredRule]"
-                density="compact"
-                variant="outlined"
               />
             </VCol>
             <VCol cols="12" sm="6">
@@ -132,13 +130,10 @@ watch(visible, value => {
                 v-model="model.nickName"
                 :label="$t('page.manage.user.nickName')"
                 :placeholder="$t('page.manage.user.form.nickName')"
-                density="compact"
-                variant="outlined"
               />
             </VCol>
             <VCol cols="12">
-              <div class="text-body-2 mb-1">{{ $t('page.manage.user.userGender') }}</div>
-              <VRadioGroup v-model="model.userGender" class="ga-4" inline hide-details>
+              <VRadioGroup v-model="model.userGender" :label="$t('page.manage.user.userGender')" inline>
                 <VRadio v-for="item in genderOptions" :key="item.value" :label="item.label" :value="item.value" />
               </VRadioGroup>
             </VCol>
@@ -147,8 +142,6 @@ watch(visible, value => {
                 v-model="model.userPhone"
                 :label="$t('page.manage.user.userPhone')"
                 :placeholder="$t('page.manage.user.form.userPhone')"
-                density="compact"
-                variant="outlined"
               />
             </VCol>
             <VCol cols="12" sm="6">
@@ -156,8 +149,6 @@ watch(visible, value => {
                 v-model="model.userEmail"
                 :label="$t('page.manage.user.userEmail')"
                 :placeholder="$t('page.manage.user.form.userEmail')"
-                density="compact"
-                variant="outlined"
               />
             </VCol>
             <VCol cols="12">
@@ -168,22 +159,20 @@ watch(visible, value => {
                 :placeholder="$t('page.manage.user.form.userRole')"
                 item-title="title"
                 item-value="value"
-                density="compact"
-                variant="outlined"
                 multiple
                 chips
                 closable-chips
               />
             </VCol>
             <VCol cols="12">
-              <div class="text-body-2 mb-1">{{ $t('page.manage.user.userStatus') }}</div>
-              <VRadioGroup v-model="model.status" class="ga-4" inline hide-details>
+              <VRadioGroup v-model="model.status" :label="$t('page.manage.user.userStatus')" inline>
                 <VRadio v-for="item in statusOptions" :key="item.value" :label="item.label" :value="item.value" />
               </VRadioGroup>
             </VCol>
           </VRow>
         </VForm>
       </VCardText>
+
       <VCardActions>
         <VSpacer />
         <VBtn variant="text" @click="closeDialog">{{ $t('common.cancel') }}</VBtn>
@@ -194,5 +183,3 @@ watch(visible, value => {
     </VCard>
   </VDialog>
 </template>
-
-<style scoped></style>

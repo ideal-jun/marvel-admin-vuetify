@@ -58,11 +58,11 @@ watch(visible, value => {
 </script>
 
 <template>
-  <VDialog v-model="visible" max-width="480">
+  <VDialog v-model="visible" max-width="480" scrollable>
     <VCard :title="title">
-      <VCardText class="auth-buttons">
+      <VCardText>
         <div v-for="item in buttons" :key="item.id" class="d-flex align-center">
-          <VCheckbox v-model="checks" :value="item.id" density="compact" hide-details />
+          <VCheckbox v-model="checks" :value="item.id" hide-details />
           <span class="text-body-2">{{ item.label }}</span>
           <span class="text-caption text-medium-emphasis ml-2">{{ item.code }}</span>
         </div>
@@ -76,10 +76,3 @@ watch(visible, value => {
     </VCard>
   </VDialog>
 </template>
-
-<style scoped>
-.auth-buttons {
-  max-height: 320px;
-  overflow-y: auto;
-}
-</style>

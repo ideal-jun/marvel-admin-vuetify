@@ -31,18 +31,15 @@ function search() {
 </script>
 
 <template>
-  <VCard class="mb-4" variant="outlined">
-    <VCardText>
-      <VForm @submit.prevent="search">
+  <VCard>
+    <VForm @submit.prevent="search">
+      <VCardText>
         <VRow>
           <VCol cols="12" sm="6" md="3">
             <VTextField
               v-model="model.userName"
               :label="$t('page.manage.user.userName')"
               :placeholder="$t('page.manage.user.form.userName')"
-              density="compact"
-              variant="outlined"
-              hide-details
               clearable
             />
           </VCol>
@@ -52,9 +49,6 @@ function search() {
               :items="genderOptions"
               :label="$t('page.manage.user.userGender')"
               :placeholder="$t('page.manage.user.form.userGender')"
-              density="compact"
-              variant="outlined"
-              hide-details
               clearable
             />
           </VCol>
@@ -63,9 +57,6 @@ function search() {
               v-model="model.userPhone"
               :label="$t('page.manage.user.userPhone')"
               :placeholder="$t('page.manage.user.form.userPhone')"
-              density="compact"
-              variant="outlined"
-              hide-details
               clearable
             />
           </VCol>
@@ -74,9 +65,6 @@ function search() {
               v-model="model.userEmail"
               :label="$t('page.manage.user.userEmail')"
               :placeholder="$t('page.manage.user.form.userEmail')"
-              density="compact"
-              variant="outlined"
-              hide-details
               clearable
             />
           </VCol>
@@ -86,24 +74,21 @@ function search() {
               :items="statusOptions"
               :label="$t('page.manage.user.userStatus')"
               :placeholder="$t('page.manage.user.form.userStatus')"
-              density="compact"
-              variant="outlined"
-              hide-details
               clearable
             />
           </VCol>
-          <VCol cols="12" class="d-flex justify-end ga-2">
-            <VBtn variant="text" prepend-icon="mdi-refresh" @click="reset">
-              {{ $t('common.reset') }}
-            </VBtn>
-            <VBtn color="primary" variant="flat" prepend-icon="mdi-magnify" @click="search">
-              {{ $t('common.search') }}
-            </VBtn>
-          </VCol>
         </VRow>
-      </VForm>
-    </VCardText>
+      </VCardText>
+
+      <VCardActions>
+        <VSpacer />
+        <VBtn variant="text" prepend-icon="mdi-refresh" @click="reset">
+          {{ $t('common.reset') }}
+        </VBtn>
+        <VBtn color="primary" variant="flat" prepend-icon="mdi-magnify" @click="search">
+          {{ $t('common.search') }}
+        </VBtn>
+      </VCardActions>
+    </VForm>
   </VCard>
 </template>
-
-<style scoped></style>
