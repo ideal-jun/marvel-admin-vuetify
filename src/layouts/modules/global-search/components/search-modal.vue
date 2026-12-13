@@ -71,6 +71,7 @@ function handleSelect(item: unknown) {
     <template #item.prepend="{ item }">
       <div class="palette-icon">
         <component :is="getIcon(item)" v-if="getIcon(item)" />
+        <SvgIcon v-else icon="ph:file" class="opacity-40" />
       </div>
     </template>
 
@@ -142,15 +143,32 @@ function handleSelect(item: unknown) {
 .search-palette .v-command-palette__list {
   max-height: 46vh;
   padding: 8px 0;
+  overflow-y: auto;
   background: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--v-border-color), 0.3) transparent;
+}
+
+.search-palette .v-command-palette__list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.search-palette .v-command-palette__list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(var(--v-border-color), 0.25);
 }
 
 .search-palette .v-list-item {
-  min-height: 54px;
+  min-height: 56px;
   margin: 2px 6px;
   border-radius: 12px;
-  padding-inline: 10px;
+  padding-inline: 12px;
   transition: background-color 0.15s ease;
+}
+
+/* 图标块与标题之间留出结论性的呼吸位；Vuetify 默认只给图标元素 margin */
+.search-palette .v-list-item__prepend {
+  margin-inline-end: 12px;
 }
 
 .search-palette .v-list-item[aria-selected='true'] {
@@ -178,8 +196,8 @@ function handleSelect(item: unknown) {
 
 .search-palette .palette-icon {
   display: flex;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
@@ -237,7 +255,7 @@ function handleSelect(item: unknown) {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 28px 16px 32px;
+  padding: 18px 16px 20px;
   color: rgb(var(--v-theme-on-surface));
   opacity: 0.5;
 }
@@ -253,6 +271,11 @@ function handleSelect(item: unknown) {
 
   .search-palette .v-command-palette__list {
     max-height: 60vh;
+  }
+
+  /* iOS 聚焦时输入框字号小于 16px 会触发页面缩放 */
+  .search-palette .v-command-palette__input-container .v-field__input {
+    font-size: 16px;
   }
 }
 </style>
