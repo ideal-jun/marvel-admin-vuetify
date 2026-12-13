@@ -1,5 +1,4 @@
 import { createApp } from 'vue';
-import 'unfonts.css';
 import './plugins/assets';
 import { setupVueRootValidator } from 'vite-plugin-vue-transition-root-validator/client';
 import { setupAppVersionNotification, setupDayjs, setupLoading, setupNProgress } from './plugins';
