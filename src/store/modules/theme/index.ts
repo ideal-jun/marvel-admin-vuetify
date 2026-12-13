@@ -3,8 +3,6 @@ import type { Ref } from 'vue';
 import { useDateFormat, useEventListener, useNow, usePreferredColorScheme } from '@vueuse/core';
 import { defineStore } from 'pinia';
 import { getPaletteColorByNumber } from '@sa/color';
-import { vuetify } from '@/plugins/vuetify';
-import { VUETIFY_THEME_NAMES, getVuetifyTheme } from '@/theme/vuetify';
 import { localStg } from '@/utils/storage';
 import { SetupStoreId } from '@/enum';
 import { useAuthStore } from '../auth';
@@ -52,9 +50,6 @@ export const useThemeStore = defineStore(SetupStoreId.Theme, () => {
     };
     return colors;
   });
-
-  /** Vuetify theme（由 ThemeSetting 派生，见 design.md D2） */
-  const vuetifyTheme = computed(() => getVuetifyTheme(themeColors.value, settings.value));
 
   /**
    * Settings json
@@ -237,25 +232,6 @@ export const useThemeStore = defineStore(SetupStoreId.Theme, () => {
       { immediate: true }
     );
 
-    // 主题色或明暗变化时，同步 Vuetify 主题（与 CSS 变量同一份真源）
-    watch(
-      [vuetifyTheme, darkMode],
-      ([themes, dark]) => {
-        const store = vuetify.theme.themes.value;
-
-        Object.entries(themes).forEach(([name, theme]) => {
-          const target = store[name];
-
-          if (!target || !theme.colors) return;
-
-          Object.assign(target.colors, theme.colors);
-        });
-
-        vuetify.theme.change(dark ? VUETIFY_THEME_NAMES.dark : VUETIFY_THEME_NAMES.light);
-      },
-      { immediate: true }
-    );
-
     watch(
       [grayscaleMode, colourWeaknessMode],
       val => {
@@ -291,6 +267,7 @@ export const useThemeStore = defineStore(SetupStoreId.Theme, () => {
 
   return {
     ...toRefs(settings.value),
+    settings,
     darkMode,
     themeColors,
     settingsJson,
