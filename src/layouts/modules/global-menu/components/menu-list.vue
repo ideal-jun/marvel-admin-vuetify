@@ -63,7 +63,11 @@ function handleSelect(routeKey: RouteKey) {
       :title="node.menu.label"
       :style="{ paddingInlineStart: `${12 + node.depth * 16}px` }"
       @click="handleSelect(node.menu.routeKey)"
-    />
+    >
+      <template v-if="node.menu.icon" #prepend>
+        <component :is="node.menu.icon" />
+      </template>
+    </VListItem>
   </template>
 
   <template v-else>
@@ -78,7 +82,11 @@ function handleSelect(routeKey: RouteKey) {
         close-on-content-click
       >
         <template #activator="{ props: activatorProps }">
-          <VListItem v-bind="activatorProps" :title="menu.label" />
+          <VListItem v-bind="activatorProps" :title="menu.label">
+            <template v-if="menu.icon" #prepend>
+              <component :is="menu.icon" />
+            </template>
+          </VListItem>
         </template>
         <VList density="compact" nav class="py-1">
           <MenuList :menus="menu.children" mode="flat" @select="handleSelect" />
@@ -88,18 +96,20 @@ function handleSelect(routeKey: RouteKey) {
       <!-- 展开态：内联递归展开 -->
       <VListGroup v-else-if="menu.children?.length" :value="menu.key">
         <template #activator="{ props: activatorProps }">
-          <VListItem v-bind="activatorProps" :title="menu.label" />
+          <VListItem v-bind="activatorProps" :title="menu.label">
+            <template v-if="menu.icon" #prepend>
+              <component :is="menu.icon" />
+            </template>
+          </VListItem>
         </template>
         <MenuList :menus="menu.children" mode="inline" @select="handleSelect" />
       </VListGroup>
 
-      <VListItem
-        v-else
-        :key="menu.key"
-        :value="menu.routeKey"
-        :title="menu.label"
-        @click="handleSelect(menu.routeKey)"
-      />
+      <VListItem v-else :key="menu.key" :value="menu.routeKey" :title="menu.label" @click="handleSelect(menu.routeKey)">
+        <template v-if="menu.icon" #prepend>
+          <component :is="menu.icon" />
+        </template>
+      </VListItem>
     </template>
   </template>
 </template>

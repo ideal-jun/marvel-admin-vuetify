@@ -221,6 +221,11 @@ const local: App.I18n.Schema = {
     login: {
       common: {
         loginOrRegister: '登录 / 注册',
+        userName: '用户名',
+        phone: '手机号',
+        code: '验证码',
+        password: '密码',
+        confirmPassword: '确认密码',
         userNamePlaceholder: '请输入用户名',
         phonePlaceholder: '请输入手机号',
         codePlaceholder: '请输入验证码',

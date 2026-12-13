@@ -31,7 +31,7 @@ const drawerWidth = computed(() => (appStore.isMobile ? '90vw' : 400));
       <ButtonIcon icon="ph:x" @click="appStore.themeDrawerVisible = false" />
     </div>
 
-    <VTabs v-model="activeTab" inset density="compact" grow class="px-2 py-1">
+    <VTabs v-model="activeTab" inset density="compact" grow show-arrows="false" class="drawer-tabs px-2 py-1">
       <VTab value="appearance">{{ $t('theme.tabs.appearance') }}</VTab>
       <VTab value="layout">{{ $t('theme.tabs.layout') }}</VTab>
       <VTab value="general">{{ $t('theme.tabs.general') }}</VTab>
@@ -58,7 +58,10 @@ const drawerWidth = computed(() => (appStore.isMobile ? '90vw' : 400));
 </template>
 
 <style scoped>
-:deep(.v-tab) {
+/* inset 分段控件均分四份：VTab 默认 min-width: 90px 会在 400px 抽屉里撑出滚动箭头 */
+.drawer-tabs :deep(.v-tab) {
+  min-width: 0;
+  padding-inline: 4px;
   font-size: 14px;
 }
 </style>

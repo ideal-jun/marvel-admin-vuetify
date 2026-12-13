@@ -37,6 +37,7 @@ const showSiderInverted = computed(() => !themeStore.darkMode && themeStore.layo
         :model-value="themeStore.themeScheme"
         inset
         density="compact"
+        grow
         show-arrows="false"
         class="w-full"
         @update:model-value="handleSegmentChange"

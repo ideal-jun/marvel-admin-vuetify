@@ -67,17 +67,19 @@ async function handleAccountLogin(account: Account) {
     <VTextField
       v-model="model.userName"
       :rules="rules.userName"
-      :placeholder="$t('page.login.common.userNamePlaceholder')"
-      density="comfortable"
+      :label="$t('page.login.common.userName')"
+      variant="outlined"
+      density="compact"
       hide-details="auto"
     />
     <VTextField
       v-model="model.password"
       :rules="rules.password"
       :type="showPassword ? 'text' : 'password'"
-      :placeholder="$t('page.login.common.passwordPlaceholder')"
+      :label="$t('page.login.common.password')"
       :append-inner-icon="showPassword ? 'ph:eye-slash' : 'ph:eye'"
-      density="comfortable"
+      variant="outlined"
+      density="compact"
       hide-details="auto"
       @click:append-inner="showPassword = !showPassword"
       @keyup.enter="handleSubmit"

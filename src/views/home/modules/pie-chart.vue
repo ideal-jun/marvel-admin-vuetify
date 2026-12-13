@@ -30,7 +30,7 @@ const { domRef, updateOptions } = useEcharts(() => ({
       avoidLabelOverlap: false,
       itemStyle: {
         borderRadius: 10,
-        borderColor: '#fff',
+        borderColor: 'transparent',
         borderWidth: 1
       },
       label: {

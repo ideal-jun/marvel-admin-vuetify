@@ -55,10 +55,12 @@ const bgColor = computed(() => {
     <WaveBg :theme-color="bgThemeColor" />
     <VCard flat class="relative z-4 w-auto p-6">
       <div class="w-400px lt-sm:w-300px">
-        <header class="flex-y-center justify-between">
-          <SystemLogo class="size-64px lt-sm:size-48px" />
-          <h3 class="text-28px text-primary font-500 lt-sm:text-22px">{{ $t('system.title') }}</h3>
-          <div class="i-flex-col">
+        <header class="flex items-center justify-between gap-3">
+          <SystemLogo class="size-64px shrink-0 lt-sm:size-40px" />
+          <h3 class="min-w-0 truncate text-24px text-primary font-500 lt-sm:text-18px">
+            {{ $t('system.title') }}
+          </h3>
+          <div class="flex shrink-0 items-center gap-1">
             <ThemeSchemaSwitch
               :theme-schema="themeStore.themeScheme"
               :show-tooltip="false"
@@ -66,7 +68,7 @@ const bgColor = computed(() => {
               @switch="themeStore.toggleThemeScheme"
             />
             <LangSwitch
-              v-if="themeStore.header.multilingual.visible"
+              v-if="themeStore.header.multilingual.visible && !appStore.isMobile"
               :lang="appStore.locale"
               :lang-options="appStore.localeOptions"
               :show-tooltip="false"
@@ -75,7 +77,7 @@ const bgColor = computed(() => {
           </div>
         </header>
         <main class="pt-24px">
-          <h3 class="text-18px text-primary font-medium">{{ $t(activeModule.label) }}</h3>
+          <h3 class="text-16px text-high-emphasis font-medium">{{ $t(activeModule.label) }}</h3>
           <div class="pt-24px">
             <Transition :name="themeStore.page.animateMode" mode="out-in" appear>
               <component :is="activeModule.component" />

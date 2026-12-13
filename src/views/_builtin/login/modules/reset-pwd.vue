@@ -52,16 +52,18 @@ async function handleSubmit() {
     <VTextField
       v-model="model.phone"
       :rules="rules.phone"
-      :placeholder="$t('page.login.common.phonePlaceholder')"
-      density="comfortable"
+      :label="$t('page.login.common.phone')"
+      variant="outlined"
+      density="compact"
       hide-details="auto"
     />
 
     <VTextField
       v-model="model.code"
       :rules="rules.code"
-      :placeholder="$t('page.login.common.codePlaceholder')"
-      density="comfortable"
+      :label="$t('page.login.common.code')"
+      variant="outlined"
+      density="compact"
       hide-details="auto"
     />
 
@@ -69,9 +71,10 @@ async function handleSubmit() {
       v-model="model.password"
       :rules="rules.password"
       :type="showPassword ? 'text' : 'password'"
-      :placeholder="$t('page.login.common.passwordPlaceholder')"
+      :label="$t('page.login.common.password')"
       :append-inner-icon="showPassword ? 'ph:eye-slash' : 'ph:eye'"
-      density="comfortable"
+      variant="outlined"
+      density="compact"
       hide-details="auto"
       @click:append-inner="showPassword = !showPassword"
     />
@@ -79,9 +82,10 @@ async function handleSubmit() {
       v-model="model.confirmPassword"
       :rules="rules.confirmPassword"
       :type="showConfirmPassword ? 'text' : 'password'"
-      :placeholder="$t('page.login.common.confirmPasswordPlaceholder')"
+      :label="$t('page.login.common.confirmPassword')"
       :append-inner-icon="showConfirmPassword ? 'ph:eye-slash' : 'ph:eye'"
-      density="comfortable"
+      variant="outlined"
+      density="compact"
       hide-details="auto"
       @click:append-inner="showConfirmPassword = !showConfirmPassword"
     />

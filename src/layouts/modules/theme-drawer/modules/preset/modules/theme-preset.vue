@@ -114,8 +114,8 @@ const applyPreset = (preset: ThemePreset): void => {
       :key="preset.id"
       class="border border-primary/10 rounded-lg border-solid bg-white/5 p-3 backdrop-blur-10 transition-all duration-300 hover:(shadow-md -translate-y-0.5)"
     >
-      <div class="mb-2 flex items-center justify-between">
-        <div class="min-w-0 w-full flex flex-1 items-center justify-between gap-2">
+      <div class="mb-2 flex items-center justify-between gap-2">
+        <div class="flex min-w-0 items-center gap-2">
           <h5 class="m-0 truncate text-sm text-primary font-600">
             {{ getPresetName(preset) }}
           </h5>
@@ -123,22 +123,15 @@ const applyPreset = (preset: ThemePreset): void => {
             v{{ preset.version }}
           </VChip>
         </div>
-        <VBtn
-          size="x-small"
-          color="primary"
-          variant="tonal"
-          rounded="pill"
-          class="ml-2 flex-shrink-0"
-          @click="applyPreset(preset)"
-        >
-          {{ $t('theme.appearance.preset.apply') }}
-        </VBtn>
+        <span v-if="preset.themeScheme" class="flex-shrink-0 text-12px text-medium-emphasis">
+          {{ $t(`theme.appearance.themeSchema.${preset.themeScheme}`) }}
+        </span>
       </div>
 
       <p class="line-clamp-2 mb-3 text-xs text-gray-500 leading-4">{{ getPresetDesc(preset) }}</p>
 
-      <div class="flex items-center justify-between">
-        <div class="flex gap-1">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1">
           <div
             v-for="(color, key) in { primary: preset.themeColor, ...preset.otherColor }"
             :key="key"
@@ -148,14 +141,16 @@ const applyPreset = (preset: ThemePreset): void => {
             :title="key"
           />
         </div>
-        <div class="flex items-center gap-1">
-          <div class="text-lg">
-            {{ preset.themeScheme === 'dark' ? '🌙' : '☀️' }}
-          </div>
-          <div class="text-lg">
-            {{ preset.grayscale ? '🎨' : '' }}
-          </div>
-        </div>
+        <VBtn
+          size="x-small"
+          color="primary"
+          variant="tonal"
+          rounded="pill"
+          class="flex-shrink-0"
+          @click="applyPreset(preset)"
+        >
+          {{ $t('theme.appearance.preset.apply') }}
+        </VBtn>
       </div>
     </div>
   </div>

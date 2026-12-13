@@ -222,6 +222,11 @@ const local: App.I18n.Schema = {
     login: {
       common: {
         loginOrRegister: 'Login / Register',
+        userName: 'User name',
+        phone: 'Phone',
+        code: 'Code',
+        password: 'Password',
+        confirmPassword: 'Confirm password',
         userNamePlaceholder: 'Please enter user name',
         phonePlaceholder: 'Please enter phone number',
         codePlaceholder: 'Please enter verification code',

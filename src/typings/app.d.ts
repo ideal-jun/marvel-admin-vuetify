@@ -468,6 +468,11 @@ declare namespace App {
         login: {
           common: {
             loginOrRegister: string;
+            userName: string;
+            phone: string;
+            code: string;
+            password: string;
+            confirmPassword: string;
             userNamePlaceholder: string;
             phonePlaceholder: string;
             codePlaceholder: string;

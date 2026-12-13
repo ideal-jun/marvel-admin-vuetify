@@ -45,20 +45,22 @@ async function handleSubmit() {
     <VTextField
       v-model="model.phone"
       :rules="rules.phone"
-      :placeholder="$t('page.login.common.phonePlaceholder')"
-      density="comfortable"
+      :label="$t('page.login.common.phone')"
+      variant="outlined"
+      density="compact"
       hide-details="auto"
     />
     <div class="flex items-start gap-4">
       <VTextField
         v-model="model.code"
         :rules="rules.code"
-        :placeholder="$t('page.login.common.codePlaceholder')"
-        density="comfortable"
+        :label="$t('page.login.common.code')"
+        variant="outlined"
+        density="compact"
         hide-details="auto"
         class="flex-1"
       />
-      <VBtn variant="outlined" height="48" :disabled="isCounting" :loading="loading" @click="getCaptcha(model.phone)">
+      <VBtn variant="outlined" height="40" :disabled="isCounting" :loading="loading" @click="getCaptcha(model.phone)">
         {{ label }}
       </VBtn>
     </div>
