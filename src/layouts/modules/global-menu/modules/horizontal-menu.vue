@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { RouteKey } from '@elegant-router/types';
 import { useRouteStore } from '@/store/modules/route';
-import { useRouterPush } from '@/hooks/common/router';
 import { useMenu } from '../context';
 import MenuList from '../components/menu-list.vue';
 
@@ -11,7 +9,6 @@ defineOptions({
 });
 
 const routeStore = useRouteStore();
-const { routerPushByKeyWithMetaQuery } = useRouterPush();
 const { selectedKey } = useMenu();
 
 /** 当前选中项及其祖先链，用于一级项高亮 */
@@ -24,10 +21,6 @@ const selectedPath = computed(() => routeStore.getSelectedMenuKeyPath(selectedKe
  */
 function isActive(menu: App.Global.Menu) {
   return selectedPath.value.includes(menu.key);
-}
-
-function handleSelect(routeKey: RouteKey) {
-  routerPushByKeyWithMetaQuery(routeKey);
 }
 </script>
 
@@ -45,22 +38,20 @@ function handleSelect(routeKey: RouteKey) {
             {{ menu.label }}
           </VBtn>
         </template>
-        <VList density="compact" nav class="py-1">
-          <MenuList :menus="menu.children" :selected="selectedKey" @select="handleSelect" />
+        <VList density="compact" nav>
+          <MenuList :menus="menu.children" />
         </VList>
       </VMenu>
 
       <VBtn
         v-else
+        :to="{ name: menu.routeKey }"
         density="comfortable"
         :variant="isActive(menu) ? 'tonal' : 'text'"
         :color="isActive(menu) ? 'primary' : undefined"
-        @click="handleSelect(menu.routeKey)"
       >
         {{ menu.label }}
       </VBtn>
     </template>
   </div>
 </template>
-
-<style scoped></style>
