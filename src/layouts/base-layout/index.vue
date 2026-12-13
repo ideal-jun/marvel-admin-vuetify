@@ -47,7 +47,7 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
 <template>
   <!-- 布局组件按「先占位者优先」的顺序排列：drawer 先占左侧，app bar 才从它右边开始 -->
   <VNavigationDrawer
-    v-if="isVertical"
+    v-if="isVertical && !appStore.fullContent"
     v-model="drawerOpen"
     :rail="!appStore.isMobile && appStore.siderCollapse"
     expand-on-hover
@@ -60,12 +60,12 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
   </VNavigationDrawer>
 
   <VAppBar
-    :height="themeStore.header.height"
+    :height="appStore.fullContent ? 0 : themeStore.header.height"
     :extension-height="tabExtensionHeight"
     flat
     class="bg-container shadow-header"
   >
-    <GlobalHeader v-bind="headerProps" />
+    <GlobalHeader v-if="!appStore.fullContent" v-bind="headerProps" />
 
     <template v-if="themeStore.tab.visible" #extension>
       <GlobalTab />
@@ -77,7 +77,7 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
   </VMain>
 
   <VFooter
-    v-if="themeStore.footer.visible"
+    v-if="!appStore.fullContent && themeStore.footer.visible"
     :app="themeStore.footer.fixed"
     :height="themeStore.footer.height"
     class="flex-grow-0 px-0"
