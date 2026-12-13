@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import type { RouteKey } from '@elegant-router/types';
-import { SimpleScrollbar } from '@sa/materials';
 import { useAppStore } from '@/store/modules/app';
 import { useThemeStore } from '@/store/modules/theme';
 import { useRouteStore } from '@/store/modules/route';
@@ -26,8 +25,6 @@ const openedKeys = ref<string[]>([]);
 
 const inverted = computed(() => !themeStore.darkMode && themeStore.sider.inverted);
 
-/** 菜单直接渲染在 GlobalSider 内部，不再用 Teleport 跨组件搬运 */
-
 watch(
   () => route.name,
   () => {
@@ -47,18 +44,13 @@ function handleSelect(routeKey: RouteKey) {
 </script>
 
 <template>
-  <SimpleScrollbar>
-    <VList
-      v-model:opened="openedKeys"
+  <VList v-model:opened="openedKeys" :selected="selectedKey" nav density="compact" :class="{ 'text-white': inverted }">
+    <MenuList
+      :menus="routeStore.menus"
+      :mode="appStore.siderCollapse ? 'flyout' : 'inline'"
       :selected="selectedKey"
-      nav
-      density="compact"
-      class="py-1"
-      :class="{ 'text-white': inverted }"
-    >
-      <MenuList :menus="routeStore.menus" :mode="appStore.siderCollapse ? 'flyout' : 'inline'" @select="handleSelect" />
-    </VList>
-  </SimpleScrollbar>
+      :rail="appStore.siderCollapse"
+      @select="handleSelect"
+    />
+  </VList>
 </template>
-
-<style scoped></style>

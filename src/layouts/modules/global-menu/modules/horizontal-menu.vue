@@ -46,7 +46,7 @@ function handleSelect(routeKey: RouteKey) {
           </VBtn>
         </template>
         <VList density="compact" nav class="py-1">
-          <MenuList :menus="menu.children" mode="flat" @select="handleSelect" />
+          <MenuList :menus="menu.children" :selected="selectedKey" @select="handleSelect" />
         </VList>
       </VMenu>
 

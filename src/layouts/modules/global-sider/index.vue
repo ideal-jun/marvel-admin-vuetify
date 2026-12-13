@@ -16,35 +16,10 @@ const darkMenu = computed(() => !themeStore.darkMode && themeStore.sider.inverte
 </script>
 
 <template>
-  <DarkModeContainer
-    class="size-full flex-col-stretch shadow-sider"
-    :class="{ 'sider-rail': appStore.siderCollapse }"
-    :inverted="darkMenu"
-  >
+  <DarkModeContainer class="size-full flex-col-stretch shadow-sider" :inverted="darkMenu">
     <GlobalLogo :show-title="!appStore.siderCollapse" :style="{ height: `${themeStore.header.height}px` }" />
     <div class="flex-1-hidden">
       <VerticalMenu />
     </div>
   </DarkModeContainer>
 </template>
-
-<style scoped>
-/* 折叠成 rail 时只保留图标：隐藏文字与展开箭头，图标居中 */
-.sider-rail :deep(.v-list-item__content) {
-  display: none;
-}
-
-.sider-rail :deep(.v-list-group__items),
-.sider-rail :deep(.v-list-item__append) {
-  display: none;
-}
-
-.sider-rail :deep(.v-list-item) {
-  justify-content: center;
-  padding-inline: 0;
-}
-
-.sider-rail :deep(.v-list-item__prepend) {
-  margin-inline-end: 0;
-}
-</style>
