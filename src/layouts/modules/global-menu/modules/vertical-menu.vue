@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import type { RouteKey } from '@elegant-router/types';
 import { useAppStore } from '@/store/modules/app';
-import { useThemeStore } from '@/store/modules/theme';
 import { useRouteStore } from '@/store/modules/route';
 import { useRouterPush } from '@/hooks/common/router';
 import { useMenu } from '../context';
@@ -15,7 +14,6 @@ defineOptions({
 
 const route = useRoute();
 const appStore = useAppStore();
-const themeStore = useThemeStore();
 const routeStore = useRouteStore();
 const { routerPushByKeyWithMetaQuery } = useRouterPush();
 const { selectedKey } = useMenu();
@@ -23,10 +21,8 @@ const { selectedKey } = useMenu();
 /** 展开态下保持展开的菜单 key */
 const openedKeys = ref<string[]>([]);
 
-const inverted = computed(() => !themeStore.darkMode && themeStore.sider.inverted);
-
 watch(
-  () => route.name,
+  [() => route.name, () => appStore.siderCollapse],
   () => {
     if (appStore.siderCollapse || !selectedKey.value) {
       openedKeys.value = [];
@@ -44,13 +40,7 @@ function handleSelect(routeKey: RouteKey) {
 </script>
 
 <template>
-  <VList v-model:opened="openedKeys" :selected="selectedKey" nav density="compact" :class="{ 'text-white': inverted }">
-    <MenuList
-      :menus="routeStore.menus"
-      :mode="appStore.siderCollapse ? 'flyout' : 'inline'"
-      :selected="selectedKey"
-      :rail="appStore.siderCollapse"
-      @select="handleSelect"
-    />
+  <VList v-model:opened="openedKeys" :selected="selectedKey" nav density="compact">
+    <MenuList :menus="routeStore.menus" :selected="selectedKey" @select="handleSelect" />
   </VList>
 </template>

@@ -50,6 +50,7 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
     v-if="isVertical"
     v-model="drawerOpen"
     :rail="!appStore.isMobile && appStore.siderCollapse"
+    expand-on-hover
     :temporary="appStore.isMobile"
     :width="themeStore.sider.width"
     :rail-width="themeStore.sider.collapsedWidth"
