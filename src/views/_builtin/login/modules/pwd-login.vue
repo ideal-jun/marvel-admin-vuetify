@@ -77,7 +77,7 @@ async function handleAccountLogin(account: Account) {
       :rules="rules.password"
       :type="showPassword ? 'text' : 'password'"
       :label="$t('page.login.common.password')"
-      :append-inner-icon="showPassword ? 'ph:eye-slash' : 'ph:eye'"
+      :append-inner-icon="showPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
       variant="outlined"
       density="compact"
       hide-details="auto"

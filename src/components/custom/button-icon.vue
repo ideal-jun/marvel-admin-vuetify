@@ -13,7 +13,7 @@ type TooltipPlacement = 'top' | 'bottom' | 'start' | 'end' | 'top-start' | 'bott
 interface Props {
   /** Button class */
   class?: string;
-  /** Iconify icon name */
+  /** MDI icon name, e.g. mdi-magnify */
   icon?: string;
   /** Tooltip content */
   tooltipContent?: string;

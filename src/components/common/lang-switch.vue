@@ -37,7 +37,7 @@ function changeLang(lang: App.I18n.LangType) {
     <template #activator="{ props: activatorProps }">
       <div v-bind="activatorProps">
         <ButtonIcon :tooltip-content="tooltipContent" tooltip-placement="left">
-          <SvgIcon icon="heroicons:language" />
+          <SvgIcon icon="mdi-translate" />
         </ButtonIcon>
       </div>
     </template>

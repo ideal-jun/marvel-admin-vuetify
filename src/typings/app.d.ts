@@ -252,7 +252,7 @@ declare namespace App {
       /**
        * Tab icon
        *
-       * Iconify icon
+       * MDI icon name, e.g. mdi-home
        */
       icon?: string;
       /**

@@ -11,7 +11,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  icon: 'ph:question',
+  icon: 'mdi-help-circle-outline',
   localIcon: '',
   desc: '',
   placement: 'top'

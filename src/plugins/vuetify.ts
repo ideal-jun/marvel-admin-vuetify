@@ -2,9 +2,11 @@
 // vite-plugin-vuetify 只有在解析到 `vuetify/styles` 时才会把它重定向到 SASS，
 // 并把 `styles.configFile` 指定的 settings.scss 注入进去（见 plugin README / 官网安装文档）。
 import 'vuetify/styles';
+// MDI 字体：Vuetify 官方的默认图标方案（不依赖 iconify）
+import '@mdi/font/css/materialdesignicons.css';
 import { createVuetify } from 'vuetify';
+import { aliases as mdiAliases, mdi } from 'vuetify/iconsets/mdi';
 import { getVuetifyTheme, VUETIFY_THEME_NAMES } from '@/theme/vuetify';
-import { iconAliases, iconifyIconSet } from '@/theme/vuetify-icons';
 import { themeSettings } from '@/theme/settings';
 
 /**
@@ -37,9 +39,9 @@ export const vuetify = createVuetify({
     themes: getVuetifyTheme(initialColors, themeSettings)
   },
   icons: {
-    defaultSet: 'iconify',
-    sets: { iconify: iconifyIconSet },
-    aliases: iconAliases
+    defaultSet: 'mdi',
+    sets: { mdi },
+    aliases: mdiAliases
   },
   defaults: {
     VTextField: formFieldDefaults,

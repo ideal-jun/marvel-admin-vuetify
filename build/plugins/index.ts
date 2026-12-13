@@ -20,7 +20,7 @@ export function setupVitePlugins(viteEnv: Env.ImportMeta, buildTime: string) {
     setupFonts(),
     setupDevtoolsPlugin(viteEnv),
     setupElegantRouter(),
-    setupUnocss(viteEnv),
+    setupUnocss(),
     ...setupUnplugin(viteEnv),
     progress(),
     setupHtmlPlugin(buildTime),

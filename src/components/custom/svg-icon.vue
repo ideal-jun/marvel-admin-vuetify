@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import { computed, useAttrs } from 'vue';
-import { Icon } from '@iconify/vue';
+import { computed } from 'vue';
 
 defineOptions({ name: 'SvgIcon', inheritAttrs: false });
 
 /**
- * Props
+ * 图标组件（统一 MDI）
  *
- * - Support iconify and local svg icon
- * - If icon and localIcon are passed at the same time, localIcon will be rendered first
+ * - `icon`：MDI 类名，例如 `mdi-home`；旧的 `set:name` 写法会转成 `mdi-set-name`
+ * - `localIcon`：`src/assets/svg-icon` 下的本地 svg（用于插画/异常页），优先于 icon
  */
 interface Props {
-  /** Iconify icon name */
+  /** MDI icon name */
   icon?: string;
   /** Local svg icon name */
   localIcon?: string;
@@ -19,24 +18,23 @@ interface Props {
 
 const props = defineProps<Props>();
 
-const attrs = useAttrs();
-
-const bindAttrs = computed<{ class: string; style: string }>(() => ({
-  class: (attrs.class as string) || '',
-  style: (attrs.style as string) || ''
-}));
-
 const symbolId = computed(() => {
   const { VITE_ICON_LOCAL_PREFIX: prefix } = import.meta.env;
 
-  const defaultLocalIcon = 'no-icon';
-
-  const icon = props.localIcon || defaultLocalIcon;
-
-  return `#${prefix}-${icon}`;
+  return `#${prefix}-${props.localIcon || 'no-icon'}`;
 });
 
-/** localIcon 优先；没有 iconify 图标时也回落到本地 svg（保证总有一个根元素） */
+const mdiClass = computed(() => {
+  const icon = props.icon;
+
+  if (!icon) return '';
+
+  const name = icon.replace(':', '-');
+
+  return name.startsWith('mdi-') ? name : `mdi-${name}`;
+});
+
+/** localIcon 优先；没有图标时也回落到本地 svg（保证总有一个根元素） */
 const renderLocalIcon = computed(() => !!props.localIcon || !props.icon);
 </script>
 
@@ -46,10 +44,10 @@ const renderLocalIcon = computed(() => !!props.localIcon || !props.icon);
     （例如 VColorInput 的色块按钮），多根或空渲染都会触发
     "<Transition> 要求插槽内容具有单一的元素根节点" 警告。
   -->
-  <svg v-if="renderLocalIcon" aria-hidden="true" width="1em" height="1em" v-bind="bindAttrs">
+  <svg v-if="renderLocalIcon" aria-hidden="true" width="1em" height="1em" v-bind="$attrs">
     <use :xlink:href="symbolId" fill="currentColor" />
   </svg>
-  <Icon v-else :icon="icon as string" v-bind="bindAttrs" />
+  <i v-else class="mdi" :class="mdiClass" aria-hidden="true" v-bind="$attrs" />
 </template>
 
 <style scoped></style>

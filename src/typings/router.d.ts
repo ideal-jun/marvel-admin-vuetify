@@ -31,7 +31,7 @@ declare module 'vue-router' {
      */
     constant?: boolean | null;
     /**
-     * Iconify icon
+     * MDI icon name, e.g. mdi-home
      *
      * It can be used in the menu or breadcrumb
      */

@@ -132,9 +132,18 @@ UnoCSS: 不分层                                     (天然胜出)
 
 **补丁（组 6 追加）**：自建 reset 本身也必须放进 `@layer base { ... }`。否则其中 `* { border-width: 0 }` 会打掉输入框描边——实测 outline 输入框完全没有边线，卡片也没有边框。放进 base 层后，组件样式（`vuetify-components`）正常覆盖它，而 Uno 工具类（不分层）仍然最强。
 
-### D8 图标不引入 MDI 字体
+### D8 图标方案（已修订：改用 MDI）
 
-继续用 `unplugin-icons` + `unocss presetIcons` + `@iconify/json` 离线集合 + 本地 SVG 图标（`SvgIcon`）。Vuetify 组件里的图标通过插槽传组件实例（`<VIcon><component :is="..." /></VIcon>`）或配置 `defaults.VIcon`，不引入 `@mdi/font`，避免多一套图标字体与离线问题。
+**原决策（已废弃）**：继续用 `unplugin-icons` + `unocss presetIcons` + `@iconify/json` 离线集合 + 本地 SVG 图标（`SvgIcon`），Vuetify 组件里的图标通过插槽传组件实例或 `defaults.VIcon`，不引入 `@mdi/font`。
+
+**现决策（2026-12-13 按要求调整）**：移除 iconify 体系（`@iconify/vue`、`@iconify/json`、`unplugin-icons`、`presetIcons`、离线 API provider），统一改用 `@mdi/font` 的 MDI 图标：
+
+- Vuetify 走官方 `vuetify/iconsets/mdi`（`defaultSet: 'mdi'` + 官方 aliases），不再自建 iconset；
+- `SvgIcon` 的 `icon` 改为 MDI 类名（`mdi-home`），渲染为 `<i class="mdi mdi-home">`，尺寸由 CSS 继承（`@mdi/font` 的 `.mdi::before` 已声明 `font-size: inherit`）；
+- `localIcon` 仍走 `vite-plugin-svg-icons` 的 sprite，保留插画/异常页的本地 SVG；
+- 代价：MDI 字体 CSS/字体资源体积大于 iconify 按需打包（woff2 ≈ 394KB），收益是图标语义统一、无需运行时 iconify 数据。
+
+任务 2.6 的验证口径随之变为：MDI 字体加载成功后菜单/按钮/表单图标正常显示。
 
 ### D9 `themeRadius` 保留为数值像素
 

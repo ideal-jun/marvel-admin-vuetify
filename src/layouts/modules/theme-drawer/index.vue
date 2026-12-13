@@ -28,7 +28,7 @@ const drawerWidth = computed(() => (appStore.isMobile ? '90vw' : 400));
   >
     <div class="flex-y-center justify-between px-4 py-3">
       <h3 class="text-16px font-medium">{{ $t('theme.themeDrawerTitle') }}</h3>
-      <ButtonIcon icon="ph:x" @click="appStore.themeDrawerVisible = false" />
+      <ButtonIcon icon="mdi-close" @click="appStore.themeDrawerVisible = false" />
     </div>
 
     <VTabs v-model="activeTab" inset density="compact" grow show-arrows="false" class="drawer-tabs px-2 py-1">

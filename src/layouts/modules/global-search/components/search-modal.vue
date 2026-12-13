@@ -60,7 +60,7 @@ function handleSelect(item: unknown) {
     :items="items"
     :placeholder="$t('common.keywordSearch')"
     :no-data-text="$t('common.noData')"
-    input-icon="ph:magnifying-glass"
+    input-icon="mdi-magnify"
     hotkey="ctrl+k/cmd+k"
     density="compact"
     :max-width="560"
@@ -71,12 +71,12 @@ function handleSelect(item: unknown) {
     <template #item.prepend="{ item }">
       <div class="palette-icon">
         <component :is="getIcon(item)" v-if="getIcon(item)" />
-        <SvgIcon v-else icon="ph:file" class="opacity-40" />
+        <SvgIcon v-else icon="mdi-file-outline" class="opacity-40" />
       </div>
     </template>
 
     <template #item.append>
-      <SvgIcon icon="ph:arrow-right" class="palette-open-hint" />
+      <SvgIcon icon="mdi-arrow-right" class="palette-open-hint" />
     </template>
 
     <template #append>
@@ -99,7 +99,7 @@ function handleSelect(item: unknown) {
 
     <template #no-data>
       <div class="palette-empty">
-        <SvgIcon icon="ph:file-search" />
+        <SvgIcon icon="mdi-file-search-outline" />
         <span>{{ $t('common.noData') }}</span>
       </div>
     </template>

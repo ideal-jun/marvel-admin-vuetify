@@ -30,7 +30,7 @@ const options = computed<DropdownOption[]>(() => [
   {
     label: $t('common.logout'),
     key: 'logout',
-    icon: SvgIconVNode({ icon: 'ph:sign-out', fontSize: 18 })
+    icon: SvgIconVNode({ icon: 'mdi-logout', fontSize: 18 })
   }
 ]);
 
@@ -63,7 +63,7 @@ function handleDropdown(key: DropdownKey) {
   <VMenu v-else location="bottom end">
     <template #activator="{ props: activatorProps }">
       <VBtn v-bind="activatorProps" variant="text" class="px-2">
-        <SvgIcon icon="ph:user-circle" class="text-icon-large" />
+        <SvgIcon icon="mdi-account-circle-outline" class="text-icon-large" />
         <span class="text-16px font-medium">{{ authStore.userInfo.userName }}</span>
       </VBtn>
     </template>
