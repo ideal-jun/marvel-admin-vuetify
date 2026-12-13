@@ -23,7 +23,7 @@ const items = computed(() =>
   }))
 );
 
-/** 菜单图标是 VNode 工厂，按路由地址回查；palette 的条目类型是联合类型，这里用守卫取值 */
+/** 菜单图标是 VNode 工厂，按路由地址回查；palette 条目是联合类型，用守卫取值 */
 const iconMap = computed(() => {
   const map = new Map<string, () => VNode>();
 
@@ -63,16 +63,177 @@ function handleSelect(item: unknown) {
     input-icon="ph:magnifying-glass"
     hotkey="ctrl+k/cmd+k"
     density="compact"
+    :max-width="560"
+    offset-top="10vh"
+    class="search-palette"
     @click:item="handleSelect($event)"
   >
     <template #item.prepend="{ item }">
-      <component :is="getIcon(item)" v-if="getIcon(item)" class="text-icon text-medium-emphasis" />
+      <div class="palette-icon">
+        <component :is="getIcon(item)" v-if="getIcon(item)" />
+      </div>
+    </template>
+
+    <template #item.append>
+      <SvgIcon icon="ph:arrow-right" class="palette-open-hint" />
     </template>
 
     <template #input.append-inner>
-      <VKbd size="small" class="ml-2">Esc</VKbd>
+      <div class="palette-hints">
+        <VKbd size="small">↑↓</VKbd>
+        <VKbd size="small">↵</VKbd>
+        <VKbd size="small">Esc</VKbd>
+      </div>
+    </template>
+
+    <template #no-data>
+      <div class="palette-empty">
+        <SvgIcon icon="ph:file-search" />
+        <span>{{ $t('common.noData') }}</span>
+      </div>
     </template>
   </VCommandPalette>
 </template>
 
-<style scoped></style>
+<style>
+/* palette 的 DOM 由 Vuetify 内部组件渲染，且通过 Teleport 挂到 overlay 容器，
+   scoped 选择器拿不到 data-v，所以这里用全局样式并以 .search-palette 前缀收窄作用域 */
+.search-palette {
+  overflow: hidden;
+  border: 1px solid rgba(var(--v-border-color), 0.08);
+  border-radius: 14px !important;
+  background: rgb(var(--v-theme-surface));
+  box-shadow:
+    0 24px 64px -24px rgba(15, 23, 42, 0.45),
+    0 8px 24px -12px rgba(15, 23, 42, 0.18) !important;
+}
+
+.search-palette .v-command-palette__input-container {
+  padding: 12px 14px 10px;
+}
+
+.search-palette .v-command-palette__input-container .v-field {
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+.search-palette .v-command-palette__input-container .v-field__input {
+  font-size: 15px;
+}
+
+.search-palette .v-command-palette__input-container .v-icon {
+  color: rgb(var(--primary-500-color));
+}
+
+.search-palette .v-command-palette__content {
+  border-top: 1px solid rgba(var(--v-border-color), 0.08);
+}
+
+.search-palette .v-command-palette__list {
+  max-height: 46vh;
+  padding: 8px 0;
+  background: transparent;
+}
+
+.search-palette .v-list-item {
+  min-height: 54px;
+  margin: 2px 6px;
+  border-radius: 12px;
+  padding-inline: 10px;
+  transition: background-color 0.15s ease;
+}
+
+.search-palette .v-list-item[aria-selected='true'] {
+  background: rgb(var(--primary-500-color) / 10%);
+}
+
+.search-palette .v-list-item-title {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.search-palette .v-list-item-subtitle {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.search-palette .v-list-item[aria-selected='true'] .v-list-item-title {
+  color: rgb(var(--primary-600-color));
+}
+
+.search-palette .v-list-item[aria-selected='true'] .v-list-item-subtitle {
+  color: rgb(var(--primary-600-color));
+  opacity: 0.7;
+}
+
+.search-palette .palette-icon {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: rgb(var(--primary-500-color) / 10%);
+  color: rgb(var(--primary-600-color));
+  font-size: 18px;
+  transition: all 0.15s ease;
+}
+
+.search-palette .v-list-item[aria-selected='true'] .palette-icon {
+  background: rgb(var(--primary-500-color));
+  color: #fff;
+}
+
+.search-palette .palette-open-hint {
+  font-size: 16px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.search-palette .v-list-item:hover .palette-open-hint,
+.search-palette .v-list-item[aria-selected='true'] .palette-open-hint {
+  opacity: 0.5;
+}
+
+.search-palette .palette-hints {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin-inline-start: 8px;
+  opacity: 0.55;
+}
+
+.search-palette .palette-hints .v-kbd {
+  border: 1px solid rgba(var(--v-border-color), 0.16);
+  border-radius: 5px;
+  background: transparent;
+  padding: 1px 5px;
+  font-size: 11px;
+  box-shadow: none;
+}
+
+.search-palette .palette-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 16px 32px;
+  color: rgb(var(--v-theme-on-surface));
+  opacity: 0.5;
+}
+
+.search-palette .palette-empty svg {
+  font-size: 28px;
+}
+
+@media (max-width: 600px) {
+  .search-palette .palette-hints {
+    display: none;
+  }
+
+  .search-palette .v-command-palette__list {
+    max-height: 60vh;
+  }
+}
+</style>
