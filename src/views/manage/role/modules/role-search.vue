@@ -40,7 +40,7 @@ function search() {
 
 <template>
   <VExpansionPanels v-model="opened" multiple class="mb-4">
-    <VExpansionPanel value="search" :title="$t('common.search')" class="shadow-sm">
+    <VExpansionPanel value="search" :title="$t('common.search')" elevation="0" class="shadow-sm">
       <VExpansionPanelText>
         <VForm @submit.prevent="search">
           <VRow>
