@@ -211,8 +211,6 @@ declare namespace App {
       routePath: RoutePath;
       /** The menu icon name (MDI icon name) */
       icon?: string;
-      /** The menu local icon name */
-      localIcon?: string;
       /** The menu children */
       children?: Menu[];
     };

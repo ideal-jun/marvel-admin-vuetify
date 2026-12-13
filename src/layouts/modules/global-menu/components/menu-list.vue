@@ -48,11 +48,7 @@ function hasSelected(menu: App.Global.Menu): boolean {
       close-on-content-click
     >
       <template #activator="{ props: activatorProps }">
-        <VListItem v-bind="activatorProps" :active="hasSelected(menu)">
-          <template v-if="menu.icon || menu.localIcon" #prepend>
-            <SvgIcon :icon="menu.icon" :local-icon="menu.localIcon" class="text-icon" />
-          </template>
-        </VListItem>
+        <VListItem v-bind="activatorProps" :active="hasSelected(menu)" :prepend-icon="menu.icon" />
       </template>
 
       <VList :selected="selected" nav density="compact">
@@ -63,11 +59,7 @@ function hasSelected(menu: App.Global.Menu): boolean {
     <!-- 展开态：Vuetify 原生的 VListGroup，缩进与展开箭头由组件处理 -->
     <VListGroup v-else-if="menu.children?.length" :value="menu.key">
       <template #activator="{ props: activatorProps }">
-        <VListItem v-bind="activatorProps" :title="rail ? undefined : menu.label">
-          <template v-if="menu.icon || menu.localIcon" #prepend>
-            <SvgIcon :icon="menu.icon" :local-icon="menu.localIcon" class="text-icon" />
-          </template>
-        </VListItem>
+        <VListItem v-bind="activatorProps" :title="rail ? undefined : menu.label" :prepend-icon="menu.icon" />
       </template>
 
       <MenuList :menus="menu.children" :selected="selected" @select="emit('select', $event)" />
@@ -80,12 +72,9 @@ function hasSelected(menu: App.Global.Menu): boolean {
           :value="menu.routeKey"
           :active="menu.routeKey === selected"
           :title="rail ? undefined : menu.label"
+          :prepend-icon="menu.icon"
           @click="emit('select', menu.routeKey)"
-        >
-          <template v-if="menu.icon || menu.localIcon" #prepend>
-            <SvgIcon :icon="menu.icon" :local-icon="menu.localIcon" class="text-icon" />
-          </template>
-        </VListItem>
+        />
       </template>
     </VTooltip>
   </template>

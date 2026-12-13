@@ -24,12 +24,10 @@ const items = computed(() =>
 
 /** 菜单图标按路由地址回查；palette 条目是联合类型，用守卫取值 */
 const iconMap = computed(() => {
-  const map = new Map<string, { icon?: string; localIcon?: string }>();
+  const map = new Map<string, string>();
 
   routeStore.searchMenus.forEach(menu => {
-    if (menu.icon || menu.localIcon) {
-      map.set(menu.routePath, { icon: menu.icon, localIcon: menu.localIcon });
-    }
+    if (menu.icon) map.set(menu.routePath, menu.icon);
   });
 
   return map;
@@ -39,24 +37,14 @@ function getSubtitle(item: unknown): string | undefined {
   return item && typeof item === 'object' && 'subtitle' in item ? (item as { subtitle?: string }).subtitle : undefined;
 }
 
-function getMenuIcon(item: unknown) {
+function getIcon(item: unknown) {
   const subtitle = getSubtitle(item);
 
   return subtitle ? iconMap.value.get(subtitle) : undefined;
 }
 
 function hasIcon(item: unknown) {
-  const entry = getMenuIcon(item);
-
-  return Boolean(entry?.icon || entry?.localIcon);
-}
-
-function getIcon(item: unknown) {
-  return getMenuIcon(item)?.icon;
-}
-
-function getLocalIcon(item: unknown) {
-  return getMenuIcon(item)?.localIcon;
+  return Boolean(getIcon(item));
 }
 
 function handleSelect(item: unknown) {
@@ -85,8 +73,8 @@ function handleSelect(item: unknown) {
   >
     <template #item.prepend="{ item }">
       <div class="palette-icon">
-        <SvgIcon v-if="hasIcon(item)" :icon="getIcon(item)" :local-icon="getLocalIcon(item)" />
-        <SvgIcon v-else icon="mdi-file-outline" class="opacity-40" />
+        <VIcon v-if="hasIcon(item)" :icon="getIcon(item)" />
+        <VIcon v-else icon="mdi-file-outline" class="opacity-40" />
       </div>
     </template>
 
