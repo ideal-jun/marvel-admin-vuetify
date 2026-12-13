@@ -1,0 +1,9 @@
+/**
+ * 表单内联单选组的间距
+ *
+ * Vuetify 的 VRadioGroup 根元素不是 flex 行，`ga-*` 工具类加在根上不生效，
+ * 实际排布在内部的 `.v-selection-control-group`，在这里统一补间距。
+ */
+.v-selection-control-group {
+  gap: 16px;
+}
