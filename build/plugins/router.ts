@@ -35,7 +35,16 @@ export function setupElegantRouter() {
         meta.constant = true;
       }
 
-      return meta;
+      /** 系统管理相关路由的菜单元信息（图标统一 MDI） */
+      const routeMetaMap: Record<string, Partial<RouteMeta>> = {
+        manage: { icon: 'mdi-account-supervisor-circle-outline', order: 9 },
+        manage_user: { icon: 'mdi-account-multiple-outline', order: 1, keepAlive: true },
+        manage_role: { icon: 'mdi-account-key-outline', order: 2 },
+        manage_menu: { icon: 'mdi-view-list-outline', order: 3, keepAlive: true },
+        'manage_user-detail': { hideInMenu: true, activeMenu: 'manage_user' as RouteKey }
+      };
+
+      return { ...meta, ...routeMetaMap[key] };
     }
   });
 }
