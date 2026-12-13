@@ -30,7 +30,7 @@ export const useThemeStore = defineStore(SetupStoreId.Theme, () => {
 
   /** Dark mode */
   const darkMode = computed(() => {
-    if (settings.value.themeScheme === 'auto') {
+    if (settings.value.themeScheme === 'system') {
       return osTheme.value === 'dark';
     }
     return settings.value.themeScheme === 'dark';
@@ -121,7 +121,7 @@ export const useThemeStore = defineStore(SetupStoreId.Theme, () => {
 
   /** Toggle theme scheme */
   function toggleThemeScheme() {
-    const themeSchemes: UnionKey.ThemeScheme[] = ['light', 'dark', 'auto'];
+    const themeSchemes: UnionKey.ThemeScheme[] = ['light', 'dark', 'system'];
 
     const index = themeSchemes.findIndex(item => item === settings.value.themeScheme);
 
@@ -251,7 +251,7 @@ export const useThemeStore = defineStore(SetupStoreId.Theme, () => {
           Object.assign(target.colors, theme.colors);
         });
 
-        vuetify.theme.global.name.value = dark ? VUETIFY_THEME_NAMES.dark : VUETIFY_THEME_NAMES.light;
+        vuetify.theme.change(dark ? VUETIFY_THEME_NAMES.dark : VUETIFY_THEME_NAMES.light);
       },
       { immediate: true }
     );

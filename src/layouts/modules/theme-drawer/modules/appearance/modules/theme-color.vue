@@ -16,8 +16,11 @@ function handleUpdateColor(color: string, key: App.Theme.ThemeColorKey) {
 
 /** 推荐色板：VColorPicker 的 swatches 是二维数组（一行一数组） */
 const swatches: string[][] = [
-  ['#3b82f6', '#6366f1', '#8b5cf6', '#a855f7', '#d946ef', '#ec4899', '#f43f5e', '#ef4444'],
-  ['#0ea5e9', '#06b6d4', '#10b981', '#22c55e', '#84cc16', '#eab308', '#f59e0b', '#f97316']
+  ['#3b82f6', '#6366f1'],
+  ['#8b5cf6', '#a855f7'],
+  ['#d946ef', '#ec4899'],
+  ['#f43f5e', '#ef4444'],
+  ['#0ea5e9', '#06b6d4']
 ];
 </script>
 
@@ -57,15 +60,16 @@ const swatches: string[][] = [
       <!-- VColorInput = 文本框 + 色块按钮 + 拾色面板，文本值就是 hex -->
       <VColorInput
         :model-value="themeStore.themeColors[key]"
-        mode="hex"
-        :modes="['hex']"
         color-pip
+        :base-color="themeStore.themeColors[key]"
+        :color="themeStore.themeColors[key]"
         pip-location="prepend-inner"
         :picker-props="{ swatches, showSwatches: true }"
         density="compact"
         variant="outlined"
         hide-details
-        class="w-150px flex-none"
+        hide-actions
+        max-width="140"
         @update:model-value="handleUpdateColor($event as string, key)"
       />
     </SettingItem>

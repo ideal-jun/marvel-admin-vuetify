@@ -39,7 +39,7 @@ function search() {
 </script>
 
 <template>
-  <VExpansionPanels v-model="opened" multiple class="mb-4">
+  <VExpansionPanels v-model="opened" multiple flat class="mb-4" static :hover="false">
     <VExpansionPanel value="search" :title="$t('common.search')" elevation="0" class="shadow-sm">
       <VExpansionPanelText>
         <VForm @submit.prevent="search">
@@ -64,6 +64,8 @@ function search() {
               <VSelect
                 v-model="model.status"
                 :items="statusOptions"
+                item-title="label"
+                item-value="value"
                 :label="$t('page.manage.role.roleStatus')"
                 :placeholder="$t('page.manage.role.form.roleStatus')"
                 clearable

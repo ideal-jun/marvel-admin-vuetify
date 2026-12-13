@@ -28,7 +28,7 @@ const themeStore = useThemeStore();
         item-value="value"
         density="compact"
         hide-details
-        class="w-120px"
+        max-width="140"
       />
     </SettingItem>
   </TransitionGroup>

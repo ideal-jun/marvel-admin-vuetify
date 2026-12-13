@@ -7,15 +7,37 @@ defineOptions({
 
 interface Props {
   loading?: boolean;
+  icon?: boolean;
+  size?: string | number;
 }
 
-defineProps<Props>();
+withDefaults(defineProps<Props>(), {
+  loading: false,
+  icon: false,
+  size: 'small'
+});
 </script>
 
 <template>
-  <ButtonIcon :tooltip-content="$t('icon.reload')">
-    <SvgIcon icon="mdi-reload" :class="{ 'animate-spin animate-duration-750': loading }" />
-  </ButtonIcon>
+  <VBtn
+    v-tooltip="{
+      text: $t('icon.reload'),
+      location: 'bottom'
+    }"
+    :icon="icon"
+    :size="size"
+    variant="text"
+  >
+    <template #default>
+      <template v-if="icon">
+        <SvgIcon icon="mdi-reload" :class="{ 'animate-spin animate-duration-750': loading }" />
+      </template>
+      <template v-else>刷新</template>
+    </template>
+    <template v-if="!icon" #append>
+      <SvgIcon icon="mdi-reload" :class="{ 'animate-spin animate-duration-750': loading }" />
+    </template>
+  </VBtn>
 </template>
 
 <style scoped></style>

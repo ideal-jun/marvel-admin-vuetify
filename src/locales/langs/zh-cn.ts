@@ -71,7 +71,7 @@ const local: App.I18n.Schema = {
         title: '主题模式',
         light: '亮色模式',
         dark: '暗黑模式',
-        auto: '跟随系统'
+        system: '跟随系统'
       },
       grayscale: '灰色模式',
       colourWeakness: '色弱模式',

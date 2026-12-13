@@ -16,7 +16,14 @@ const themeStore = useThemeStore();
 
   <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-3">
     <SettingItem key="1" :label="$t('theme.layout.header.height')">
-      <VNumberInput v-model="themeStore.header.height" :step="1" density="compact" hide-details class="w-120px" />
+      <VNumberInput
+        v-model="themeStore.header.height"
+        control-variant="stacked"
+        :step="1"
+        density="compact"
+        hide-details
+        max-width="140"
+      />
     </SettingItem>
     <SettingItem key="2" :label="$t('theme.layout.header.breadcrumb.visible')">
       <VSwitch v-model="themeStore.header.breadcrumb.visible" density="compact" hide-details color="primary" />

@@ -31,7 +31,7 @@ const props = withDefaults(defineProps<Props>(), {
   zIndex: 98
 });
 
-const DEFAULT_CLASS = 'h-[36px] min-w-0 text-icon';
+const DEFAULT_CLASS = '';
 
 /** 把带连字符的写法映射到 Vuetify 的 Anchor 字面量，保证类型可收窄 */
 const LOCATIONS = {
@@ -51,13 +51,14 @@ const location = computed(() => LOCATIONS[props.tooltipPlacement]);
 <template>
   <VTooltip :location="location" :disabled="!tooltipContent">
     <template #activator="{ props: activatorProps }">
-      <VBtn v-bind="{ ...activatorProps, ...$attrs }" variant="text" :class="twMerge(DEFAULT_CLASS, props.class)">
-        <div class="flex-center gap-8px">
-          <slot>
-            <SvgIcon :icon="icon" />
-          </slot>
-        </div>
-      </VBtn>
+      <VIconBtn
+        v-bind="{ ...activatorProps, ...$attrs }"
+        :icon="icon"
+        icon-size="20"
+        variant="text"
+        rounded="lg"
+        :class="twMerge(DEFAULT_CLASS, props.class)"
+      ></VIconBtn>
     </template>
     <span>{{ tooltipContent }}</span>
   </VTooltip>

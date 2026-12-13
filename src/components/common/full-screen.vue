@@ -13,10 +13,11 @@ defineProps<Props>();
 </script>
 
 <template>
-  <ButtonIcon :key="String(full)" :tooltip-content="full ? $t('icon.fullscreenExit') : $t('icon.fullscreen')">
-    <SvgIcon v-if="full" icon="mdi-fullscreen-exit" />
-    <SvgIcon v-else icon="mdi-fullscreen" />
-  </ButtonIcon>
+  <ButtonIcon
+    :key="String(full)"
+    :tooltip-content="full ? $t('icon.fullscreenExit') : $t('icon.fullscreen')"
+    :icon="full ? 'mdi-fullscreen-exit' : 'mdi-fullscreen'"
+  ></ButtonIcon>
 </template>
 
 <style scoped></style>

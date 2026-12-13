@@ -71,7 +71,7 @@ const local: App.I18n.Schema = {
         title: 'Theme Schema',
         light: 'Light',
         dark: 'Dark',
-        auto: 'Follow System'
+        system: 'Follow System'
       },
       grayscale: 'Grayscale',
       colourWeakness: 'Colour Weakness',

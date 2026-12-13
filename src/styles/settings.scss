@@ -1,13 +1,15 @@
-// Vuetify SASS 变量定制入口（对照 create-vuetify 官方 unocss-wind4 模板）。
-//
-// vite-plugin-vuetify 会把本文件以 `@use` 注入到编译后的 `vuetify/styles`，
-// 这里的配置对整个编译生效。
 @use 'vuetify/settings' with (
-  // 工具类全部交给 UnoCSS（$color-pack 与 $utilities 都不生成）
   $color-pack: false,
   $utilities: false,
-  // 字体变量由 UnoCSS 的 theme.font 生成，见 uno.config.ts
+
   $heading-font-family: var(--font-heading),
   $body-font-family: var(--font-body),
-  $grid-breakpoints: ('xs': 0, 'sm': 600px, 'md': 960px, 'lg': 1280px, 'xl': 1920px, 'xxl': 2560px)
+  $grid-breakpoints: (
+    'xs': 0,
+    'sm': 600px,
+    'md': 960px,
+    'lg': 1280px,
+    'xl': 1920px,
+    'xxl': 2560px
+  )
 );

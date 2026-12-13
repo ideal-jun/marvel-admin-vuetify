@@ -30,7 +30,14 @@ const tabModeOptions = computed(() => translateOptions(themeTabModeOptions));
       <VSwitch v-model="themeStore.tab.cache" density="compact" hide-details color="primary" />
     </SettingItem>
     <SettingItem v-if="themeStore.tab.visible" key="3" :label="$t('theme.layout.tab.height')">
-      <VNumberInput v-model="themeStore.tab.height" :step="1" density="compact" hide-details class="w-120px" />
+      <VNumberInput
+        v-model="themeStore.tab.height"
+        control-variant="stacked"
+        :step="1"
+        density="compact"
+        hide-details
+        max-width="140"
+      />
     </SettingItem>
     <SettingItem v-if="themeStore.tab.visible" key="4" :label="$t('theme.layout.tab.mode.title')">
       <VSelect
@@ -40,7 +47,7 @@ const tabModeOptions = computed(() => translateOptions(themeTabModeOptions));
         item-value="value"
         density="compact"
         hide-details
-        class="w-120px"
+        max-width="140"
       />
     </SettingItem>
     <SettingItem v-if="themeStore.tab.visible" key="5" :label="$t('theme.layout.tab.closeByMiddleClick')">

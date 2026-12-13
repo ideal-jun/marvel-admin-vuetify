@@ -12,7 +12,7 @@ declare namespace UnionKey {
   type LoginModule = 'pwd-login' | 'code-login' | 'register' | 'reset-pwd' | 'bind-wechat';
 
   /** Theme scheme */
-  type ThemeScheme = 'light' | 'dark' | 'auto';
+  type ThemeScheme = 'light' | 'dark' | 'system';
 
   /**
    * The layout mode

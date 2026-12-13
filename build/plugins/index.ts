@@ -16,7 +16,7 @@ export function setupVitePlugins(viteEnv: Env.ImportMeta, buildTime: string) {
   const plugins: PluginOption = [
     vue({ template: { transformAssetUrls } }),
     vueJsx(),
-    setupVuetify(),
+    ...setupVuetify(),
     setupMdiWoff2Only(),
     setupDevtoolsPlugin(viteEnv),
     setupElegantRouter(),

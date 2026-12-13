@@ -207,14 +207,14 @@ init();
             @contextmenu="handleContextMenu($event, tab.id)"
           >
             <template #prefix>
-              <SvgIcon :icon="tab.icon" :local-icon="tab.localIcon" class="inline-block align-text-bottom text-16px" />
+              <SvgIcon :icon="tab.icon" :local-icon="tab.localIcon" class="inline-block align-text-top text-16px" />
             </template>
-            <div class="max-w-240px ellipsis-text">{{ tab.label }}</div>
+            <div class="max-w-240px ellipsis-text text-14px">{{ tab.label }}</div>
           </PageTab>
         </div>
       </BetterScroll>
     </div>
-    <ReloadButton :loading="!appStore.reloadFlag" @click="refresh" />
+    <ReloadButton :loading="!appStore.reloadFlag" icon @click="refresh" />
     <FullScreen :full="appStore.fullContent" @click="appStore.toggleFullContent" />
   </DarkModeContainer>
   <ContextMenu

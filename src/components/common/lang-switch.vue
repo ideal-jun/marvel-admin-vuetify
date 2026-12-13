@@ -36,9 +36,7 @@ function changeLang(lang: App.I18n.LangType) {
   <VMenu location="bottom end" :open-on-hover="true">
     <template #activator="{ props: activatorProps }">
       <div v-bind="activatorProps">
-        <ButtonIcon :tooltip-content="tooltipContent" tooltip-placement="left">
-          <SvgIcon icon="mdi-translate" />
-        </ButtonIcon>
+        <ButtonIcon :tooltip-content="tooltipContent" icon="mdi-translate" tooltip-placement="left"></ButtonIcon>
       </div>
     </template>
 

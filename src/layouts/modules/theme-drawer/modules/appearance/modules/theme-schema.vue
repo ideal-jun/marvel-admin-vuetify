@@ -15,7 +15,7 @@ const themeStore = useThemeStore();
 const icons: Record<UnionKey.ThemeScheme, string> = {
   light: 'mdi-weather-sunny',
   dark: 'mdi-weather-night',
-  auto: 'mdi-theme-light-dark'
+  system: 'mdi-theme-light-dark'
 };
 
 function handleSegmentChange(value: unknown) {
@@ -39,10 +39,10 @@ const showSiderInverted = computed(() => !themeStore.darkMode && themeStore.layo
         density="compact"
         grow
         show-arrows="false"
-        class="w-full"
+        class="mx-8 shadow-none"
         @update:model-value="handleSegmentChange"
       >
-        <VTab v-for="(_, key) in themeSchemaRecord" :key="key" :value="key">
+        <VTab v-for="(_, key) in themeSchemaRecord" :key="key" :value="key" min-width="30">
           <SvgIcon :icon="icons[key]" class="text-icon-small" />
         </VTab>
       </VTabs>

@@ -3,8 +3,8 @@ import { themeSettings } from './settings';
 
 /** Vuetify 主题名：明暗各一个，与 ThemeSetting.themeScheme 解耦（见 design.md D2、D3） */
 export const VUETIFY_THEME_NAMES = {
-  light: 'soybean-light',
-  dark: 'soybean-dark'
+  light: 'light',
+  dark: 'dark'
 } as const;
 
 type TokenColor = Partial<App.Theme.ThemeSetting['tokens']['light']['colors']>;
@@ -17,7 +17,6 @@ type TokenColor = Partial<App.Theme.ThemeSetting['tokens']['light']['colors']>;
  */
 const ROUNDABLE_COMPONENTS = [
   'VAlert',
-  'VAppBar',
   'VAutocomplete',
   'VAvatar',
   'VBadge',
@@ -35,14 +34,12 @@ const ROUNDABLE_COMPONENTS = [
   'VList',
   'VListItem',
   'VMenu',
-  'VNavigationDrawer',
   'VNumberInput',
   'VSelect',
   'VSheet',
   'VSnackbar',
   'VTextField',
-  'VTextarea',
-  'VToolbar'
+  'VTextarea'
 ] as const;
 
 /**

@@ -9,6 +9,10 @@ import { getLocale, setupI18n } from './locales';
 import { vuetify } from './plugins/vuetify';
 import App from './App.vue';
 
+import 'unfonts.css';
+import 'virtual:uno.css';
+import './styles/main.scss';
+
 async function setupApp() {
   setupLoading();
 

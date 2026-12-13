@@ -9,9 +9,7 @@ const { bool: show, toggle } = useBoolean();
 </script>
 
 <template>
-  <ButtonIcon :tooltip-content="$t('common.search')" @click="toggle">
-    <SvgIcon icon="mdi-magnify" />
-  </ButtonIcon>
+  <ButtonIcon :tooltip-content="$t('common.search')" icon="mdi-magnify" @click="toggle"></ButtonIcon>
   <SearchModal v-model:show="show" />
 </template>
 

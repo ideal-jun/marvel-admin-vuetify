@@ -18,12 +18,13 @@ const themeStore = useThemeStore();
     <SettingItem key="1" :label="$t('theme.appearance.themeRadius.title')">
       <VNumberInput
         v-model="themeStore.themeRadius"
+        control-variant="stacked"
         :min="0"
         :max="16"
         :step="1"
         density="compact"
         hide-details
-        class="w-120px"
+        max-width="140"
       />
     </SettingItem>
   </TransitionGroup>

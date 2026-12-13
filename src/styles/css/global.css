@@ -1,9 +1,2 @@
-/**
- * 全局样式只做聚合，不再写具体规则（也不再自带 reset）：
- *
- * - 全局 reset / 排版 / 字体 / 主题基类：Vuetify 的 `vuetify/styles`（在 src/plugins/vuetify.ts 引入）
- * - 工具类：UnoCSS（presetWind4，preflights.reset 已关闭）
- * - 这里只保留项目自身的第三方样式：nprogress 与过渡动画
- */
 @import './nprogress.css';
 @import './transition.css';

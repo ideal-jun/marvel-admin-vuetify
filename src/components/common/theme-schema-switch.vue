@@ -33,7 +33,7 @@ function handleSwitch() {
 const icons: Record<UnionKey.ThemeScheme, string> = {
   light: 'mdi-weather-sunny',
   dark: 'mdi-weather-night',
-  auto: 'mdi-theme-light-dark'
+  system: 'mdi-theme-light-dark'
 };
 
 const icon = computed(() => icons[props.themeSchema]);

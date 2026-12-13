@@ -39,7 +39,7 @@ const { SvgIconVNode } = useSvgIcon();
 type DropdownOption = {
   key: App.Global.DropdownKey;
   label: string;
-  icon?: () => VNode;
+  icon?: string;
   disabled?: boolean;
 };
 
@@ -48,27 +48,27 @@ const options = computed(() => {
     {
       key: 'closeCurrent',
       label: $t('dropdown.closeCurrent'),
-      icon: SvgIconVNode({ icon: 'mdi-close', fontSize: 18 })
+      icon: 'mdi-close'
     },
     {
       key: 'closeOther',
       label: $t('dropdown.closeOther'),
-      icon: SvgIconVNode({ icon: 'mdi-view-column-outline', fontSize: 18 })
+      icon: 'mdi-view-column-outline'
     },
     {
       key: 'closeLeft',
       label: $t('dropdown.closeLeft'),
-      icon: SvgIconVNode({ icon: 'mdi-format-horizontal-align-left', fontSize: 18 })
+      icon: 'mdi-format-horizontal-align-left'
     },
     {
       key: 'closeRight',
       label: $t('dropdown.closeRight'),
-      icon: SvgIconVNode({ icon: 'mdi-format-horizontal-align-right', fontSize: 18 })
+      icon: 'mdi-format-horizontal-align-right'
     },
     {
       key: 'closeAll',
       label: $t('dropdown.closeAll'),
-      icon: SvgIconVNode({ icon: 'mdi-close-box-multiple-outline', fontSize: 18 })
+      icon: 'mdi-close-box-multiple-outline'
     }
   ];
 
@@ -77,13 +77,13 @@ const options = computed(() => {
       opts.push({
         key: 'unpin',
         label: $t('dropdown.unpin'),
-        icon: SvgIconVNode({ icon: 'mdi-pin-off-outline', fontSize: 18 })
+        icon: 'mdi-pin-off-outline'
       });
     } else {
       opts.push({
         key: 'pin',
         label: $t('dropdown.pin'),
-        icon: SvgIconVNode({ icon: 'mdi-pin-outline', fontSize: 18 })
+        icon: 'mdi-pin-outline'
       });
     }
   }
@@ -148,15 +148,17 @@ function handleDropdown(optionKey: App.Global.DropdownKey) {
     :open-on-focus="false"
     class="tab-context-menu"
   >
-    <VList density="compact" nav class="py-1">
+    <VList density="compact" nav prepend-gap="10" class="p-1">
       <VListItem
         v-for="option in options"
         :key="option.key"
         :disabled="option.disabled"
+        min-height="32"
+        class="mt-0"
         @click="handleDropdown(option.key)"
       >
         <template v-if="option.icon" #prepend>
-          <component :is="option.icon" />
+          <VIcon :icon="option.icon" size="16" />
         </template>
         <VListItemTitle>{{ option.label }}</VListItemTitle>
       </VListItem>

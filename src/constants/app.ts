@@ -7,7 +7,7 @@ export const GLOBAL_SIDER_MENU_ID = '__GLOBAL_SIDER_MENU__';
 export const themeSchemaRecord: Record<UnionKey.ThemeScheme, App.I18n.I18nKey> = {
   light: 'theme.appearance.themeSchema.light',
   dark: 'theme.appearance.themeSchema.dark',
-  auto: 'theme.appearance.themeSchema.auto'
+  system: 'theme.appearance.themeSchema.system'
 };
 
 export const themeSchemaOptions = transformRecordToOption(themeSchemaRecord);

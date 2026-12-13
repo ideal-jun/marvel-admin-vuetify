@@ -57,7 +57,6 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
     :temporary="appStore.isMobile"
     :width="themeStore.sider.width"
     :rail-width="themeStore.sider.collapsedWidth"
-    class="shadow-sider"
   >
     <template #prepend>
       <v-divider></v-divider>
@@ -68,9 +67,7 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
   <VAppBar
     :height="appStore.fullContent ? 0 : themeStore.header.height"
     :extension-height="tabExtensionHeight"
-    flat
-    class="bg-container"
-    :class="{ 'shadow-header': !themeStore.tab.visible }"
+    elevation="1"
   >
     <GlobalHeader v-if="!appStore.fullContent" v-bind="headerProps" />
 

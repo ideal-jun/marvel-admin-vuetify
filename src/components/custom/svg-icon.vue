@@ -39,15 +39,10 @@ const renderLocalIcon = computed(() => !!props.localIcon || !props.icon);
 </script>
 
 <template>
-  <!--
-    必须是单根元素：本组件会被 Vuetify 的 VOverlay / VMenu 等包在 <Transition> 里
-    （例如 VColorInput 的色块按钮），多根或空渲染都会触发
-    "<Transition> 要求插槽内容具有单一的元素根节点" 警告。
-  -->
   <svg v-if="renderLocalIcon" aria-hidden="true" width="1em" height="1em" v-bind="$attrs">
     <use :xlink:href="symbolId" fill="currentColor" />
   </svg>
-  <i v-else class="mdi" :class="mdiClass" aria-hidden="true" v-bind="$attrs" />
+  <VIcon v-else :icon="mdiClass" aria-hidden="true" v-bind="$attrs" />
 </template>
 
 <style scoped></style>

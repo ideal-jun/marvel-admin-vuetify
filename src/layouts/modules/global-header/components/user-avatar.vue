@@ -62,9 +62,11 @@ function handleDropdown(key: DropdownKey) {
 
   <VMenu v-else location="bottom end">
     <template #activator="{ props: activatorProps }">
-      <VBtn v-bind="activatorProps" variant="text" class="px-2">
-        <SvgIcon icon="mdi-account-circle-outline" class="text-icon-large" />
-        <span class="text-16px font-medium">{{ authStore.userInfo.userName }}</span>
+      <VBtn v-bind="activatorProps" variant="text">
+        <template #prepend>
+          <VIcon size="large" icon="mdi-account-circle-outline"></VIcon>
+        </template>
+        {{ authStore.userInfo.userName }}
       </VBtn>
     </template>
 

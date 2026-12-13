@@ -22,7 +22,14 @@ const themeStore = useThemeStore();
       <VSwitch v-model="themeStore.footer.fixed" density="compact" hide-details color="primary" />
     </SettingItem>
     <SettingItem v-if="themeStore.footer.visible" key="3" :label="$t('theme.layout.footer.height')">
-      <VNumberInput v-model="themeStore.footer.height" :step="1" density="compact" hide-details class="w-120px" />
+      <VNumberInput
+        v-model="themeStore.footer.height"
+        control-variant="stacked"
+        :step="1"
+        density="compact"
+        hide-details
+        max-width="140"
+      />
     </SettingItem>
   </TransitionGroup>
 </template>
