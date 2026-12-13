@@ -1,133 +1,78 @@
-<script lang="ts" setup>
-import { computed, ref, shallowRef } from 'vue';
+<script setup lang="ts">
+import { computed } from 'vue';
+import type { VNode } from 'vue';
 import { useRouter } from 'vue-router';
-import { onKeyStroke, useDebounceFn } from '@vueuse/core';
 import { useRouteStore } from '@/store/modules/route';
-import { useAppStore } from '@/store/modules/app';
 import { $t } from '@/locales';
-import SearchResult from './search-result.vue';
-import SearchFooter from './search-footer.vue';
 
 defineOptions({ name: 'SearchModal' });
 
-const router = useRouter();
-const appStore = useAppStore();
-const routeStore = useRouteStore();
-
-const isMobile = computed(() => appStore.isMobile);
-
-const keyword = ref('');
-const activePath = ref('');
-const resultOptions = shallowRef<App.Global.Menu[]>([]);
-
-const handleSearch = useDebounceFn(search, 300);
-
 const visible = defineModel<boolean>('show', { required: true });
 
-function search() {
-  resultOptions.value = routeStore.searchMenus.filter(menu => {
-    const trimKeyword = keyword.value.toLocaleLowerCase().trim();
-    const title = (menu.i18nKey ? $t(menu.i18nKey) : menu.label).toLocaleLowerCase();
+const router = useRouter();
+const routeStore = useRouteStore();
 
-    return trimKeyword && title.includes(trimKeyword);
+/**
+ * VCommandPalette 自带过滤（默认按 title / subtitle 匹配）与键盘导航，
+ * 这里只把菜单树拍平成条目：title 用于展示与搜索，subtitle 同时作为路由地址。
+ */
+const items = computed(() =>
+  routeStore.searchMenus.map(menu => ({
+    title: menu.i18nKey ? $t(menu.i18nKey) : menu.label,
+    subtitle: menu.routePath
+  }))
+);
+
+/** 菜单图标是 VNode 工厂，按路由地址回查；palette 的条目类型是联合类型，这里用守卫取值 */
+const iconMap = computed(() => {
+  const map = new Map<string, () => VNode>();
+
+  routeStore.searchMenus.forEach(menu => {
+    if (menu.icon) map.set(menu.routePath, menu.icon);
   });
 
-  activePath.value = resultOptions.value[0]?.routePath ?? '';
+  return map;
+});
+
+function getSubtitle(item: unknown): string | undefined {
+  return item && typeof item === 'object' && 'subtitle' in item ? (item as { subtitle?: string }).subtitle : undefined;
 }
 
-function handleClose() {
-  // handle with setTimeout to prevent user from seeing some operations
-  setTimeout(() => {
-    visible.value = false;
-    resultOptions.value = [];
-    keyword.value = '';
-  }, 200);
+function getIcon(item: unknown) {
+  const subtitle = getSubtitle(item);
+
+  return subtitle ? iconMap.value.get(subtitle) : undefined;
 }
 
-/** key up */
-function handleUp() {
-  const { length } = resultOptions.value;
+function handleSelect(item: unknown) {
+  const routePath = getSubtitle(item);
 
-  if (length === 0) return;
+  if (!routePath) return;
 
-  const index = getActivePathIndex();
-
-  if (index === -1) return;
-
-  const activeIndex = index === 0 ? length - 1 : index - 1;
-
-  activePath.value = resultOptions.value[activeIndex].routePath;
+  visible.value = false;
+  router.push(routePath);
 }
-
-/** key down */
-function handleDown() {
-  const { length } = resultOptions.value;
-
-  if (length === 0) return;
-
-  const index = getActivePathIndex();
-
-  if (index === -1) return;
-
-  const activeIndex = index === length - 1 ? 0 : index + 1;
-
-  activePath.value = resultOptions.value[activeIndex].routePath;
-}
-
-function getActivePathIndex() {
-  return resultOptions.value.findIndex(item => item.routePath === activePath.value);
-}
-
-/** key enter */
-function handleEnter() {
-  if (!resultOptions.value?.length || activePath.value === '') return;
-
-  handleClose();
-  router.push(activePath.value);
-}
-
-function registerShortcut() {
-  onKeyStroke('Escape', handleClose);
-  onKeyStroke('Enter', handleEnter);
-  onKeyStroke('ArrowUp', handleUp);
-  onKeyStroke('ArrowDown', handleDown);
-}
-
-registerShortcut();
 </script>
 
 <template>
-  <VDialog v-model="visible" :fullscreen="isMobile" :max-width="isMobile ? undefined : 630" @after-leave="handleClose">
-    <VCard>
-      <VCardText>
-        <div class="flex items-center gap-2">
-          <VTextField
-            v-model="keyword"
-            autofocus
-            clearable
-            density="comfortable"
-            hide-details
-            :placeholder="$t('common.keywordSearch')"
-            prepend-inner-icon="ph:magnifying-glass"
-            @update:model-value="handleSearch"
-          />
-          <VBtn v-if="isMobile" color="primary" variant="text" @click="handleClose">
-            {{ $t('common.cancel') }}
-          </VBtn>
-        </div>
+  <VCommandPalette
+    v-model="visible"
+    :items="items"
+    :placeholder="$t('common.keywordSearch')"
+    :no-data-text="$t('common.noData')"
+    input-icon="ph:magnifying-glass"
+    hotkey="ctrl+k/cmd+k"
+    density="compact"
+    @click:item="handleSelect($event)"
+  >
+    <template #item.prepend="{ item }">
+      <component :is="getIcon(item)" v-if="getIcon(item)" class="text-icon text-medium-emphasis" />
+    </template>
 
-        <div class="mt-5">
-          <VEmptyState v-if="resultOptions.length === 0" :title="$t('common.noData')" />
-          <SearchResult v-else v-model:path="activePath" :options="resultOptions" @enter="handleEnter" />
-        </div>
-      </VCardText>
-
-      <template v-if="!isMobile">
-        <VDivider />
-        <SearchFooter />
-      </template>
-    </VCard>
-  </VDialog>
+    <template #input.append-inner>
+      <VKbd size="small" class="ml-2">Esc</VKbd>
+    </template>
+  </VCommandPalette>
 </template>
 
-<style lang="scss" scoped></style>
+<style scoped></style>
