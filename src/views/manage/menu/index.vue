@@ -120,7 +120,7 @@ onMounted(() => {
 
 <template>
   <div class="d-flex flex-column flex-grow-1 min-h-0">
-    <VCard class="d-flex flex-column flex-grow-1 min-h-0">
+    <VCard class="d-flex flex-column flex-grow-1 min-h-0 shadow-sm">
       <VCardTitle class="d-flex align-center">
         {{ $t('page.manage.menu.title') }}
         <VSpacer />

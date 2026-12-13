@@ -121,7 +121,7 @@ onMounted(() => {
   <div class="d-flex flex-column flex-grow-1 min-h-0">
     <RoleSearch v-model:model="searchParams" @search="getDataByPage" />
 
-    <VCard class="d-flex flex-column flex-grow-1 min-h-0">
+    <VCard class="d-flex flex-column flex-grow-1 min-h-0 shadow-sm">
       <VCardTitle class="d-flex align-center">
         {{ $t('page.manage.role.title') }}
         <VSpacer />
