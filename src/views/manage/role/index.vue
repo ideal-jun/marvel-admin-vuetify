@@ -118,11 +118,11 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="d-flex flex-column flex-grow-1 min-h-0">
+  <div class="flex flex-col grow min-h-0">
     <RoleSearch v-model:model="searchParams" @search="getDataByPage" />
 
-    <VCard class="d-flex flex-column flex-grow-1 min-h-0 shadow-sm">
-      <VCardTitle class="d-flex align-center">
+    <VCard class="flex flex-col grow min-h-0 shadow-sm">
+      <VCardTitle class="flex items-center">
         {{ $t('page.manage.role.title') }}
         <VSpacer />
         <VBtn
@@ -152,7 +152,7 @@ onMounted(() => {
         show-select
         fixed-header
         height="100%"
-        class="flex-grow-1 min-h-0"
+        class="grow min-h-0"
       >
         <template #item.index="{ index }">{{ (page - 1) * pageSize + index + 1 }}</template>
 

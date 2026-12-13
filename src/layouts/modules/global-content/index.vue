@@ -27,7 +27,7 @@ function resetScroll() {
 </script>
 
 <template>
-  <VContainer fluid class="d-flex flex-column flex-grow-1 min-h-0 overflow-y-auto">
+  <VContainer fluid class="flex flex-col grow min-h-0 overflow-y-auto">
     <RouterView v-slot="{ Component, route }">
       <Transition :name="transitionName" mode="out-in" @after-leave="resetScroll">
         <KeepAlive :include="routeStore.cacheRoutes" :exclude="routeStore.excludeCacheRoutes">

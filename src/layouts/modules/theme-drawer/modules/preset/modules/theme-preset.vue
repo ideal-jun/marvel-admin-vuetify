@@ -119,11 +119,9 @@ const applyPreset = (preset: ThemePreset): void => {
           <h5 class="m-0 truncate text-sm text-primary font-600">
             {{ getPresetName(preset) }}
           </h5>
-          <VChip size="x-small" color="info" variant="tonal" class="flex-shrink-0 opacity-80">
-            v{{ preset.version }}
-          </VChip>
+          <VChip size="x-small" color="info" variant="tonal" class="shrink-0 opacity-80">v{{ preset.version }}</VChip>
         </div>
-        <span v-if="preset.themeScheme" class="flex-shrink-0 text-12px text-medium-emphasis">
+        <span v-if="preset.themeScheme" class="shrink-0 text-12px opacity-60">
           {{ $t(`theme.appearance.themeSchema.${preset.themeScheme}`) }}
         </span>
       </div>
@@ -146,7 +144,7 @@ const applyPreset = (preset: ThemePreset): void => {
           color="primary"
           variant="tonal"
           rounded="pill"
-          class="flex-shrink-0"
+          class="shrink-0"
           @click="applyPreset(preset)"
         >
           {{ $t('theme.appearance.preset.apply') }}

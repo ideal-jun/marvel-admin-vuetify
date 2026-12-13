@@ -26,7 +26,7 @@ const newses = computed<NewsItem[]>(() => [
     <VCardItem>
       <VCardTitle>{{ $t('page.home.projectNews.title') }}</VCardTitle>
       <template #append>
-        <a class="text-primary text-body-medium" href="javascript:;">
+        <a class="text-primary text-sm" href="javascript:;">
           {{ $t('page.home.projectNews.moreNews') }}
         </a>
       </template>

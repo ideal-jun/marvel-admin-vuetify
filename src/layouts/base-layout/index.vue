@@ -75,7 +75,7 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
     </template>
   </VAppBar>
 
-  <VMain class="d-flex flex-column min-h-0 grow shrink basis-0 bg-layout">
+  <VMain class="flex flex-col min-h-0 grow shrink basis-0 bg-layout">
     <GlobalContent />
   </VMain>
 
@@ -83,7 +83,7 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
     v-if="!appStore.fullContent && themeStore.footer.visible"
     :app="themeStore.footer.fixed"
     :height="themeStore.footer.height"
-    class="flex-grow-0 px-0"
+    class="grow-0 px-0"
   >
     <GlobalFooter />
   </VFooter>

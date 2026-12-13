@@ -119,9 +119,9 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="d-flex flex-column flex-grow-1 min-h-0">
-    <VCard class="d-flex flex-column flex-grow-1 min-h-0 shadow-sm">
-      <VCardTitle class="d-flex align-center">
+  <div class="flex flex-col grow min-h-0">
+    <VCard class="flex flex-col grow min-h-0 shadow-sm">
+      <VCardTitle class="flex items-center">
         {{ $t('page.manage.menu.title') }}
         <VSpacer />
         <VBtn icon="mdi-refresh" variant="text" :loading="loading" :title="$t('common.refresh')" @click="getData" />
@@ -148,7 +148,7 @@ onMounted(() => {
         show-select
         fixed-header
         height="100%"
-        class="flex-grow-1 min-h-0"
+        class="grow min-h-0"
       >
         <template #item.menuType="{ item }">
           <VChip :color="item.menuType === '1' ? 'default' : 'primary'" size="small" variant="tonal">

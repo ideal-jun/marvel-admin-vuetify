@@ -8,7 +8,7 @@ import CreativityBanner from './modules/creativity-banner.vue';
 </script>
 
 <template>
-  <div class="flex-col flex-shrink-0 gap-4">
+  <div class="flex-col shrink-0 gap-4">
     <div>
       <VAlert type="warning" variant="tonal" :title="$t('common.tip')">
         {{ $t('page.home.branchDesc') }}

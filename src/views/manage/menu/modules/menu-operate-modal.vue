@@ -418,8 +418,8 @@ watch(
             </VCol>
 
             <VCol cols="12">
-              <div class="text-subtitle-2 mb-2">{{ $t('page.manage.menu.query') }}</div>
-              <div v-for="(item, index) in model.query" :key="index" class="d-flex align-center ga-2 mb-2">
+              <div class="text-sm font-medium mb-2">{{ $t('page.manage.menu.query') }}</div>
+              <div v-for="(item, index) in model.query" :key="index" class="flex items-center gap-2 mb-2">
                 <VTextField v-model="item.key" :placeholder="$t('page.manage.menu.form.queryKey')" hide-details />
                 <VTextField v-model="item.value" :placeholder="$t('page.manage.menu.form.queryValue')" hide-details />
                 <VBtn icon="mdi-plus" variant="text" @click="addQueryItem" />
@@ -431,8 +431,8 @@ watch(
             </VCol>
 
             <VCol cols="12">
-              <div class="text-subtitle-2 mb-2">{{ $t('page.manage.menu.button') }}</div>
-              <div v-for="(item, index) in model.buttons" :key="index" class="d-flex align-center ga-2 mb-2">
+              <div class="text-sm font-medium mb-2">{{ $t('page.manage.menu.button') }}</div>
+              <div v-for="(item, index) in model.buttons" :key="index" class="flex items-center gap-2 mb-2">
                 <VTextField v-model="item.code" :placeholder="$t('page.manage.menu.form.buttonCode')" hide-details />
                 <VTextField v-model="item.desc" :placeholder="$t('page.manage.menu.form.buttonDesc')" hide-details />
                 <VBtn icon="mdi-plus" variant="text" @click="addButtonItem" />

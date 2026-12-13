@@ -71,7 +71,7 @@ function search() {
             </VCol>
           </VRow>
 
-          <div class="d-flex justify-end">
+          <div class="flex justify-end">
             <VBtn variant="text" prepend-icon="mdi-refresh" @click="reset">
               {{ $t('common.reset') }}
             </VBtn>

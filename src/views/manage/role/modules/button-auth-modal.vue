@@ -61,10 +61,10 @@ watch(visible, value => {
   <VDialog v-model="visible" max-width="480" scrollable>
     <VCard :title="title">
       <VCardText>
-        <div v-for="item in buttons" :key="item.id" class="d-flex align-center">
+        <div v-for="item in buttons" :key="item.id" class="flex items-center">
           <VCheckbox v-model="checks" :value="item.id" hide-details />
-          <span class="text-body-2">{{ item.label }}</span>
-          <span class="text-caption text-medium-emphasis ml-2">{{ item.code }}</span>
+          <span class="text-sm">{{ item.label }}</span>
+          <span class="text-xs opacity-60 ml-2">{{ item.code }}</span>
         </div>
       </VCardText>
 

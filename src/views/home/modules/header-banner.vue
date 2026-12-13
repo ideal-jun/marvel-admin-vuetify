@@ -40,7 +40,7 @@ const statisticData = computed<StatisticData[]>(() => [
 
         <div class="flex justify-end gap-8">
           <div v-for="item in statisticData" :key="item.id" class="text-right whitespace-nowrap">
-            <div class="text-body-medium text-medium-emphasis">{{ item.label }}</div>
+            <div class="text-sm opacity-60">{{ item.label }}</div>
             <div class="text-4xl font-medium">{{ item.value }}</div>
           </div>
         </div>

@@ -105,7 +105,7 @@ async function handleAccountLogin(account: Account) {
       </VBtn>
     </div>
 
-    <VDivider class="my-1 text-body-medium">{{ $t('page.login.pwdLogin.otherAccountLogin') }}</VDivider>
+    <VDivider class="my-1 text-sm">{{ $t('page.login.pwdLogin.otherAccountLogin') }}</VDivider>
 
     <div class="flex-center flex-wrap gap-3">
       <VBtn v-for="item in accounts" :key="item.key" color="primary" variant="flat" @click="handleAccountLogin(item)">

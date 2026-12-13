@@ -30,8 +30,8 @@ watch(
     @update:model-value="closeNotice(notice.id)"
   >
     <div class="flex-col gap-1">
-      <div class="text-title-small">{{ notice.title }}</div>
-      <div class="text-body-medium">{{ notice.content }}</div>
+      <div class="text-sm font-medium">{{ notice.title }}</div>
+      <div class="text-sm">{{ notice.content }}</div>
     </div>
     <template v-if="notice.actions.length" #actions>
       <VBtn
