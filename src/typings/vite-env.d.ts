@@ -18,12 +18,10 @@ declare namespace Env {
     readonly VITE_APP_DESC: string;
     /** The router history mode */
     readonly VITE_ROUTER_HISTORY_MODE?: RouterHistoryMode;
-    /** The prefix of the icon component */
-    readonly VITE_ICON_PREFIX: 'icon';
     /**
-     * The prefix of the local icon
+     * The prefix of the local svg icon symbol id
      *
-     * This prefix is start with the icon prefix
+     * format: {VITE_ICON_LOCAL_PREFIX}-[dir]-[name]
      */
     readonly VITE_ICON_LOCAL_PREFIX: 'icon-local';
     /** backend service base url */
