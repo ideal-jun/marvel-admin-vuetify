@@ -5,6 +5,7 @@ import 'vuetify/styles';
 // MDI 字体：Vuetify 官方的默认图标方案（不依赖 iconify）
 import '@mdi/font/css/materialdesignicons.css';
 import { createVuetify } from 'vuetify';
+import { en, zhHans } from 'vuetify/locale';
 import { aliases as mdiAliases, mdi } from 'vuetify/iconsets/mdi';
 import { getVuetifyTheme, VUETIFY_THEME_NAMES } from '@/theme/vuetify';
 import { themeSettings } from '@/theme/settings';
@@ -42,6 +43,11 @@ export const vuetify = createVuetify({
     defaultSet: 'mdi',
     sets: { mdi },
     aliases: mdiAliases
+  },
+  locale: {
+    locale: 'zh-CN',
+    fallback: 'en-US',
+    messages: { 'zh-CN': zhHans, 'en-US': en }
   },
   defaults: {
     VTextField: formFieldDefaults,

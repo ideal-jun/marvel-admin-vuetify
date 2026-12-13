@@ -138,7 +138,7 @@ watch(visible, value => {
             </VCol>
             <VCol cols="12">
               <div class="text-body-2 mb-1">{{ $t('page.manage.user.userGender') }}</div>
-              <VRadioGroup v-model="model.userGender" inline hide-details>
+              <VRadioGroup v-model="model.userGender" class="ga-4" inline hide-details>
                 <VRadio v-for="item in genderOptions" :key="item.value" :label="item.label" :value="item.value" />
               </VRadioGroup>
             </VCol>
@@ -177,7 +177,7 @@ watch(visible, value => {
             </VCol>
             <VCol cols="12">
               <div class="text-body-2 mb-1">{{ $t('page.manage.user.userStatus') }}</div>
-              <VRadioGroup v-model="model.status" inline hide-details>
+              <VRadioGroup v-model="model.status" class="ga-4" inline hide-details>
                 <VRadio v-for="item in statusOptions" :key="item.value" :label="item.label" :value="item.value" />
               </VRadioGroup>
             </VCol>

@@ -219,7 +219,8 @@ const local: App.I18n.Schema = {
     home: 'Home',
     manage: 'System Manage',
     manage_user: 'User Manage',
-    'manage_user-detail': 'User Detail'
+    'manage_user-detail': 'User Detail',
+    manage_role: 'Role Manage'
   },
   page: {
     manage: {
