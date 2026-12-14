@@ -220,8 +220,8 @@ function getColumnChecks(cols: TableColumn[], getColumnVisible?: (column: TableC
     checks.push({
       key: column.key,
       title: column.title,
-      checked: getColumnVisible ? getColumnVisible(column) : true,
-      visible: true,
+      checked: true,
+      visible: getColumnVisible ? getColumnVisible(column) : true,
       fixed: column.fixed === 'start' ? 'left' : column.fixed === 'end' ? 'right' : 'unFixed'
     });
   });
@@ -230,7 +230,23 @@ function getColumnChecks(cols: TableColumn[], getColumnVisible?: (column: TableC
 }
 
 function getColumns(columns: TableColumn[], checks: TableColumnCheck[]) {
-  const visibleKeys = new Set(checks.filter(check => check.visible).map(check => check.key));
+  const columnMap = new Map<string, TableColumn>();
 
-  return columns.filter(column => column.key && visibleKeys.has(column.key));
+  columns.forEach(column => {
+    if (column.key) columnMap.set(column.key, column);
+  });
+
+  return checks
+    .filter(check => check.checked)
+    .map(check => {
+      const column = columnMap.get(check.key);
+
+      if (!column) return undefined;
+
+      return {
+        ...column,
+        fixed: check.fixed === 'left' ? 'start' : check.fixed === 'right' ? 'end' : undefined
+      } as TableColumn;
+    })
+    .filter((column): column is TableColumn => Boolean(column));
 }

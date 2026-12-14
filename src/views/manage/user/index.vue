@@ -20,24 +20,25 @@ const searchParams = reactive<Api.SystemManage.UserSearchParams>({
   userEmail: null
 });
 
-const { loading, data, columns, page, pageSize, total, getData, getDataByPage } = useVuetifyPaginatedTable({
-  api: () => fetchGetUserList(searchParams),
-  transform: defaultTransform,
-  columns: () => [
-    { title: $t('common.index'), key: 'index', sortable: false, width: 64 },
-    { title: $t('page.manage.user.userName'), key: 'userName', sortable: false },
-    { title: $t('page.manage.user.userGender'), key: 'userGender', sortable: false, width: 90 },
-    { title: $t('page.manage.user.nickName'), key: 'nickName', sortable: false },
-    { title: $t('page.manage.user.userPhone'), key: 'userPhone', sortable: false, width: 130 },
-    { title: $t('page.manage.user.userEmail'), key: 'userEmail', sortable: false },
-    { title: $t('page.manage.user.userStatus'), key: 'status', sortable: false, width: 100 },
-    { title: $t('common.operate'), key: 'operate', sortable: false, width: 120, align: 'center' }
-  ],
-  onPaginationParamsChange: params => {
-    searchParams.current = params.page;
-    searchParams.size = params.pageSize;
-  }
-});
+const { loading, data, columns, columnChecks, page, pageSize, total, getData, getDataByPage } =
+  useVuetifyPaginatedTable({
+    api: () => fetchGetUserList(searchParams),
+    transform: defaultTransform,
+    columns: () => [
+      { title: $t('common.index'), key: 'index', sortable: false, width: 64 },
+      { title: $t('page.manage.user.userName'), key: 'userName', sortable: false },
+      { title: $t('page.manage.user.userGender'), key: 'userGender', sortable: false, width: 90 },
+      { title: $t('page.manage.user.nickName'), key: 'nickName', sortable: false },
+      { title: $t('page.manage.user.userPhone'), key: 'userPhone', sortable: false, width: 130 },
+      { title: $t('page.manage.user.userEmail'), key: 'userEmail', sortable: false },
+      { title: $t('page.manage.user.userStatus'), key: 'status', sortable: false, width: 100 },
+      { title: $t('common.operate'), key: 'operate', sortable: false, width: 120, align: 'center' }
+    ],
+    onPaginationParamsChange: params => {
+      searchParams.current = params.page;
+      searchParams.size = params.pageSize;
+    }
+  });
 
 const { drawerVisible, operateType, editingData, checkedRowKeys, handleAdd, handleEdit, onDeleted, onBatchDeleted } =
   useTableOperate(data, 'id', getData);
@@ -88,6 +89,7 @@ async function handleBatchDelete() {
         <VBtn color="primary" variant="flat" prepend-icon="mdi-plus" @click="handleAdd">
           {{ $t('page.manage.user.addUser') }}
         </VBtn>
+        <TableColumnSetting v-model:columns="columnChecks" />
       </VCardTitle>
 
       <VDataTableServer
