@@ -238,6 +238,7 @@ declare namespace App {
     type Schema = {
       system: {
         title: string;
+        initializing: string;
         updateTitle: string;
         updateContent: string;
         updateConfirm: string;

@@ -5,11 +5,184 @@
     <link rel="icon" href="/favicon.svg" />
     <!-- 层序声明：必须先于任何样式表加载（官方 create-vuetify 模板做法） -->
     <link rel="stylesheet" href="/layers.css" />
+    <style>
+      /* 首屏样式随 HTML 到达，不依赖 Vue、应用样式或图标字体。 */
+      #app-loading {
+        --brand: #646cff;
+        --paper: #fafbff;
+        --ink: #19223b;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        padding-bottom: 4vh;
+        pointer-events: none;
+        background:
+          radial-gradient(ellipse 42% 64% at 50% 47%, color-mix(in srgb, var(--brand) 8%, transparent), transparent),
+          var(--paper);
+        color: var(--ink);
+        font:
+          500 16px/1.5 system-ui,
+          sans-serif;
+        letter-spacing: 0.08em;
+      }
+      #app-loading[data-dark] {
+        --paper: #0d101a;
+        --ink: #f5f7ff;
+      }
+      #app-loading small {
+        margin-top: 10px;
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        opacity: 0.7;
+      }
+      .boot-dial {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 158px;
+        height: 158px;
+        margin-bottom: 24px;
+        color: var(--brand);
+      }
+      .boot-dial i {
+        position: absolute;
+        top: 0;
+        left: calc(50% - 1.3px);
+        width: 2.6px;
+        height: 12px;
+        border-radius: 4px;
+        transform-origin: 50% 79px;
+        background: currentColor;
+        animation: boot-wave 1.8s linear infinite;
+      }
+      @keyframes boot-wave {
+        0%,
+        100% {
+          opacity: 1;
+          height: 17px;
+          background: #5bd9ff;
+        }
+        16% {
+          opacity: 0.86;
+          height: 13px;
+          background: currentColor;
+        }
+        58%,
+        92% {
+          opacity: 0.15;
+          height: 8px;
+          background: currentColor;
+        }
+      }
+      .boot-layers path {
+        animation: boot-layer 1.8s ease-in-out infinite;
+      }
+      .boot-layers path:nth-child(2) {
+        animation-delay: -0.2s;
+      }
+      .boot-layers path:last-child {
+        animation-delay: -0.4s;
+      }
+      @keyframes boot-layer {
+        0%,
+        100% {
+          opacity: 0.5;
+          transform: translateY(2px);
+        }
+        50% {
+          opacity: 1;
+          transform: translateY(-2px);
+        }
+      }
+      @keyframes boot-shine {
+        from {
+          background-position: 100% 0;
+        }
+        80%,
+        to {
+          background-position: 0 0;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+        @supports (background-clip: text) and (color: color-mix(in srgb, red, blue)) {
+          #app-loading span {
+            background: linear-gradient(
+              105deg,
+              var(--ink) 36%,
+              color-mix(in srgb, var(--brand) 80%, var(--ink)),
+              var(--ink) 64%
+            );
+            background-size: 300% 100%;
+            background-clip: text;
+            color: transparent;
+            animation: boot-shine 1.8s linear infinite;
+          }
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-dial i,
+        .boot-layers path {
+          animation-play-state: paused;
+        }
+      }
+    </style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>%VITE_APP_TITLE%</title>
   </head>
   <body>
+    <div id="app-loading" role="status">
+      <div class="boot-dial" aria-hidden="true">
+        <svg
+          class="boot-layers"
+          width="60"
+          height="60"
+          viewBox="0 0 64 64"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3.5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <path d="M9 41 32 54 55 41" />
+          <path d="M9 31 32 44 55 31" />
+          <path d="M9 21 32 8 55 21 32 34Z" fill="currentColor" fill-opacity=".14" />
+        </svg>
+      </div>
+      <span>正在加载系统资源</span>
+      <small>%VITE_APP_TITLE%</small>
+    </div>
+    <script>
+      (() => {
+        const loading = document.getElementById('app-loading');
+        const dial = loading.querySelector('.boot-dial');
+        for (let i = 0; i < 60; i++) {
+          const tick = document.createElement('i');
+          tick.style.transform = `rotate(${i * 6}deg)`;
+          tick.style.animationDelay = `${(i - 60) * 30}ms`;
+          dial.append(tick);
+        }
+        const prefix = '%VITE_STORAGE_PREFIX%';
+        try {
+          if (localStorage.getItem(prefix + 'lang') === '"en-US"') {
+            loading.querySelector('span').textContent = 'Loading system resources';
+          }
+          if ('%PROD%' !== 'true') return;
+          const settings = JSON.parse(localStorage.getItem(prefix + 'themeSettings') || '{}');
+          const scheme = settings?.themeScheme;
+          const dark = scheme === 'dark' || (scheme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+          loading.toggleAttribute('data-dark', dark);
+          const primary = settings?.colors?.primary;
+          if (primary && CSS.supports('color', primary)) loading.style.setProperty('--brand', primary);
+        } catch {
+          // 存储不可用时保留默认外观。
+        }
+      })();
+    </script>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

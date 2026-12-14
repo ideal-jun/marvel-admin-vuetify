@@ -1,11 +1,11 @@
 import { createApp } from 'vue';
 import './plugins/assets';
 import { setupVueRootValidator } from 'vite-plugin-vue-transition-root-validator/client';
-import { setupAppVersionNotification, setupDayjs, setupLoading, setupNProgress } from './plugins';
+import { setupAppVersionNotification, setupDayjs, finishLoading, setupNProgress, updateLoading } from './plugins';
 import { setupFeedback } from './utils/ui';
 import { setupStore } from './store';
 import { setupRouter } from './router';
-import { getLocale, setupI18n } from './locales';
+import { $t, getLocale, setupI18n } from './locales';
 import { vuetify } from './plugins/vuetify';
 import App from './App.vue';
 
@@ -14,6 +14,7 @@ import 'virtual:uno.css';
 import './styles/main.scss';
 
 async function setupApp() {
+  updateLoading($t('system.initializing'));
   setupNProgress();
 
   setupFeedback();
@@ -24,7 +25,6 @@ async function setupApp() {
 
   setupI18n(app);
   app.use(vuetify);
-  setupLoading();
 
   setupStore(app);
 
@@ -37,6 +37,7 @@ async function setupApp() {
   });
 
   app.mount('#app');
+  finishLoading();
 }
 
 setupApp();
