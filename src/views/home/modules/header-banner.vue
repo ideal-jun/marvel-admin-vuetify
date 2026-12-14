@@ -28,7 +28,7 @@ const statisticData = computed<StatisticData[]>(() => [
       <div class="flex flex-wrap items-center gap-4">
         <div class="flex-y-center flex-1 gap-2">
           <div class="size-72px shrink-0 overflow-hidden rd-1/2">
-            <img src="@/assets/imgs/soybean.jpg" class="size-full" />
+            <img src="@/assets/imgs/marvel.jpg" class="size-full" />
           </div>
           <div>
             <h3 class="text-18px font-semibold">

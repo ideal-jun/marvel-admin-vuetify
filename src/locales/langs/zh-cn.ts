@@ -1,6 +1,6 @@
 const local: App.I18n.Schema = {
   system: {
-    title: 'Soybean 管理系统',
+    title: 'Marvel 管理系统',
     initializing: '正在初始化工作台',
     updateTitle: '系统版本更新通知',
     updateContent: '检测到系统有新版本发布，是否立即刷新页面？',
@@ -95,7 +95,7 @@ const local: App.I18n.Schema = {
         applySuccess: '预设应用成功',
         default: {
           name: '默认预设',
-          desc: 'Soybean 默认主题预设'
+          desc: 'Marvel 默认主题预设'
         },
         dark: {
           name: '暗色预设',
@@ -413,11 +413,11 @@ const local: App.I18n.Schema = {
       projectNews: {
         title: '项目动态',
         moreNews: '更多动态',
-        desc1: 'Soybean 在2021年5月28日创建了开源项目 soybean-admin!',
-        desc2: 'Yanbowe 向 soybean-admin 提交了一个bug，多标签栏不会自适应。',
-        desc3: 'Soybean 准备为 soybean-admin 的发布做充分的准备工作!',
-        desc4: 'Soybean 正在忙于为soybean-admin写项目说明文档！',
-        desc5: 'Soybean 刚才把工作台页面随便写了一些，凑合能看了！'
+        desc1: 'Marvel 在 2021 年 5 月 28 日创建了开源项目 marvel-admin!',
+        desc2: 'Yanbowe 向 marvel-admin 提交了一个 bug，多标签栏不会自适应。',
+        desc3: 'Marvel 准备为 marvel-admin 的发布做充分的准备工作!',
+        desc4: 'Marvel 正在忙于为 marvel-admin 写项目说明文档！',
+        desc5: 'Marvel 刚才把工作台页面随便写了一些，凑合能看了！'
       },
       creativity: '创意'
     }

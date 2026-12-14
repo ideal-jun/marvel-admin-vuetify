@@ -36,7 +36,7 @@ const newses = computed<NewsItem[]>(() => [
       <VList class="py-0">
         <VListItem v-for="item in newses" :key="item.id" class="px-0" :title="item.content" :subtitle="item.time">
           <template #prepend>
-            <SoybeanAvatar class="size-48px! mr-2" />
+            <MarvelAvatar class="size-48px! mr-2" />
           </template>
         </VListItem>
       </VList>

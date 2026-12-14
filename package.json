@@ -1,5 +1,5 @@
 {
-  "name": "soybean-admin",
+  "name": "marvel-admin-vuetify",
   "version": "2.2.0",
   "description": "A fresh and elegant admin template, based on Vue3、Vite7、TypeScript、Vuetify and UnoCSS. 一个基于Vue3、Vite7、TypeScript、Vuetify and UnoCSS的清新优雅的中后台模版。",
   "keywords": [
@@ -11,9 +11,9 @@
     "vuetify",
     "vuetify-admin"
   ],
-  "homepage": "https://github.com/soybeanjs/soybean-admin",
+  "homepage": "https://github.com/ideal-jun/marvel-admin-vuetify",
   "bugs": {
-    "url": "https://github.com/soybeanjs/soybean-admin/issues"
+    "url": "https://github.com/ideal-jun/marvel-admin-vuetify/issues"
   },
   "license": "MIT",
   "author": {
@@ -22,7 +22,7 @@
     "url": "https://github.com/soybeanjs"
   },
   "repository": {
-    "url": "https://github.com/soybeanjs/soybean-admin.git"
+    "url": "https://github.com/ideal-jun/marvel-admin-vuetify.git"
   },
   "type": "module",
   "scripts": {
@@ -106,5 +106,5 @@
     "node": ">=20.19.0",
     "pnpm": ">=10.5.0"
   },
-  "website": "https://admin.soybeanjs.cn"
+  "website": "https://github.com/ideal-jun/marvel-admin-vuetify"
 }

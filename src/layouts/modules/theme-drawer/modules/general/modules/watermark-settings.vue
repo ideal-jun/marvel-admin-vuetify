@@ -53,7 +53,7 @@ const isWatermarkTextVisible = computed(
       />
     </SettingItem>
     <SettingItem v-if="isWatermarkTextVisible" key="5" :label="$t('theme.general.watermark.text')">
-      <VTextField v-model="themeStore.watermark.text" hide-details placeholder="SoybeanAdmin" class="w-120px" />
+      <VTextField v-model="themeStore.watermark.text" hide-details placeholder="Marvel Admin" class="w-120px" />
     </SettingItem>
   </TransitionGroup>
 </template>
