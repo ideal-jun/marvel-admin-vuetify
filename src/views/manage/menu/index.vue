@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { $t } from '@/locales';
 import { enableStatusRecord, menuTypeRecord } from '@/constants/business';
 import { yesOrNoRecord } from '@/constants/common';
@@ -37,6 +37,101 @@ const { loading, data, columns, columnChecks, getData } = useVuetifyTable({
   ]
 });
 
+const expandedKeys = ref<number[]>([]);
+const expandInitialized = ref(false);
+
+function collectParentIds(items: Api.SystemManage.Menu[]): number[] {
+  const ids: number[] = [];
+
+  const walk = (list: Api.SystemManage.Menu[]) => {
+    list.forEach(item => {
+      if (!item.children?.length) return;
+
+      ids.push(item.id);
+      walk(item.children);
+    });
+  };
+
+  walk(items);
+
+  return ids;
+}
+
+/** 首次拿到数据时默认展开全部父级 */
+watch(
+  data,
+  rows => {
+    if (expandInitialized.value || !rows.length) return;
+
+    expandedKeys.value = collectParentIds(rows);
+    expandInitialized.value = true;
+  },
+  { immediate: true }
+);
+
+interface MenuTableRow extends Api.SystemManage.Menu {
+  level: number;
+  hasChildren: boolean;
+}
+
+/** 整棵树的全部节点（按 id 查找编辑行时用） */
+const allRows = computed(() => {
+  const result: Api.SystemManage.Menu[] = [];
+
+  const walk = (items: Api.SystemManage.Menu[]) => {
+    items.forEach(item => {
+      result.push(item);
+
+      if (item.children?.length) walk(item.children);
+    });
+  };
+
+  walk(data.value);
+
+  return result;
+});
+
+/** 按展开状态拍平成表格行 */
+const tableRows = computed<MenuTableRow[]>(() => {
+  const result: MenuTableRow[] = [];
+
+  const walk = (items: Api.SystemManage.Menu[], level: number) => {
+    items.forEach(item => {
+      const hasChildren = Boolean(item.children?.length);
+
+      result.push({ ...item, level, hasChildren });
+
+      if (hasChildren && expandedKeys.value.includes(item.id)) {
+        walk(item.children!, level + 1);
+      }
+    });
+  };
+
+  walk(data.value, 0);
+
+  return result;
+});
+
+const indentClasses = ['', 'pl-6', 'pl-12', 'pl-18'];
+
+function getIndentClass(level: number) {
+  return indentClasses[Math.min(level, indentClasses.length - 1)];
+}
+
+function isExpanded(row: Api.SystemManage.Menu) {
+  return expandedKeys.value.includes(row.id);
+}
+
+function toggleExpand(row: Api.SystemManage.Menu) {
+  const index = expandedKeys.value.indexOf(row.id);
+
+  if (index >= 0) {
+    expandedKeys.value.splice(index, 1);
+  } else {
+    expandedKeys.value.push(row.id);
+  }
+}
+
 const {
   drawerVisible: modalVisible,
   operateType,
@@ -47,7 +142,7 @@ const {
   handleEdit,
   onDeleted,
   onBatchDeleted
-} = useTableOperate<Api.SystemManage.Menu, OperateType>(data, 'id', getData);
+} = useTableOperate<Api.SystemManage.Menu, OperateType>(allRows, 'id', getData);
 
 function menuNameOf(row: Api.SystemManage.Menu) {
   if (!row.i18nKey) return row.menuName;
@@ -122,13 +217,15 @@ onMounted(() => {
       <VDataTable
         v-model="checkedRowKeys"
         :headers="columns"
-        :items="data"
+        :items="tableRows"
         :loading="loading"
         item-value="id"
         show-select
         fixed-header
         height="100%"
         density="comfortable"
+        :items-per-page="-1"
+        hide-default-footer
         class="grow min-h-0"
       >
         <template #item.menuType="{ item }">
@@ -137,7 +234,20 @@ onMounted(() => {
           </VChip>
         </template>
 
-        <template #item.menuName="{ item }">{{ menuNameOf(item) }}</template>
+        <template #item.menuName="{ item }">
+          <div class="flex-y-center gap-1" :class="getIndentClass(item.level)">
+            <VBtn
+              v-if="item.hasChildren"
+              :icon="isExpanded(item) ? 'mdi-chevron-down' : 'mdi-chevron-right'"
+              size="x-small"
+              variant="text"
+              :ripple="false"
+              @click.stop="toggleExpand(item)"
+            />
+            <span v-else class="inline-block w-24px" />
+            <span>{{ menuNameOf(item) }}</span>
+          </div>
+        </template>
 
         <template #item.icon="{ item }">
           <SvgIcon
