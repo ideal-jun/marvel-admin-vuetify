@@ -85,7 +85,7 @@ function getColumnLabel(column: TableColumnCheck) {
       </VBtn>
     </template>
 
-    <VCard min-width="260" max-height="380" class="overflow-hidden">
+    <VCard min-width="240" max-height="360" class="overflow-hidden">
       <VList density="compact" class="py-0">
         <VListItem min-height="32" class="mt-0">
           <VCheckbox
