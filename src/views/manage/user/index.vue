@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { reactive } from 'vue';
 import { $t } from '@/locales';
 import { fetchGetUserList } from '@/service/api';
 import { enableStatusRecord, userGenderRecord } from '@/constants/business';
+import { defaultTransform, useTableOperate, useVuetifyPaginatedTable } from '@/hooks/common/table';
 import UserSearch from './modules/user-search.vue';
 import UserOperateDrawer from './modules/user-operate-drawer.vue';
 
@@ -19,67 +20,27 @@ const searchParams = reactive<Api.SystemManage.UserSearchParams>({
   userEmail: null
 });
 
-const rows = ref<Api.SystemManage.User[]>([]);
+const { loading, data, columns, page, pageSize, total, getData, getDataByPage } = useVuetifyPaginatedTable({
+  api: () => fetchGetUserList(searchParams),
+  transform: defaultTransform,
+  columns: () => [
+    { title: $t('common.index'), key: 'index', sortable: false, width: 64 },
+    { title: $t('page.manage.user.userName'), key: 'userName', sortable: false },
+    { title: $t('page.manage.user.userGender'), key: 'userGender', sortable: false, width: 90 },
+    { title: $t('page.manage.user.nickName'), key: 'nickName', sortable: false },
+    { title: $t('page.manage.user.userPhone'), key: 'userPhone', sortable: false, width: 130 },
+    { title: $t('page.manage.user.userEmail'), key: 'userEmail', sortable: false },
+    { title: $t('page.manage.user.userStatus'), key: 'status', sortable: false, width: 100 },
+    { title: $t('common.operate'), key: 'operate', sortable: false, width: 120, align: 'center' }
+  ],
+  onPaginationParamsChange: params => {
+    searchParams.current = params.page;
+    searchParams.size = params.pageSize;
+  }
+});
 
-const total = ref(0);
-
-const page = ref(1);
-
-const pageSize = ref(10);
-
-const loading = ref(false);
-
-const checkedRowKeys = ref<number[]>([]);
-
-const drawerVisible = ref(false);
-
-const operateType = ref<'add' | 'edit'>('add');
-
-const editingRow = ref<Api.SystemManage.User | null>(null);
-
-const headers = computed(() => [
-  { title: $t('common.index'), key: 'index', sortable: false, width: 64 },
-  { title: $t('page.manage.user.userName'), key: 'userName', sortable: false },
-  { title: $t('page.manage.user.userGender'), key: 'userGender', sortable: false, width: 90 },
-  { title: $t('page.manage.user.nickName'), key: 'nickName', sortable: false },
-  { title: $t('page.manage.user.userPhone'), key: 'userPhone', sortable: false, width: 130 },
-  { title: $t('page.manage.user.userEmail'), key: 'userEmail', sortable: false },
-  { title: $t('page.manage.user.userStatus'), key: 'status', sortable: false, width: 100 },
-  { title: $t('common.operate'), key: 'operate', sortable: false, width: 120, align: 'center' as const }
-]);
-
-async function getData() {
-  searchParams.current = page.value;
-  searchParams.size = pageSize.value;
-
-  loading.value = true;
-
-  const { data, error } = await fetchGetUserList(searchParams);
-
-  loading.value = false;
-
-  if (error) return;
-
-  rows.value = data.records;
-  total.value = data.total;
-}
-
-function getDataByPage() {
-  page.value = 1;
-  getData();
-}
-
-function openAddDialog() {
-  operateType.value = 'add';
-  editingRow.value = null;
-  drawerVisible.value = true;
-}
-
-function openEditDialog(row: Api.SystemManage.User) {
-  operateType.value = 'edit';
-  editingRow.value = row;
-  drawerVisible.value = true;
-}
+const { drawerVisible, operateType, editingData, checkedRowKeys, handleAdd, handleEdit, onDeleted, onBatchDeleted } =
+  useTableOperate(data, 'id', getData);
 
 async function confirmDelete() {
   return (
@@ -95,8 +56,7 @@ async function confirmDelete() {
 async function handleDelete(_row: Api.SystemManage.User) {
   if (!(await confirmDelete())) return;
 
-  window.$message?.success($t('common.deleteSuccess'));
-  getData();
+  await onDeleted();
 }
 
 async function handleBatchDelete() {
@@ -104,22 +64,8 @@ async function handleBatchDelete() {
 
   if (!(await confirmDelete())) return;
 
-  window.$message?.success($t('common.deleteSuccess'));
-  checkedRowKeys.value = [];
-  getData();
+  await onBatchDeleted();
 }
-
-watch(pageSize, () => {
-  page.value = 1;
-});
-
-watch([page, pageSize], () => {
-  getData();
-});
-
-onMounted(() => {
-  getData();
-});
 </script>
 
 <template>
@@ -139,7 +85,7 @@ onMounted(() => {
         >
           {{ $t('common.batchDelete') }}
         </VBtn>
-        <VBtn color="primary" variant="flat" prepend-icon="mdi-plus" @click="openAddDialog">
+        <VBtn color="primary" variant="flat" prepend-icon="mdi-plus" @click="handleAdd">
           {{ $t('page.manage.user.addUser') }}
         </VBtn>
       </VCardTitle>
@@ -148,8 +94,8 @@ onMounted(() => {
         v-model="checkedRowKeys"
         v-model:page="page"
         v-model:items-per-page="pageSize"
-        :headers="headers"
-        :items="rows"
+        :headers="columns"
+        :items="data"
         :items-length="total"
         :items-per-page-options="[10, 15, 20, 25, 30]"
         :loading="loading"
@@ -185,7 +131,7 @@ onMounted(() => {
             variant="text"
             color="primary"
             :title="$t('common.edit')"
-            @click="openEditDialog(item)"
+            @click="handleEdit(item.id)"
           />
           <VBtn
             icon="mdi-delete-outline"
@@ -202,8 +148,8 @@ onMounted(() => {
     <UserOperateDrawer
       v-model:visible="drawerVisible"
       :operate-type="operateType"
-      :row-data="editingRow"
-      @submitted="getData"
+      :row-data="editingData"
+      @submitted="getDataByPage"
     />
   </div>
 </template>
