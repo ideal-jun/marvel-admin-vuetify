@@ -282,7 +282,7 @@ onMounted(() => {
           <div class="flex-y-center justify-end flex-nowrap gap-1">
             <VBtn
               v-if="item.menuType === '1'"
-              variant="text"
+              variant="outlined"
               color="primary"
               size="small"
               class="text-nowrap"
@@ -290,17 +290,12 @@ onMounted(() => {
             >
               {{ $t('page.manage.menu.addChildMenu') }}
             </VBtn>
-            <VBtn variant="text" color="primary" size="small" class="text-nowrap" @click="handleEdit(item.id)">
+            <VBtn variant="outlined" color="primary" size="small" class="text-nowrap" @click="handleEdit(item.id)">
               {{ $t('common.edit') }}
             </VBtn>
-            <VBtn
-              icon="mdi-delete-outline"
-              size="small"
-              variant="text"
-              color="error"
-              :title="$t('common.delete')"
-              @click="handleDelete()"
-            />
+            <VBtn variant="outlined" color="error" size="small" class="text-nowrap" @click="handleDelete()">
+              {{ $t('common.delete') }}
+            </VBtn>
           </div>
         </template>
       </VDataTable>

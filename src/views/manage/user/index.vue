@@ -32,7 +32,7 @@ const { loading, data, columns, columnChecks, page, pageSize, total, getData, ge
       { title: $t('page.manage.user.userPhone'), key: 'userPhone', sortable: false, width: 130 },
       { title: $t('page.manage.user.userEmail'), key: 'userEmail', sortable: false },
       { title: $t('page.manage.user.userStatus'), key: 'status', sortable: false, width: 100 },
-      { title: $t('common.operate'), key: 'operate', sortable: false, width: 120, align: 'center' }
+      { title: $t('common.operate'), key: 'operate', sortable: false, width: 170, align: 'center' }
     ],
     onPaginationParamsChange: params => {
       searchParams.current = params.page;
@@ -124,22 +124,14 @@ async function handleBatchDelete() {
         </template>
 
         <template #item.operate="{ item }">
-          <VBtn
-            icon="mdi-pencil-outline"
-            size="small"
-            variant="text"
-            color="primary"
-            :title="$t('common.edit')"
-            @click="handleEdit(item.id)"
-          />
-          <VBtn
-            icon="mdi-delete-outline"
-            size="small"
-            variant="text"
-            color="error"
-            :title="$t('common.delete')"
-            @click="handleDelete(item)"
-          />
+          <div class="flex-y-center justify-center flex-nowrap gap-1">
+            <VBtn variant="outlined" color="primary" size="small" class="text-nowrap" @click="handleEdit(item.id)">
+              {{ $t('common.edit') }}
+            </VBtn>
+            <VBtn variant="outlined" color="error" size="small" class="text-nowrap" @click="handleDelete(item)">
+              {{ $t('common.delete') }}
+            </VBtn>
+          </div>
         </template>
       </VDataTableServer>
     </VCard>
