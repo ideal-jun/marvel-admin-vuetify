@@ -1,11 +1,33 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { VueDraggable } from 'vue-draggable-plus';
 import type { TableColumnCheck } from '@sa/hooks';
 import { $t } from '@/locales';
 
 defineOptions({ name: 'TableColumnSetting' });
 
 const columns = defineModel<TableColumnCheck[]>('columns', { required: true });
+
+const tooltipRecord: Record<TableColumnCheck['fixed'], App.I18n.I18nKey> = {
+  left: 'datatable.fixed.left',
+  right: 'datatable.fixed.right',
+  unFixed: 'datatable.fixed.unFixed'
+};
+
+function handleFixed(column: TableColumnCheck) {
+  const fixedOptions: TableColumnCheck['fixed'][] = ['left', 'right', 'unFixed'];
+  const index = fixedOptions.findIndex(item => item === column.fixed);
+  const nextIndex = index === -1 || index === fixedOptions.length - 1 ? 0 : index + 1;
+
+  column.fixed = fixedOptions[nextIndex];
+}
+
+function getPinRotate(column: TableColumnCheck) {
+  if (column.fixed === 'left') return '-rotate-90';
+  if (column.fixed === 'right') return 'rotate-90';
+
+  return '';
+}
 
 const visibleStats = computed(() => {
   let total = 0;
@@ -54,7 +76,7 @@ function getColumnLabel(column: TableColumnCheck) {
       </VBtn>
     </template>
 
-    <VCard min-width="220" max-height="340" class="overflow-y-auto">
+    <VCard min-width="260" max-height="380" class="overflow-hidden">
       <VList density="compact">
         <VListItem>
           <VCheckbox
@@ -68,12 +90,41 @@ function getColumnLabel(column: TableColumnCheck) {
           />
         </VListItem>
         <VDivider />
-        <template v-for="column in columns" :key="column.key">
-          <VListItem v-if="column.visible">
-            <VCheckbox v-model="column.checked" :label="getColumnLabel(column)" density="compact" hide-details />
-          </VListItem>
-        </template>
       </VList>
+
+      <VueDraggable v-model="columns" :animation="150" filter=".none_draggable" class="max-h-280px overflow-y-auto">
+        <div
+          v-for="column in columns"
+          :key="column.key"
+          class="flex-y-center gap-1 px-2"
+          :class="{ hidden: !column.visible }"
+        >
+          <VIcon icon="mdi-drag" class="cursor-move text-icon" />
+          <VCheckbox
+            v-model="column.checked"
+            :label="getColumnLabel(column)"
+            density="compact"
+            hide-details
+            class="none_draggable flex-1"
+          />
+          <VTooltip :text="$t(tooltipRecord[column.fixed])" location="top" :disabled="!column.checked">
+            <template #activator="{ props: tooltipProps }">
+              <VBtn
+                v-bind="tooltipProps"
+                :disabled="!column.checked"
+                size="small"
+                variant="text"
+                @click="handleFixed(column)"
+              >
+                <VIcon
+                  :icon="column.fixed === 'unFixed' ? 'mdi-pin-outline' : 'mdi-pin'"
+                  :class="getPinRotate(column)"
+                />
+              </VBtn>
+            </template>
+          </VTooltip>
+        </div>
+      </VueDraggable>
     </VCard>
   </VMenu>
 </template>
