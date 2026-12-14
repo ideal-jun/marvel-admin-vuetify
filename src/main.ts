@@ -22,14 +22,13 @@ async function setupApp() {
 
   const app = createApp(App);
 
+  setupI18n(app);
   app.use(vuetify);
   setupLoading();
 
   setupStore(app);
 
   await setupRouter(app);
-
-  setupI18n(app);
 
   setupAppVersionNotification();
 

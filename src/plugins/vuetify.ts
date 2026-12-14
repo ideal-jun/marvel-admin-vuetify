@@ -1,7 +1,9 @@
 import '@mdi/font/css/materialdesignicons.css';
 import 'vuetify/styles';
 import { createVuetify } from 'vuetify';
-import { en, zhHans } from 'vuetify/locale';
+import { useI18n } from 'vue-i18n';
+import { createVueI18nAdapter } from 'vuetify/locale/adapters/vue-i18n';
+import { i18n } from '@/locales';
 import { aliases as mdiAliases, mdi } from 'vuetify/iconsets/mdi';
 import { createThemes } from '@/theme/vuetify';
 import { getThemeColors, initialThemeSettings } from '@/store/modules/theme/shared';
@@ -37,9 +39,7 @@ export const vuetify = createVuetify({
     aliases: mdiAliases
   },
   locale: {
-    locale: 'zh-CN',
-    fallback: 'en-US',
-    messages: { 'zh-CN': zhHans, 'en-US': en }
+    adapter: createVueI18nAdapter({ i18n, useI18n })
   },
   defaults: {
     VRow: { density: 'comfortable' },

@@ -5,14 +5,12 @@ import { createRoundedDefaults } from './theme/vuetify';
 import AppProvider from './components/common/app-provider.vue';
 import FeedbackHost from './components/common/feedback-host.vue';
 import AppWatermark from './components/common/app-watermark.vue';
-import { useAppStore } from '@/store/modules/app';
 import { useThemeStore } from '@/store/modules/theme';
 
 defineOptions({
   name: 'App'
 });
 
-const appStore = useAppStore();
 const themeStore = useThemeStore();
 
 useThemeSync();
@@ -22,17 +20,15 @@ const roundedDefaults = computed(() => createRoundedDefaults(themeStore.themeRad
 </script>
 
 <template>
-  <VLocaleProvider :locale="appStore.locale">
-    <VDefaultsProvider :defaults="roundedDefaults">
-      <VApp>
-        <AppProvider>
-          <FeedbackHost />
-          <RouterView />
-          <AppWatermark v-if="themeStore.watermark.visible" />
-        </AppProvider>
-      </VApp>
-    </VDefaultsProvider>
-  </VLocaleProvider>
+  <VDefaultsProvider :defaults="roundedDefaults">
+    <VApp>
+      <AppProvider>
+        <FeedbackHost />
+        <RouterView />
+        <AppWatermark v-if="themeStore.watermark.visible" />
+      </AppProvider>
+    </VApp>
+  </VDefaultsProvider>
 </template>
 
 <style scoped></style>
