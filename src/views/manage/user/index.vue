@@ -91,7 +91,7 @@ async function handleBatchDelete() {
         >
           {{ $t('common.batchDelete') }}
         </VBtn>
-        <VBtn variant="outlined" slim density="comfortable" @click="getData">
+        <VBtn variant="outlined" slim density="comfortable" color="primary" @click="getData">
           <template #prepend>
             <VIcon icon="mdi-refresh" :class="{ 'animate-spin': loading }" />
           </template>
