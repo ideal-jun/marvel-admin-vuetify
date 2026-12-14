@@ -1,5 +1,6 @@
 import '@mdi/font/css/materialdesignicons.css';
 import 'vuetify/styles';
+import { computed } from 'vue';
 import { createVuetify } from 'vuetify';
 import { useI18n } from 'vue-i18n';
 import { createVueI18nAdapter } from 'vuetify/locale/adapters/vue-i18n';
@@ -39,7 +40,14 @@ export const vuetify = createVuetify({
     aliases: mdiAliases
   },
   locale: {
-    adapter: createVueI18nAdapter({ i18n, useI18n })
+    adapter: {
+      ...createVueI18nAdapter({ i18n, useI18n }),
+      // vue-i18n 的 n() 返回字符串，不能像适配器那样直接查找数字分组片段。
+      numericGroupSeparator: computed(() => {
+        const formatter = new Intl.NumberFormat(i18n.global.locale.value, { useGrouping: true });
+        return formatter.formatToParts(10000).find(part => part.type === 'group')?.value ?? '\u00a0';
+      })
+    }
   },
   defaults: {
     VRow: { density: 'comfortable' },
