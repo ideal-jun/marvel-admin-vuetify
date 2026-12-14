@@ -108,27 +108,15 @@ onMounted(() => {
       <VCardTitle class="flex flex-wrap items-center gap-2">
         {{ $t('page.manage.menu.title') }}
         <VSpacer />
-        <VBtn color="primary" slim density="comfortable" variant="outlined" prepend-icon="mdi-plus" @click="handleAdd">
-          {{ $t('page.manage.menu.addMenu') }}
-        </VBtn>
-        <VBtn
-          variant="outlined"
-          color="error"
-          slim
-          density="comfortable"
-          prepend-icon="mdi-delete-sweep-outline"
-          :disabled="!checkedRowKeys.length"
-          @click="handleBatchDelete"
-        >
-          {{ $t('common.batchDelete') }}
-        </VBtn>
-        <VBtn variant="outlined" slim density="comfortable" color="primary" @click="getData">
-          <template #prepend>
-            <VIcon icon="mdi-refresh" :class="{ 'animate-spin': loading }" />
-          </template>
-          {{ $t('common.refresh') }}
-        </VBtn>
-        <TableColumnSetting v-model:columns="columnChecks" />
+        <TableHeaderOperation
+          v-model:columns="columnChecks"
+          :add-label="$t('page.manage.menu.addMenu')"
+          :disabled-delete="!checkedRowKeys.length"
+          :loading="loading"
+          @add="handleAdd"
+          @delete="handleBatchDelete"
+          @refresh="getData"
+        />
       </VCardTitle>
 
       <VDataTable
