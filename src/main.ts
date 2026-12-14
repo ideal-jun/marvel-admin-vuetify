@@ -7,7 +7,6 @@ import { setupStore } from './store';
 import { setupRouter } from './router';
 import { getLocale, setupI18n } from './locales';
 import { vuetify } from './plugins/vuetify';
-import { setupVuetifyThemeSync } from './plugins/vuetify-theme';
 import App from './App.vue';
 
 import 'unfonts.css';
@@ -15,8 +14,6 @@ import 'virtual:uno.css';
 import './styles/main.scss';
 
 async function setupApp() {
-  setupLoading();
-
   setupNProgress();
 
   setupFeedback();
@@ -26,14 +23,13 @@ async function setupApp() {
   const app = createApp(App);
 
   app.use(vuetify);
+  setupLoading();
 
   setupStore(app);
 
   await setupRouter(app);
 
   setupI18n(app);
-
-  setupVuetifyThemeSync();
 
   setupAppVersionNotification();
 

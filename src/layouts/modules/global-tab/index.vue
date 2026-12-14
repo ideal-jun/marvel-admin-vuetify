@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import { useElementBounding } from '@vueuse/core';
 import { PageTab } from '@sa/materials';
 import { useAppStore } from '@/store/modules/app';
+import { useAppTheme } from '@/hooks/common/theme';
 import { useThemeStore } from '@/store/modules/theme';
 import { useTabStore } from '@/store/modules/tab';
 import { isPC } from '@/utils/agent';
@@ -17,6 +18,7 @@ defineOptions({
 const route = useRoute();
 const appStore = useAppStore();
 const themeStore = useThemeStore();
+const { isDark } = useAppTheme();
 const tabStore = useTabStore();
 
 const bsWrapper = ref<HTMLElement>();
@@ -182,7 +184,7 @@ init();
 </script>
 
 <template>
-  <DarkModeContainer class="h-full w-full flex-y-center px-4">
+  <div class="bg-surface h-full w-full flex-y-center px-4">
     <div ref="bsWrapper" class="h-full flex-1-hidden">
       <BetterScroll ref="bsScroll" :options="{ scrollX: true, scrollY: false, click: !isPCFlag }" @click="removeFocus">
         <div
@@ -197,9 +199,9 @@ init();
             :key="tab.id"
             :[TAB_DATA_ID]="tab.id"
             :mode="themeStore.tab.mode"
-            :dark-mode="themeStore.darkMode"
+            :dark-mode="isDark"
             :active="tab.id === tabStore.activeTabId"
-            :active-color="themeStore.themeColor"
+            active-color="rgb(var(--v-theme-primary))"
             :closable="!tabStore.isTabRetain(tab.id)"
             @pointerdown="switchTab($event, tab)"
             @mousedown="handleMousedown($event, tab)"
@@ -216,7 +218,7 @@ init();
     </div>
     <ReloadButton :loading="!appStore.reloadFlag" icon @click="refresh" />
     <FullScreen :full="appStore.fullContent" @click="appStore.toggleFullContent" />
-  </DarkModeContainer>
+  </div>
   <ContextMenu
     v-model:visible="dropdown.visible"
     :tab-id="dropdown.tabId"

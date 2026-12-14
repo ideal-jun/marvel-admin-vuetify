@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { useAppStore } from '@/store/modules/app';
 import { useThemeStore } from '@/store/modules/theme';
 import GlobalLogo from '../global-logo/index.vue';
@@ -11,15 +10,13 @@ defineOptions({
 
 const appStore = useAppStore();
 const themeStore = useThemeStore();
-
-const darkMenu = computed(() => !themeStore.darkMode && themeStore.sider.inverted);
 </script>
 
 <template>
-  <DarkModeContainer class="size-full flex-col-stretch shadow-sider" :inverted="darkMenu">
+  <div class="size-full flex-col-stretch">
     <GlobalLogo :show-title="!appStore.siderCollapse" :style="{ height: `${themeStore.header.height}px` }" />
     <div class="flex-1-hidden">
       <VerticalMenu />
     </div>
-  </DarkModeContainer>
+  </div>
 </template>

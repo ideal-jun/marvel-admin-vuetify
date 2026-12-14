@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { VNode } from 'vue';
 import { useTabStore } from '@/store/modules/tab';
-import { useSvgIcon } from '@/hooks/common/icon';
 import { $t } from '@/locales';
 
 defineOptions({
@@ -34,7 +32,6 @@ const visible = defineModel<boolean>('visible');
 const target = computed<[number, number]>(() => [props.x, props.y]);
 
 const { removeTab, clearTabs, clearLeftTabs, clearRightTabs, fixTab, unfixTab, isTabRetain, homeTab } = useTabStore();
-const { SvgIconVNode } = useSvgIcon();
 
 type DropdownOption = {
   key: App.Global.DropdownKey;

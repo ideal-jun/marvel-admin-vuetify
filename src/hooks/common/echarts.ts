@@ -30,7 +30,7 @@ import type {
 } from 'echarts/components';
 import { LabelLayout, UniversalTransition } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
-import { useThemeStore } from '@/store/modules/theme';
+import { useTheme } from 'vuetify';
 
 export type ECOption = echarts.ComposeOption<
   | BarSeriesOption
@@ -78,13 +78,18 @@ interface ChartHooks {
  * use echarts
  *
  * @param optionsFactory echarts options factory function
- * @param darkMode dark mode
+ * @param hooks chart lifecycle callbacks
  */
 export function useEcharts<T extends ECOption>(optionsFactory: () => T, hooks: ChartHooks = {}) {
   const scope = effectScope();
 
-  const themeStore = useThemeStore();
-  const darkMode = computed(() => themeStore.darkMode);
+  const { current } = useTheme();
+  const chartTheme = computed(() => (current.value.dark ? 'dark' : 'light'));
+
+  const palette = computed(() => {
+    const { primary, success, warning, error, secondary } = current.value.colors;
+    return [primary, success, warning, error, secondary].filter(color => typeof color === 'string');
+  });
 
   const domRef = shallowRef<HTMLElement | null>(null);
   const initialSize = { width: 0, height: 0 };
@@ -95,12 +100,12 @@ export function useEcharts<T extends ECOption>(optionsFactory: () => T, hooks: C
 
   const {
     onRender = instance => {
-      const textColor = darkMode.value ? 'rgb(224, 224, 224)' : 'rgb(31, 31, 31)';
-      const maskColor = darkMode.value ? 'rgba(0, 0, 0, 0.4)' : 'rgba(255, 255, 255, 0.8)';
+      const { colors, dark } = current.value;
+      const maskColor = dark ? 'rgba(0, 0, 0, 0.4)' : 'rgba(255, 255, 255, 0.8)';
 
       instance.showLoading({
-        color: themeStore.themeColor,
-        textColor,
+        color: colors.primary,
+        textColor: colors['on-surface'],
         fontSize: 14,
         maskColor
       });
@@ -130,11 +135,7 @@ export function useEcharts<T extends ECOption>(optionsFactory: () => T, hooks: C
 
     if (!isRendered()) return;
 
-    if (isRendered()) {
-      chart.value?.clear();
-    }
-
-    chart.value?.setOption({ ...updatedOpts, backgroundColor: 'transparent' });
+    chart.value?.setOption({ color: palette.value, ...updatedOpts, backgroundColor: 'transparent' });
 
     await onUpdated?.(chart.value!);
   }
@@ -147,11 +148,9 @@ export function useEcharts<T extends ECOption>(optionsFactory: () => T, hooks: C
   async function render() {
     if (isRendered()) return;
 
-    const chartTheme = darkMode.value ? 'dark' : 'light';
+    chart.value = echarts.init(domRef.value, chartTheme.value);
 
-    chart.value = echarts.init(domRef.value, chartTheme);
-
-    chart.value?.setOption({ ...chartOptions, backgroundColor: 'transparent' });
+    chart.value?.setOption({ color: palette.value, ...chartOptions, backgroundColor: 'transparent' });
 
     await onRender?.(chart.value!);
   }
@@ -168,13 +167,6 @@ export function useEcharts<T extends ECOption>(optionsFactory: () => T, hooks: C
     await onDestroy?.(chart.value);
     chart.value?.dispose();
     chart.value = null;
-  }
-
-  /** change chart theme */
-  async function changeTheme() {
-    await destroy();
-    await render();
-    await onUpdated?.(chart.value!);
   }
 
   /**
@@ -211,8 +203,13 @@ export function useEcharts<T extends ECOption>(optionsFactory: () => T, hooks: C
       { flush: 'post' }
     );
 
-    watch(darkMode, () => {
-      changeTheme();
+    // ECharts 6 支持原地切换主题，保留画布和事件监听。
+    watch(chartTheme, theme => {
+      chart.value?.setTheme(theme);
+    });
+
+    watch(palette, color => {
+      if (!chartOptions.color) chart.value?.setOption({ color });
     });
   });
 

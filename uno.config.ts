@@ -5,18 +5,29 @@ import { presetWind4 } from '@unocss/preset-wind4';
 import { presetSoybeanAdmin } from '@sa/uno-preset';
 import { elevationPresets } from 'unocss-preset-vuetify';
 import * as breakpoints from './src/theme/breakpoints';
-import { themeVars } from './src/theme/vars';
 
-/**
- * UnoCSS + Vuetify 集成（对照 create-vuetify 官方 unocss-wind4 模板）
- *
- * 1. `outputToCssLayers` 把 Uno 的输出放进 `uno-*` 层，层序由 public/layers.css 声明：
- *    uno-base(含 reset) → vuetify-core → vuetify-components → uno-icons →
- *    vuetify-overrides → vuetify-utilities → uno-shortcuts → uno-default
- * 2. 因此**不再需要关掉 presetWind4 的 reset**：它落在 uno-base，天然的比 Vuetify 层低；
- * 3. `theme.font` 会生成 `--font-body` / `--font-heading`，settings.scss 里 Vuetify 的
- *    字体设置直接引用这两个变量。
- */
+// 只映射 Vuetify 的变量名，实际色值由当前主题提供。
+const themeRoles = [
+  'primary',
+  'secondary',
+  'success',
+  'warning',
+  'error',
+  'info',
+  'background',
+  'surface',
+  'surface-bright',
+  'surface-light',
+  'surface-variant',
+  'primary-lighten-1',
+  'primary-lighten-2',
+  'primary-lighten-3',
+  'primary-darken-1',
+  'primary-darken-2',
+  'secondary-darken-1'
+];
+
+// CSS 层序由 public/layers.css 声明。UnoCSS 关闭 reset，保留 Vuetify 的基础样式。
 export default defineConfig({
   content: {
     pipeline: {
@@ -37,18 +48,23 @@ export default defineConfig({
   ] as Preset[],
   transformers: [transformerDirectives(), transformerVariantGroup()],
   theme: {
+    colors: Object.fromEntries(
+      themeRoles.flatMap(role => [
+        [role, `rgb(var(--v-theme-${role}))`],
+        [`on-${role}`, `rgb(var(--v-theme-on-${role}))`]
+      ])
+    ),
     breakpoint: breakpoints.forUnoCSS,
     font: {
       heading: 'Roboto, sans-serif',
       body: 'Roboto, sans-serif',
       mono: '"Roboto Mono", sans-serif'
-    },
-    colors: {
-      ...themeVars.colors
     }
   },
   rules: Object.entries(elevationPresets.md3).map(([level, css]) => [`elevation-${level}`, css]) satisfies StaticRule[],
   safelist: [
+    // Vuetify 根据 color 等组件属性在运行时拼接类名。
+    ...themeRoles.flatMap(role => [`bg-${role}`, `text-${role}`, `border-${role}`]),
     'font-heading',
     'font-body',
     'font-mono',

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { Component } from 'vue';
-import { getPaletteColorByNumber, mixColor } from '@sa/color';
 import { loginModuleRecord } from '@/constants/app';
 import { useAppStore } from '@/store/modules/app';
 import { useThemeStore } from '@/store/modules/theme';
@@ -36,23 +35,11 @@ const moduleMap: Record<UnionKey.LoginModule, LoginModule> = {
 };
 
 const activeModule = computed(() => moduleMap[props.module || 'pwd-login']);
-
-const bgThemeColor = computed(() =>
-  themeStore.darkMode ? getPaletteColorByNumber(themeStore.themeColor, 600) : themeStore.themeColor
-);
-
-const bgColor = computed(() => {
-  const COLOR_WHITE = '#ffffff';
-
-  const ratio = themeStore.darkMode ? 0.5 : 0.2;
-
-  return mixColor(COLOR_WHITE, themeStore.themeColor, ratio);
-});
 </script>
 
 <template>
-  <div class="relative size-full flex-center overflow-hidden" :style="{ backgroundColor: bgColor }">
-    <WaveBg :theme-color="bgThemeColor" />
+  <div class="login-page relative size-full flex-center overflow-hidden">
+    <WaveBg />
     <VCard flat class="relative z-4 w-auto p-6">
       <div class="w-400px lt-sm:w-300px">
         <header class="flex items-center justify-between gap-3">
@@ -61,12 +48,7 @@ const bgColor = computed(() => {
             {{ $t('system.title') }}
           </h3>
           <div class="flex shrink-0 items-center gap-1">
-            <ThemeSchemaSwitch
-              :theme-schema="themeStore.themeScheme"
-              :show-tooltip="false"
-              class="text-20px lt-sm:text-18px"
-              @switch="themeStore.toggleThemeScheme"
-            />
+            <ThemeSchemaSwitch :show-tooltip="false" class="text-20px lt-sm:text-18px" />
             <LangSwitch
               v-if="themeStore.header.multilingual.visible && !appStore.isMobile"
               :lang="appStore.locale"
@@ -89,4 +71,8 @@ const bgColor = computed(() => {
   </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+.login-page {
+  background-color: color-mix(in srgb, rgb(var(--v-theme-primary)) 20%, rgb(var(--v-theme-background)));
+}
+</style>

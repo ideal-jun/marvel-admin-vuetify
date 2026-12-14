@@ -21,6 +21,10 @@ export default defineConfig(configEnv => {
       extensions: ['.js', '.json', '.jsx', '.mjs', '.ts', '.tsx', '.vue']
     },
     plugins: setupVitePlugins(viteEnv, buildTime),
+    // 提前预构建自动导入的 Vuetify 模块和扫描遗漏的依赖，避免首次进入懒加载路由时整页刷新。
+    optimizeDeps: {
+      include: ['vuetify/components/*', 'vuetify/directives', 'tailwind-merge']
+    },
     define: {
       BUILD_TIME: JSON.stringify(buildTime)
     },

@@ -48,11 +48,7 @@ const { isFullscreen, toggle } = useFullscreen();
         :lang-options="appStore.localeOptions"
         @change-lang="appStore.changeLocale"
       />
-      <ThemeSchemaSwitch
-        :theme-schema="themeStore.themeScheme"
-        :is-dark="themeStore.darkMode"
-        @switch="themeStore.toggleThemeScheme"
-      />
+      <ThemeSchemaSwitch />
       <ThemeButton />
       <UserAvatar />
     </div>

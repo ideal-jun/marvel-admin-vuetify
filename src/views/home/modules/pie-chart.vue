@@ -23,7 +23,6 @@ const { domRef, updateOptions } = useEcharts(() => ({
   },
   series: [
     {
-      color: ['#5da8ff', '#8e9dff', '#fedc69', '#26deca'],
       name: $t('page.home.schedule'),
       type: 'pie',
       radius: ['45%', '75%'],

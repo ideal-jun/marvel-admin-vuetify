@@ -3,8 +3,8 @@ import 'vuetify/styles';
 import { createVuetify } from 'vuetify';
 import { en, zhHans } from 'vuetify/locale';
 import { aliases as mdiAliases, mdi } from 'vuetify/iconsets/mdi';
-import { getVuetifyTheme, VUETIFY_THEME_NAMES } from '@/theme/vuetify';
-import { themeSettings } from '@/theme/settings';
+import { createThemes } from '@/theme/vuetify';
+import { getThemeColors, initialThemeSettings } from '@/store/modules/theme/shared';
 import { forVuetify } from '@/theme/breakpoints';
 
 const formFieldDefaults = {
@@ -18,17 +18,12 @@ const formSelectionDefaults = {
   color: 'primary'
 } as const;
 
-/** 初始主题色：取 ThemeSetting 的默认值，运行期由 theme store 覆盖 */
-const initialColors: App.Theme.ThemeColor = {
-  primary: themeSettings.themeColor,
-  ...themeSettings.otherColor,
-  info: themeSettings.isInfoFollowPrimary ? themeSettings.themeColor : themeSettings.otherColor.info
-};
-
 export const vuetify = createVuetify({
   theme: {
-    defaultTheme: VUETIFY_THEME_NAMES.light,
-    themes: getVuetifyTheme(initialColors, themeSettings)
+    utilities: false, // 颜色工具类由 UnoCSS 生成
+    defaultTheme: initialThemeSettings.themeScheme,
+    variations: { colors: ['primary'], lighten: 3, darken: 2 },
+    themes: createThemes(getThemeColors(initialThemeSettings))
   },
   display: {
     mobileBreakpoint: 'md',

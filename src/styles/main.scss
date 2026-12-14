@@ -5,3 +5,23 @@
     font-family: var(--font-mono);
   }
 }
+
+@layer vuetify-overrides {
+  // 实色背景使用 Vuetify 计算的前景色，显式 text-* 仍可覆盖。
+  // Wind4 的渐变依赖 --colors-*，在局部主题边界重新解析，避免继承根主题的色值。
+  @each $role in primary, secondary, success, warning, error, info, background, surface, surface-bright, surface-light,
+    surface-variant, primary-lighten-1, primary-lighten-2, primary-lighten-3, primary-darken-1, primary-darken-2,
+    secondary-darken-1
+  {
+    .bg-#{$role} {
+      color: rgb(var(--v-theme-on-#{$role}));
+      --v-theme-overlay-multiplier: var(--v-theme-#{$role}-overlay-multiplier);
+    }
+
+    .v-theme--light,
+    .v-theme--dark {
+      --colors-#{$role}: rgb(var(--v-theme-#{$role}));
+      --colors-on-#{$role}: rgb(var(--v-theme-on-#{$role}));
+    }
+  }
+}

@@ -52,6 +52,7 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
   <!-- 布局组件按「先占位者优先」的顺序排列：drawer 先占左侧，app bar 才从它右边开始 -->
   <VNavigationDrawer
     v-model="drawerOpen"
+    :theme="themeStore.sider.inverted ? 'dark' : undefined"
     :rail="!appStore.isMobile && appStore.siderCollapse"
     expand-on-hover
     :temporary="appStore.isMobile"
@@ -59,7 +60,7 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
     :rail-width="themeStore.sider.collapsedWidth"
   >
     <template #prepend>
-      <v-divider></v-divider>
+      <VDivider />
     </template>
     <GlobalSider />
   </VNavigationDrawer>
@@ -76,7 +77,7 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
     </template>
   </VAppBar>
 
-  <VMain class="flex flex-col min-h-0 grow shrink basis-0 bg-layout">
+  <VMain class="flex flex-col min-h-0 grow shrink basis-0 bg-background">
     <GlobalContent />
   </VMain>
 

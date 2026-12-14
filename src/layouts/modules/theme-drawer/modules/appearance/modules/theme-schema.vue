@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { themeSchemaRecord } from '@/constants/app';
+import { themeSchemaRecord, themeSchemeIcons } from '@/constants/app';
+import { useAppTheme } from '@/hooks/common/theme';
 import { useThemeStore } from '@/store/modules/theme';
 import { $t } from '@/locales';
 import SettingItem from '../../../components/setting-item.vue';
@@ -11,20 +12,15 @@ defineOptions({
 });
 
 const themeStore = useThemeStore();
-
-const icons: Record<UnionKey.ThemeScheme, string> = {
-  light: 'mdi-weather-sunny',
-  dark: 'mdi-weather-night',
-  system: 'mdi-theme-light-dark'
-};
+const { isDark, themeScheme, setTheme, setTransitionOrigin } = useAppTheme();
 
 function handleSegmentChange(value: unknown) {
   if (!value) return;
 
-  themeStore.setThemeScheme(value as UnionKey.ThemeScheme);
+  setTheme(value as UnionKey.ThemeScheme);
 }
 
-const showSiderInverted = computed(() => !themeStore.darkMode && themeStore.layout.mode.includes('vertical'));
+const showSiderInverted = computed(() => !isDark.value && themeStore.layout.mode.includes('vertical'));
 </script>
 
 <template>
@@ -34,16 +30,23 @@ const showSiderInverted = computed(() => !themeStore.darkMode && themeStore.layo
     <div class="i-flex-center">
       <!-- 三段式切换用 VTabs 的 inset 模式（比 VBtnToggle 更贴近 MD3 的分段控件） -->
       <VTabs
-        :model-value="themeStore.themeScheme"
+        :model-value="themeScheme"
         inset
         density="compact"
         grow
-        show-arrows="false"
+        :show-arrows="false"
         class="mx-8 shadow-none"
         @update:model-value="handleSegmentChange"
       >
-        <VTab v-for="(_, key) in themeSchemaRecord" :key="key" :value="key" min-width="30">
-          <SvgIcon :icon="icons[key]" class="text-icon-small" />
+        <VTab
+          v-for="(_, key) in themeSchemaRecord"
+          :key="key"
+          :value="key"
+          :aria-label="$t(themeSchemaRecord[key])"
+          min-width="30"
+          @click.capture="key !== themeScheme && setTransitionOrigin($event)"
+        >
+          <SvgIcon :icon="themeSchemeIcons[key]" class="text-icon-small" />
         </VTab>
       </VTabs>
     </div>
@@ -55,23 +58,11 @@ const showSiderInverted = computed(() => !themeStore.darkMode && themeStore.layo
     </Transition>
 
     <SettingItem :label="$t('theme.appearance.grayscale')">
-      <VSwitch
-        :model-value="themeStore.grayscale"
-        density="compact"
-        hide-details
-        color="primary"
-        @update:model-value="themeStore.setGrayscale($event ?? false)"
-      />
+      <VSwitch v-model="themeStore.grayscale" density="compact" hide-details color="primary" />
     </SettingItem>
 
     <SettingItem :label="$t('theme.appearance.colourWeakness')">
-      <VSwitch
-        :model-value="themeStore.colourWeakness"
-        density="compact"
-        hide-details
-        color="primary"
-        @update:model-value="themeStore.setColourWeakness($event ?? false)"
-      />
+      <VSwitch v-model="themeStore.colourWeakness" density="compact" hide-details color="primary" />
     </SettingItem>
   </div>
 </template>

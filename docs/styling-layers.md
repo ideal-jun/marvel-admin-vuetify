@@ -8,7 +8,7 @@
 `index.html` 里最先加载 `public/layers.css`，在任何样式之前固定层顺序：
 
 ```css
-@layer uno-base; /* Uno reset：最早的归一化 */
+@layer uno-base; /* Uno 基础层，已关闭 reset */
 @layer uno-theme; /* Uno theme 变量 */
 @layer vuetify-core; /* Vuetify reset */
 @layer vuetify-components; /* Vuetify 组件样式 */
@@ -16,24 +16,29 @@
 @layer vuetify-overrides;
 @layer vuetify-utilities;
 @layer uno-shortcuts; /* 项目 shortcuts（flex-center 等） */
-@layer uno-default; /* 其余 Uno 工具类：最强 */
+@layer uno-default; /* 其余 Uno 工具类 */
 @layer vuetify-final;
 ```
 
 Uno 的输出通过 `uno.config.ts` 的 `outputToCssLayers` 包进 `uno-*` 层（`properties` 层除外，保持不包裹）。
 
-由此得到两条结论：
+项目使用 [Vuetify 的 presetWind4 集成方案](https://vuetifyjs.com/en/features/css-utilities/unocss-tailwind-preset/)。在 `presetWind4` 中设置 `preflights.reset: false`，由 Vuetify 提供基础样式。明暗变体使用 `.v-theme--light` 和 `.v-theme--dark`，断点来自 `src/theme/breakpoints.ts`。
 
-1. **Uno 的 reset 可以保留**（`presetWind4` 默认开启）：它落在 `uno-base`，层序上低于 `vuetify-core` /
-   `vuetify-components`，不会再把 `.v-main` 的 padding 或输入框描边压掉；
-2. 业务层工具类（`uno-default`）排在 `vuetify-utilities` 之后，所以同名类冲突时**项目样式生效**。
+## 主题颜色
+
+- `src/styles/settings.scss` 关闭 Sass 的 `$color-pack` 和 `$utilities`。`src/plugins/vuetify.ts` 关闭运行时的 `theme.utilities`。Vuetify 仍负责计算主题色、色阶及对应的前景色。
+- `uno.config.ts` 在 `theme.colors` 中引用 `rgb(var(--v-theme-…))`。组件通过 `color` 属性动态生成的背景、文本和边框类列入 `safelist`。透明度、悬停和响应式变体按模板中出现的完整类名生成。
+- `src/styles/main.scss` 为实色背景应用对应的 `on-*` 前景色与悬停遮罩系数。显式的 `text-*` 可覆盖默认前景色。透明背景如 `bg-primary/10` 不会自动修改文字颜色。
+- Wind4 的渐变引用 `--colors-*`。在局部主题边界重新绑定这些变量，让深色侧栏等区域的 `from-surface` 跟随自身背景。
+- 如果新增主题颜色角色，在 `uno.config.ts` 的 `themeRoles` 和 `src/styles/main.scss` 的 `@each` 中同步加入名称。修改已有角色的颜色值无需改动这两处。
+- 排版和圆角使用 UnoCSS shortcuts，阴影使用 MD3 elevation 规则。动态的圆角类和阴影类也列入 `safelist`。
 
 ## 字体（官方方案）
 
 Vuetify 的默认字体是 Roboto，但框架不带字体文件。按官方安装文档采用推荐方案：
 
 - 依赖：`@fontsource/roboto`（dependencies）+ `unplugin-fonts`（devDependencies）；
-- `build/plugins/fonts.ts` 里配置 `ViteFonts({ fontsource: { families: [{ name: 'Roboto', weights: [100,300,400,500,700,900], styles: ['normal','italic'] }] } })`；
+- `build/plugins/vuetify.ts` 里配置 `Fonts({ fontsource: { families: [{ name: 'Roboto', weights: [100,300,400,500,700,900], styles: ['normal','italic'] }] } })`；
 - `src/main.ts` 里 `import 'unfonts.css'`。
 
 字体族本身由 UnoCSS 的 `theme.font` 生成 CSS 变量（`--font-body` / `--font-heading` / `--font-mono`），
@@ -48,13 +53,6 @@ Vuetify 的默认字体是 Roboto，但框架不带字体文件。按官方安�
 
 `--font-*` 是按需生成的（`preflights.theme: 'on-demand'`），而 SCSS 只是字符串引用，Uno 看不到依赖关系，
 所以 `uno.config.ts` 的 `safelist` 里必须保留 `font-heading` / `font-body` / `font-mono`。
-
-## settings.scss 的两处取值
-
-- `$color-pack: false`：颜色工具类交给 UnoCSS；
-- `$utilities` 保持默认开启。官方模板会写 `$utilities: false` 把工具类全交给 Uno，但本项目大量使用 Vuetify
-  排版类（`text-body-medium`、`text-title-small` 等），实测关掉后这些类会一起消失（构建产物里计数为 0），
-  因此只关颜色、不关 utilities。
 
 ## 构建工具
 

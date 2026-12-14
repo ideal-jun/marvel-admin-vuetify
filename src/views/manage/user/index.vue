@@ -92,7 +92,7 @@ async function confirmDelete() {
   );
 }
 
-async function handleDelete(row: Api.SystemManage.User) {
+async function handleDelete(_row: Api.SystemManage.User) {
   if (!(await confirmDelete())) return;
 
   window.$message?.success($t('common.deleteSuccess'));

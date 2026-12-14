@@ -63,7 +63,7 @@ function handleChangeMode(mode: UnionKey.ThemeLayoutMode) {
         <template #trigger>
           <div
             class="h-64px w-96px gap-6px rd-4px p-6px shadow ring-2 ring-transparent transition-all hover:ring-primary"
-            :class="{ '!ring-primary': mode === key }"
+            :class="{ 'ring-primary!': mode === key }"
           >
             <div class="h-full w-full gap-1" :class="[key.includes('vertical') ? 'flex' : 'flex-col']">
               <slot :name="key"></slot>
@@ -76,5 +76,3 @@ function handleChangeMode(mode: UnionKey.ThemeLayoutMode) {
     </div>
   </div>
 </template>
-
-<style scoped></style>

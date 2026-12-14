@@ -1,29 +1,7 @@
 // @unocss-include
-import { getColorPalette, getRgb } from '@sa/color';
-import { DARK_CLASS } from '@/constants/app';
-import { localStg } from '@/utils/storage';
-import { toggleHtmlClass } from '@/utils/common';
 import { $t } from '@/locales';
 
 export function setupLoading() {
-  const themeColor = localStg.get('themeColor') || '#646cff';
-  const darkMode = localStg.get('darkMode') || false;
-  const palette = getColorPalette(themeColor);
-
-  const { r, g, b } = getRgb(themeColor);
-
-  const primaryColor = `--primary-color: ${r} ${g} ${b}`;
-
-  const svgCssVars = Array.from(palette.entries())
-    .map(([key, value]) => `--logo-color-${key}: ${value}`)
-    .join(';');
-
-  const cssVars = `${primaryColor}; ${svgCssVars}`;
-
-  if (darkMode) {
-    toggleHtmlClass(DARK_CLASS).add();
-  }
-
   const loadingClasses = [
     'left-0 top-0',
     'left-0 bottom-0 animate-delay-500',
@@ -38,7 +16,7 @@ export function setupLoading() {
     .join('\n');
 
   const loading = `
-<div class="fixed-center flex-col bg-layout" style="${cssVars}">
+<div class="fixed-center flex-col bg-background">
   <div class="w-128px h-128px">
     ${getLogoSvg()}
   </div>
@@ -127,8 +105,8 @@ function getLogoSvg() {
             y1="0"
             y2="0"
           >
-            <stop offset="0" stop-color="var(--logo-color-700)" />
-            <stop offset="1" stop-color="var(--logo-color-600)" />
+            <stop offset="0" stop-color="rgb(var(--v-theme-primary-darken-2))" />
+            <stop offset="1" stop-color="rgb(var(--v-theme-primary-darken-1))" />
           </linearGradient>
           <linearGradient
             id="LinearGradient_2"
@@ -139,8 +117,8 @@ function getLogoSvg() {
             y1="0"
             y2="0"
           >
-            <stop offset="0" stop-color="var(--logo-color-300)" />
-            <stop offset="1" stop-color="var(--logo-color-500)" />
+            <stop offset="0" stop-color="rgb(var(--v-theme-primary-lighten-2))" />
+            <stop offset="1" stop-color="rgb(var(--v-theme-primary))" />
           </linearGradient>
           <linearGradient
             id="LinearGradient_3"
@@ -151,8 +129,8 @@ function getLogoSvg() {
             y1="0"
             y2="0"
           >
-            <stop offset="0" stop-color="var(--logo-color-600)" />
-            <stop offset="1" stop-color="var(--logo-color-700)" />
+            <stop offset="0" stop-color="rgb(var(--v-theme-primary-darken-1))" />
+            <stop offset="1" stop-color="rgb(var(--v-theme-primary-darken-2))" />
           </linearGradient>
           <linearGradient
             id="LinearGradient_4"
@@ -163,8 +141,8 @@ function getLogoSvg() {
             y1="0"
             y2="0"
           >
-            <stop offset="0" stop-color="var(--logo-color-400)" />
-            <stop offset="1" stop-color="var(--logo-color-600)" />
+            <stop offset="0" stop-color="rgb(var(--v-theme-primary-lighten-1))" />
+            <stop offset="1" stop-color="rgb(var(--v-theme-primary-darken-1))" />
           </linearGradient>
           <linearGradient
             id="LinearGradient_5"
@@ -175,8 +153,8 @@ function getLogoSvg() {
             y1="0"
             y2="0"
           >
-            <stop offset="0" stop-color="var(--logo-color-500)" />
-            <stop offset="1" stop-color="var(--logo-color-300)" />
+            <stop offset="0" stop-color="rgb(var(--v-theme-primary))" />
+            <stop offset="1" stop-color="rgb(var(--v-theme-primary-lighten-2))" />
           </linearGradient>
           <linearGradient
             id="LinearGradient_6"
@@ -187,8 +165,8 @@ function getLogoSvg() {
             y1="0"
             y2="0"
           >
-            <stop offset="0" stop-color="var(--logo-color-300)" />
-            <stop offset="1" stop-color="var(--logo-color-500)" />
+            <stop offset="0" stop-color="rgb(var(--v-theme-primary-lighten-2))" />
+            <stop offset="1" stop-color="rgb(var(--v-theme-primary))" />
           </linearGradient>
           <linearGradient
             id="LinearGradient_7"
@@ -199,8 +177,8 @@ function getLogoSvg() {
             y1="0"
             y2="0"
           >
-            <stop offset="0" stop-color="var(--logo-color-700)" />
-            <stop offset="1" stop-color="var(--logo-color-600)" />
+            <stop offset="0" stop-color="rgb(var(--v-theme-primary-darken-2))" />
+            <stop offset="1" stop-color="rgb(var(--v-theme-primary-darken-1))" />
           </linearGradient>
         </defs>
       </svg>

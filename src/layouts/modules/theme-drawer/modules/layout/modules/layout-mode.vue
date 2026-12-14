@@ -17,14 +17,14 @@ const themeStore = useThemeStore();
   <SettingSectionTitle>{{ $t('theme.layout.layoutMode.title') }}</SettingSectionTitle>
   <LayoutModeCard v-model:mode="themeStore.layout.mode" :disabled="appStore.isMobile">
     <template #vertical>
-      <div class="layout-sider h-full w-18px !bg-primary"></div>
+      <div class="layout-sider h-full w-18px bg-primary"></div>
       <div class="vertical-wrapper">
-        <div class="layout-header bg-primary-200"></div>
+        <div class="layout-header layout-muted"></div>
         <div class="layout-main"></div>
       </div>
     </template>
     <template #horizontal>
-      <div class="layout-header !bg-primary"></div>
+      <div class="layout-header bg-primary"></div>
       <div class="horizontal-wrapper">
         <div class="layout-main"></div>
       </div>
@@ -38,11 +38,16 @@ const themeStore = useThemeStore();
 }
 
 .layout-sider {
-  --uno: bg-primary-300 rd-4px;
+  --uno: rd-4px;
 }
 
 .layout-main {
-  --uno: flex-1 bg-primary-200 rd-4px;
+  --uno: flex-1 rd-4px;
+}
+
+.layout-muted,
+.layout-main {
+  background-color: rgb(var(--v-theme-primary-lighten-3));
 }
 
 .vertical-wrapper {

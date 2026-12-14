@@ -1,13 +1,4 @@
 import type { ThemeDefinition } from 'vuetify';
-import { themeSettings } from './settings';
-
-/** Vuetify 主题名：明暗各一个，与 ThemeSetting.themeScheme 解耦（见 design.md D2、D3） */
-export const VUETIFY_THEME_NAMES = {
-  light: 'light',
-  dark: 'dark'
-} as const;
-
-type TokenColor = Partial<App.Theme.ThemeSetting['tokens']['light']['colors']>;
 
 /**
  * 支持 `rounded` 属性的组件
@@ -57,64 +48,27 @@ export function createRoundedDefaults(radius: number) {
   return defaults;
 }
 
-/**
- * 把 token 色值转成 hex
- *
- * Vuetify 会把主题色写进 `--v-theme-*` 并以 `rgb(var(--v-theme-x))` 使用，
- * 因此必须给它可解析的色值，不能直接塞 `rgb(...)`。
- */
-function toHex(color: string | undefined, fallback: string) {
-  const value = color ?? fallback;
-  const match = value.match(/^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/i);
-
-  if (!match) return value;
-
-  const channels = [Number(match[1]), Number(match[2]), Number(match[3])];
-
-  return `#${channels.map(channel => channel.toString(16).padStart(2, '0')).join('')}`;
-}
-
-/**
- * 由 ThemeSetting 派生 Vuetify 主题
- *
- * 只做「投影」：色板仍以 ThemeSetting 为唯一真源（design.md D2），
- * 缺失的 token 回落到 src/theme/settings.ts 的默认值。
- */
-export function getVuetifyTheme(colors: App.Theme.ThemeColor, settings: App.Theme.ThemeSetting) {
-  const defaultLight = themeSettings.tokens.light;
-  const defaultDark = themeSettings.tokens.dark;
-
-  function createRoleColors(tokenColors: TokenColor, fallbackColors: TokenColor) {
-    const color = (key: keyof TokenColor) => toHex(tokenColors[key], fallbackColors[key] as string);
-
-    return {
-      primary: colors.primary,
-      info: colors.info,
-      success: colors.success,
-      warning: colors.warning,
-      error: colors.error,
-      background: color('layout'),
-      surface: color('container'),
-      'on-background': color('base-text'),
-      'on-surface': color('base-text')
-    };
-  }
-
-  const lightColors: TokenColor = { ...defaultLight.colors, ...settings.tokens.light?.colors };
-  const darkColors: TokenColor = {
-    ...defaultLight.colors,
-    ...defaultDark?.colors,
-    ...settings.tokens.dark?.colors
-  };
-
+export function createThemes(colors: App.Theme.ThemeColor) {
   return {
-    [VUETIFY_THEME_NAMES.light]: {
+    light: {
       dark: false,
-      colors: createRoleColors(lightColors, defaultLight.colors)
+      colors: {
+        ...colors,
+        background: '#f7fafc',
+        surface: '#ffffff',
+        'on-background': '#1f1f1f',
+        'on-surface': '#1f1f1f'
+      }
     },
-    [VUETIFY_THEME_NAMES.dark]: {
+    dark: {
       dark: true,
-      colors: createRoleColors(darkColors, defaultLight.colors)
+      colors: {
+        ...colors,
+        background: '#121212',
+        surface: '#1c1c1c',
+        'on-background': '#e0e0e0',
+        'on-surface': '#e0e0e0'
+      }
     }
   } satisfies Record<string, ThemeDefinition>;
 }

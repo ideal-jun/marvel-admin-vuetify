@@ -14,35 +14,16 @@ const themeStore = useThemeStore();
 <template>
   <SettingSectionTitle>{{ $t('theme.appearance.themeRadius.title') }}</SettingSectionTitle>
 
-  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-3">
-    <SettingItem key="1" :label="$t('theme.appearance.themeRadius.title')">
-      <VNumberInput
-        v-model="themeStore.themeRadius"
-        control-variant="stacked"
-        :min="0"
-        :max="16"
-        :step="1"
-        density="compact"
-        hide-details
-        max-width="140"
-      />
-    </SettingItem>
-  </TransitionGroup>
+  <SettingItem :label="$t('theme.appearance.themeRadius.title')">
+    <VNumberInput
+      v-model="themeStore.themeRadius"
+      control-variant="stacked"
+      :min="0"
+      :max="16"
+      :step="1"
+      density="compact"
+      hide-details
+      max-width="140"
+    />
+  </SettingItem>
 </template>
-
-<style scoped>
-.setting-list-move,
-.setting-list-enter-active,
-.setting-list-leave-active {
-  --uno: transition-all-300;
-}
-
-.setting-list-enter-from,
-.setting-list-leave-to {
-  --uno: opacity-0 -translate-x-30px;
-}
-
-.setting-list-leave-active {
-  --uno: absolute;
-}
-</style>

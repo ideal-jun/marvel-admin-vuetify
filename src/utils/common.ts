@@ -36,23 +36,3 @@ export function translateOptions(options: CommonType.Option<string, App.I18n.I18
     label: $t(option.label)
   }));
 }
-
-/**
- * Toggle html class
- *
- * @param className
- */
-export function toggleHtmlClass(className: string) {
-  function add() {
-    document.documentElement.classList.add(className);
-  }
-
-  function remove() {
-    document.documentElement.classList.remove(className);
-  }
-
-  return {
-    add,
-    remove
-  };
-}

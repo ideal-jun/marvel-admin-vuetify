@@ -2,8 +2,6 @@
 declare namespace App {
   /** Theme namespace */
   namespace Theme {
-    type ColorPaletteNumber = import('@sa/color').ColorPaletteNumber;
-
     /** Theme setting */
     interface ThemeSetting {
       /** Theme scheme */
@@ -12,14 +10,8 @@ declare namespace App {
       grayscale: boolean;
       /** colour weakness mode */
       colourWeakness: boolean;
-      /** Whether to recommend color */
-      recommendColor: boolean;
-      /** Theme color */
-      themeColor: string;
-      /** Theme radius */
       themeRadius: number;
-      /** Other color */
-      otherColor: OtherColor;
+      colors: ThemeColor;
       /** Whether info color is followed by the primary color */
       isInfoFollowPrimary: boolean;
       /** Layout */
@@ -110,61 +102,10 @@ declare namespace App {
         /** Time format for watermark text */
         timeFormat: string;
       };
-      /** define some theme settings tokens, will transform to css variables */
-      tokens: {
-        light: ThemeSettingToken;
-        dark?: {
-          [K in keyof ThemeSettingToken]?: Partial<ThemeSettingToken[K]>;
-        };
-      };
     }
 
-    interface OtherColor {
-      info: string;
-      success: string;
-      warning: string;
-      error: string;
-    }
-
-    interface ThemeColor extends OtherColor {
-      primary: string;
-    }
-
-    type ThemeColorKey = keyof ThemeColor;
-
-    type ThemePaletteColor = {
-      [key in ThemeColorKey | `${ThemeColorKey}-${ColorPaletteNumber}`]: string;
-    };
-
-    type BaseToken = Record<string, Record<string, string>>;
-
-    interface ThemeSettingTokenColor {
-      /** the progress bar color, if not set, will use the primary color */
-      nprogress?: string;
-      container: string;
-      layout: string;
-      inverted: string;
-      'base-text': string;
-    }
-
-    interface ThemeSettingTokenBoxShadow {
-      header: string;
-      sider: string;
-      tab: string;
-    }
-
-    interface ThemeSettingToken {
-      colors: ThemeSettingTokenColor;
-      boxShadow: ThemeSettingTokenBoxShadow;
-    }
-
-    type ThemeTokenColor = ThemePaletteColor & ThemeSettingTokenColor;
-
-    /** Theme token CSS variables */
-    type ThemeTokenCSSVars = {
-      colors: ThemeTokenColor & { [key: string]: string };
-      boxShadow: ThemeSettingTokenBoxShadow & { [key: string]: string };
-    };
+    type ThemeColorKey = 'primary' | 'info' | 'success' | 'warning' | 'error';
+    type ThemeColor = Record<ThemeColorKey, string>;
   }
 
   /** Global namespace */
@@ -370,8 +311,6 @@ declare namespace App {
             title: string;
             followPrimary: string;
           } & Record<Theme.ThemeColorKey, string>;
-          recommendColor: string;
-          recommendColorDesc: string;
           themeRadius: {
             title: string;
           };

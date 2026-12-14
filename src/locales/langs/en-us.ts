@@ -87,8 +87,6 @@ const local: App.I18n.Schema = {
       themeRadius: {
         title: 'Theme Radius'
       },
-      recommendColor: 'Apply Recommended Color Algorithm',
-      recommendColorDesc: 'The recommended color algorithm refers to',
       preset: {
         title: 'Theme Presets',
         apply: 'Apply',

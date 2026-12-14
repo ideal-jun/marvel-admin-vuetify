@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useAppTheme } from '@/hooks/common/theme';
+import { themeSchemeIcons } from '@/constants/app';
 import { $t } from '@/locales';
 
 type TooltipPlacement = 'top' | 'bottom' | 'start' | 'end' | 'bottom-start' | 'top-start';
@@ -7,8 +9,6 @@ type TooltipPlacement = 'top' | 'bottom' | 'start' | 'end' | 'bottom-start' | 't
 defineOptions({ name: 'ThemeSchemaSwitch' });
 
 interface Props {
-  /** Theme schema */
-  themeSchema: UnionKey.ThemeScheme;
   /** Show tooltip */
   showTooltip?: boolean;
   /** Tooltip placement */
@@ -20,23 +20,7 @@ const props = withDefaults(defineProps<Props>(), {
   tooltipPlacement: 'bottom'
 });
 
-interface Emits {
-  (e: 'switch'): void;
-}
-
-const emit = defineEmits<Emits>();
-
-function handleSwitch() {
-  emit('switch');
-}
-
-const icons: Record<UnionKey.ThemeScheme, string> = {
-  light: 'mdi-weather-sunny',
-  dark: 'mdi-weather-night',
-  system: 'mdi-theme-light-dark'
-};
-
-const icon = computed(() => icons[props.themeSchema]);
+const { themeScheme, toggleTheme } = useAppTheme();
 
 const tooltipContent = computed(() => {
   if (!props.showTooltip) return '';
@@ -47,10 +31,11 @@ const tooltipContent = computed(() => {
 
 <template>
   <ButtonIcon
-    :icon="icon"
+    :icon="themeSchemeIcons[themeScheme]"
+    :aria-label="$t('icon.themeSchema')"
     :tooltip-content="tooltipContent"
     :tooltip-placement="tooltipPlacement"
-    @click="handleSwitch"
+    @click="toggleTheme"
   />
 </template>
 

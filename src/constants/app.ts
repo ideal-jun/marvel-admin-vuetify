@@ -10,7 +10,11 @@ export const themeSchemaRecord: Record<UnionKey.ThemeScheme, App.I18n.I18nKey> =
   system: 'theme.appearance.themeSchema.system'
 };
 
-export const themeSchemaOptions = transformRecordToOption(themeSchemaRecord);
+export const themeSchemeIcons: Record<UnionKey.ThemeScheme, string> = {
+  light: 'mdi-weather-sunny',
+  dark: 'mdi-weather-night',
+  system: 'mdi-theme-light-dark'
+};
 
 export const loginModuleRecord: Record<UnionKey.LoginModule, App.I18n.I18nKey> = {
   'pwd-login': 'page.login.pwdLogin.title',
@@ -52,8 +56,6 @@ export const themePageAnimationModeRecord: Record<UnionKey.ThemePageAnimateMode,
 };
 
 export const themePageAnimationModeOptions = transformRecordToOption(themePageAnimationModeRecord);
-
-export const DARK_CLASS = 'dark';
 
 export const watermarkTimeFormatOptions = [
   { label: 'YYYY-MM-DD HH:mm', value: 'YYYY-MM-DD HH:mm' },

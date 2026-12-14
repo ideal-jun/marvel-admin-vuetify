@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { defu } from 'defu';
+import { useAppTheme } from '@/hooks/common/theme';
 import { useThemeStore } from '@/store/modules/theme';
 import { themeSettings } from '@/theme/settings';
 import { $t } from '@/locales';
@@ -10,52 +10,33 @@ defineOptions({
   name: 'ThemePreset'
 });
 
-type ThemePreset = Pick<
-  App.Theme.ThemeSetting,
-  | 'themeScheme'
-  | 'grayscale'
-  | 'colourWeakness'
-  | 'recommendColor'
-  | 'themeColor'
-  | 'themeRadius'
-  | 'otherColor'
-  | 'isInfoFollowPrimary'
-  | 'layout'
-  | 'page'
-  | 'header'
-  | 'tab'
-  | 'fixedHeaderAndTab'
-  | 'sider'
-  | 'footer'
-  | 'watermark'
-  | 'tokens'
-> & {
+interface ThemePreset {
+  id: string;
   name: string;
   desc: string;
   i18nkey?: string;
   version: string;
-};
-
-const presetModules = import.meta.glob('@/theme/preset/*.json', { eager: true, import: 'default' });
+  settings: App.Theme.ThemeSetting;
+}
 
 const themeStore = useThemeStore();
+const { setTransitionOrigin } = useAppTheme();
 
-// Extract preset data
-const presets = computed(() =>
-  Object.entries(presetModules)
-    .map(([path, presetData]) => {
-      const fileName = path.split('/').pop()?.replace('.json', '') || '';
-      return {
-        id: fileName,
-        ...(presetData as ThemePreset)
-      };
-    })
-    .sort((a, b) => {
-      if (a.name === 'default') return -1;
-      if (b.name === 'default') return 1;
-      return a.name.localeCompare(b.name);
-    })
+const presetModules = import.meta.glob<Omit<ThemePreset, 'id' | 'settings'> & Partial<App.Theme.ThemeSetting>>(
+  '@/theme/preset/*.json',
+  { eager: true, import: 'default' }
 );
+
+const presets: ThemePreset[] = Object.entries(presetModules)
+  .map(([id, { name, desc, i18nkey, version, ...settings }]) => ({
+    id,
+    name,
+    desc,
+    i18nkey,
+    version,
+    settings: defu(settings, themeSettings)
+  }))
+  .sort((a, b) => Number(b.name === 'default') - Number(a.name === 'default') || a.name.localeCompare(b.name));
 
 const getPresetName = (preset: ThemePreset): string => {
   if (!preset.i18nkey) return preset.name;
@@ -79,28 +60,9 @@ const getPresetDesc = (preset: ThemePreset): string => {
   }
 };
 
-const applyPreset = (preset: ThemePreset): void => {
-  const mergedPreset = defu(preset, themeSettings);
-  const { themeScheme, grayscale, colourWeakness, layout, watermark, ...rest } = mergedPreset;
-  themeStore.setThemeScheme(themeScheme);
-  themeStore.setGrayscale(grayscale);
-  themeStore.setColourWeakness(colourWeakness);
-  themeStore.setThemeLayout(layout.mode);
-  themeStore.setWatermarkEnableUserName(watermark.enableUserName);
-  themeStore.setWatermarkEnableTime(watermark.enableTime);
-
-  Object.assign(themeStore, {
-    ...rest,
-    layout: { ...themeStore.layout, scrollMode: layout.scrollMode },
-    page: { ...rest.page },
-    header: { ...rest.header },
-    tab: { ...rest.tab },
-    sider: { ...rest.sider },
-    footer: { ...rest.footer },
-    watermark: { ...watermark },
-    tokens: { ...rest.tokens }
-  });
-
+const applyPreset = (preset: ThemePreset, event: MouseEvent): void => {
+  if (preset.settings.themeScheme !== themeStore.themeScheme) setTransitionOrigin(event);
+  themeStore.applySettings(preset.settings);
   window.$message?.success($t('theme.appearance.preset.applySuccess'));
 };
 </script>
@@ -112,7 +74,7 @@ const applyPreset = (preset: ThemePreset): void => {
     <div
       v-for="preset in presets"
       :key="preset.id"
-      class="border border-primary/10 rounded-lg border-solid bg-white/5 p-3 backdrop-blur-10 transition-all duration-300 hover:(shadow-md -translate-y-0.5)"
+      class="border border-solid border-primary/10 rounded-lg bg-surface p-3 backdrop-blur-10 transition-all duration-300 hover:(shadow-md -translate-y-0.5)"
     >
       <div class="mb-2 flex items-center justify-between gap-2">
         <div class="flex min-w-0 items-center gap-2">
@@ -121,19 +83,19 @@ const applyPreset = (preset: ThemePreset): void => {
           </h5>
           <VChip size="x-small" color="info" variant="tonal" class="shrink-0 opacity-80">v{{ preset.version }}</VChip>
         </div>
-        <span v-if="preset.themeScheme" class="shrink-0 text-12px opacity-60">
-          {{ $t(`theme.appearance.themeSchema.${preset.themeScheme}`) }}
+        <span class="shrink-0 text-12px opacity-60">
+          {{ $t(`theme.appearance.themeSchema.${preset.settings.themeScheme}`) }}
         </span>
       </div>
 
-      <p class="line-clamp-2 mb-3 text-xs text-gray-500 leading-4">{{ getPresetDesc(preset) }}</p>
+      <p class="line-clamp-2 mb-3 text-xs text-medium-emphasis leading-4">{{ getPresetDesc(preset) }}</p>
 
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1">
           <div
-            v-for="(color, key) in { primary: preset.themeColor, ...preset.otherColor }"
+            v-for="(color, key) in preset.settings.colors"
             :key="key"
-            class="h-3 w-3 cursor-pointer border border-white/30 rounded-full transition-transform hover:scale-110"
+            class="h-3 w-3 border rounded-full transition-transform hover:scale-110"
             :style="{ backgroundColor: color }"
             :class="{ 'ring-1 ring-primary/50': key === 'primary' }"
             :title="key"
@@ -145,7 +107,7 @@ const applyPreset = (preset: ThemePreset): void => {
           variant="tonal"
           rounded="pill"
           class="shrink-0"
-          @click="applyPreset(preset)"
+          @click="applyPreset(preset, $event)"
         >
           {{ $t('theme.appearance.preset.apply') }}
         </VBtn>

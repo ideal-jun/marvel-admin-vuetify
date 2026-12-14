@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 import Clipboard from 'clipboard';
+import { themeSettings } from '@/theme/settings';
 import { useThemeStore } from '@/store/modules/theme';
 import { $t } from '@/locales';
 
@@ -15,7 +16,9 @@ const domRef = ref<HTMLElement | null>(null);
 function initClipboard() {
   if (!domRef.value) return;
 
-  const clipboard = new Clipboard(domRef.value);
+  const clipboard = new Clipboard(domRef.value, { text: getClipboardText });
+
+  onUnmounted(() => clipboard.destroy());
 
   clipboard.on('success', () => {
     window.$message?.success($t('theme.configOperation.copySuccessMsg'));
@@ -31,14 +34,12 @@ function getClipboardText() {
 }
 
 function handleReset() {
-  themeStore.resetStore();
+  themeStore.applySettings(themeSettings);
 
   setTimeout(() => {
     window.$message?.success($t('theme.configOperation.resetSuccessMsg'));
   }, 50);
 }
-
-const dataClipboardText = computed(() => getClipboardText());
 
 onMounted(() => {
   initClipboard();
@@ -47,11 +48,10 @@ onMounted(() => {
 
 <template>
   <div class="w-full flex justify-between">
-    <textarea id="themeConfigCopyTarget" v-model="dataClipboardText" class="absolute opacity-0 -z-1" />
     <VBtn color="error" variant="outlined" @click="handleReset">
       {{ $t('theme.configOperation.resetConfig') }}
     </VBtn>
-    <div ref="domRef" data-clipboard-target="#themeConfigCopyTarget">
+    <div ref="domRef">
       <VBtn color="primary" variant="flat">{{ $t('theme.configOperation.copyConfig') }}</VBtn>
     </div>
   </div>

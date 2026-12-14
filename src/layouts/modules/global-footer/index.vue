@@ -5,11 +5,11 @@ defineOptions({
 </script>
 
 <template>
-  <DarkModeContainer class="h-full flex-center">
+  <div class="bg-surface h-full flex-center">
     <a href="https://github.com/soybeanjs/soybean-admin/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">
       Copyright MIT © 2021 Soybean
     </a>
-  </DarkModeContainer>
+  </div>
 </template>
 
 <style scoped></style>

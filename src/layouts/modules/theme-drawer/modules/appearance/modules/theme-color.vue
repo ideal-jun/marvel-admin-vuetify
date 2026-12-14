@@ -10,8 +10,11 @@ defineOptions({
 
 const themeStore = useThemeStore();
 
-function handleUpdateColor(color: string, key: App.Theme.ThemeColorKey) {
-  themeStore.updateThemeColors(key, color);
+function updateColor(key: App.Theme.ThemeColorKey, value: unknown) {
+  // 文本输入期间不要把未完成的颜色写入全局主题。
+  if (typeof value === 'string' && /^#(?:[\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/i.test(value)) {
+    themeStore.colors[key] = value;
+  }
 }
 
 /** 推荐色板：VColorPicker 的 swatches 是二维数组（一行一数组） */
@@ -28,21 +31,6 @@ const swatches: string[][] = [
   <SettingSectionTitle>{{ $t('theme.appearance.themeColor.title') }}</SettingSectionTitle>
 
   <div class="flex-col-stretch gap-3">
-    <SettingItem key="recommend-color" :label="$t('theme.appearance.recommendColor')">
-      <template #suffix>
-        <IconTooltip>
-          <p>
-            <span class="pr-3">{{ $t('theme.appearance.recommendColorDesc') }}</span>
-            <br />
-            <a href="https://uicolors.app/create" target="_blank" rel="noopener noreferrer" class="text-primary">
-              https://uicolors.app/create
-            </a>
-          </p>
-        </IconTooltip>
-      </template>
-      <VSwitch v-model="themeStore.recommendColor" density="compact" hide-details color="primary" />
-    </SettingItem>
-
     <SettingItem
       v-for="(_, key) in themeStore.themeColors"
       :key="key"
@@ -61,6 +49,7 @@ const swatches: string[][] = [
       <VColorInput
         :model-value="themeStore.themeColors[key]"
         color-pip
+        :disabled="key === 'info' && themeStore.isInfoFollowPrimary"
         :base-color="themeStore.themeColors[key]"
         :color="themeStore.themeColors[key]"
         pip-location="prepend-inner"
@@ -70,7 +59,7 @@ const swatches: string[][] = [
         hide-details
         hide-actions
         max-width="140"
-        @update:model-value="handleUpdateColor($event as string, key)"
+        @update:model-value="updateColor(key, $event)"
       />
     </SettingItem>
   </div>

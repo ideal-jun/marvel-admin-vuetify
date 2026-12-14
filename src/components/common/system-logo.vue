@@ -69,8 +69,8 @@
           y1="0"
           y2="0"
         >
-          <stop offset="0" stop-color="var(--logo-color-700)" />
-          <stop offset="1" stop-color="var(--logo-color-600)" />
+          <stop offset="0" stop-color="rgb(var(--v-theme-primary-darken-2))" />
+          <stop offset="1" stop-color="rgb(var(--v-theme-primary-darken-1))" />
         </linearGradient>
         <linearGradient
           id="LinearGradient_2"
@@ -81,8 +81,8 @@
           y1="0"
           y2="0"
         >
-          <stop offset="0" stop-color="var(--logo-color-300)" />
-          <stop offset="1" stop-color="var(--logo-color-500)" />
+          <stop offset="0" stop-color="rgb(var(--v-theme-primary-lighten-2))" />
+          <stop offset="1" stop-color="rgb(var(--v-theme-primary))" />
         </linearGradient>
         <linearGradient
           id="LinearGradient_3"
@@ -93,8 +93,8 @@
           y1="0"
           y2="0"
         >
-          <stop offset="0" stop-color="var(--logo-color-600)" />
-          <stop offset="1" stop-color="var(--logo-color-700)" />
+          <stop offset="0" stop-color="rgb(var(--v-theme-primary-darken-1))" />
+          <stop offset="1" stop-color="rgb(var(--v-theme-primary-darken-2))" />
         </linearGradient>
         <linearGradient
           id="LinearGradient_4"
@@ -105,8 +105,8 @@
           y1="0"
           y2="0"
         >
-          <stop offset="0" stop-color="var(--logo-color-400)" />
-          <stop offset="1" stop-color="var(--logo-color-600)" />
+          <stop offset="0" stop-color="rgb(var(--v-theme-primary-lighten-1))" />
+          <stop offset="1" stop-color="rgb(var(--v-theme-primary-darken-1))" />
         </linearGradient>
         <linearGradient
           id="LinearGradient_5"
@@ -117,8 +117,8 @@
           y1="0"
           y2="0"
         >
-          <stop offset="0" stop-color="var(--logo-color-500)" />
-          <stop offset="1" stop-color="var(--logo-color-300)" />
+          <stop offset="0" stop-color="rgb(var(--v-theme-primary))" />
+          <stop offset="1" stop-color="rgb(var(--v-theme-primary-lighten-2))" />
         </linearGradient>
         <linearGradient
           id="LinearGradient_6"
@@ -129,8 +129,8 @@
           y1="0"
           y2="0"
         >
-          <stop offset="0" stop-color="var(--logo-color-300)" />
-          <stop offset="1" stop-color="var(--logo-color-500)" />
+          <stop offset="0" stop-color="rgb(var(--v-theme-primary-lighten-2))" />
+          <stop offset="1" stop-color="rgb(var(--v-theme-primary))" />
         </linearGradient>
         <linearGradient
           id="LinearGradient_7"
@@ -141,20 +141,10 @@
           y1="0"
           y2="0"
         >
-          <stop offset="0" stop-color="var(--logo-color-700)" />
-          <stop offset="1" stop-color="var(--logo-color-600)" />
+          <stop offset="0" stop-color="rgb(var(--v-theme-primary-darken-2))" />
+          <stop offset="1" stop-color="rgb(var(--v-theme-primary-darken-1))" />
         </linearGradient>
       </defs>
     </svg>
   </div>
 </template>
-
-<style scoped>
-.app-logo {
-  --logo-color-300: rgb(var(--primary-300-color));
-  --logo-color-400: rgb(var(--primary-400-color));
-  --logo-color-500: rgb(var(--primary-500-color));
-  --logo-color-600: rgb(var(--primary-600-color));
-  --logo-color-700: rgb(var(--primary-700-color));
-}
-</style>
