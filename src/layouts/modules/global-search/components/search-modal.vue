@@ -96,7 +96,7 @@ function handleSelect(item: unknown) {
     input-icon="mdi-magnify"
     hotkey="ctrl+k"
     density="compact"
-    :max-width="560"
+    :max-width="500"
     offset-top="10vh"
     :list-props="{
       class: 'search-results',
@@ -125,11 +125,9 @@ function handleSelect(item: unknown) {
       <VIcon v-if="hasIcon(item)" :icon="getIcon(item)" />
       <VIcon v-else icon="mdi-file-outline" />
     </template>
-
     <template #item.append>
       <VIcon icon="$enter" />
     </template>
-
     <template #append>
       <VDivider />
       <div class="flex gap-4 p-2 text-14px">

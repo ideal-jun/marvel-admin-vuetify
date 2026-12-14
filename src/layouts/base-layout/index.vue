@@ -17,31 +17,9 @@ defineOptions({
 const appStore = useAppStore();
 const themeStore = useThemeStore();
 
-// 首次打开才加载，关闭时保留标签状态和抽屉退场动画。
-const hasOpenedThemeDrawer = computed<boolean>(opened => opened || appStore.themeDrawerVisible);
-
 const isVertical = computed(() => themeStore.layout.mode === 'vertical');
 
-/**
- * 页签栏作为 app bar 的 extension 承载
- *
- * Vuetify 的布局系统会把 app bar 的 height + extensionHeight 一起注册进
- * `--v-layout-top`，`v-main` 的 padding 由它自动算出——不需要自己再给 tab 栏设定高度、
- * 也不用 sticky 去抵消 header。
- */
 const tabExtensionHeight = computed(() => (themeStore.tab.visible ? themeStore.tab.height : 0));
-
-/** 移动端抽屉的开合与桌面端折叠是两个语义，这里做一层映射 */
-const drawerOpen = computed({
-  get: () => {
-    if (!isVertical.value || appStore.fullContent) return false;
-
-    return appStore.isMobile ? !appStore.siderCollapse : true;
-  },
-  set: (open: boolean) => {
-    if (appStore.isMobile) appStore.setSiderCollapse(!open);
-  }
-});
 
 const headerProps = computed<App.Global.HeaderProps>(() => {
   if (isVertical.value) {
@@ -53,22 +31,7 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
 </script>
 
 <template>
-  <!-- 布局组件按「先占位者优先」的顺序排列：drawer 先占左侧，app bar 才从它右边开始 -->
-  <VNavigationDrawer
-    v-model="drawerOpen"
-    :theme="themeStore.sider.inverted ? 'dark' : undefined"
-    :rail="!appStore.isMobile && appStore.siderCollapse"
-    expand-on-hover
-    :temporary="appStore.isMobile"
-    :width="themeStore.sider.width"
-    :rail-width="themeStore.sider.collapsedWidth"
-  >
-    <template #prepend>
-      <VDivider />
-    </template>
-    <GlobalSider />
-  </VNavigationDrawer>
-
+  <GlobalSider />
   <VAppBar
     :height="appStore.fullContent ? 0 : themeStore.header.height"
     :extension-height="tabExtensionHeight"
@@ -94,7 +57,7 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
     <GlobalFooter />
   </VFooter>
 
-  <ThemeDrawer v-if="hasOpenedThemeDrawer" />
+  <ThemeDrawer />
 </template>
 
 <style scoped></style>

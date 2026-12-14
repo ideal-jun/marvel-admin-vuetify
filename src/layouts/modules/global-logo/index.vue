@@ -7,16 +7,16 @@ defineOptions({
 </script>
 
 <template>
-  <VList>
+  <VList density="compact">
     <VListItem>
       <template #prepend>
         <SystemLogo class="size-32px" />
       </template>
-      <VListItemTitle class="title">
+      <VListItemTitle>
         <RouterLink to="/" class="w-full flex-center nowrap-hidden">
-          <h2 class="text-16px text-primary font-bold transition duration-300 ease-in-out">
+          <span class="text-16px text-primary font-bold transition duration-300 ease-in-out">
             {{ $t('system.title') }}
-          </h2>
+          </span>
         </RouterLink>
       </VListItemTitle>
     </VListItem>

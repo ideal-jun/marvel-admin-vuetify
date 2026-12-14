@@ -58,6 +58,8 @@ function search() {
               <VSelect
                 v-model="model.userGender"
                 :items="genderOptions"
+                item-title="label"
+                item-value="value"
                 :label="$t('page.manage.user.userGender')"
                 :placeholder="$t('page.manage.user.form.userGender')"
                 clearable

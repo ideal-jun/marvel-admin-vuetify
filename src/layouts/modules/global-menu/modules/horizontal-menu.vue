@@ -27,18 +27,34 @@ function isActive(menu: App.Global.Menu) {
 <template>
   <div class="h-full flex-y-center gap-4px">
     <template v-for="menu in routeStore.menus" :key="menu.key">
-      <VMenu v-if="menu.children?.length" location="bottom start" :open-on-hover="true" :open-delay="120">
-        <template #activator="{ props: activatorProps }">
+      <VMenu
+        v-if="menu.children?.length"
+        location="bottom start"
+        :offset="[5, 0]"
+        :open-on-hover="true"
+        :open-delay="120"
+      >
+        <template #activator="{ props: activatorProps, isActive: menuActive }">
           <VBtn
             v-bind="activatorProps"
-            density="comfortable"
-            :variant="isActive(menu) ? 'tonal' : 'text'"
+            variant="text"
+            :prepend-icon="menu.icon"
+            slim
             :color="isActive(menu) ? 'primary' : undefined"
           >
             {{ menu.label }}
+            <template #append>
+              <VIconBtn
+                :rotate="menuActive ? 180 : 0"
+                icon="mdi-chevron-down"
+                size="16"
+                variant="plain"
+                hide-overlay
+              ></VIconBtn>
+            </template>
           </VBtn>
         </template>
-        <VList density="compact" nav>
+        <VList density="compact" nav color="primary" prepend-gap="10">
           <MenuList :menus="menu.children" />
         </VList>
       </VMenu>
@@ -46,8 +62,9 @@ function isActive(menu: App.Global.Menu) {
       <VBtn
         v-else
         :to="{ name: menu.routeKey }"
-        density="comfortable"
-        :variant="isActive(menu) ? 'tonal' : 'text'"
+        variant="text"
+        :prepend-icon="menu.icon"
+        slim
         :color="isActive(menu) ? 'primary' : undefined"
       >
         {{ menu.label }}
