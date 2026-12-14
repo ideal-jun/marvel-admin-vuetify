@@ -45,7 +45,7 @@ function search() {
     <VExpansionPanel value="search" :title="$t('common.search')" class="shadow-sm">
       <VExpansionPanelText>
         <VForm class="flex flex-col gap-4" @submit.prevent="search">
-          <VRow>
+          <VRow density="compact">
             <VCol cols="12" sm="6" md="3">
               <VTextField
                 v-model="model.userName"
@@ -95,7 +95,7 @@ function search() {
           </VRow>
 
           <div class="flex justify-end gap-2">
-            <VBtn variant="text" prepend-icon="mdi-refresh" @click="reset">
+            <VBtn variant="outlined" color="warning" class="opacity-80" prepend-icon="mdi-refresh" @click="reset">
               {{ $t('common.reset') }}
             </VBtn>
             <VBtn color="primary" variant="flat" prepend-icon="mdi-magnify" @click="search">

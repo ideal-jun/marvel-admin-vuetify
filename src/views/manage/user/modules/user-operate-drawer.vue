@@ -116,7 +116,7 @@ watch(visible, value => {
     <VCard :title="title">
       <VCardText>
         <VForm ref="formRef" @submit.prevent="handleSubmit">
-          <VRow>
+          <VRow density="compact">
             <VCol cols="12" sm="6">
               <VTextField
                 v-model="model.userName"

@@ -72,13 +72,21 @@ function getColumnLabel(column: TableColumnCheck) {
 <template>
   <VMenu location="bottom end" :close-on-content-click="false" :offset="6">
     <template #activator="{ props: activatorProps }">
-      <VBtn v-bind="activatorProps" variant="tonal" color="primary" prepend-icon="mdi-view-column-outline">
+      <VBtn
+        v-bind="activatorProps"
+        density="comfortable"
+        base-color=""
+        slim
+        variant="outlined"
+        color="primary"
+        prepend-icon="mdi-cog-outline"
+      >
         {{ $t('common.columnSetting') }}
       </VBtn>
     </template>
 
     <VCard min-width="260" max-height="380" class="overflow-hidden">
-      <VList density="compact">
+      <VList density="compact" class="py-0">
         <VListItem min-height="32" class="mt-0">
           <VCheckbox
             :model-value="selectAllChecked"
@@ -101,7 +109,7 @@ function getColumnLabel(column: TableColumnCheck) {
             class="mt-0"
             :class="{ hidden: !column.visible }"
             link
-            min-height="32"
+            :ripple="false"
           >
             <template #prepend>
               <VIcon icon="mdi-drag" class="cursor-move text-icon" />
@@ -110,6 +118,7 @@ function getColumnLabel(column: TableColumnCheck) {
                 :label="getColumnLabel(column)"
                 density="compact"
                 hide-details
+                color="primary"
                 class="none_draggable flex-1"
               />
             </template>
@@ -122,6 +131,8 @@ function getColumnLabel(column: TableColumnCheck) {
                     class="none_draggable"
                     variant="text"
                     size="small"
+                    icon-size="21"
+                    hide-overlay
                     :icon="column.fixed === 'unFixed' ? 'mdi-pin-off-outline' : 'mdi-pin-outline'"
                     :rotate="getPinRotate(column)"
                     @click="handleFixed(column)"
