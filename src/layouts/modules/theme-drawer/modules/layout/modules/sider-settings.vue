@@ -17,23 +17,15 @@ const layoutMode = computed(() => themeStore.layout.mode);
 <template>
   <SettingSectionTitle>{{ $t('theme.layout.sider.title') }}</SettingSectionTitle>
 
-  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-3">
+  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-4">
     <SettingItem v-if="layoutMode === 'vertical'" key="1" :label="$t('theme.layout.sider.width')">
-      <VNumberInput
-        v-model="themeStore.sider.width"
-        control-variant="stacked"
-        :step="1"
-        density="compact"
-        hide-details
-        max-width="140"
-      />
+      <VNumberInput v-model="themeStore.sider.width" control-variant="stacked" :step="1" hide-details max-width="140" />
     </SettingItem>
     <SettingItem v-if="layoutMode === 'vertical'" key="2" :label="$t('theme.layout.sider.collapsedWidth')">
       <VNumberInput
         v-model="themeStore.sider.collapsedWidth"
         :step="1"
         control-variant="stacked"
-        density="compact"
         hide-details
         max-width="140"
       />

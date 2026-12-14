@@ -45,64 +45,26 @@ const { domRef, updateOptions } = useEcharts(() => ({
       labelLine: {
         show: false
       },
-      data: [] as { name: string; value: number }[]
+      data: [
+        { name: $t('page.home.study'), value: 20 },
+        { name: $t('page.home.entertainment'), value: 10 },
+        { name: $t('page.home.work'), value: 40 },
+        { name: $t('page.home.rest'), value: 30 }
+      ]
     }
   ]
 }));
 
-async function mockData() {
-  await new Promise(resolve => {
-    setTimeout(resolve, 1000);
-  });
-
-  updateOptions(opts => {
-    opts.series[0].data = [
-      { name: $t('page.home.study'), value: 20 },
-      { name: $t('page.home.entertainment'), value: 10 },
-      { name: $t('page.home.work'), value: 40 },
-      { name: $t('page.home.rest'), value: 30 }
-    ];
-
-    return opts;
-  });
-}
-
-function updateLocale() {
-  updateOptions((opts, factory) => {
-    const originOpts = factory();
-
-    opts.series[0].name = originOpts.series[0].name;
-
-    opts.series[0].data = [
-      { name: $t('page.home.study'), value: 20 },
-      { name: $t('page.home.entertainment'), value: 10 },
-      { name: $t('page.home.work'), value: 40 },
-      { name: $t('page.home.rest'), value: 30 }
-    ];
-
-    return opts;
-  });
-}
-
-async function init() {
-  mockData();
-}
-
 watch(
   () => appStore.locale,
-  () => {
-    updateLocale();
-  }
+  () => updateOptions((_, factory) => factory())
 );
-
-// init
-init();
 </script>
 
 <template>
-  <VCard flat class="card-wrapper h-full">
-    <div ref="domRef" class="h-360px overflow-hidden"></div>
+  <VCard class="h-full shadow-sm">
+    <VCardText>
+      <div ref="domRef" class="h-360px overflow-hidden"></div>
+    </VCardText>
   </VCard>
 </template>
-
-<style scoped></style>

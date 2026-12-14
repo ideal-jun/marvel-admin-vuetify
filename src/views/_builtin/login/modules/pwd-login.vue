@@ -64,29 +64,19 @@ async function handleAccountLogin(account: Account) {
 
 <template>
   <VForm ref="formRef" class="flex-col gap-4" @submit.prevent="handleSubmit">
-    <VTextField
-      v-model="model.userName"
-      :rules="rules.userName"
-      :label="$t('page.login.common.userName')"
-      variant="outlined"
-      density="compact"
-      hide-details="auto"
-    />
+    <VTextField v-model="model.userName" :rules="rules.userName" :label="$t('page.login.common.userName')" />
     <VTextField
       v-model="model.password"
       :rules="rules.password"
       :type="showPassword ? 'text' : 'password'"
       :label="$t('page.login.common.password')"
       :append-inner-icon="showPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
-      variant="outlined"
-      density="compact"
-      hide-details="auto"
       @click:append-inner="showPassword = !showPassword"
       @keyup.enter="handleSubmit"
     />
 
     <div class="flex-y-center justify-between">
-      <VCheckbox v-model="rememberMe" :label="$t('page.login.pwdLogin.rememberMe')" density="compact" hide-details />
+      <VCheckbox v-model="rememberMe" :label="$t('page.login.pwdLogin.rememberMe')" hide-details />
       <VBtn variant="text" color="primary" @click="toggleLoginModule('reset-pwd')">
         {{ $t('page.login.pwdLogin.forgetPassword') }}
       </VBtn>

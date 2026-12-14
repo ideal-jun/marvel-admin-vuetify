@@ -51,25 +51,10 @@ async function handleSubmit() {
 
 <template>
   <VForm ref="formRef" class="flex-col gap-4" @submit.prevent="handleSubmit">
-    <VTextField
-      v-model="model.phone"
-      :rules="rules.phone"
-      :label="$t('page.login.common.phone')"
-      variant="outlined"
-      density="compact"
-      hide-details="auto"
-    />
+    <VTextField v-model="model.phone" :rules="rules.phone" :label="$t('page.login.common.phone')" />
 
     <div class="flex items-start gap-4">
-      <VTextField
-        v-model="model.code"
-        :rules="rules.code"
-        :label="$t('page.login.common.code')"
-        variant="outlined"
-        density="compact"
-        hide-details="auto"
-        class="flex-1"
-      />
+      <VTextField v-model="model.code" :rules="rules.code" :label="$t('page.login.common.code')" class="flex-1" />
       <VBtn variant="outlined" height="40" :disabled="isCounting" :loading="loading" @click="getCaptcha(model.phone)">
         {{ label }}
       </VBtn>
@@ -81,9 +66,6 @@ async function handleSubmit() {
       :type="showPassword ? 'text' : 'password'"
       :label="$t('page.login.common.password')"
       :append-inner-icon="showPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
-      variant="outlined"
-      density="compact"
-      hide-details="auto"
       @click:append-inner="showPassword = !showPassword"
     />
     <VTextField
@@ -92,9 +74,6 @@ async function handleSubmit() {
       :type="showConfirmPassword ? 'text' : 'password'"
       :label="$t('page.login.common.confirmPassword')"
       :append-inner-icon="showConfirmPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
-      variant="outlined"
-      density="compact"
-      hide-details="auto"
       @click:append-inner="showConfirmPassword = !showConfirmPassword"
     />
 

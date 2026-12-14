@@ -14,19 +14,18 @@ const themeStore = useThemeStore();
 <template>
   <SettingSectionTitle>{{ $t('theme.layout.footer.title') }}</SettingSectionTitle>
 
-  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-3">
+  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-4">
     <SettingItem key="1" :label="$t('theme.layout.footer.visible')">
-      <VSwitch v-model="themeStore.footer.visible" density="compact" hide-details color="primary" />
+      <VSwitch v-model="themeStore.footer.visible" hide-details />
     </SettingItem>
     <SettingItem v-if="themeStore.footer.visible" key="2" :label="$t('theme.layout.footer.fixed')">
-      <VSwitch v-model="themeStore.footer.fixed" density="compact" hide-details color="primary" />
+      <VSwitch v-model="themeStore.footer.fixed" hide-details />
     </SettingItem>
     <SettingItem v-if="themeStore.footer.visible" key="3" :label="$t('theme.layout.footer.height')">
       <VNumberInput
         v-model="themeStore.footer.height"
         control-variant="stacked"
         :step="1"
-        density="compact"
         hide-details
         max-width="140"
       />

@@ -14,26 +14,25 @@ const themeStore = useThemeStore();
 <template>
   <SettingSectionTitle>{{ $t('theme.layout.header.title') }}</SettingSectionTitle>
 
-  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-3">
+  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-4">
     <SettingItem key="1" :label="$t('theme.layout.header.height')">
       <VNumberInput
         v-model="themeStore.header.height"
         control-variant="stacked"
         :step="1"
-        density="compact"
         hide-details
         max-width="140"
       />
     </SettingItem>
     <SettingItem key="2" :label="$t('theme.layout.header.breadcrumb.visible')">
-      <VSwitch v-model="themeStore.header.breadcrumb.visible" density="compact" hide-details color="primary" />
+      <VSwitch v-model="themeStore.header.breadcrumb.visible" hide-details />
     </SettingItem>
     <SettingItem
       v-if="themeStore.header.breadcrumb.visible"
       key="3"
       :label="$t('theme.layout.header.breadcrumb.showIcon')"
     >
-      <VSwitch v-model="themeStore.header.breadcrumb.showIcon" density="compact" hide-details color="primary" />
+      <VSwitch v-model="themeStore.header.breadcrumb.showIcon" hide-details />
     </SettingItem>
   </TransitionGroup>
 </template>

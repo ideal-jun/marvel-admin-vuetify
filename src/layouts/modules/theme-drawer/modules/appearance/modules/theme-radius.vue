@@ -21,7 +21,6 @@ const themeStore = useThemeStore();
       :min="0"
       :max="16"
       :step="1"
-      density="compact"
       hide-details
       max-width="140"
     />

@@ -20,7 +20,7 @@
 @layer vuetify-final;
 ```
 
-Uno 的输出通过 `uno.config.ts` 的 `outputToCssLayers` 包进 `uno-*` 层（`properties` 层除外，保持不包裹）。
+Uno 的输出通过 `uno.config.ts` 的 `outputToCssLayers` 包进 `uno-*` 层，其中 `properties` 与 `vuetify-overrides` 保持原名。
 
 项目使用 [Vuetify 的 presetWind4 集成方案](https://vuetifyjs.com/en/features/css-utilities/unocss-tailwind-preset/)。在 `presetWind4` 中设置 `preflights.reset: false`，由 Vuetify 提供基础样式。明暗变体使用 `.v-theme--light` 和 `.v-theme--dark`，断点来自 `src/theme/breakpoints.ts`。
 
@@ -28,10 +28,17 @@ Uno 的输出通过 `uno.config.ts` 的 `outputToCssLayers` 包进 `uno-*` 层�
 
 - `src/styles/settings.scss` 关闭 Sass 的 `$color-pack` 和 `$utilities`。`src/plugins/vuetify.ts` 关闭运行时的 `theme.utilities`。Vuetify 仍负责计算主题色、色阶及对应的前景色。
 - `uno.config.ts` 在 `theme.colors` 中引用 `rgb(var(--v-theme-…))`。组件通过 `color` 属性动态生成的背景、文本和边框类列入 `safelist`。透明度、悬停和响应式变体按模板中出现的完整类名生成。
-- `src/styles/main.scss` 为实色背景应用对应的 `on-*` 前景色与悬停遮罩系数。显式的 `text-*` 可覆盖默认前景色。透明背景如 `bg-primary/10` 不会自动修改文字颜色。
+- `uno.config.ts` 通过 `preflights` 在 `vuetify-overrides` 层为实色背景应用对应的 `on-*` 前景色与悬停遮罩系数。显式的 `text-*` 可覆盖默认前景色。透明背景如 `bg-primary/10` 不会自动修改文字颜色。
 - Wind4 的渐变引用 `--colors-*`。在局部主题边界重新绑定这些变量，让深色侧栏等区域的 `from-surface` 跟随自身背景。
-- 如果新增主题颜色角色，在 `uno.config.ts` 的 `themeRoles` 和 `src/styles/main.scss` 的 `@each` 中同步加入名称。修改已有角色的颜色值无需改动这两处。
-- 排版和圆角使用 UnoCSS shortcuts，阴影使用 MD3 elevation 规则。动态的圆角类和阴影类也列入 `safelist`。
+- 如果新增主题颜色角色，在 Vuetify 定义色值后，只需在 `uno.config.ts` 的 `themeRoles` 中加入名称，前景色、局部主题变量和动态类会一起生成。
+- `build/config/uno.ts` 从 `unocss-preset-vuetify` 读取 MD3 排版、圆角和阴影配置并生成 UnoCSS 规则。圆角和阴影的动态类也列入 `safelist`。
+
+## 页面、卡片与表单
+
+- 页面用 `flex flex-col gap-4` 管理区块间距。用一个 `VRow` 容纳可换行的多组 `VCol`。默认 `comfortable` 密度提供 16px 间距，相邻 `VRow` 自带外边距，避免与父级 `gap` 叠加。
+- 页面卡片使用 `VCard` 的原生阴影与主题圆角。标题放在 `VCardItem` 或 `VCardTitle`，正文使用 `VCardText` 的 16px 内边距。图表的画布放在正文内，数据表格可以直接放在卡片里以便横向滚动。小控件之间用 `gap-2`。
+- 表单的密度、颜色和提示信息显示方式在 `src/plugins/vuetify.ts` 统一配置。默认 `hideDetails: 'auto'` 在有校验消息时显示详情，空白状态不占位。
+- 侧栏和筛选面板使用 Vuetify Display 的 `md` 分界，宽度小于 960px 时采用移动布局。修改断点时保持 `src/theme/breakpoints.ts` 和 `src/styles/settings.scss` 的 Sass 断点一致。
 
 ## 字体（官方方案）
 

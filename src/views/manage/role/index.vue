@@ -118,11 +118,11 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex flex-col grow min-h-0">
+  <div class="flex flex-col grow min-h-0 gap-4">
     <RoleSearch v-model:model="searchParams" @search="getDataByPage" />
 
     <VCard class="flex flex-col grow min-h-0 shadow-sm">
-      <VCardTitle class="flex items-center">
+      <VCardTitle class="flex flex-wrap items-center gap-2">
         {{ $t('page.manage.role.title') }}
         <VSpacer />
         <VBtn
@@ -134,7 +134,7 @@ onMounted(() => {
         >
           {{ $t('common.batchDelete') }}
         </VBtn>
-        <VBtn color="primary" variant="flat" prepend-icon="mdi-plus" class="ml-2" @click="openAddDialog">
+        <VBtn color="primary" variant="flat" prepend-icon="mdi-plus" @click="openAddDialog">
           {{ $t('page.manage.role.addRole') }}
         </VBtn>
       </VCardTitle>

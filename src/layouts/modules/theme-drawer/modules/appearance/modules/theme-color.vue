@@ -30,7 +30,7 @@ const swatches: string[][] = [
 <template>
   <SettingSectionTitle>{{ $t('theme.appearance.themeColor.title') }}</SettingSectionTitle>
 
-  <div class="flex-col-stretch gap-3">
+  <div class="flex-col-stretch gap-4">
     <SettingItem
       v-for="(_, key) in themeStore.themeColors"
       :key="key"
@@ -39,7 +39,6 @@ const swatches: string[][] = [
       <template v-if="key === 'info'" #suffix>
         <VCheckbox
           v-model="themeStore.isInfoFollowPrimary"
-          density="compact"
           hide-details
           :label="$t('theme.appearance.themeColor.followPrimary')"
         />
@@ -54,8 +53,6 @@ const swatches: string[][] = [
         :color="themeStore.themeColors[key]"
         pip-location="prepend-inner"
         :picker-props="{ swatches, showSwatches: true }"
-        density="compact"
-        variant="outlined"
         hide-details
         hide-actions
         max-width="140"

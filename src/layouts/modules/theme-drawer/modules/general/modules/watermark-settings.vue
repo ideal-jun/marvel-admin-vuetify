@@ -20,25 +20,21 @@ const isWatermarkTextVisible = computed(
 <template>
   <SettingSectionTitle>{{ $t('theme.general.watermark.title') }}</SettingSectionTitle>
 
-  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-3">
+  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-4">
     <SettingItem key="1" :label="$t('theme.general.watermark.visible')">
-      <VSwitch v-model="themeStore.watermark.visible" density="compact" hide-details color="primary" />
+      <VSwitch v-model="themeStore.watermark.visible" hide-details />
     </SettingItem>
     <SettingItem v-if="themeStore.watermark.visible" key="2" :label="$t('theme.general.watermark.enableUserName')">
       <VSwitch
         :model-value="themeStore.watermark.enableUserName"
-        density="compact"
         hide-details
-        color="primary"
         @update:model-value="themeStore.setWatermarkEnableUserName($event ?? false)"
       />
     </SettingItem>
     <SettingItem v-if="themeStore.watermark.visible" key="3" :label="$t('theme.general.watermark.enableTime')">
       <VSwitch
         :model-value="themeStore.watermark.enableTime"
-        density="compact"
         hide-details
-        color="primary"
         @update:model-value="themeStore.setWatermarkEnableTime($event ?? false)"
       />
     </SettingItem>
@@ -52,19 +48,12 @@ const isWatermarkTextVisible = computed(
         :items="watermarkTimeFormatOptions"
         item-title="label"
         item-value="value"
-        density="compact"
         hide-details
         class="w-210px"
       />
     </SettingItem>
     <SettingItem v-if="isWatermarkTextVisible" key="5" :label="$t('theme.general.watermark.text')">
-      <VTextField
-        v-model="themeStore.watermark.text"
-        density="compact"
-        hide-details
-        placeholder="SoybeanAdmin"
-        class="w-120px"
-      />
+      <VTextField v-model="themeStore.watermark.text" hide-details placeholder="SoybeanAdmin" class="w-120px" />
     </SettingItem>
   </TransitionGroup>
 </template>

@@ -1,6 +1,14 @@
+$card-spacing: 16px;
+
 @use 'vuetify/settings' with (
   $color-pack: false,
   $utilities: false,
+  $card-item-padding: $card-spacing,
+  $card-title-padding: $card-spacing,
+  $dialog-card-header-padding: $card-spacing,
+  $dialog-card-text-padding: $card-spacing,
+  $expansion-panel-title-padding: $card-spacing,
+  $expansion-panel-text-padding: 0 $card-spacing $card-spacing,
 
   $heading-font-family: var(--font-heading),
   $body-font-family: var(--font-body),

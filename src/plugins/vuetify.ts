@@ -8,12 +8,14 @@ import { getThemeColors, initialThemeSettings } from '@/store/modules/theme/shar
 import { forVuetify } from '@/theme/breakpoints';
 
 const formFieldDefaults = {
+  hideDetails: 'auto',
   density: 'compact',
   variant: 'outlined',
   color: 'primary'
 } as const;
 
 const formSelectionDefaults = {
+  hideDetails: 'auto',
   density: 'compact',
   color: 'primary'
 } as const;
@@ -40,6 +42,8 @@ export const vuetify = createVuetify({
     messages: { 'zh-CN': zhHans, 'en-US': en }
   },
   defaults: {
+    VRow: { density: 'comfortable' },
+    VColorInput: formFieldDefaults,
     VTextField: formFieldDefaults,
     VTextarea: formFieldDefaults,
     VNumberInput: formFieldDefaults,

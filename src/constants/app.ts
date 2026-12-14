@@ -11,9 +11,9 @@ export const themeSchemaRecord: Record<UnionKey.ThemeScheme, App.I18n.I18nKey> =
 };
 
 export const themeSchemeIcons: Record<UnionKey.ThemeScheme, string> = {
-  light: 'mdi-weather-sunny',
+  light: 'mdi-white-balance-sunny',
   dark: 'mdi-weather-night',
-  system: 'mdi-theme-light-dark'
+  system: 'mdi-brightness-auto'
 };
 
 export const loginModuleRecord: Record<UnionKey.LoginModule, App.I18n.I18nKey> = {

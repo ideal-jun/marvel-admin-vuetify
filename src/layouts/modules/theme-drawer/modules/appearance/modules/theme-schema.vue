@@ -53,16 +53,16 @@ const showSiderInverted = computed(() => !isDark.value && themeStore.layout.mode
 
     <Transition name="sider-inverted">
       <SettingItem v-if="showSiderInverted" :label="$t('theme.layout.sider.inverted')">
-        <VSwitch v-model="themeStore.sider.inverted" density="compact" hide-details color="primary" />
+        <VSwitch v-model="themeStore.sider.inverted" hide-details />
       </SettingItem>
     </Transition>
 
     <SettingItem :label="$t('theme.appearance.grayscale')">
-      <VSwitch v-model="themeStore.grayscale" density="compact" hide-details color="primary" />
+      <VSwitch v-model="themeStore.grayscale" hide-details />
     </SettingItem>
 
     <SettingItem :label="$t('theme.appearance.colourWeakness')">
-      <VSwitch v-model="themeStore.colourWeakness" density="compact" hide-details color="primary" />
+      <VSwitch v-model="themeStore.colourWeakness" hide-details />
     </SettingItem>
   </div>
 </template>

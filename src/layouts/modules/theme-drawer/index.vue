@@ -22,11 +22,11 @@ const drawerWidth = computed(() => (appStore.isMobile ? '90vw' : 400));
   <VNavigationDrawer v-model="appStore.themeDrawerVisible" temporary location="right" :width="drawerWidth" order="-1">
     <template #prepend>
       <div class="flex-y-center justify-between px-4 py-3">
-        <h3 class="text-16px font-medium">{{ $t('theme.themeDrawerTitle') }}</h3>
+        <h3 class="m-0 text-title-medium">{{ $t('theme.themeDrawerTitle') }}</h3>
         <ButtonIcon icon="mdi-close" @click="appStore.themeDrawerVisible = false" />
       </div>
 
-      <VTabs v-model="activeTab" inset density="compact" grow :show-arrows="false" class="mx-4 shadow-none">
+      <VTabs v-model="activeTab" inset density="compact" grow :show-arrows="false" class="drawer-tabs mx-4 shadow-none">
         <VTab value="appearance" min-width="30">{{ $t('theme.tabs.appearance') }}</VTab>
         <VTab value="layout" min-width="30">{{ $t('theme.tabs.layout') }}</VTab>
         <VTab value="general" min-width="30">{{ $t('theme.tabs.general') }}</VTab>

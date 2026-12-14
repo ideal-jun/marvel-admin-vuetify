@@ -22,7 +22,7 @@ const newses = computed<NewsItem[]>(() => [
 </script>
 
 <template>
-  <VCard flat class="card-wrapper h-full">
+  <VCard class="h-full shadow-sm">
     <VCardItem>
       <VCardTitle>{{ $t('page.home.projectNews.title') }}</VCardTitle>
       <template #append>
@@ -32,11 +32,11 @@ const newses = computed<NewsItem[]>(() => [
       </template>
     </VCardItem>
 
-    <VCardText class="pt-0">
+    <VCardText>
       <VList class="py-0">
-        <VListItem v-for="item in newses" :key="item.id" :title="item.content" :subtitle="item.time">
+        <VListItem v-for="item in newses" :key="item.id" class="px-0" :title="item.content" :subtitle="item.time">
           <template #prepend>
-            <SoybeanAvatar class="size-48px!" />
+            <SoybeanAvatar class="size-48px! mr-2" />
           </template>
         </VListItem>
       </VList>

@@ -45,7 +45,17 @@ export function createRoundedDefaults(radius: number) {
     defaults[name] = { rounded: radius };
   });
 
-  return defaults;
+  // VCommandPalette 内部的 VDialog 会重置默认值，圆角需配置到对话框内的实际组件。
+  return {
+    ...defaults,
+    VCommandPalette: {
+      VDialog: {
+        VSheet: defaults.VSheet,
+        VTextField: defaults.VTextField,
+        VList: defaults.VList
+      }
+    }
+  };
 }
 
 export function createThemes(colors: App.Theme.ThemeColor) {

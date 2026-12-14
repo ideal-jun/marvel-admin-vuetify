@@ -14,13 +14,13 @@ const themeStore = useThemeStore();
 <template>
   <SettingSectionTitle>{{ $t('theme.general.title') }}</SettingSectionTitle>
 
-  <div class="flex-col-stretch gap-3">
+  <div class="flex-col-stretch gap-4">
     <SettingItem :label="$t('theme.general.multilingual.visible')">
-      <VSwitch v-model="themeStore.header.multilingual.visible" density="compact" hide-details color="primary" />
+      <VSwitch v-model="themeStore.header.multilingual.visible" hide-details />
     </SettingItem>
 
     <SettingItem :label="$t('theme.general.globalSearch.visible')">
-      <VSwitch v-model="themeStore.header.globalSearch.visible" density="compact" hide-details color="primary" />
+      <VSwitch v-model="themeStore.header.globalSearch.visible" hide-details />
     </SettingItem>
   </div>
 </template>

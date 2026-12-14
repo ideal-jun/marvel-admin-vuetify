@@ -42,24 +42,9 @@ async function handleSubmit() {
 
 <template>
   <VForm ref="formRef" class="flex-col gap-4" @submit.prevent="handleSubmit">
-    <VTextField
-      v-model="model.phone"
-      :rules="rules.phone"
-      :label="$t('page.login.common.phone')"
-      variant="outlined"
-      density="compact"
-      hide-details="auto"
-    />
+    <VTextField v-model="model.phone" :rules="rules.phone" :label="$t('page.login.common.phone')" />
     <div class="flex items-start gap-4">
-      <VTextField
-        v-model="model.code"
-        :rules="rules.code"
-        :label="$t('page.login.common.code')"
-        variant="outlined"
-        density="compact"
-        hide-details="auto"
-        class="flex-1"
-      />
+      <VTextField v-model="model.code" :rules="rules.code" :label="$t('page.login.common.code')" class="flex-1" />
       <VBtn variant="outlined" height="40" :disabled="isCounting" :loading="loading" @click="getCaptcha(model.phone)">
         {{ label }}
       </VBtn>

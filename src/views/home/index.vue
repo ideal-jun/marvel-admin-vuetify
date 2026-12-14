@@ -20,18 +20,11 @@ import CreativityBanner from './modules/creativity-banner.vue';
 
     <VRow>
       <VCol cols="12" md="7">
-        <VCard flat class="card-wrapper h-full">
-          <LineChart />
-        </VCard>
+        <LineChart />
       </VCol>
       <VCol cols="12" md="5">
-        <VCard flat class="card-wrapper h-full">
-          <PieChart />
-        </VCard>
+        <PieChart />
       </VCol>
-    </VRow>
-
-    <VRow>
       <VCol cols="12" md="7">
         <ProjectNews />
       </VCol>

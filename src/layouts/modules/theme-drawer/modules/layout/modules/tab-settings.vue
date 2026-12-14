@@ -19,25 +19,18 @@ const tabModeOptions = computed(() => translateOptions(themeTabModeOptions));
 <template>
   <SettingSectionTitle>{{ $t('theme.layout.tab.title') }}</SettingSectionTitle>
 
-  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-3">
+  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-4">
     <SettingItem key="1" :label="$t('theme.layout.tab.visible')">
-      <VSwitch v-model="themeStore.tab.visible" density="compact" hide-details color="primary" />
+      <VSwitch v-model="themeStore.tab.visible" hide-details />
     </SettingItem>
     <SettingItem v-if="themeStore.tab.visible" key="2" :label="$t('theme.layout.tab.cache')">
       <template #suffix>
         <IconTooltip :desc="$t('theme.layout.tab.cacheTip')" />
       </template>
-      <VSwitch v-model="themeStore.tab.cache" density="compact" hide-details color="primary" />
+      <VSwitch v-model="themeStore.tab.cache" hide-details />
     </SettingItem>
     <SettingItem v-if="themeStore.tab.visible" key="3" :label="$t('theme.layout.tab.height')">
-      <VNumberInput
-        v-model="themeStore.tab.height"
-        control-variant="stacked"
-        :step="1"
-        density="compact"
-        hide-details
-        max-width="140"
-      />
+      <VNumberInput v-model="themeStore.tab.height" control-variant="stacked" :step="1" hide-details max-width="140" />
     </SettingItem>
     <SettingItem v-if="themeStore.tab.visible" key="4" :label="$t('theme.layout.tab.mode.title')">
       <VSelect
@@ -45,7 +38,6 @@ const tabModeOptions = computed(() => translateOptions(themeTabModeOptions));
         :items="tabModeOptions"
         item-title="label"
         item-value="value"
-        density="compact"
         hide-details
         max-width="140"
       />
@@ -54,7 +46,7 @@ const tabModeOptions = computed(() => translateOptions(themeTabModeOptions));
       <template #suffix>
         <IconTooltip :desc="$t('theme.layout.tab.closeByMiddleClickTip')" />
       </template>
-      <VSwitch v-model="themeStore.tab.closeTabByMiddleClick" density="compact" hide-details color="primary" />
+      <VSwitch v-model="themeStore.tab.closeTabByMiddleClick" hide-details />
     </SettingItem>
   </TransitionGroup>
 </template>

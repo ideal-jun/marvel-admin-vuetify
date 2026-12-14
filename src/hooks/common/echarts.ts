@@ -84,7 +84,7 @@ export function useEcharts<T extends ECOption>(optionsFactory: () => T, hooks: C
   const scope = effectScope();
 
   const { current } = useTheme();
-  const chartTheme = computed(() => (current.value.dark ? 'dark' : 'light'));
+  const chartTheme = computed(() => (current.value.dark ? 'dark' : 'default'));
 
   const palette = computed(() => {
     const { primary, success, warning, error, secondary } = current.value.colors;
@@ -141,7 +141,12 @@ export function useEcharts<T extends ECOption>(optionsFactory: () => T, hooks: C
   }
 
   function setOptions(options: T) {
+    Object.assign(chartOptions, options);
     chart.value?.setOption(options);
+  }
+
+  function applyChartOptions(instance: echarts.ECharts) {
+    instance.setOption({ color: palette.value, ...chartOptions, backgroundColor: 'transparent' });
   }
 
   /** render chart */
@@ -150,7 +155,7 @@ export function useEcharts<T extends ECOption>(optionsFactory: () => T, hooks: C
 
     chart.value = echarts.init(domRef.value, chartTheme.value);
 
-    chart.value?.setOption({ color: palette.value, ...chartOptions, backgroundColor: 'transparent' });
+    applyChartOptions(chart.value);
 
     await onRender?.(chart.value!);
   }
@@ -203,13 +208,16 @@ export function useEcharts<T extends ECOption>(optionsFactory: () => T, hooks: C
       { flush: 'post' }
     );
 
-    // ECharts 6 支持原地切换主题，保留画布和事件监听。
-    watch(chartTheme, theme => {
-      chart.value?.setTheme(theme);
-    });
+    watch([chartTheme, palette], ([theme, color], [previousTheme]) => {
+      if (!chart.value) return;
 
-    watch(palette, color => {
-      if (!chartOptions.color) chart.value?.setOption({ color });
+      if (theme !== previousTheme) {
+        // ECharts 6 切换主题会从初始配置重建模型，需要重新应用后续加载的数据。
+        chart.value.setTheme(theme);
+        applyChartOptions(chart.value);
+      } else if (!chartOptions.color) {
+        chart.value.setOption({ color });
+      }
     });
   });
 

@@ -1,15 +1,46 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useRouteStore } from '@/store/modules/route';
 import { $t } from '@/locales';
 
 defineOptions({ name: 'SearchModal' });
 
-const visible = defineModel<boolean>('show', { required: true });
-
 const router = useRouter();
 const routeStore = useRouteStore();
+
+const keyword = ref('');
+const composing = ref(false);
+const searchReady = ref(false);
+
+// 输入框即时回显，选词结束并停止输入后才把菜单交给 Vuetify 筛选。
+watch([keyword, composing], ([value, isComposing], _, onCleanup) => {
+  searchReady.value = false;
+  if (isComposing || !value.trim()) return;
+
+  const timer = setTimeout(() => {
+    searchReady.value = true;
+  }, 300);
+  onCleanup(() => clearTimeout(timer));
+});
+
+const contentProps = {
+  onCompositionstart() {
+    composing.value = true;
+  },
+  onCompositionend() {
+    composing.value = false;
+  },
+  onKeydownCapture(event: KeyboardEvent) {
+    // 输入法使用方向键和回车选词时，不触发搜索结果导航。
+    if (event.isComposing || composing.value) event.stopPropagation();
+  }
+};
+
+function resetSearch() {
+  keyword.value = '';
+  composing.value = false;
+}
 
 /**
  * VCommandPalette 自带过滤（默认按 title / subtitle 匹配）与键盘导航，
@@ -52,233 +83,133 @@ function handleSelect(item: unknown) {
 
   if (!routePath) return;
 
-  visible.value = false;
   router.push(routePath);
 }
 </script>
 
 <template>
   <VCommandPalette
-    v-model="visible"
-    :items="items"
+    v-model:search="keyword"
+    :items="searchReady ? items : []"
+    :content-props="contentProps"
     :placeholder="$t('common.keywordSearch')"
-    :no-data-text="$t('common.noData')"
     input-icon="mdi-magnify"
-    hotkey="ctrl+k/cmd+k"
+    hotkey="ctrl+k"
     density="compact"
     :max-width="560"
     offset-top="10vh"
-    class="search-palette"
+    :list-props="{
+      class: 'search-results',
+      nav: true,
+      prependGap: 12
+    }"
+    @update:model-value="resetSearch"
     @click:item="handleSelect($event)"
   >
+    <template #activator="{ props }">
+      <VBtn
+        v-tooltip="{
+          text: $t('common.search'),
+          location: 'bottom'
+        }"
+        v-bind="props"
+        prepend-icon="mdi-magnify"
+      >
+        {{ $t('common.search') }}
+        <template #append>
+          <VHotkey keys="ctrl+k" platform="auto" variant="outlined" display-mode="icon"></VHotkey>
+        </template>
+      </VBtn>
+    </template>
     <template #item.prepend="{ item }">
-      <div class="palette-icon">
-        <VIcon v-if="hasIcon(item)" :icon="getIcon(item)" />
-        <VIcon v-else icon="mdi-file-outline" class="opacity-40" />
-      </div>
+      <VIcon v-if="hasIcon(item)" :icon="getIcon(item)" />
+      <VIcon v-else icon="mdi-file-outline" />
     </template>
 
     <template #item.append>
-      <SvgIcon icon="mdi-arrow-right" class="palette-open-hint" />
+      <VIcon icon="$enter" />
     </template>
 
     <template #append>
-      <div class="palette-footer">
-        <span class="palette-footer__item">
-          <VKbd size="small">↵</VKbd>
-          <span>{{ $t('common.confirm') }}</span>
+      <VDivider />
+      <div class="flex gap-4 p-2 text-14px">
+        <VHotkey keys="enter" display-mode="icon" :label="$t('common.confirm')" inline></VHotkey>
+        <span>
+          <VHotkey keys="arrowup" display-mode="icon" inline></VHotkey>
+          <VHotkey keys="arrowdown" display-mode="icon" :label="$t('common.switch')" inline></VHotkey>
         </span>
-        <span class="palette-footer__item">
-          <VKbd size="small">↑</VKbd>
-          <VKbd size="small">↓</VKbd>
-          <span>{{ $t('common.switch') }}</span>
-        </span>
-        <span class="palette-footer__item">
-          <VKbd size="small">Esc</VKbd>
-          <span>{{ $t('common.close') }}</span>
-        </span>
+        <VHotkey keys="esc" display-mode="icon" :label="$t('common.close')" inline></VHotkey>
       </div>
     </template>
 
     <template #no-data>
-      <div class="palette-empty">
-        <SvgIcon icon="mdi-file-search-outline" />
-        <span>{{ $t('common.noData') }}</span>
-      </div>
+      <VEmptyState
+        :icon="searchReady ? 'mdi-note-remove-outline' : 'mdi-text-box-search-outline'"
+        :text="searchReady ? $t('common.noData') : $t('common.searchHint')"
+      />
     </template>
   </VCommandPalette>
 </template>
 
-<style>
-/* palette 的 DOM 由 Vuetify 内部组件渲染，且通过 Teleport 挂到 overlay 容器，
-   scoped 选择器拿不到 data-v，所以这里用全局样式并以 .search-palette 前缀收窄作用域 */
-.search-palette {
-  overflow: hidden;
-  border: 1px solid rgba(var(--v-border-color), 0.08);
-  border-radius: 14px !important;
-  background: rgb(var(--v-theme-surface));
-  box-shadow:
-    0 24px 64px -24px rgba(15, 23, 42, 0.45),
-    0 8px 24px -12px rgba(15, 23, 42, 0.18) !important;
-}
+<style lang="scss">
+@layer vuetify-overrides {
+  // 弹窗挂载到 overlay 容器，只匹配本搜索列表。
+  .search-results .v-list-item {
+    padding: 8px 12px;
+    border-radius: inherit;
 
-.search-palette .v-command-palette__input-container {
-  padding: 12px 14px 10px;
-}
+    // 失焦时只淡出，避免过渡期间恢复 Vuetify 的默认描边。
+    &::after {
+      border: 1px solid rgb(var(--v-theme-primary));
+      border-radius: inherit;
+    }
 
-.search-palette .v-command-palette__input-container .v-field {
-  min-height: 44px;
-  border-radius: 12px;
-}
+    .v-list-item__overlay {
+      background-color: rgb(var(--v-theme-primary));
+      opacity: 0;
+    }
 
-.search-palette .v-command-palette__input-container .v-field__input {
-  font-size: 15px;
-}
+    .v-list-item__append .v-icon {
+      opacity: 0;
+    }
 
-.search-palette .v-command-palette__input-container .v-icon {
-  color: rgb(var(--v-theme-primary));
-}
+    &:hover .v-list-item__overlay {
+      opacity: 0.06;
+    }
 
-.search-palette .v-command-palette__content {
-  border-top: 1px solid rgba(var(--v-border-color), 0.08);
-}
+    &:is(:hover, :focus-visible, .v-list-item--focus-visible) .v-icon {
+      color: rgb(var(--v-theme-primary));
+      opacity: 1;
+    }
 
-.search-palette .v-command-palette__list {
-  max-height: 46vh;
-  padding: 8px 0;
-  overflow-y: auto;
-  background: transparent;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(var(--v-border-color), 0.3) transparent;
-}
+    &:is(:focus-visible, .v-list-item--focus-visible) {
+      .v-list-item__overlay {
+        opacity: 0.14;
+      }
 
-.search-palette .v-command-palette__list::-webkit-scrollbar {
-  width: 6px;
-}
+      &::after {
+        opacity: 0.35;
+      }
 
-.search-palette .v-command-palette__list::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgba(var(--v-border-color), 0.25);
-}
+      .v-list-item-title {
+        color: color-mix(in srgb, rgb(var(--v-theme-primary)) 75%, rgb(var(--v-theme-on-surface)));
+        font-weight: 600;
+      }
+    }
 
-.search-palette .v-list-item {
-  min-height: 56px;
-  margin: 2px 6px;
-  border-radius: 12px;
-  padding-inline: 12px;
-  transition: background-color 0.15s ease;
-}
+    @media (prefers-reduced-motion: no-preference) {
+      .v-list-item__overlay,
+      .v-list-item-title,
+      .v-icon {
+        transition:
+          color 150ms ease,
+          opacity 150ms ease;
+      }
 
-/* 图标块与标题之间留出结论性的呼吸位；Vuetify 默认只给图标元素 margin */
-.search-palette .v-list-item__prepend {
-  margin-inline-end: 12px;
-}
-
-.search-palette .v-list-item[aria-selected='true'] {
-  background: rgba(var(--v-theme-primary), 0.1);
-}
-
-.search-palette .v-list-item-title {
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.search-palette .v-list-item-subtitle {
-  font-size: 12px;
-  opacity: 0.6;
-}
-
-.search-palette .v-list-item[aria-selected='true'] .v-list-item-title {
-  color: rgb(var(--v-theme-primary));
-}
-
-.search-palette .v-list-item[aria-selected='true'] .v-list-item-subtitle {
-  color: rgb(var(--v-theme-primary));
-  opacity: 0.7;
-}
-
-.search-palette .palette-icon {
-  display: flex;
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9px;
-  background: rgba(var(--v-theme-primary), 0.1);
-  color: rgb(var(--v-theme-primary));
-  font-size: 18px;
-  transition: all 0.15s ease;
-}
-
-.search-palette .v-list-item[aria-selected='true'] .palette-icon {
-  background: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
-}
-
-.search-palette .palette-open-hint {
-  font-size: 16px;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
-
-.search-palette .v-list-item:hover .palette-open-hint,
-.search-palette .v-list-item[aria-selected='true'] .palette-open-hint {
-  opacity: 0.5;
-}
-
-.search-palette .palette-footer {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 8px 14px 10px;
-  border-top: 1px solid rgba(var(--v-border-color), 0.08);
-  color: rgb(var(--v-theme-on-surface));
-  font-size: 12px;
-  opacity: 0.55;
-}
-
-.search-palette .palette-footer__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.search-palette .palette-footer .v-kbd {
-  border: 1px solid rgba(var(--v-border-color), 0.16);
-  border-radius: 5px;
-  background: transparent;
-  padding: 1px 5px;
-  font-size: 11px;
-  box-shadow: none;
-}
-
-.search-palette .palette-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 18px 16px 20px;
-  color: rgb(var(--v-theme-on-surface));
-  opacity: 0.5;
-}
-
-.search-palette .palette-empty svg {
-  font-size: 28px;
-}
-
-@media (max-width: 600px) {
-  .search-palette .palette-footer {
-    display: none;
-  }
-
-  .search-palette .v-command-palette__list {
-    max-height: 60vh;
-  }
-
-  /* iOS 聚焦时输入框字号小于 16px 会触发页面缩放 */
-  .search-palette .v-command-palette__input-container .v-field__input {
-    font-size: 16px;
+      &::after {
+        transition: opacity 150ms ease;
+      }
+    }
   }
 }
 </style>

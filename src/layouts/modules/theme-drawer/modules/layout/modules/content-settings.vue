@@ -15,9 +15,9 @@ const themeStore = useThemeStore();
 
 <template>
   <SettingSectionTitle>{{ $t('theme.layout.content.title') }}</SettingSectionTitle>
-  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-12px">
+  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-4">
     <SettingItem key="1" :label="$t('theme.layout.content.page.animate')">
-      <VSwitch v-model="themeStore.page.animate" density="compact" hide-details color="primary" />
+      <VSwitch v-model="themeStore.page.animate" hide-details />
     </SettingItem>
     <SettingItem v-if="themeStore.page.animate" key="2" :label="$t('theme.layout.content.page.mode.title')">
       <VSelect
@@ -25,7 +25,6 @@ const themeStore = useThemeStore();
         :items="translateOptions(themePageAnimationModeOptions)"
         item-title="label"
         item-value="value"
-        density="compact"
         hide-details
         max-width="140"
       />

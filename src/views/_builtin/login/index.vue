@@ -40,7 +40,7 @@ const activeModule = computed(() => moduleMap[props.module || 'pwd-login']);
 <template>
   <div class="login-page relative size-full flex-center overflow-hidden">
     <WaveBg />
-    <VCard flat class="relative z-4 w-auto p-6">
+    <VCard flat class="relative z-4 w-auto p-4">
       <div class="w-400px lt-sm:w-300px">
         <header class="flex items-center justify-between gap-3">
           <SystemLogo class="size-64px shrink-0 lt-sm:size-40px" />
@@ -58,9 +58,9 @@ const activeModule = computed(() => moduleMap[props.module || 'pwd-login']);
             />
           </div>
         </header>
-        <main class="pt-24px">
+        <main class="pt-4">
           <h3 class="text-16px opacity-100 font-medium">{{ $t(activeModule.label) }}</h3>
-          <div class="pt-24px">
+          <div class="pt-4">
             <Transition :name="themeStore.page.animateMode" mode="out-in" appear>
               <component :is="activeModule.component" />
             </Transition>

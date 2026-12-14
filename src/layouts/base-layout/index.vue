@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, defineAsyncComponent } from 'vue';
 import { useAppStore } from '@/store/modules/app';
 import { useThemeStore } from '@/store/modules/theme';
 import GlobalHeader from '../modules/global-header/index.vue';
@@ -7,7 +7,8 @@ import GlobalSider from '../modules/global-sider/index.vue';
 import GlobalTab from '../modules/global-tab/index.vue';
 import GlobalContent from '../modules/global-content/index.vue';
 import GlobalFooter from '../modules/global-footer/index.vue';
-import ThemeDrawer from '../modules/theme-drawer/index.vue';
+
+const ThemeDrawer = defineAsyncComponent(() => import('../modules/theme-drawer/index.vue'));
 
 defineOptions({
   name: 'BaseLayout'
@@ -15,6 +16,9 @@ defineOptions({
 
 const appStore = useAppStore();
 const themeStore = useThemeStore();
+
+// 首次打开才加载，关闭时保留标签状态和抽屉退场动画。
+const hasOpenedThemeDrawer = computed<boolean>(opened => opened || appStore.themeDrawerVisible);
 
 const isVertical = computed(() => themeStore.layout.mode === 'vertical');
 
@@ -77,7 +81,7 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
     </template>
   </VAppBar>
 
-  <VMain class="flex flex-col min-h-0 grow shrink basis-0 bg-background">
+  <VMain class="flex flex-col min-h-0 grow shrink basis-0">
     <GlobalContent />
   </VMain>
 
@@ -90,7 +94,7 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
     <GlobalFooter />
   </VFooter>
 
-  <ThemeDrawer />
+  <ThemeDrawer v-if="hasOpenedThemeDrawer" />
 </template>
 
 <style scoped></style>

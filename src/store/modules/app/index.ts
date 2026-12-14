@@ -1,5 +1,6 @@
 import { effectScope, nextTick, onScopeDispose, ref, watch } from 'vue';
-import { breakpointsTailwind, useBreakpoints, useEventListener, useTitle } from '@vueuse/core';
+import { useEventListener, useTitle } from '@vueuse/core';
+import { useDisplay } from 'vuetify';
 import { defineStore } from 'pinia';
 import { useBoolean } from '@sa/hooks';
 import { router } from '@/router';
@@ -16,7 +17,6 @@ export const useAppStore = defineStore(SetupStoreId.App, () => {
   const routeStore = useRouteStore();
   const tabStore = useTabStore();
   const scope = effectScope();
-  const breakpoints = useBreakpoints(breakpointsTailwind);
   const { bool: themeDrawerVisible, setTrue: openThemeDrawer, setFalse: closeThemeDrawer } = useBoolean();
   const { bool: reloadFlag, setBool: setReloadFlag } = useBoolean(true);
   const { bool: fullContent, toggle: toggleFullContent } = useBoolean();
@@ -29,7 +29,7 @@ export const useAppStore = defineStore(SetupStoreId.App, () => {
   } = useBoolean(localStg.get('mixSiderFixed') === 'Y');
 
   /** Is mobile layout */
-  const isMobile = breakpoints.smaller('sm');
+  const { mobile: isMobile } = useDisplay(undefined, 'app');
 
   /**
    * Reload page

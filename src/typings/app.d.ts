@@ -265,6 +265,7 @@ declare namespace App {
         error: string;
         index: string;
         keywordSearch: string;
+        searchHint: string;
         logout: string;
         logoutConfirm: string;
         lookForward: string;
