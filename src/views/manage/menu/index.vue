@@ -227,6 +227,7 @@ onMounted(() => {
         :headers="columns"
         :items="tableRows"
         :loading="loading"
+        :header-props="{ class: 'text-center!' }"
         item-value="id"
         show-select
         fixed-header
