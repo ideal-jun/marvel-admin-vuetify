@@ -101,6 +101,7 @@ async function handleBatchDelete() {
         show-select
         fixed-header
         height="100%"
+        density="comfortable"
         class="grow min-h-0"
       >
         <template #item.index="{ index }">{{ (page - 1) * pageSize + index + 1 }}</template>

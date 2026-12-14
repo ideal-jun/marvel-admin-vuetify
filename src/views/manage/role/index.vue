@@ -95,6 +95,7 @@ async function handleBatchDelete() {
         item-value="id"
         show-select
         fixed-header
+        density="comfortable"
         height="100%"
         class="grow min-h-0"
       >

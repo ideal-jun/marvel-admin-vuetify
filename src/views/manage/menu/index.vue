@@ -128,6 +128,7 @@ onMounted(() => {
         show-select
         fixed-header
         height="100%"
+        density="comfortable"
         class="grow min-h-0"
       >
         <template #item.menuType="{ item }">
