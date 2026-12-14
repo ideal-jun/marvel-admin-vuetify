@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { createReusableTemplate } from '@vueuse/core';
-import type { RouteKey } from '@elegant-router/types';
 import { useThemeStore } from '@/store/modules/theme';
 import { useRouteStore } from '@/store/modules/route';
-import { useRouterPush } from '@/hooks/common/router';
 
 defineOptions({
   name: 'GlobalBreadcrumb'
@@ -11,27 +9,26 @@ defineOptions({
 
 const themeStore = useThemeStore();
 const routeStore = useRouteStore();
-const { routerPushByKey } = useRouterPush();
 
 interface BreadcrumbContentProps {
-  breadcrumb: App.Global.Menu;
+  breadcrumb: App.Global.Breadcrumb;
 }
 
 const [DefineBreadcrumbContent, BreadcrumbContent] = createReusableTemplate<BreadcrumbContentProps>();
-
-function handleClickMenu(key: RouteKey) {
-  routerPushByKey(key);
-}
 </script>
 
 <template>
-  <VBreadcrumbs v-if="themeStore.header.breadcrumb.visible" class="ml-3">
+  <VBreadcrumbs v-if="themeStore.header.breadcrumb.visible" class="ml-2" divider=">">
     <!-- define component start: BreadcrumbContent -->
     <DefineBreadcrumbContent v-slot="{ breadcrumb }">
-      <div class="i-flex-y-center align-middle">
+      <VBtn v-if="breadcrumb.options?.length" :ripple="false" variant="text" slim class="opacity-80">
         <VIcon v-if="themeStore.header.breadcrumb.showIcon && breadcrumb.icon" :icon="breadcrumb.icon" class="mr-1" />
         {{ breadcrumb.label }}
-      </div>
+      </VBtn>
+      <VBtn v-else slim readonly>
+        <VIcon v-if="themeStore.header.breadcrumb.showIcon && breadcrumb.icon" :icon="breadcrumb.icon" class="mr-1" />
+        {{ breadcrumb.label }}
+      </VBtn>
     </DefineBreadcrumbContent>
     <!-- define component end: BreadcrumbContent -->
 
@@ -40,14 +37,17 @@ function handleClickMenu(key: RouteKey) {
         <template #activator="{ props: activatorProps }">
           <div v-bind="activatorProps">
             <BreadcrumbContent :breadcrumb="item" />
+            <VBreadcrumbsDivider divider="/" class="px-1" />
           </div>
         </template>
-        <VList density="compact" nav class="py-1">
+        <VList density="compact" nav color="primary" prepend-gap="10" class="pa-1">
           <VListItem
             v-for="option in item.options"
             :key="option.key"
             :title="option.label"
-            @click="handleClickMenu(option.routeKey)"
+            :prepend-icon="option.icon"
+            :to="option.routePath"
+            class="mt-0"
           />
         </VList>
       </VMenu>

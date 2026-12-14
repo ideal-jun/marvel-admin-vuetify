@@ -52,7 +52,7 @@ export const useAppStore = defineStore(SetupStoreId.App, () => {
 
   const localeOptions: App.I18n.LangOption[] = [
     {
-      label: '中文',
+      label: '简体中文',
       key: 'zh-CN'
     },
     {

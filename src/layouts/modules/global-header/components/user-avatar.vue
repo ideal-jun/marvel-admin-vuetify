@@ -70,8 +70,14 @@ function handleDropdown(key: DropdownKey) {
       </VBtn>
     </template>
 
-    <VList density="compact" nav class="py-1">
-      <VListItem v-for="option in options" :key="option.key" @click="handleDropdown(option.key)">
+    <VList density="compact" nav class="pa-1" prepend-gap="10">
+      <VListItem
+        v-for="option in options"
+        :key="option.key"
+        class="mt-0"
+        min-height="32"
+        @click="handleDropdown(option.key)"
+      >
         <template v-if="option.icon" #prepend>
           <component :is="option.icon" />
         </template>

@@ -23,7 +23,7 @@ const icon = computed(() => {
   const icons: Record<NumberBool, Record<NumberBool, string>> = {
     0: {
       0: 'mdi-menu-open',
-      1: 'mdi-menu'
+      1: 'mdi-menu-close'
     },
     1: {
       0: 'mdi-chevron-double-left',
@@ -45,9 +45,8 @@ const icon = computed(() => {
     :tooltip-content="collapsed ? $t('icon.expand') : $t('icon.collapse')"
     tooltip-placement="bottom-start"
     :z-index="zIndex"
-  >
-    <SvgIcon :icon="icon" />
-  </ButtonIcon>
+    :icon="icon"
+  ></ButtonIcon>
 </template>
 
 <style scoped></style>

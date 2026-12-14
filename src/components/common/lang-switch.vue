@@ -40,12 +40,14 @@ function changeLang(lang: App.I18n.LangType) {
       </div>
     </template>
 
-    <VList density="compact" nav class="py-1">
+    <VList density="compact" color="primary" nav class="pa-1">
       <VListItem
         v-for="option in langOptions"
         :key="option.key"
         :title="option.label"
         :active="option.key === lang"
+        class="mt-0"
+        min-height="32"
         @click="changeLang(option.key)"
       />
     </VList>
