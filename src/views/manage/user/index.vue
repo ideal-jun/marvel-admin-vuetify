@@ -77,18 +77,21 @@ async function handleBatchDelete() {
       <VCardTitle class="flex flex-wrap items-center gap-2">
         {{ $t('page.manage.user.title') }}
         <VSpacer />
+        <VBtn color="primary" slim density="comfortable" variant="outlined" prepend-icon="mdi-plus" @click="handleAdd">
+          {{ $t('page.manage.user.addUser') }}
+        </VBtn>
         <VBtn
-          variant="tonal"
+          variant="outlined"
           color="error"
+          slim
+          density="comfortable"
           prepend-icon="mdi-delete-sweep-outline"
           :disabled="!checkedRowKeys.length"
           @click="handleBatchDelete"
         >
           {{ $t('common.batchDelete') }}
         </VBtn>
-        <VBtn color="primary" variant="flat" prepend-icon="mdi-plus" @click="handleAdd">
-          {{ $t('page.manage.user.addUser') }}
-        </VBtn>
+        <VBtn icon="mdi-refresh" variant="text" :loading="loading" :title="$t('common.refresh')" @click="getData" />
         <TableColumnSetting v-model:columns="columnChecks" />
       </VCardTitle>
 

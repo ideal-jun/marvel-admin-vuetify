@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { reactive } from 'vue';
 import { $t } from '@/locales';
 import { fetchGetRoleList } from '@/service/api';
 import { enableStatusRecord } from '@/constants/business';
+import { defaultTransform, useTableOperate, useVuetifyPaginatedTable } from '@/hooks/common/table';
 import RoleSearch from './modules/role-search.vue';
 import RoleOperateDrawer from './modules/role-operate-drawer.vue';
 
@@ -16,65 +17,26 @@ const searchParams = reactive<Api.SystemManage.RoleSearchParams>({
   status: null
 });
 
-const rows = ref<Api.SystemManage.Role[]>([]);
+const { loading, data, columns, columnChecks, page, pageSize, total, getData, getDataByPage } =
+  useVuetifyPaginatedTable({
+    api: () => fetchGetRoleList(searchParams),
+    transform: defaultTransform,
+    columns: () => [
+      { title: $t('common.index'), key: 'index', sortable: false, width: 64 },
+      { title: $t('page.manage.role.roleName'), key: 'roleName', sortable: false },
+      { title: $t('page.manage.role.roleCode'), key: 'roleCode', sortable: false },
+      { title: $t('page.manage.role.roleDesc'), key: 'roleDesc', sortable: false },
+      { title: $t('page.manage.role.roleStatus'), key: 'status', sortable: false, width: 100 },
+      { title: $t('common.operate'), key: 'operate', sortable: false, width: 120, align: 'center' }
+    ],
+    onPaginationParamsChange: params => {
+      searchParams.current = params.page;
+      searchParams.size = params.pageSize;
+    }
+  });
 
-const total = ref(0);
-
-const page = ref(1);
-
-const pageSize = ref(10);
-
-const loading = ref(false);
-
-const checkedRowKeys = ref<number[]>([]);
-
-const drawerVisible = ref(false);
-
-const operateType = ref<'add' | 'edit'>('add');
-
-const editingRow = ref<Api.SystemManage.Role | null>(null);
-
-const headers = computed(() => [
-  { title: $t('common.index'), key: 'index', sortable: false, width: 64 },
-  { title: $t('page.manage.role.roleName'), key: 'roleName', sortable: false },
-  { title: $t('page.manage.role.roleCode'), key: 'roleCode', sortable: false },
-  { title: $t('page.manage.role.roleDesc'), key: 'roleDesc', sortable: false },
-  { title: $t('page.manage.role.roleStatus'), key: 'status', sortable: false, width: 100 },
-  { title: $t('common.operate'), key: 'operate', sortable: false, width: 120, align: 'center' as const }
-]);
-
-async function getData() {
-  searchParams.current = page.value;
-  searchParams.size = pageSize.value;
-
-  loading.value = true;
-
-  const { data, error } = await fetchGetRoleList(searchParams);
-
-  loading.value = false;
-
-  if (error) return;
-
-  rows.value = data.records;
-  total.value = data.total;
-}
-
-function getDataByPage() {
-  page.value = 1;
-  getData();
-}
-
-function openAddDialog() {
-  operateType.value = 'add';
-  editingRow.value = null;
-  drawerVisible.value = true;
-}
-
-function openEditDialog(row: Api.SystemManage.Role) {
-  operateType.value = 'edit';
-  editingRow.value = row;
-  drawerVisible.value = true;
-}
+const { drawerVisible, operateType, editingData, checkedRowKeys, handleAdd, handleEdit, onDeleted, onBatchDeleted } =
+  useTableOperate(data, 'id', getData);
 
 async function confirmDelete() {
   return (
@@ -90,8 +52,7 @@ async function confirmDelete() {
 async function handleDelete() {
   if (!(await confirmDelete())) return;
 
-  window.$message?.success($t('common.deleteSuccess'));
-  getData();
+  await onDeleted();
 }
 
 async function handleBatchDelete() {
@@ -99,22 +60,8 @@ async function handleBatchDelete() {
 
   if (!(await confirmDelete())) return;
 
-  window.$message?.success($t('common.deleteSuccess'));
-  checkedRowKeys.value = [];
-  getData();
+  await onBatchDeleted();
 }
-
-watch(pageSize, () => {
-  page.value = 1;
-});
-
-watch([page, pageSize], () => {
-  getData();
-});
-
-onMounted(() => {
-  getData();
-});
 </script>
 
 <template>
@@ -134,17 +81,19 @@ onMounted(() => {
         >
           {{ $t('common.batchDelete') }}
         </VBtn>
-        <VBtn color="primary" variant="flat" prepend-icon="mdi-plus" @click="openAddDialog">
+        <VBtn color="primary" variant="flat" prepend-icon="mdi-plus" @click="handleAdd">
           {{ $t('page.manage.role.addRole') }}
         </VBtn>
+        <VBtn icon="mdi-refresh" variant="text" :loading="loading" :title="$t('common.refresh')" @click="getData" />
+        <TableColumnSetting v-model:columns="columnChecks" />
       </VCardTitle>
 
       <VDataTableServer
         v-model="checkedRowKeys"
         v-model:page="page"
         v-model:items-per-page="pageSize"
-        :headers="headers"
-        :items="rows"
+        :headers="columns"
+        :items="data"
         :items-length="total"
         :items-per-page-options="[10, 15, 20, 25, 30]"
         :loading="loading"
@@ -169,7 +118,7 @@ onMounted(() => {
             variant="text"
             color="primary"
             :title="$t('common.edit')"
-            @click="openEditDialog(item)"
+            @click="handleEdit(item.id)"
           />
           <VBtn
             icon="mdi-delete-outline"
@@ -186,8 +135,8 @@ onMounted(() => {
     <RoleOperateDrawer
       v-model:visible="drawerVisible"
       :operate-type="operateType"
-      :row-data="editingRow"
-      @submitted="getData"
+      :row-data="editingData"
+      @submitted="getDataByPage"
     />
   </div>
 </template>

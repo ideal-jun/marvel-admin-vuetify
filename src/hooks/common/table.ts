@@ -128,14 +128,14 @@ export function useVuetifyPaginatedTable<ResponseData, ApiData>(
 
 export type TableOperateType = 'add' | 'edit';
 
-export function useTableOperate<TableData>(
+export function useTableOperate<TableData, OperateType extends string = TableOperateType>(
   data: Ref<TableData[]>,
   idKey: keyof TableData,
   getData: () => Promise<void>
 ) {
   const { bool: drawerVisible, setTrue: openDrawer, setFalse: closeDrawer } = useBoolean();
 
-  const operateType = shallowRef<TableOperateType>('add');
+  const operateType = shallowRef<OperateType>('add' as OperateType);
 
   /** 正在编辑的行数据 */
   const editingData = shallowRef<TableData | null>(null);
@@ -144,13 +144,13 @@ export function useTableOperate<TableData>(
   const checkedRowKeys = shallowRef<Array<string | number>>([]);
 
   function handleAdd() {
-    operateType.value = 'add';
+    operateType.value = 'add' as OperateType;
     editingData.value = null;
     openDrawer();
   }
 
   function handleEdit(id: TableData[keyof TableData]) {
-    operateType.value = 'edit';
+    operateType.value = 'edit' as OperateType;
     const findItem = data.value.find(item => item[idKey] === id) || null;
     editingData.value = jsonClone(findItem);
 

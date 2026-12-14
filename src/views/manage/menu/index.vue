@@ -1,41 +1,53 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { $t } from '@/locales';
 import { enableStatusRecord, menuTypeRecord } from '@/constants/business';
 import { yesOrNoRecord } from '@/constants/common';
 import { fetchGetAllPages, fetchGetMenuList } from '@/service/api';
+import { jsonClone } from '@sa/utils';
+import { useTableOperate, useVuetifyTable } from '@/hooks/common/table';
 import MenuOperateModal from './modules/menu-operate-modal.vue';
 import type { OperateType } from './modules/menu-operate-modal.vue';
 
 defineOptions({ name: 'ManageMenu' });
 
-const rows = ref<Api.SystemManage.Menu[]>([]);
-
 const allPages = ref<string[]>([]);
 
-const loading = ref(false);
+const { loading, data, columns, columnChecks, getData } = useVuetifyTable({
+  api: () => fetchGetMenuList(),
+  transform: response => {
+    const { data: result, error } = response;
 
-const checkedRowKeys = ref<number[]>([]);
+    if (error) return [];
 
-const modalVisible = ref(false);
+    return result.records;
+  },
+  columns: () => [
+    { title: $t('page.manage.menu.id'), key: 'id', sortable: false, width: 80 },
+    { title: $t('page.manage.menu.menuType'), key: 'menuType', sortable: false, width: 90 },
+    { title: $t('page.manage.menu.menuName'), key: 'menuName', sortable: false },
+    { title: $t('page.manage.menu.icon'), key: 'icon', sortable: false, width: 70, align: 'center' },
+    { title: $t('page.manage.menu.routeName'), key: 'routeName', sortable: false },
+    { title: $t('page.manage.menu.routePath'), key: 'routePath', sortable: false },
+    { title: $t('page.manage.menu.menuStatus'), key: 'status', sortable: false, width: 90 },
+    { title: $t('page.manage.menu.hideInMenu'), key: 'hideInMenu', sortable: false, width: 100 },
+    { title: $t('page.manage.menu.parentId'), key: 'parentId', sortable: false, width: 90 },
+    { title: $t('page.manage.menu.order'), key: 'order', sortable: false, width: 70 },
+    { title: $t('common.operate'), key: 'operate', sortable: false, width: 240, align: 'end' }
+  ]
+});
 
-const operateType = ref<OperateType>('add');
-
-const editingRow = ref<Api.SystemManage.Menu | null>(null);
-
-const headers = computed(() => [
-  { title: $t('page.manage.menu.id'), key: 'id', sortable: false, width: 80 },
-  { title: $t('page.manage.menu.menuType'), key: 'menuType', sortable: false, width: 90 },
-  { title: $t('page.manage.menu.menuName'), key: 'menuName', sortable: false },
-  { title: $t('page.manage.menu.icon'), key: 'icon', sortable: false, width: 70, align: 'center' as const },
-  { title: $t('page.manage.menu.routeName'), key: 'routeName', sortable: false },
-  { title: $t('page.manage.menu.routePath'), key: 'routePath', sortable: false },
-  { title: $t('page.manage.menu.menuStatus'), key: 'status', sortable: false, width: 90 },
-  { title: $t('page.manage.menu.hideInMenu'), key: 'hideInMenu', sortable: false, width: 100 },
-  { title: $t('page.manage.menu.parentId'), key: 'parentId', sortable: false, width: 90 },
-  { title: $t('page.manage.menu.order'), key: 'order', sortable: false, width: 70 },
-  { title: $t('common.operate'), key: 'operate', sortable: false, width: 240, align: 'end' as const }
-]);
+const {
+  drawerVisible: modalVisible,
+  operateType,
+  editingData,
+  openDrawer: openModal,
+  checkedRowKeys,
+  handleAdd,
+  handleEdit,
+  onDeleted,
+  onBatchDeleted
+} = useTableOperate<Api.SystemManage.Menu, OperateType>(data, 'id', getData);
 
 function menuNameOf(row: Api.SystemManage.Menu) {
   if (!row.i18nKey) return row.menuName;
@@ -46,42 +58,18 @@ function menuNameOf(row: Api.SystemManage.Menu) {
   return label === row.i18nKey ? row.menuName : label;
 }
 
-async function getData() {
-  loading.value = true;
-
-  const { data, error } = await fetchGetMenuList();
-
-  loading.value = false;
-
-  if (error) return;
-
-  rows.value = data.records;
-}
-
 async function getAllPages() {
-  const { data, error } = await fetchGetAllPages();
+  const { data: result, error } = await fetchGetAllPages();
 
   if (!error) {
-    allPages.value = data;
+    allPages.value = result;
   }
-}
-
-function openAddModal() {
-  operateType.value = 'add';
-  editingRow.value = null;
-  modalVisible.value = true;
-}
-
-function openEditModal(row: Api.SystemManage.Menu) {
-  operateType.value = 'edit';
-  editingRow.value = { ...row };
-  modalVisible.value = true;
 }
 
 function openAddChildModal(row: Api.SystemManage.Menu) {
   operateType.value = 'addChild';
-  editingRow.value = { ...row };
-  modalVisible.value = true;
+  editingData.value = jsonClone(row);
+  openModal();
 }
 
 async function confirmDelete() {
@@ -98,8 +86,7 @@ async function confirmDelete() {
 async function handleDelete() {
   if (!(await confirmDelete())) return;
 
-  window.$message?.success($t('common.deleteSuccess'));
-  getData();
+  await onDeleted();
 }
 
 async function handleBatchDelete() {
@@ -107,13 +94,10 @@ async function handleBatchDelete() {
 
   if (!(await confirmDelete())) return;
 
-  window.$message?.success($t('common.deleteSuccess'));
-  checkedRowKeys.value = [];
-  getData();
+  await onBatchDeleted();
 }
 
 onMounted(() => {
-  getData();
   getAllPages();
 });
 </script>
@@ -134,15 +118,16 @@ onMounted(() => {
         >
           {{ $t('common.batchDelete') }}
         </VBtn>
-        <VBtn color="primary" variant="flat" prepend-icon="mdi-plus" @click="openAddModal">
+        <VBtn color="primary" variant="flat" prepend-icon="mdi-plus" @click="handleAdd">
           {{ $t('page.manage.menu.addMenu') }}
         </VBtn>
+        <TableColumnSetting v-model:columns="columnChecks" />
       </VCardTitle>
 
       <VDataTable
         v-model="checkedRowKeys"
-        :headers="headers"
-        :items="rows"
+        :headers="columns"
+        :items="data"
         :loading="loading"
         item-value="id"
         show-select
@@ -188,7 +173,7 @@ onMounted(() => {
           >
             {{ $t('page.manage.menu.addChildMenu') }}
           </VBtn>
-          <VBtn variant="text" color="primary" size="small" @click="openEditModal(item)">
+          <VBtn variant="text" color="primary" size="small" @click="handleEdit(item.id)">
             {{ $t('common.edit') }}
           </VBtn>
           <VBtn
@@ -205,7 +190,7 @@ onMounted(() => {
       <MenuOperateModal
         v-model:visible="modalVisible"
         :operate-type="operateType"
-        :row-data="editingRow"
+        :row-data="editingData"
         :all-pages="allPages"
         @submitted="getData"
       />
