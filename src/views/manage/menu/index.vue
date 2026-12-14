@@ -46,36 +46,19 @@ const { loading, data, columns, columnChecks, getData } = useVuetifyTable({
 });
 
 const expandedKeys = ref<number[]>([]);
-const expandInitialized = ref(false);
+const page = ref(1);
+const pageSize = ref(10);
 
-function collectParentIds(items: Api.SystemManage.Menu[]): number[] {
-  const ids: number[] = [];
+/** 按最外层（根）菜单分页；展开的子级跟随所属根一起显示 */
+const pagedRoots = computed(() => {
+  const start = (page.value - 1) * pageSize.value;
 
-  const walk = (list: Api.SystemManage.Menu[]) => {
-    list.forEach(item => {
-      if (!item.children?.length) return;
+  return data.value.slice(start, start + pageSize.value);
+});
 
-      ids.push(item.id);
-      walk(item.children);
-    });
-  };
-
-  walk(items);
-
-  return ids;
-}
-
-/** 首次拿到数据时默认展开全部父级 */
-watch(
-  data,
-  rows => {
-    if (expandInitialized.value || !rows.length) return;
-
-    expandedKeys.value = collectParentIds(rows);
-    expandInitialized.value = true;
-  },
-  { immediate: true }
-);
+watch([page, pageSize], () => {
+  expandedKeys.value = [];
+});
 
 interface MenuTableRow extends Api.SystemManage.Menu {
   level: number;
@@ -115,7 +98,7 @@ const tableRows = computed<MenuTableRow[]>(() => {
     });
   };
 
-  walk(data.value, 0);
+  walk(pagedRoots.value, 0);
 
   return result;
 });
@@ -222,10 +205,14 @@ onMounted(() => {
         />
       </VCardTitle>
 
-      <VDataTable
+      <VDataTableServer
         v-model="checkedRowKeys"
+        v-model:page="page"
+        v-model:items-per-page="pageSize"
         :headers="columns"
         :items="tableRows"
+        :items-length="data.length"
+        :items-per-page-options="[10, 15, 20, 25, 30]"
         :loading="loading"
         :header-props="{ class: 'text-center!' }"
         item-value="id"
@@ -233,8 +220,6 @@ onMounted(() => {
         fixed-header
         height="100%"
         density="comfortable"
-        :items-per-page="-1"
-        hide-default-footer
         class="grow min-h-0"
       >
         <template #item.menuType="{ item }">
@@ -298,7 +283,7 @@ onMounted(() => {
             </VBtn>
           </div>
         </template>
-      </VDataTable>
+      </VDataTableServer>
 
       <MenuOperateModal
         v-model:visible="modalVisible"
