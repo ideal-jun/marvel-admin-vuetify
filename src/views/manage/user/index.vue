@@ -91,7 +91,12 @@ async function handleBatchDelete() {
         >
           {{ $t('common.batchDelete') }}
         </VBtn>
-        <VBtn icon="mdi-refresh" variant="text" :loading="loading" :title="$t('common.refresh')" @click="getData" />
+        <VBtn variant="outlined" slim density="comfortable" @click="getData">
+          <template #prepend>
+            <VIcon icon="mdi-refresh" :class="{ 'animate-spin': loading }" />
+          </template>
+          {{ $t('common.refresh') }}
+        </VBtn>
         <TableColumnSetting v-model:columns="columnChecks" />
       </VCardTitle>
 

@@ -108,7 +108,12 @@ onMounted(() => {
       <VCardTitle class="flex flex-wrap items-center gap-2">
         {{ $t('page.manage.menu.title') }}
         <VSpacer />
-        <VBtn icon="mdi-refresh" variant="text" :loading="loading" :title="$t('common.refresh')" @click="getData" />
+        <VBtn variant="outlined" slim density="comfortable" @click="getData">
+          <template #prepend>
+            <VIcon icon="mdi-refresh" :class="{ 'animate-spin': loading }" />
+          </template>
+          {{ $t('common.refresh') }}
+        </VBtn>
         <VBtn
           variant="tonal"
           color="error"
