@@ -8,10 +8,11 @@ defineOptions({ name: 'TableColumnSetting' });
 
 const columns = defineModel<TableColumnCheck[]>('columns', { required: true });
 
+/** 提示文案描述「点击后的结果」，与 fixed 循环顺序 unFixed → left → right → unFixed 一致 */
 const tooltipRecord: Record<TableColumnCheck['fixed'], App.I18n.I18nKey> = {
-  left: 'datatable.fixed.left',
-  right: 'datatable.fixed.right',
-  unFixed: 'datatable.fixed.unFixed'
+  left: 'datatable.fixed.right',
+  right: 'datatable.fixed.unFixed',
+  unFixed: 'datatable.fixed.left'
 };
 
 function handleFixed(column: TableColumnCheck) {
