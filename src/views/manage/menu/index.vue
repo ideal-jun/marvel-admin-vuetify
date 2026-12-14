@@ -23,17 +23,25 @@ const { loading, data, columns, columnChecks, getData } = useVuetifyTable({
     return result.records;
   },
   columns: () => [
-    { title: $t('page.manage.menu.id'), key: 'id', sortable: false, width: 80 },
-    { title: $t('page.manage.menu.menuType'), key: 'menuType', sortable: false, width: 90 },
-    { title: $t('page.manage.menu.menuName'), key: 'menuName', sortable: false },
-    { title: $t('page.manage.menu.icon'), key: 'icon', sortable: false, width: 70, align: 'center' },
-    { title: $t('page.manage.menu.routeName'), key: 'routeName', sortable: false },
-    { title: $t('page.manage.menu.routePath'), key: 'routePath', sortable: false },
-    { title: $t('page.manage.menu.menuStatus'), key: 'status', sortable: false, width: 90 },
-    { title: $t('page.manage.menu.hideInMenu'), key: 'hideInMenu', sortable: false, width: 100 },
-    { title: $t('page.manage.menu.parentId'), key: 'parentId', sortable: false, width: 90 },
-    { title: $t('page.manage.menu.order'), key: 'order', sortable: false, width: 70 },
-    { title: $t('common.operate'), key: 'operate', sortable: false, width: 240, align: 'end' }
+    { title: $t('page.manage.menu.id'), key: 'id', sortable: false, width: 80, nowrap: true },
+    { title: $t('page.manage.menu.menuType'), key: 'menuType', sortable: false, width: 96, nowrap: true },
+    { title: $t('page.manage.menu.menuName'), key: 'menuName', sortable: false, minWidth: 220, nowrap: true },
+    { title: $t('page.manage.menu.icon'), key: 'icon', sortable: false, width: 70, align: 'center', nowrap: true },
+    { title: $t('page.manage.menu.routeName'), key: 'routeName', sortable: false, minWidth: 180, nowrap: true },
+    { title: $t('page.manage.menu.routePath'), key: 'routePath', sortable: false, minWidth: 200, nowrap: true },
+    { title: $t('page.manage.menu.menuStatus'), key: 'status', sortable: false, width: 100, nowrap: true },
+    { title: $t('page.manage.menu.hideInMenu'), key: 'hideInMenu', sortable: false, width: 100, nowrap: true },
+    { title: $t('page.manage.menu.parentId'), key: 'parentId', sortable: false, width: 110, nowrap: true },
+    { title: $t('page.manage.menu.order'), key: 'order', sortable: false, width: 70, nowrap: true },
+    {
+      title: $t('common.operate'),
+      key: 'operate',
+      sortable: false,
+      width: 250,
+      align: 'end',
+      fixed: 'end',
+      nowrap: true
+    }
   ]
 });
 
@@ -270,26 +278,29 @@ onMounted(() => {
         </template>
 
         <template #item.operate="{ item }">
-          <VBtn
-            v-if="item.menuType === '1'"
-            variant="text"
-            color="primary"
-            size="small"
-            @click="openAddChildModal(item)"
-          >
-            {{ $t('page.manage.menu.addChildMenu') }}
-          </VBtn>
-          <VBtn variant="text" color="primary" size="small" @click="handleEdit(item.id)">
-            {{ $t('common.edit') }}
-          </VBtn>
-          <VBtn
-            icon="mdi-delete-outline"
-            size="small"
-            variant="text"
-            color="error"
-            :title="$t('common.delete')"
-            @click="handleDelete()"
-          />
+          <div class="flex-y-center justify-end flex-nowrap gap-1">
+            <VBtn
+              v-if="item.menuType === '1'"
+              variant="text"
+              color="primary"
+              size="small"
+              class="text-nowrap"
+              @click="openAddChildModal(item)"
+            >
+              {{ $t('page.manage.menu.addChildMenu') }}
+            </VBtn>
+            <VBtn variant="text" color="primary" size="small" class="text-nowrap" @click="handleEdit(item.id)">
+              {{ $t('common.edit') }}
+            </VBtn>
+            <VBtn
+              icon="mdi-delete-outline"
+              size="small"
+              variant="text"
+              color="error"
+              :title="$t('common.delete')"
+              @click="handleDelete()"
+            />
+          </div>
         </template>
       </VDataTable>
 
