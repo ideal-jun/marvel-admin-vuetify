@@ -49,7 +49,7 @@
 .marvel-grid .vxe-scrollbar--thumb-y::before {
   content: '';
   position: absolute;
-  inset: 3px;
+  inset: 4px;
   border-radius: var(--vxe-ui-scrollbar-thumb-border-radius);
   background: currentColor;
   pointer-events: none;

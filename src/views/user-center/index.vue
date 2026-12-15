@@ -139,18 +139,32 @@ async function handlePwdSubmit() {
               <VCardText>
                 <VForm ref="basicFormRef" @submit.prevent="handleBasicSubmit">
                   <VRow density="compact">
-                    <VCol cols="12" sm="6">
+                    <VCol cols="12">
                       <VTextField
                         v-model="basicModel.nickName"
                         :label="$t('page.manage.user.nickName')"
                         :rules="basicRules.nickName"
+                        :hide-details="false"
                       />
                     </VCol>
-                    <VCol cols="12" sm="6">
-                      <VNumberInput v-model="basicModel.age" :label="$t('page.userCenter.age')" :min="1" :max="120" />
+                    <VCol cols="12">
+                      <VTextField
+                        v-model="basicModel.phone"
+                        :label="$t('page.manage.user.userPhone')"
+                        :rules="basicRules.phone"
+                        :hide-details="false"
+                      />
                     </VCol>
                     <VCol cols="12">
-                      <VRadioGroup v-model="basicModel.gender" :label="$t('page.manage.user.userGender')" inline>
+                      <VTextField
+                        v-model="basicModel.email"
+                        :label="$t('page.manage.user.userEmail')"
+                        :rules="basicRules.email"
+                        :hide-details="false"
+                      />
+                    </VCol>
+                    <VCol cols="12">
+                      <VRadioGroup v-model="basicModel.gender" inline :hide-details="false">
                         <VRadio
                           v-for="item in genderOptions"
                           :key="item.value"
@@ -158,23 +172,6 @@ async function handlePwdSubmit() {
                           :value="item.value"
                         />
                       </VRadioGroup>
-                    </VCol>
-                    <VCol cols="12" sm="6">
-                      <VTextField
-                        v-model="basicModel.phone"
-                        :label="$t('page.manage.user.userPhone')"
-                        :rules="basicRules.phone"
-                      />
-                    </VCol>
-                    <VCol cols="12" sm="6">
-                      <VTextField
-                        v-model="basicModel.email"
-                        :label="$t('page.manage.user.userEmail')"
-                        :rules="basicRules.email"
-                      />
-                    </VCol>
-                    <VCol cols="12">
-                      <VTextField v-model="basicModel.address" :label="$t('page.userCenter.address')" />
                     </VCol>
                     <VCol cols="12">
                       <VTextarea
@@ -186,7 +183,7 @@ async function handlePwdSubmit() {
                       />
                     </VCol>
                   </VRow>
-                  <div class="mt-4 flex justify-end gap-2">
+                  <div class="mt-4 flex gap-2">
                     <VBtn variant="outlined" color="primary" @click="resetBasic">
                       {{ $t('common.reset') }}
                     </VBtn>
@@ -202,32 +199,35 @@ async function handlePwdSubmit() {
               <VCardText>
                 <VForm ref="pwdFormRef" @submit.prevent="handlePwdSubmit">
                   <VRow density="compact">
-                    <VCol cols="12" sm="4">
+                    <VCol cols="12">
                       <VTextField
                         v-model="oldPassword"
                         type="password"
+                        :hide-details="false"
                         :label="$t('page.userCenter.password.oldPassword')"
                         :rules="oldPasswordRules"
                       />
                     </VCol>
-                    <VCol cols="12" sm="4">
+                    <VCol cols="12">
                       <VTextField
                         v-model="newPassword"
                         type="password"
+                        :hide-details="false"
                         :label="$t('page.userCenter.password.newPassword')"
                         :rules="newPasswordRules"
                       />
                     </VCol>
-                    <VCol cols="12" sm="4">
+                    <VCol cols="12">
                       <VTextField
                         v-model="confirmPassword"
                         type="password"
+                        :hide-details="false"
                         :label="$t('page.userCenter.password.confirmPassword')"
                         :rules="confirmPasswordRules"
                       />
                     </VCol>
                   </VRow>
-                  <div class="mt-4 flex justify-end">
+                  <div class="mt-4 flex">
                     <VBtn type="submit" color="primary" variant="flat">
                       {{ $t('page.userCenter.password.submit') }}
                     </VBtn>
