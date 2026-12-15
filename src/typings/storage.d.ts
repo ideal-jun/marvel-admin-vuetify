@@ -35,5 +35,15 @@ declare namespace StorageType {
     };
     /** The last login user id */
     lastLoginUserId: string;
+    /** The user center profile */
+    userCenterProfile: {
+      nickName: string;
+      gender: string;
+      age: number;
+      phone: string;
+      email: string;
+      address: string;
+      signature: string;
+    };
   }
 }

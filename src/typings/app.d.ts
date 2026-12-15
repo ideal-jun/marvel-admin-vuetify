@@ -406,6 +406,24 @@ declare namespace App {
       };
       route: Record<I18nRouteKey, string>;
       page: {
+        userCenter: {
+          basicInfo: string;
+          security: string;
+          age: string;
+          address: string;
+          signature: string;
+          signaturePlaceholder: string;
+          empty: string;
+          nickNameRequired: string;
+          saveSuccess: string;
+          password: {
+            oldPassword: string;
+            newPassword: string;
+            confirmPassword: string;
+            submit: string;
+            success: string;
+          };
+        };
         login: {
           common: {
             loginOrRegister: string;

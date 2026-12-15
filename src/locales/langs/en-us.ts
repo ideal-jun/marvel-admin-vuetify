@@ -216,6 +216,7 @@ const local: App.I18n.Schema = {
     404: 'Page Not Found',
     500: 'Server Error',
     'iframe-page': 'Iframe',
+    'user-center': 'User Center',
     home: 'Home',
     manage: 'System Manage',
     manage_user: 'User Manage',
@@ -224,6 +225,24 @@ const local: App.I18n.Schema = {
     manage_menu: 'Menu Manage'
   },
   page: {
+    userCenter: {
+      basicInfo: 'Basic Info',
+      security: 'Security',
+      age: 'Age',
+      address: 'Address',
+      signature: 'Signature',
+      signaturePlaceholder: 'Say something about yourself',
+      empty: 'Not set',
+      nickNameRequired: 'Please enter a nickname',
+      saveSuccess: 'Profile saved',
+      password: {
+        oldPassword: 'Current Password',
+        newPassword: 'New Password',
+        confirmPassword: 'Confirm Password',
+        submit: 'Change Password',
+        success: 'Password changed'
+      }
+    },
     manage: {
       common: {
         status: {

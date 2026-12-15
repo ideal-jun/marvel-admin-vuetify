@@ -215,6 +215,7 @@ const local: App.I18n.Schema = {
     404: '页面不存在',
     500: '服务器错误',
     'iframe-page': '外链页面',
+    'user-center': '个人中心',
     home: '首页',
     manage: '系统管理',
     manage_user: '用户管理',
@@ -223,6 +224,24 @@ const local: App.I18n.Schema = {
     manage_menu: '菜单管理'
   },
   page: {
+    userCenter: {
+      basicInfo: '基本资料',
+      security: '安全设置',
+      age: '年龄',
+      address: '地址',
+      signature: '个性签名',
+      signaturePlaceholder: '一句话介绍自己',
+      empty: '未填写',
+      nickNameRequired: '请输入昵称',
+      saveSuccess: '基本资料已保存',
+      password: {
+        oldPassword: '当前密码',
+        newPassword: '新密码',
+        confirmPassword: '确认新密码',
+        submit: '修改密码',
+        success: '密码修改成功'
+      }
+    },
     manage: {
       common: {
         status: {

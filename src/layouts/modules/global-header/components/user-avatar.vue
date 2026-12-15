@@ -18,7 +18,7 @@ function loginOrRegister() {
   toLogin();
 }
 
-type DropdownKey = 'logout';
+type DropdownKey = 'logout' | 'user-center';
 
 type DropdownOption = {
   key: DropdownKey;
@@ -27,6 +27,11 @@ type DropdownOption = {
 };
 
 const options = computed<DropdownOption[]>(() => [
+  {
+    label: $t('common.userCenter'),
+    key: 'user-center',
+    icon: SvgIconVNode({ icon: 'mdi-account-circle-outline', fontSize: 18 })
+  },
   {
     label: $t('common.logout'),
     key: 'logout',
