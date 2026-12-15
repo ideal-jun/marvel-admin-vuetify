@@ -6,6 +6,8 @@
   --surface: rgb(var(--v-theme-surface));
   --ink: rgb(var(--v-theme-on-surface));
 
+  --vxe-ui-loading-color: var(--ink);
+  --vxe-ui-loading-background-color: color-mix(in srgb, var(--surface) 74%, transparent);
   --vxe-ui-table-border-radius: var(--theme-radius, 0px);
   --vxe-ui-scrollbar-track-background-color: transparent;
   --vxe-ui-scrollbar-thumb-border-radius: 999px;
@@ -70,6 +72,39 @@
   pointer-events: none;
   border: 1px solid var(--vxe-ui-table-border-color);
   border-radius: inherit;
+}
+/* 网格负责遮罩，表格内的 VxeLoading 只显示动画和文字。 */
+.marvel-grid.vxe-grid.is--loading::before {
+  background-image: radial-gradient(circle at center, var(--surface) 36px, transparent 110px);
+}
+.marvel-grid.vxe-grid.is--loading .vxe-table--loading {
+  background-color: transparent;
+}
+.marvel-grid .pro-table-loading-ring {
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 6px;
+  border-radius: 50%;
+  color: var(--accent);
+  background: conic-gradient(from 45deg, color-mix(in srgb, currentColor 14%, transparent) 22%, currentColor 90%);
+  mask: radial-gradient(closest-side, transparent 79%, black 84%);
+  animation: pro-table-spin 0.9s linear infinite;
+}
+@keyframes pro-table-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marvel-grid .pro-table-loading-ring {
+    animation: none;
+  }
+}
+.marvel-grid .vxe-table--loading .vxe-loading--text {
+  color: rgba(var(--v-theme-on-surface), 0.72);
+  font-size: 13px;
+  font-weight: 500;
 }
 .marvel-grid .vxe-body--column {
   color: var(--vxe-ui-font-color);

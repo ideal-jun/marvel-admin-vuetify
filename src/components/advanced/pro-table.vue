@@ -1,3 +1,13 @@
+<script lang="ts">
+import { VxeUI } from 'vxe-table';
+import 'vxe-pc-ui/es/loading';
+
+// 按需加载 VxeLoading 时，补齐独立使用 VxeGrid 缺少的默认配置。
+if (!VxeUI.getConfig().loading) {
+  VxeUI.setConfig({ loading: { showIcon: true, showText: true } });
+}
+</script>
+
 <script setup lang="ts" generic="T extends object">
 import { computed, shallowRef, watch, useTemplateRef } from 'vue';
 import { equalValueSpan, type ProColumnCheck } from '@/hooks/common/pro-table';
@@ -7,6 +17,7 @@ import { VxeGrid } from 'vxe-table';
 import type { VxeGridInstance, VxeGridPropTypes, VxeTablePropTypes } from 'vxe-table';
 import { $t } from '@/locales';
 import 'vxe-table/es/style.css';
+import 'vxe-pc-ui/es/loading/style.css';
 import 'vxe-pc-ui/es/scrollbar/style.css';
 import '@/styles/vxe-table.css';
 
@@ -233,11 +244,12 @@ defineExpose({ grid, expandAll, collapseAll });
         />
       </div>
     </div>
-    <div class="pro-table__body">
-      <VProgressLinear v-if="loading" absolute indeterminate color="primary" height="3" />
+    <div class="pro-table__body" :aria-busy="loading">
       <VxeGrid
         ref="grid"
         class="marvel-grid"
+        :loading="loading"
+        :loading-config="{ icon: 'pro-table-loading-ring', text: t('$vuetify.loading') }"
         round
         use-scrollbar
         :scrollbar-config="{ padding: false, autoHide: true, height: 14, width: 14 }"
@@ -343,8 +355,5 @@ defineExpose({ grid, expandAll, collapseAll });
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-}
-.pro-table :deep(.v-progress-linear) {
-  z-index: 10;
 }
 </style>
