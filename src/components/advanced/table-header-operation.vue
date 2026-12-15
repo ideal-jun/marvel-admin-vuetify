@@ -5,6 +5,8 @@ import { $t } from '@/locales';
 defineOptions({ name: 'TableHeaderOperation' });
 
 interface Props {
+  /** 始终显示的列 */
+  requiredColumns?: string[];
   /** 新增按钮文案（默认 common.add） */
   addLabel?: string;
   /** 批量删除按钮禁用态 */
@@ -14,6 +16,7 @@ interface Props {
 }
 
 withDefaults(defineProps<Props>(), {
+  requiredColumns: () => [],
   disabledDelete: false,
   loading: false
 });
@@ -54,7 +57,7 @@ const columns = defineModel<TableColumnCheck[]>('columns', { default: () => [] }
       </template>
       {{ $t('common.refresh') }}
     </VBtn>
-    <TableColumnSetting v-model:columns="columns" />
+    <TableColumnSetting v-model:columns="columns" :required-columns="requiredColumns" />
     <slot name="suffix" />
   </div>
 </template>

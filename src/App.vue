@@ -21,7 +21,7 @@ const roundedDefaults = computed(() => createRoundedDefaults(themeStore.themeRad
 
 <template>
   <VDefaultsProvider :defaults="roundedDefaults">
-    <VApp>
+    <VApp :style="{ '--theme-radius': `${themeStore.themeRadius}px` }">
       <AppProvider>
         <FeedbackHost />
         <RouterView />

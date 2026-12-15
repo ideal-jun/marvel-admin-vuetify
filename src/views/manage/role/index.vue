@@ -3,7 +3,8 @@ import { reactive } from 'vue';
 import { $t } from '@/locales';
 import { fetchGetRoleList } from '@/service/api';
 import { enableStatusRecord } from '@/constants/business';
-import { defaultTransform, useTableOperate, useVuetifyPaginatedTable } from '@/hooks/common/table';
+import { useProColumns, useProPagination } from '@/hooks/common/pro-table';
+import { useTableOperate } from '@/hooks/common/table';
 import RoleSearch from './modules/role-search.vue';
 import RoleOperateDrawer from './modules/role-operate-drawer.vue';
 
@@ -17,23 +18,34 @@ const searchParams = reactive<Api.SystemManage.RoleSearchParams>({
   status: null
 });
 
-const { loading, data, columns, columnChecks, page, pageSize, total, getData, getDataByPage } =
-  useVuetifyPaginatedTable({
-    api: () => fetchGetRoleList(searchParams),
-    transform: defaultTransform,
-    columns: () => [
-      { title: $t('common.index'), key: 'index', sortable: false, width: 64 },
-      { title: $t('page.manage.role.roleName'), key: 'roleName', sortable: false },
-      { title: $t('page.manage.role.roleCode'), key: 'roleCode', sortable: false },
-      { title: $t('page.manage.role.roleDesc'), key: 'roleDesc', sortable: false },
-      { title: $t('page.manage.role.roleStatus'), key: 'status', sortable: false, width: 100 },
-      { title: $t('common.operate'), key: 'operate', sortable: false, width: 170, align: 'center' }
-    ],
-    onPaginationParamsChange: params => {
-      searchParams.current = params.page;
-      searchParams.size = params.pageSize;
-    }
-  });
+type Row = Api.SystemManage.Role;
+const { loading, data, page, pageSize, total, getData, getDataByPage } = useProPagination<Row>(params =>
+  fetchGetRoleList({ ...searchParams, ...params })
+);
+
+const { columns, columnChecks } = useProColumns<Row>(() => [
+  { field: 'index', type: 'seq', title: $t('common.index'), width: 72, align: 'center' },
+  { field: 'roleName', title: $t('page.manage.role.roleName'), minWidth: 150 },
+  { field: 'roleCode', title: $t('page.manage.role.roleCode'), minWidth: 150 },
+  { field: 'roleDesc', title: $t('page.manage.role.roleDesc'), minWidth: 210 },
+  {
+    field: 'status',
+    title: $t('page.manage.role.roleStatus'),
+    width: 126,
+    align: 'center',
+    slots: { default: 'status' }
+  },
+  {
+    field: 'operate',
+    title: $t('common.operate'),
+    width: 170,
+    align: 'center',
+    headerAlign: 'center',
+    fixed: 'right',
+    resizable: false,
+    slots: { default: 'operate' }
+  }
+]);
 
 const { drawerVisible, operateType, editingData, checkedRowKeys, handleAdd, handleEdit, onDeleted, onBatchDeleted } =
   useTableOperate(data, 'id', getData);
@@ -65,59 +77,42 @@ async function handleBatchDelete() {
 </script>
 
 <template>
-  <div class="flex flex-col grow min-h-0 gap-4">
+  <div class="flex flex-col grow min-w-0 min-h-0 gap-4">
     <RoleSearch v-model:model="searchParams" @search="getDataByPage" />
 
-    <VCard class="flex flex-col grow min-h-0 shadow-sm">
-      <VCardTitle class="flex flex-wrap items-center gap-2">
-        {{ $t('page.manage.role.title') }}
-        <VSpacer />
-        <TableHeaderOperation
-          v-model:columns="columnChecks"
-          :add-label="$t('page.manage.role.addRole')"
-          :disabled-delete="!checkedRowKeys.length"
-          :loading="loading"
-          @add="handleAdd"
-          @delete="handleBatchDelete"
-          @refresh="getData"
-        />
-      </VCardTitle>
-
-      <VDataTableServer
+    <VCard class="flex flex-col grow min-w-0 min-h-0 shadow-sm px-4 pb-4">
+      <ProTable
         v-model="checkedRowKeys"
+        v-model:column-checks="columnChecks"
         v-model:page="page"
-        v-model:items-per-page="pageSize"
-        :headers="columns"
-        :items="data"
-        :items-length="total"
-        :items-per-page-options="[10, 15, 20, 25, 30]"
+        v-model:page-size="pageSize"
+        :total="total"
+        :toolbar="{
+          title: $t('page.manage.role.title'),
+          addLabel: $t('page.manage.role.addRole'),
+          batchDelete: true,
+          refresh: true
+        }"
+        :aria-label="$t('page.manage.role.title')"
+        :columns="columns"
+        :data="data"
         :loading="loading"
-        item-value="id"
         show-select
-        fixed-header
-        density="comfortable"
         height="100%"
         class="grow min-h-0"
+        @add="handleAdd"
+        @batch-delete="handleBatchDelete"
+        @refresh="getData"
       >
-        <template #item.index="{ index }">{{ (page - 1) * pageSize + index + 1 }}</template>
-
-        <template #item.status="{ item }">
-          <VChip v-if="item.status" :color="item.status === '1' ? 'success' : 'warning'" size="small" variant="tonal">
-            {{ $t(enableStatusRecord[item.status]) }}
-          </VChip>
+        <template #status="{ row }">
+          <ProTableStatus :active="row.status ? row.status === '1' : null">
+            {{ row.status ? $t(enableStatusRecord[row.status]) : '—' }}
+          </ProTableStatus>
         </template>
-
-        <template #item.operate="{ item }">
-          <div class="flex-y-center justify-center flex-nowrap gap-1">
-            <VBtn variant="outlined" color="primary" size="small" class="text-nowrap" @click="handleEdit(item.id)">
-              {{ $t('common.edit') }}
-            </VBtn>
-            <VBtn variant="outlined" color="error" size="small" class="text-nowrap" @click="handleDelete()">
-              {{ $t('common.delete') }}
-            </VBtn>
-          </div>
+        <template #operate="{ row }">
+          <ProTableActions @edit="handleEdit(row.id)" @delete="handleDelete" />
         </template>
-      </VDataTableServer>
+      </ProTable>
     </VCard>
 
     <RoleOperateDrawer

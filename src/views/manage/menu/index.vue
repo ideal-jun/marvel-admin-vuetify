@@ -1,136 +1,114 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
-import { $t } from '@/locales';
+import { computed, onMounted, ref } from 'vue';
+import { $t, getLocale } from '@/locales';
 import { enableStatusRecord, menuTypeRecord } from '@/constants/business';
 import { yesOrNoRecord } from '@/constants/common';
 import { fetchGetAllPages, fetchGetMenuList } from '@/service/api';
 import { jsonClone } from '@sa/utils';
-import { useTableOperate, useVuetifyTable } from '@/hooks/common/table';
+import { useTableOperate } from '@/hooks/common/table';
+import { searchTree, toTreeArray } from 'xe-utils';
+import { useProColumns } from '@/hooks/common/pro-table';
+import ProTable from '@/components/advanced/pro-table.vue';
 import MenuOperateModal from './modules/menu-operate-modal.vue';
 import type { OperateType } from './modules/menu-operate-modal.vue';
 
 defineOptions({ name: 'ManageMenu' });
 
+const props = withDefaults(defineProps<{ showSearch?: boolean; showSort?: boolean }>(), {
+  showSearch: false,
+  showSort: false
+});
+
 const allPages = ref<string[]>([]);
 
-const { loading, data, columns, columnChecks, getData } = useVuetifyTable({
-  api: () => fetchGetMenuList(),
-  transform: response => {
-    const { data: result, error } = response;
+type Menu = Api.SystemManage.Menu;
+const data = ref<Menu[]>([]);
+const loading = ref(false);
+const search = ref<string | null>('');
+const query = computed(() => (props.showSearch ? (search.value?.trim().toLocaleLowerCase() ?? '') : ''));
+const allRows = computed(() => toTreeArray<Menu>(data.value, { updated: false }));
+const visibleData = computed(() => {
+  const term = query.value;
+  if (!term) return data.value;
+  return searchTree<Menu>(
+    data.value,
+    row =>
+      [
+        menuNameOf(row),
+        row.routeName,
+        row.routePath,
+        row.id,
+        row.parentId,
+        row.order,
+        $t(menuTypeRecord[row.menuType]),
+        row.status && $t(enableStatusRecord[row.status])
+      ].some(value =>
+        String(value ?? '')
+          .toLocaleLowerCase()
+          .includes(term)
+      ),
+    { isEvery: true }
+  );
+});
 
-    if (error) return [];
-
-    return result.records;
+const english = computed(() => getLocale() === 'en-US');
+const { columnChecks, columns } = useProColumns<Menu>(() => [
+  {
+    field: 'menuName',
+    title: $t('page.manage.menu.menuName'),
+    treeNode: true,
+    minWidth: 210,
+    sortable: props.showSort,
+    sortBy: ({ row }) => menuNameOf(row),
+    slots: { default: 'menuName' }
   },
-  columns: () => [
-    { title: $t('page.manage.menu.id'), key: 'id', sortable: false, width: 80, nowrap: true },
-    { title: $t('page.manage.menu.menuType'), key: 'menuType', sortable: false, width: 96, nowrap: true },
-    { title: $t('page.manage.menu.menuName'), key: 'menuName', sortable: false, minWidth: 220, nowrap: true },
-    {
-      title: $t('page.manage.menu.icon'),
-      key: 'icon',
-      sortable: false,
-      width: 70,
-      align: 'center',
-      nowrap: true,
-      headerProps: { class: 'text-start!' }
-    },
-    { title: $t('page.manage.menu.routeName'), key: 'routeName', sortable: false, minWidth: 180, nowrap: true },
-    { title: $t('page.manage.menu.routePath'), key: 'routePath', sortable: false, minWidth: 200, nowrap: true },
-    { title: $t('page.manage.menu.menuStatus'), key: 'status', sortable: false, width: 100, nowrap: true },
-    { title: $t('page.manage.menu.hideInMenu'), key: 'hideInMenu', sortable: false, width: 100, nowrap: true },
-    { title: $t('page.manage.menu.parentId'), key: 'parentId', sortable: false, width: 110, nowrap: true },
-    { title: $t('page.manage.menu.order'), key: 'order', sortable: false, width: 70, nowrap: true },
-    {
-      title: $t('common.operate'),
-      key: 'operate',
-      sortable: false,
-      width: 250,
-      align: 'end',
-      fixed: 'end',
-      nowrap: true,
-      headerProps: { class: 'text-center!' }
-    }
-  ]
-});
-
-const expandedKeys = ref<number[]>([]);
-const page = ref(1);
-const pageSize = ref(10);
-
-/** 按最外层（根）菜单分页；展开的子级跟随所属根一起显示 */
-const pagedRoots = computed(() => {
-  const start = (page.value - 1) * pageSize.value;
-
-  return data.value.slice(start, start + pageSize.value);
-});
-
-watch([page, pageSize], () => {
-  expandedKeys.value = [];
-});
-
-interface MenuTableRow extends Api.SystemManage.Menu {
-  level: number;
-  hasChildren: boolean;
-}
-
-/** 整棵树的全部节点（按 id 查找编辑行时用） */
-const allRows = computed(() => {
-  const result: Api.SystemManage.Menu[] = [];
-
-  const walk = (items: Api.SystemManage.Menu[]) => {
-    items.forEach(item => {
-      result.push(item);
-
-      if (item.children?.length) walk(item.children);
-    });
-  };
-
-  walk(data.value);
-
-  return result;
-});
-
-/** 按展开状态拍平成表格行 */
-const tableRows = computed<MenuTableRow[]>(() => {
-  const result: MenuTableRow[] = [];
-
-  const walk = (items: Api.SystemManage.Menu[], level: number) => {
-    items.forEach(item => {
-      const hasChildren = Boolean(item.children?.length);
-
-      result.push({ ...item, level, hasChildren });
-
-      if (hasChildren && expandedKeys.value.includes(item.id)) {
-        walk(item.children!, level + 1);
-      }
-    });
-  };
-
-  walk(pagedRoots.value, 0);
-
-  return result;
-});
-
-const indentClasses = ['', 'pl-6', 'pl-12', 'pl-18'];
-
-function getIndentClass(level: number) {
-  return indentClasses[Math.min(level, indentClasses.length - 1)];
-}
-
-function isExpanded(row: Api.SystemManage.Menu) {
-  return expandedKeys.value.includes(row.id);
-}
-
-function toggleExpand(row: Api.SystemManage.Menu) {
-  const index = expandedKeys.value.indexOf(row.id);
-
-  if (index >= 0) {
-    expandedKeys.value.splice(index, 1);
-  } else {
-    expandedKeys.value.push(row.id);
+  { field: 'icon', title: $t('page.manage.menu.icon'), width: 64, align: 'center', slots: { default: 'icon' } },
+  {
+    field: 'menuType',
+    title: $t('page.manage.menu.menuType'),
+    width: english.value ? 128 : 92,
+    align: 'center',
+    sortable: props.showSort,
+    slots: { default: 'menuType' }
+  },
+  { field: 'id', title: $t('page.manage.menu.id'), width: 90, sortable: props.showSort, visible: false },
+  { field: 'routeName', title: $t('page.manage.menu.routeName'), minWidth: 150, sortable: props.showSort },
+  { field: 'routePath', title: $t('page.manage.menu.routePath'), minWidth: 164, sortable: props.showSort },
+  {
+    field: 'status',
+    title: $t('page.manage.menu.menuStatus'),
+    width: english.value ? 134 : 94,
+    align: 'center',
+    sortable: props.showSort,
+    slots: { default: 'status' }
+  },
+  {
+    field: 'hideInMenu',
+    title: $t('page.manage.menu.hideInMenu'),
+    width: english.value ? 134 : 94,
+    align: 'center',
+    sortable: props.showSort,
+    slots: { default: 'hideInMenu' }
+  },
+  { field: 'parentId', title: $t('page.manage.menu.parentId'), width: 120, sortable: props.showSort, visible: false },
+  {
+    field: 'order',
+    title: $t('page.manage.menu.order'),
+    width: english.value ? 86 : 70,
+    align: 'center',
+    sortable: props.showSort
+  },
+  {
+    field: 'operate',
+    title: $t('common.operate'),
+    width: english.value ? 284 : 220,
+    fixed: 'right',
+    align: 'center',
+    headerAlign: 'center',
+    resizable: false,
+    slots: { default: 'operate' }
   }
-}
+]);
 
 const {
   drawerVisible: modalVisible,
@@ -143,6 +121,21 @@ const {
   onDeleted,
   onBatchDeleted
 } = useTableOperate<Api.SystemManage.Menu, OperateType>(allRows, 'id', getData);
+
+async function getData() {
+  if (loading.value) return;
+  loading.value = true;
+  try {
+    const { data: result, error } = await fetchGetMenuList();
+    if (!error) {
+      data.value = result.records;
+      const ids = new Set(allRows.value.map(item => item.id));
+      checkedRowKeys.value = checkedRowKeys.value.filter(id => ids.has(Number(id)));
+    }
+  } finally {
+    loading.value = false;
+  }
+}
 
 function menuNameOf(row: Api.SystemManage.Menu) {
   if (!row.i18nKey) return row.menuName;
@@ -163,7 +156,7 @@ async function getAllPages() {
 
 function openAddChildModal(row: Api.SystemManage.Menu) {
   operateType.value = 'addChild';
-  editingData.value = jsonClone(row);
+  editingData.value = jsonClone(allRows.value.find(item => item.id === row.id) ?? row);
   openModal();
 }
 
@@ -194,105 +187,80 @@ async function handleBatchDelete() {
 
 onMounted(() => {
   getAllPages();
+  getData();
 });
 </script>
 
 <template>
-  <div class="flex flex-col grow min-h-0 gap-4">
-    <VCard class="flex flex-col grow min-h-0 shadow-sm">
-      <VCardTitle class="flex flex-wrap items-center gap-2">
-        {{ $t('page.manage.menu.title') }}
-        <VSpacer />
-        <TableHeaderOperation
-          v-model:columns="columnChecks"
-          :add-label="$t('page.manage.menu.addMenu')"
-          :disabled-delete="!checkedRowKeys.length"
-          :loading="loading"
-          @add="handleAdd"
-          @delete="handleBatchDelete"
-          @refresh="getData"
-        />
-      </VCardTitle>
-
-      <VDataTableServer
+  <div class="flex flex-col grow min-w-0 min-h-0 gap-4">
+    <VCard class="flex flex-col grow min-w-0 min-h-0 shadow-sm px-4 pb-4">
+      <ProTable
+        v-model:column-checks="columnChecks"
+        v-model:search="search"
         v-model="checkedRowKeys"
-        v-model:page="page"
-        v-model:items-per-page="pageSize"
-        :headers="columns"
-        :items="tableRows"
-        :items-length="data.length"
-        :items-per-page-options="[10, 15, 20, 25, 30]"
+        :toolbar="{
+          title: $t('page.manage.menu.title'),
+          search: showSearch,
+          expandLabel: $t('page.manage.menu.expandAll'),
+          collapseLabel: $t('page.manage.menu.collapseAll'),
+          addLabel: $t('page.manage.menu.addMenu'),
+          batchDelete: true,
+          refresh: true
+        }"
+        :columns="columns"
+        :searching="Boolean(query)"
+        :aria-label="$t('page.manage.menu.title')"
+        :data="visibleData"
+        :tree-config="{ childrenField: 'children' }"
+        :virtual-y-config="{ enabled: false }"
         :loading="loading"
-        item-value="id"
         show-select
-        fixed-header
         height="100%"
-        density="comfortable"
         class="grow min-h-0"
+        @add="handleAdd"
+        @batch-delete="handleBatchDelete"
+        @refresh="getData"
       >
-        <template #item.menuType="{ item }">
-          <VChip :color="item.menuType === '1' ? 'default' : 'primary'" size="small" variant="tonal">
+        <template #menuType="{ row: item }">
+          <ProTableCell chip :tone="item.menuType === '1' ? undefined : 'accent'">
             {{ $t(menuTypeRecord[item.menuType]) }}
-          </VChip>
+          </ProTableCell>
         </template>
 
-        <template #item.menuName="{ item }">
-          <div class="flex-y-center gap-1" :class="getIndentClass(item.level)">
-            <VBtn
-              v-if="item.hasChildren"
-              :icon="isExpanded(item) ? 'mdi-chevron-down' : 'mdi-chevron-right'"
-              size="x-small"
-              variant="text"
-              :ripple="false"
-              @click.stop="toggleExpand(item)"
-            />
-            <span v-else class="inline-block w-24px" />
-            <span>{{ menuNameOf(item) }}</span>
-          </div>
+        <template #menuName="{ row: item }">
+          <ProTableCell :tone="item.menuType === '1' ? 'strong' : undefined">{{ menuNameOf(item) }}</ProTableCell>
         </template>
 
-        <template #item.icon="{ item }">
+        <template #icon="{ row: item }">
           <SvgIcon
+            v-if="item.icon"
             :icon="item.iconType === '1' ? item.icon : undefined"
             :local-icon="item.iconType === '2' ? item.icon : undefined"
             class="text-icon"
           />
         </template>
 
-        <template #item.status="{ item }">
-          <VChip v-if="item.status" :color="item.status === '1' ? 'success' : 'warning'" size="small" variant="tonal">
-            {{ $t(enableStatusRecord[item.status]) }}
-          </VChip>
+        <template #status="{ row: item }">
+          <ProTableStatus :active="item.status ? item.status === '1' : null">
+            {{ item.status ? $t(enableStatusRecord[item.status]) : '—' }}
+          </ProTableStatus>
         </template>
 
-        <template #item.hideInMenu="{ item }">
-          <VChip :color="item.hideInMenu ? 'error' : 'default'" size="small" variant="tonal">
+        <template #hideInMenu="{ row: item }">
+          <ProTableCell tone="muted" :icon="item.hideInMenu ? 'mdi-eye-off-outline' : undefined">
             {{ $t(yesOrNoRecord[item.hideInMenu ? 'Y' : 'N']) }}
-          </VChip>
+          </ProTableCell>
         </template>
 
-        <template #item.operate="{ item }">
-          <div class="flex-y-center justify-end flex-nowrap gap-1">
-            <VBtn
-              v-if="item.menuType === '1'"
-              variant="outlined"
-              color="primary"
-              size="small"
-              class="text-nowrap"
-              @click="openAddChildModal(item)"
-            >
-              {{ $t('page.manage.menu.addChildMenu') }}
-            </VBtn>
-            <VBtn variant="outlined" color="primary" size="small" class="text-nowrap" @click="handleEdit(item.id)">
-              {{ $t('common.edit') }}
-            </VBtn>
-            <VBtn variant="outlined" color="error" size="small" class="text-nowrap" @click="handleDelete()">
-              {{ $t('common.delete') }}
-            </VBtn>
-          </div>
+        <template #operate="{ row: item }">
+          <ProTableActions
+            :extra-label="item.menuType === '1' ? $t('page.manage.menu.addChildMenu') : undefined"
+            @extra="openAddChildModal(item)"
+            @edit="handleEdit(item.id)"
+            @delete="handleDelete"
+          />
         </template>
-      </VDataTableServer>
-
+      </ProTable>
       <MenuOperateModal
         v-model:visible="modalVisible"
         :operate-type="operateType"

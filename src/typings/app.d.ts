@@ -591,6 +591,8 @@ declare namespace App {
               menuStatus: string;
             };
             addMenu: string;
+            expandAll: string;
+            collapseAll: string;
             editMenu: string;
             addChildMenu: string;
             type: {

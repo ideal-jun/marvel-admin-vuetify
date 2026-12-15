@@ -330,6 +330,8 @@ const local: App.I18n.Schema = {
           menuStatus: 'Please select menu status'
         },
         addMenu: 'Add Menu',
+        expandAll: 'Expand All',
+        collapseAll: 'Collapse All',
         editMenu: 'Edit Menu',
         addChildMenu: 'Add Child Menu',
         type: {

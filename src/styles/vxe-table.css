@@ -1,0 +1,160 @@
+.marvel-grid {
+  width: 100%;
+  display: block;
+  --outline: color-mix(in srgb, var(--ink) 15%, var(--surface));
+  --accent: rgb(var(--v-theme-primary));
+  --surface: rgb(var(--v-theme-surface));
+  --ink: rgb(var(--v-theme-on-surface));
+
+  --vxe-ui-table-border-radius: var(--theme-radius, 0px);
+  --vxe-ui-scrollbar-track-background-color: transparent;
+  --vxe-ui-scrollbar-thumb-border-radius: 999px;
+  --vxe-ui-scrollbar-thumb-background-color: rgba(var(--v-theme-on-surface), 0.28);
+  --vxe-ui-scrollbar-thumb-hover-background-color: rgba(var(--v-theme-on-surface), 0.42);
+  --vxe-ui-scrollbar-thumb-active-background-color: rgba(var(--v-theme-on-surface), 0.56);
+  --vxe-ui-font-family: Roboto, sans-serif;
+  --vxe-ui-table-resizable-line-color: color-mix(in srgb, var(--ink) 11%, transparent);
+  --vxe-ui-table-fixed-left-scrolling-box-shadow: 5px 0 10px -7px rgba(var(--v-theme-on-surface), 0.22);
+  --vxe-ui-table-fixed-right-scrolling-box-shadow: -5px 0 10px -7px rgba(var(--v-theme-on-surface), 0.22);
+  --vxe-ui-input-border-color: color-mix(in srgb, var(--ink) 65%, var(--surface));
+  --vxe-ui-font-color: var(--ink);
+  --vxe-ui-layout-background-color: var(--surface);
+  --vxe-ui-font-primary-color: var(--accent);
+  --vxe-ui-table-border-color: color-mix(in srgb, var(--ink) 9%, var(--surface));
+  --vxe-ui-table-header-background-color: color-mix(in srgb, #8195b4 12%, var(--surface));
+  --vxe-ui-table-header-font-color: color-mix(in srgb, var(--ink) 72%, #8195b4);
+  --vxe-ui-table-header-font-weight: 500;
+  --vxe-ui-table-row-height-default: 52px;
+  --vxe-ui-table-row-hover-background-color: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  --vxe-ui-table-row-checkbox-checked-background-color: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  --vxe-ui-table-row-hover-checkbox-checked-background-color: color-mix(in srgb, var(--accent) 16%, var(--surface));
+}
+/* 滑块可见宽度 8px，拖动区域保留 14px。 */
+.marvel-grid .vxe-scrollbar--thumb-x,
+.marvel-grid .vxe-scrollbar--thumb-y {
+  position: relative;
+  background-color: transparent;
+  color: var(--vxe-ui-scrollbar-thumb-background-color);
+  transition: color 150ms ease;
+}
+.marvel-grid :is(.vxe-scrollbar--thumb-x, .vxe-scrollbar--thumb-y):hover {
+  color: var(--vxe-ui-scrollbar-thumb-hover-background-color);
+}
+.marvel-grid :is(.vxe-scrollbar--thumb-x, .vxe-scrollbar--thumb-y):active {
+  color: var(--vxe-ui-scrollbar-thumb-active-background-color);
+}
+.marvel-grid .vxe-scrollbar--thumb-x::before,
+.marvel-grid .vxe-scrollbar--thumb-y::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: var(--vxe-ui-scrollbar-thumb-border-radius);
+  background: currentColor;
+  pointer-events: none;
+}
+.marvel-grid .vxe-scrollbar--thumb-x::before {
+  inset-inline: max(5px, var(--vxe-ui-table-border-radius) / 2);
+}
+.marvel-grid .vxe-scrollbar--thumb-y::before {
+  inset-block: max(5px, var(--vxe-ui-table-border-radius) / 2);
+}
+.marvel-grid.vxe-grid {
+  border-radius: var(--vxe-ui-table-border-radius);
+  overflow: hidden;
+}
+.marvel-grid.vxe-grid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  border: 1px solid var(--vxe-ui-table-border-color);
+  border-radius: inherit;
+}
+.marvel-grid .vxe-body--column {
+  color: var(--vxe-ui-font-color);
+}
+.marvel-grid .vxe-header--column {
+  color: var(--vxe-ui-table-header-font-color);
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+.marvel-grid .vxe-checkbox--icon {
+  font-size: 18px;
+}
+.marvel-grid .mdi {
+  font-size: 19px;
+}
+
+/* 让 MDI 字形中心与 VXE 按钮、同一行的文字中心重合。 */
+.marvel-grid .vxe-cell--tree-btn > .mdi {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  line-height: 1;
+}
+
+/* VXE 默认在子节点的箭头位置画线。将整条分支向左移一级，接到父节点。 */
+.marvel-grid .vxe-table--tree-node-line {
+  --branch-offset: calc(
+    var(--vxe-ui-table-current-cell-padding) - var(--vxe-ui-table-tree-node-btn-width) / 2 -
+      var(--vxe-ui-table-current-tree-node-indent)
+  );
+  translate: var(--branch-offset) 0;
+}
+.marvel-grid .vxe-table--tree-node-line.v:is(.cut-full, .cut-top, .cut-bottom) {
+  --vxe-ui-table-current-line-gap: 100%;
+}
+.marvel-grid .vxe-table--tree-node-line.h {
+  width: calc(
+    2 * var(--vxe-ui-table-current-tree-node-indent) - var(--vxe-ui-table-tree-node-btn-width) / 2 - 8px
+  ) !important;
+}
+.marvel-grid .col--tree-node:has(.vxe-cell--tree-btn) .vxe-table--tree-node-line.h {
+  translate: calc(var(--branch-offset) - var(--vxe-ui-table-tree-node-btn-width) / 2 - 1px) 0;
+  width: calc(var(--vxe-ui-table-current-tree-node-indent) - 10px) !important;
+}
+
+/* 让短竖线延伸到行底，只在文本层截断长标题。 */
+:is(.marvel-grid.is--tree-line, .marvel-grid .is--tree-line)
+  .col--tree-node.col--ellipsis
+  > .vxe-cell
+  > .vxe-body-cell--wrapper:has(.vxe-cell--tree-btn) {
+  overflow: visible;
+}
+.marvel-grid .col--tree-node.col--ellipsis .vxe-tree-cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:is(.marvel-grid.is--tree-line, .marvel-grid .is--tree-line)
+  .vxe-cell--tree-node.is--active
+  > .vxe-cell--tree-btn::after {
+  content: '';
+  position: absolute;
+  top: calc(50% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--vxe-ui-table-tree-node-line-width);
+  height: calc(var(--vxe-ui-table-cell-height, var(--vxe-ui-table-current-row-height)) / 2 - 8px);
+  background: var(--vxe-ui-table-tree-node-line-color);
+  pointer-events: none;
+}
+
+/* 分组表头用连续的单元格分隔线，保留列宽拖动热区。 */
+.marvel-grid .vxe-table.is--group .vxe-header--column {
+  --header-divider: color-mix(in srgb, var(--ink) 13%, var(--vxe-ui-table-header-background-color));
+  box-shadow: inset -1px 0 var(--header-divider);
+}
+.marvel-grid .vxe-table.is--group .vxe-header--column.col--group {
+  font-weight: 600;
+  box-shadow:
+    inset -1px 0 var(--header-divider),
+    inset 0 -1px var(--header-divider);
+}
+.marvel-grid .vxe-table.is--group .vxe-cell--col-resizable::before {
+  opacity: 0;
+}
+.marvel-grid .vxe-body--column[rowspan]:not([rowspan='1']) {
+  vertical-align: middle;
+  box-shadow: inset -1px 0 var(--vxe-ui-table-border-color);
+}

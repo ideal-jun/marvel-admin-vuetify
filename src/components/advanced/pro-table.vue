@@ -1,0 +1,350 @@
+<script setup lang="ts" generic="T extends object">
+import { computed, shallowRef, watch, useTemplateRef } from 'vue';
+import { equalValueSpan, type ProColumnCheck } from '@/hooks/common/pro-table';
+import { useElementSize } from '@vueuse/core';
+import { useLocale } from 'vuetify';
+import { VxeGrid } from 'vxe-table';
+import type { VxeGridInstance, VxeGridPropTypes, VxeTablePropTypes } from 'vxe-table';
+import { $t } from '@/locales';
+import 'vxe-table/es/style.css';
+import 'vxe-pc-ui/es/scrollbar/style.css';
+import '@/styles/vxe-table.css';
+
+defineOptions({ inheritAttrs: false });
+const props = withDefaults(
+  defineProps<{
+    data: T[];
+    columns: VxeGridPropTypes.Columns<T>;
+    rowKey?: string;
+    height?: number | string;
+    maxHeight?: number | string;
+    mergeCells?: VxeTablePropTypes.MergeCells<T>;
+    spanMethod?: VxeTablePropTypes.SpanMethod<T>;
+    mergeFields?: (keyof T & string)[];
+    virtualXConfig?: VxeTablePropTypes.VirtualXConfig;
+    virtualYConfig?: VxeTablePropTypes.VirtualYConfig;
+    treeConfig?: VxeTablePropTypes.TreeConfig<T>;
+    showSelect?: boolean;
+    loading?: boolean;
+    searching?: boolean;
+    total?: number;
+    pageSizes?: number[];
+    toolbar?: {
+      title?: string;
+      search?: boolean;
+      expandLabel?: string;
+      collapseLabel?: string;
+      addLabel?: string;
+      batchDelete?: boolean;
+      refresh?: boolean;
+    };
+  }>(),
+  {
+    rowKey: 'id',
+    height: undefined,
+    maxHeight: undefined,
+    mergeCells: undefined,
+    spanMethod: undefined,
+    mergeFields: undefined,
+    virtualXConfig: undefined,
+    virtualYConfig: undefined,
+    total: undefined,
+    pageSizes: () => [10, 15, 20, 25, 30],
+    treeConfig: undefined,
+    toolbar: undefined
+  }
+);
+
+defineSlots<{ [name: string]: (scope: { row: T }) => unknown }>();
+const emit = defineEmits<{ add: []; batchDelete: []; refresh: [] }>();
+const columnChecks = defineModel<ProColumnCheck[]>('columnChecks');
+const { t } = useLocale();
+const page = defineModel<number>('page', { default: 1 });
+const pageSize = defineModel<number>('pageSize', { default: 10 });
+const offset = computed(() => (page.value - 1) * pageSize.value);
+const search = defineModel<string | null>('search');
+const requiredColumns = computed(() => props.columns.flatMap(col => (col.treeNode && col.field ? [col.field] : [])));
+type Key = number | string;
+const selected = defineModel<Key[]>({ default: () => [] });
+const grid = shallowRef<VxeGridInstance<T>>();
+const { width } = useElementSize(useTemplateRef<HTMLElement>('container'));
+const narrow = computed(() => width.value > 0 && width.value < 640);
+const columns = computed<VxeGridPropTypes.Columns<T>>(() => {
+  // 小尺寸容器中保留横向滚动空间，避免固定操作列遮挡树节点。
+  const list = narrow.value ? props.columns.map(col => ({ ...col, fixed: undefined })) : props.columns;
+  return props.showSelect
+    ? [{ type: 'checkbox', width: 52, align: 'center', fixed: 'left', resizable: false }, ...list]
+    : list;
+});
+const grouped = computed(() => props.columns.some(col => col.children?.length));
+const span = computed(() => {
+  if (props.mergeCells?.length) return undefined;
+  if (props.spanMethod) return props.spanMethod;
+  if (!props.treeConfig && props.mergeFields?.length) return equalValueSpan<T>(props.mergeFields);
+  return undefined;
+});
+const virtualX = computed(() => ({
+  gt: 20,
+  enabled: true,
+  ...props.virtualXConfig,
+  ...(span.value ? { enabled: false } : {})
+}));
+const virtualY = computed(() => {
+  const supported =
+    (props.height || props.maxHeight) && !span.value && (!props.treeConfig || props.treeConfig.transform);
+  return { gt: 100, enabled: true, ...props.virtualYConfig, ...(!supported ? { enabled: false } : {}) };
+});
+const keyOf = (row: T) => row[props.rowKey as keyof T] as Key;
+const tree = computed<VxeTablePropTypes.TreeConfig<T> | undefined>(
+  () =>
+    props.treeConfig && {
+      indent: 24,
+      showLine: true,
+      showRootLine: false,
+      lineType: 'solid',
+      lineColor: 'var(--outline)',
+      iconOpen: 'mdi mdi-chevron-down',
+      iconClose: 'mdi mdi-chevron-right',
+      ...props.treeConfig
+    }
+);
+
+function syncSelection() {
+  const api = grid.value;
+  if (!api) return;
+  const records = [...api.getCheckboxRecords(), ...api.getCheckboxReserveRecords()];
+  selected.value = [...new Set(records.map(keyOf))];
+}
+watch(selected, keys => {
+  const api = grid.value;
+  if (!api || !props.showSelect) return;
+  const current = new Set([...api.getCheckboxRecords(), ...api.getCheckboxReserveRecords()].map(keyOf));
+  if (keys.length === current.size && keys.every(key => current.has(key))) return;
+  api.clearCheckboxReserve();
+  api.clearCheckboxRow();
+  if (keys.length) api.setCheckboxRowByKey(keys, true);
+});
+
+// 搜索时临时展开匹配路径。退出搜索后按主键恢复原来的展开状态。
+let beforeSearch: Key[] | undefined;
+watch(
+  [grid, () => props.data, () => props.searching],
+  async ([api, data, searching], _, onCleanup) => {
+    if (!api) return;
+    let stale = false;
+    onCleanup(() => {
+      stale = true;
+    });
+    if (searching && !beforeSearch) beforeSearch = api.getTreeExpandRecords().map(keyOf);
+    await api.loadData(data);
+    if (stale) return;
+    if (props.showSelect && selected.value.length) api.setCheckboxRowByKey(selected.value, true);
+    if (!tree.value) return;
+    if (searching) {
+      if (!tree.value.lazy) await api.setAllTreeExpand(true);
+    } else if (beforeSearch) {
+      const rows = beforeSearch.map(key => api.getRowById(key)).filter(Boolean);
+      beforeSearch = undefined;
+      await api.clearTreeExpand();
+      if (!stale && rows.length) await api.setTreeExpand(rows, true);
+    }
+  },
+  { flush: 'post' }
+);
+
+const expandAll = () => grid.value?.setAllTreeExpand(true);
+const collapseAll = () => grid.value?.setAllTreeExpand(false);
+defineExpose({ grid, expandAll, collapseAll });
+</script>
+
+<template>
+  <div ref="container" class="pro-table" :class="$attrs.class" :style="$attrs.style">
+    <div v-if="toolbar" class="pro-table__toolbar">
+      <span v-if="toolbar.title" class="text-h6">{{ toolbar.title }}</span>
+      <VTextField
+        v-if="toolbar.search"
+        v-model="search"
+        class="max-w-240px min-w-160px"
+        :placeholder="$t('common.search')"
+        :aria-label="$t('common.search')"
+        prepend-inner-icon="mdi-magnify"
+        clearable
+        hide-details
+        variant="solo-filled"
+        flat
+        density="compact"
+      />
+      <VSpacer />
+      <div class="flex flex-wrap items-center gap-2">
+        <VBtn
+          v-if="tree && toolbar.expandLabel"
+          slim
+          density="comfortable"
+          variant="text"
+          prepend-icon="mdi-unfold-more-horizontal"
+          :disabled="searching"
+          @click="expandAll"
+        >
+          {{ toolbar.expandLabel }}
+        </VBtn>
+        <VBtn
+          v-if="tree && toolbar.collapseLabel"
+          slim
+          density="comfortable"
+          variant="text"
+          prepend-icon="mdi-unfold-less-horizontal"
+          :disabled="searching"
+          @click="collapseAll"
+        >
+          {{ toolbar.collapseLabel }}
+        </VBtn>
+        <VBtn
+          v-if="toolbar.addLabel"
+          variant="flat"
+          color="primary"
+          density="comfortable"
+          prepend-icon="mdi-plus"
+          @click="emit('add')"
+        >
+          {{ toolbar.addLabel }}
+        </VBtn>
+        <VBtn
+          v-if="toolbar.batchDelete && showSelect"
+          variant="text"
+          slim
+          density="comfortable"
+          :class="{ 'pro-table__danger': selected.length }"
+          :disabled="!selected.length"
+          prepend-icon="mdi-delete-sweep-outline"
+          @click="emit('batchDelete')"
+        >
+          {{ $t('common.batchDelete') }}
+          <span v-if="selected.length">（{{ selected.length }}）</span>
+        </VBtn>
+        <VBtn v-if="toolbar.refresh" variant="outlined" slim density="comfortable" @click="emit('refresh')">
+          <template #prepend><VIcon icon="mdi-refresh" :class="{ 'animate-spin': loading }" /></template>
+          {{ $t('common.refresh') }}
+        </VBtn>
+        <TableColumnSetting
+          v-if="columnChecks"
+          v-model:columns="columnChecks"
+          :required-columns="requiredColumns"
+          neutral
+        />
+      </div>
+    </div>
+    <div class="pro-table__body">
+      <VProgressLinear v-if="loading" absolute indeterminate color="primary" height="3" />
+      <VxeGrid
+        ref="grid"
+        class="marvel-grid"
+        round
+        use-scrollbar
+        :scrollbar-config="{ padding: false, autoHide: true, height: 14, width: 14 }"
+        fit
+        auto-resize
+        :height="height"
+        :max-height="maxHeight"
+        :merge-cells="span ? undefined : mergeCells"
+        :span-method="span"
+        :virtual-x-config="virtualX"
+        :virtual-y-config="virtualY"
+        :seq-config="{ startIndex: offset }"
+        :columns="columns"
+        :header-align="grouped ? 'center' : undefined"
+        :tree-config="tree"
+        :row-config="{ keyField: rowKey, isHover: true }"
+        :checkbox-config="{ checkStrictly: true, showHeader: true, highlight: true, reserve: true }"
+        :column-config="{ resizable: true }"
+        :sort-config="{ multiple: true }"
+        :empty-text="loading ? ' ' : $t('common.noData')"
+        show-overflow="title"
+        show-header-overflow="title"
+        border="default"
+        v-bind="{ ...$attrs, class: undefined, style: undefined }"
+        @checkbox-change="syncSelection"
+        @checkbox-all="syncSelection"
+      >
+        <template v-for="(_, name) in $slots" :key="name" #[name]="scope">
+          <slot :name="name" v-bind="scope" />
+        </template>
+      </VxeGrid>
+    </div>
+    <div v-if="total !== undefined" class="pro-table__pagination">
+      <span v-if="!narrow">{{ t('$vuetify.dataFooter.itemsPerPageText') }}</span>
+      <VSelect
+        v-model="pageSize"
+        :items="pageSizes"
+        :aria-label="t('$vuetify.dataFooter.itemsPerPageText')"
+        density="compact"
+        variant="outlined"
+        hide-details
+        class="pro-table__size"
+      />
+      <span>
+        {{ t('$vuetify.dataFooter.pageText', total ? offset + 1 : 0, Math.min(offset + pageSize, total), total) }}
+      </span>
+      <VPagination
+        v-model="page"
+        :length="Math.max(1, Math.ceil(total / pageSize))"
+        :total-visible="narrow ? 1 : 5"
+        :show-first-last-page="!narrow"
+        density="compact"
+        active-color="primary"
+      />
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.pro-table {
+  --action-tone: 76%;
+  --table-accent: color-mix(in srgb, rgb(var(--v-theme-primary)) var(--action-tone), rgb(var(--v-theme-on-surface)));
+  --table-danger: color-mix(in srgb, rgb(var(--v-theme-error)) var(--action-tone), rgb(var(--v-theme-on-surface)));
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.v-theme--dark .pro-table {
+  --action-tone: 52%;
+}
+.pro-table__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-block: 12px;
+}
+.pro-table__toolbar :deep(.v-btn) {
+  letter-spacing: 0;
+}
+.pro-table__toolbar :deep(.v-btn--variant-outlined) {
+  border-color: rgba(var(--v-theme-on-surface), 0.2);
+}
+.pro-table__danger {
+  color: var(--table-danger);
+}
+.pro-table__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  font-size: 14px;
+}
+.pro-table__size {
+  flex: 0 0 88px;
+}
+.pro-table__body {
+  flex: 1 1 auto;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.pro-table :deep(.v-progress-linear) {
+  z-index: 10;
+}
+</style>

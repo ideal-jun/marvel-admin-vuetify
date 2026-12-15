@@ -329,6 +329,8 @@ const local: App.I18n.Schema = {
           menuStatus: '请选择菜单状态'
         },
         addMenu: '新增菜单',
+        expandAll: '全部展开',
+        collapseAll: '全部收起',
         editMenu: '编辑菜单',
         addChildMenu: '新增子菜单',
         type: {
