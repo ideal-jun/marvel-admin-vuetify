@@ -12,6 +12,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AppDialog: typeof import('./../components/common/app-dialog.vue')['default']
     AppProvider: typeof import('./../components/common/app-provider.vue')['default']
     AppWatermark: typeof import('./../components/common/app-watermark.vue')['default']
     BetterScroll: typeof import('./../components/custom/better-scroll.vue')['default']
@@ -47,6 +48,7 @@ declare module 'vue' {
 
 // For TSX support
 declare global {
+  const AppDialog: typeof import('./../components/common/app-dialog.vue')['default']
   const AppProvider: typeof import('./../components/common/app-provider.vue')['default']
   const AppWatermark: typeof import('./../components/common/app-watermark.vue')['default']
   const BetterScroll: typeof import('./../components/custom/better-scroll.vue')['default']

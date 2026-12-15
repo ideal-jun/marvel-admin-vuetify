@@ -228,229 +228,214 @@ watch(
 </script>
 
 <template>
-  <VDialog v-model="visible" max-width="800" scrollable persistent>
-    <VCard :title="title">
-      <VCardText>
-        <VForm ref="formRef" @submit.prevent="handleSubmit">
-          <VRow>
-            <VCol cols="12" md="6">
-              <VRadioGroup
-                v-model="model.menuType"
-                :label="$t('page.manage.menu.menuType')"
-                :disabled="disabledMenuType"
-                inline
-              >
-                <VRadio
-                  v-for="item in menuTypeOptionsTranslated"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </VRadioGroup>
-            </VCol>
+  <AppDialog v-model="visible" :title="title" max-width="800" persistent @confirm="handleSubmit">
+    <VForm ref="formRef" @submit.prevent="handleSubmit">
+      <VRow>
+        <VCol cols="12" md="6">
+          <VRadioGroup
+            v-model="model.menuType"
+            :label="$t('page.manage.menu.menuType')"
+            :disabled="disabledMenuType"
+            inline
+          >
+            <VRadio
+              v-for="item in menuTypeOptionsTranslated"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </VRadioGroup>
+        </VCol>
 
-            <VCol cols="12" md="6">
-              <VTextField
-                v-model="model.menuName"
-                :label="$t('page.manage.menu.menuName')"
-                :placeholder="$t('page.manage.menu.form.menuName')"
-                :rules="[defaultRequiredRule]"
-              />
-            </VCol>
+        <VCol cols="12" md="6">
+          <VTextField
+            v-model="model.menuName"
+            :label="$t('page.manage.menu.menuName')"
+            :placeholder="$t('page.manage.menu.form.menuName')"
+            :rules="[defaultRequiredRule]"
+          />
+        </VCol>
 
-            <VCol cols="12" md="6">
-              <VTextField
-                v-model="model.routeName"
-                :label="$t('page.manage.menu.routeName')"
-                :placeholder="$t('page.manage.menu.form.routeName')"
-                :rules="[defaultRequiredRule]"
-              />
-            </VCol>
+        <VCol cols="12" md="6">
+          <VTextField
+            v-model="model.routeName"
+            :label="$t('page.manage.menu.routeName')"
+            :placeholder="$t('page.manage.menu.form.routeName')"
+            :rules="[defaultRequiredRule]"
+          />
+        </VCol>
 
-            <VCol cols="12" md="6">
-              <VTextField
-                v-model="model.routePath"
-                :label="$t('page.manage.menu.routePath')"
-                :placeholder="$t('page.manage.menu.form.routePath')"
-                :rules="[defaultRequiredRule]"
-                disabled
-              />
-            </VCol>
+        <VCol cols="12" md="6">
+          <VTextField
+            v-model="model.routePath"
+            :label="$t('page.manage.menu.routePath')"
+            :placeholder="$t('page.manage.menu.form.routePath')"
+            :rules="[defaultRequiredRule]"
+            disabled
+          />
+        </VCol>
 
-            <VCol cols="12" md="6">
-              <VTextField
-                v-model="model.pathParam"
-                :label="$t('page.manage.menu.pathParam')"
-                :placeholder="$t('page.manage.menu.form.pathParam')"
-              />
-            </VCol>
+        <VCol cols="12" md="6">
+          <VTextField
+            v-model="model.pathParam"
+            :label="$t('page.manage.menu.pathParam')"
+            :placeholder="$t('page.manage.menu.form.pathParam')"
+          />
+        </VCol>
 
-            <VCol v-if="showLayout" cols="12" md="6">
-              <VSelect
-                v-model="model.layout"
-                :items="layoutOptions"
-                :label="$t('page.manage.menu.layout')"
-                :placeholder="$t('page.manage.menu.form.layout')"
-              />
-            </VCol>
+        <VCol v-if="showLayout" cols="12" md="6">
+          <VSelect
+            v-model="model.layout"
+            :items="layoutOptions"
+            :label="$t('page.manage.menu.layout')"
+            :placeholder="$t('page.manage.menu.form.layout')"
+          />
+        </VCol>
 
-            <VCol v-if="showPage" cols="12" md="6">
-              <VSelect
-                v-model="model.page"
-                :items="pageOptions"
-                :label="$t('page.manage.menu.page')"
-                :placeholder="$t('page.manage.menu.form.page')"
-              />
-            </VCol>
+        <VCol v-if="showPage" cols="12" md="6">
+          <VSelect
+            v-model="model.page"
+            :items="pageOptions"
+            :label="$t('page.manage.menu.page')"
+            :placeholder="$t('page.manage.menu.form.page')"
+          />
+        </VCol>
 
-            <VCol cols="12" md="6">
-              <VTextField
-                v-model="model.i18nKey"
-                :label="$t('page.manage.menu.i18nKey')"
-                :placeholder="$t('page.manage.menu.form.i18nKey')"
-              />
-            </VCol>
+        <VCol cols="12" md="6">
+          <VTextField
+            v-model="model.i18nKey"
+            :label="$t('page.manage.menu.i18nKey')"
+            :placeholder="$t('page.manage.menu.form.i18nKey')"
+          />
+        </VCol>
 
-            <VCol cols="12" md="6">
-              <VNumberInput
-                v-model="model.order"
-                :label="$t('page.manage.menu.order')"
-                :placeholder="$t('page.manage.menu.form.order')"
-              />
-            </VCol>
+        <VCol cols="12" md="6">
+          <VNumberInput
+            v-model="model.order"
+            :label="$t('page.manage.menu.order')"
+            :placeholder="$t('page.manage.menu.form.order')"
+          />
+        </VCol>
 
-            <VCol cols="12" md="6">
-              <VRadioGroup v-model="model.iconType" :label="$t('page.manage.menu.iconTypeTitle')" inline>
-                <VRadio
-                  v-for="item in iconTypeOptionsTranslated"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </VRadioGroup>
-            </VCol>
+        <VCol cols="12" md="6">
+          <VRadioGroup v-model="model.iconType" :label="$t('page.manage.menu.iconTypeTitle')" inline>
+            <VRadio
+              v-for="item in iconTypeOptionsTranslated"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </VRadioGroup>
+        </VCol>
 
-            <VCol cols="12" md="6">
-              <VTextField
-                v-if="model.iconType === '1'"
-                v-model="model.icon"
-                :label="$t('page.manage.menu.icon')"
-                :placeholder="$t('page.manage.menu.form.icon')"
-              >
-                <template #append-inner>
-                  <SvgIcon v-if="model.icon" :icon="model.icon" />
-                </template>
-              </VTextField>
+        <VCol cols="12" md="6">
+          <VTextField
+            v-if="model.iconType === '1'"
+            v-model="model.icon"
+            :label="$t('page.manage.menu.icon')"
+            :placeholder="$t('page.manage.menu.form.icon')"
+          >
+            <template #append-inner>
+              <SvgIcon v-if="model.icon" :icon="model.icon" />
+            </template>
+          </VTextField>
 
-              <VSelect
-                v-else
-                v-model="model.icon"
-                :items="localIconOptions"
-                :label="$t('page.manage.menu.localIcon')"
-                :placeholder="$t('page.manage.menu.form.localIcon')"
-              />
-            </VCol>
+          <VSelect
+            v-else
+            v-model="model.icon"
+            :items="localIconOptions"
+            :label="$t('page.manage.menu.localIcon')"
+            :placeholder="$t('page.manage.menu.form.localIcon')"
+          />
+        </VCol>
 
-            <VCol cols="12" md="6">
-              <VRadioGroup v-model="model.status" :label="$t('page.manage.menu.menuStatus')" inline>
-                <VRadio
-                  v-for="item in statusOptionsTranslated"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
-                />
-              </VRadioGroup>
-            </VCol>
+        <VCol cols="12" md="6">
+          <VRadioGroup v-model="model.status" :label="$t('page.manage.menu.menuStatus')" inline>
+            <VRadio v-for="item in statusOptionsTranslated" :key="item.value" :label="item.label" :value="item.value" />
+          </VRadioGroup>
+        </VCol>
 
-            <VCol cols="12" md="6">
-              <VRadioGroup v-model="model.keepAlive" :label="$t('page.manage.menu.keepAlive')" inline>
-                <VRadio :label="$t('common.yesOrNo.yes')" :value="true" />
-                <VRadio :label="$t('common.yesOrNo.no')" :value="false" />
-              </VRadioGroup>
-            </VCol>
+        <VCol cols="12" md="6">
+          <VRadioGroup v-model="model.keepAlive" :label="$t('page.manage.menu.keepAlive')" inline>
+            <VRadio :label="$t('common.yesOrNo.yes')" :value="true" />
+            <VRadio :label="$t('common.yesOrNo.no')" :value="false" />
+          </VRadioGroup>
+        </VCol>
 
-            <VCol cols="12" md="6">
-              <VRadioGroup v-model="model.constant" :label="$t('page.manage.menu.constant')" inline>
-                <VRadio :label="$t('common.yesOrNo.yes')" :value="true" />
-                <VRadio :label="$t('common.yesOrNo.no')" :value="false" />
-              </VRadioGroup>
-            </VCol>
+        <VCol cols="12" md="6">
+          <VRadioGroup v-model="model.constant" :label="$t('page.manage.menu.constant')" inline>
+            <VRadio :label="$t('common.yesOrNo.yes')" :value="true" />
+            <VRadio :label="$t('common.yesOrNo.no')" :value="false" />
+          </VRadioGroup>
+        </VCol>
 
-            <VCol cols="12" md="6">
-              <VTextField
-                v-model="model.href"
-                :label="$t('page.manage.menu.href')"
-                :placeholder="$t('page.manage.menu.form.href')"
-              />
-            </VCol>
+        <VCol cols="12" md="6">
+          <VTextField
+            v-model="model.href"
+            :label="$t('page.manage.menu.href')"
+            :placeholder="$t('page.manage.menu.form.href')"
+          />
+        </VCol>
 
-            <VCol cols="12" md="6">
-              <VRadioGroup v-model="model.hideInMenu" :label="$t('page.manage.menu.hideInMenu')" inline>
-                <VRadio :label="$t('common.yesOrNo.yes')" :value="true" />
-                <VRadio :label="$t('common.yesOrNo.no')" :value="false" />
-              </VRadioGroup>
-            </VCol>
+        <VCol cols="12" md="6">
+          <VRadioGroup v-model="model.hideInMenu" :label="$t('page.manage.menu.hideInMenu')" inline>
+            <VRadio :label="$t('common.yesOrNo.yes')" :value="true" />
+            <VRadio :label="$t('common.yesOrNo.no')" :value="false" />
+          </VRadioGroup>
+        </VCol>
 
-            <VCol v-if="model.hideInMenu" cols="12" md="6">
-              <VSelect
-                v-model="model.activeMenu"
-                :items="pageOptions"
-                :label="$t('page.manage.menu.activeMenu')"
-                :placeholder="$t('page.manage.menu.form.activeMenu')"
-                clearable
-              />
-            </VCol>
+        <VCol v-if="model.hideInMenu" cols="12" md="6">
+          <VSelect
+            v-model="model.activeMenu"
+            :items="pageOptions"
+            :label="$t('page.manage.menu.activeMenu')"
+            :placeholder="$t('page.manage.menu.form.activeMenu')"
+            clearable
+          />
+        </VCol>
 
-            <VCol cols="12" md="6">
-              <VRadioGroup v-model="model.multiTab" :label="$t('page.manage.menu.multiTab')" inline>
-                <VRadio :label="$t('common.yesOrNo.yes')" :value="true" />
-                <VRadio :label="$t('common.yesOrNo.no')" :value="false" />
-              </VRadioGroup>
-            </VCol>
+        <VCol cols="12" md="6">
+          <VRadioGroup v-model="model.multiTab" :label="$t('page.manage.menu.multiTab')" inline>
+            <VRadio :label="$t('common.yesOrNo.yes')" :value="true" />
+            <VRadio :label="$t('common.yesOrNo.no')" :value="false" />
+          </VRadioGroup>
+        </VCol>
 
-            <VCol cols="12" md="6">
-              <VNumberInput
-                v-model="model.fixedIndexInTab"
-                :label="$t('page.manage.menu.fixedIndexInTab')"
-                :placeholder="$t('page.manage.menu.form.fixedIndexInTab')"
-                clearable
-              />
-            </VCol>
+        <VCol cols="12" md="6">
+          <VNumberInput
+            v-model="model.fixedIndexInTab"
+            :label="$t('page.manage.menu.fixedIndexInTab')"
+            :placeholder="$t('page.manage.menu.form.fixedIndexInTab')"
+            clearable
+          />
+        </VCol>
 
-            <VCol cols="12">
-              <div class="text-sm font-medium mb-2">{{ $t('page.manage.menu.query') }}</div>
-              <div v-for="(item, index) in model.query" :key="index" class="flex items-center gap-2 mb-2">
-                <VTextField v-model="item.key" :placeholder="$t('page.manage.menu.form.queryKey')" hide-details />
-                <VTextField v-model="item.value" :placeholder="$t('page.manage.menu.form.queryValue')" hide-details />
-                <VBtn icon="mdi-plus" variant="text" @click="addQueryItem" />
-                <VBtn icon="mdi-minus" variant="text" color="error" @click="removeQueryItem(index)" />
-              </div>
-              <VBtn variant="tonal" prepend-icon="mdi-plus" @click="addQueryItem">
-                {{ $t('common.add') }}
-              </VBtn>
-            </VCol>
+        <VCol cols="12">
+          <div class="text-sm font-medium mb-2">{{ $t('page.manage.menu.query') }}</div>
+          <div v-for="(item, index) in model.query" :key="index" class="flex items-center gap-2 mb-2">
+            <VTextField v-model="item.key" :placeholder="$t('page.manage.menu.form.queryKey')" hide-details />
+            <VTextField v-model="item.value" :placeholder="$t('page.manage.menu.form.queryValue')" hide-details />
+            <VBtn icon="mdi-plus" variant="text" @click="addQueryItem" />
+            <VBtn icon="mdi-minus" variant="text" color="error" @click="removeQueryItem(index)" />
+          </div>
+          <VBtn variant="tonal" prepend-icon="mdi-plus" @click="addQueryItem">
+            {{ $t('common.add') }}
+          </VBtn>
+        </VCol>
 
-            <VCol cols="12">
-              <div class="text-sm font-medium mb-2">{{ $t('page.manage.menu.button') }}</div>
-              <div v-for="(item, index) in model.buttons" :key="index" class="flex items-center gap-2 mb-2">
-                <VTextField v-model="item.code" :placeholder="$t('page.manage.menu.form.buttonCode')" hide-details />
-                <VTextField v-model="item.desc" :placeholder="$t('page.manage.menu.form.buttonDesc')" hide-details />
-                <VBtn icon="mdi-plus" variant="text" @click="addButtonItem" />
-                <VBtn icon="mdi-minus" variant="text" color="error" @click="removeButtonItem(index)" />
-              </div>
-              <VBtn variant="tonal" prepend-icon="mdi-plus" @click="addButtonItem">
-                {{ $t('common.add') }}
-              </VBtn>
-            </VCol>
-          </VRow>
-        </VForm>
-      </VCardText>
-
-      <VCardActions>
-        <VSpacer />
-        <VBtn variant="text" @click="visible = false">{{ $t('common.cancel') }}</VBtn>
-        <VBtn color="primary" variant="flat" @click="handleSubmit">{{ $t('common.confirm') }}</VBtn>
-      </VCardActions>
-    </VCard>
-  </VDialog>
+        <VCol cols="12">
+          <div class="text-sm font-medium mb-2">{{ $t('page.manage.menu.button') }}</div>
+          <div v-for="(item, index) in model.buttons" :key="index" class="flex items-center gap-2 mb-2">
+            <VTextField v-model="item.code" :placeholder="$t('page.manage.menu.form.buttonCode')" hide-details />
+            <VTextField v-model="item.desc" :placeholder="$t('page.manage.menu.form.buttonDesc')" hide-details />
+            <VBtn icon="mdi-plus" variant="text" @click="addButtonItem" />
+            <VBtn icon="mdi-minus" variant="text" color="error" @click="removeButtonItem(index)" />
+          </div>
+          <VBtn variant="tonal" prepend-icon="mdi-plus" @click="addButtonItem">
+            {{ $t('common.add') }}
+          </VBtn>
+        </VCol>
+      </VRow>
+    </VForm>
+  </AppDialog>
 </template>
