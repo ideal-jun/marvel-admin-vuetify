@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { ref } from 'vue';
 import { $t } from '@/locales';
 import { fetchGetUserList } from '@/service/api';
 import { enableStatusRecord, userGenderRecord } from '@/constants/business';
@@ -10,7 +10,7 @@ import UserOperateDrawer from './modules/user-operate-drawer.vue';
 
 defineOptions({ name: 'ManageUser' });
 
-const searchParams = reactive<Api.SystemManage.UserSearchParams>({
+const searchParams = ref<Api.SystemManage.UserSearchParams>({
   current: 1,
   size: 10,
   status: null,
@@ -23,7 +23,7 @@ const searchParams = reactive<Api.SystemManage.UserSearchParams>({
 
 type Row = Api.SystemManage.User;
 const { loading, data, page, pageSize, total, getData, getDataByPage } = useProPagination<Row>(params =>
-  fetchGetUserList({ ...searchParams, ...params })
+  fetchGetUserList({ ...searchParams.value, ...params })
 );
 
 const { columns, columnChecks } = useProColumns<Row>(() => [
@@ -88,55 +88,54 @@ async function handleBatchDelete() {
 </script>
 
 <template>
-  <div class="flex flex-col grow min-w-0 min-h-0 gap-4">
-    <UserSearch v-model:model="searchParams" @search="getDataByPage" />
-
-    <VCard class="flex flex-col grow min-w-0 min-h-0 shadow-sm px-4 pb-4">
-      <ProTable
-        v-model="checkedRowKeys"
-        v-model:column-checks="columnChecks"
-        v-model:page="page"
-        v-model:page-size="pageSize"
-        :total="total"
-        :toolbar="{
-          title: $t('page.manage.user.title'),
-          addLabel: $t('page.manage.user.addUser'),
-          batchDelete: true,
-          refresh: true
-        }"
-        :aria-label="$t('page.manage.user.title')"
-        :columns="columns"
-        :data="data"
-        :loading="loading"
-        show-select
-        height="100%"
-        class="grow min-h-0"
-        @add="handleAdd"
-        @batch-delete="handleBatchDelete"
-        @refresh="getData"
-      >
-        <template #userGender="{ row }">
-          <ProTableCell v-if="row.userGender" chip :tone="row.userGender === '1' ? 'accent' : 'danger'">
-            {{ $t(userGenderRecord[row.userGender]) }}
-          </ProTableCell>
-          <span v-else>—</span>
-        </template>
-        <template #status="{ row }">
-          <ProTableStatus :active="row.status ? row.status === '1' : null">
-            {{ row.status ? $t(enableStatusRecord[row.status]) : '—' }}
-          </ProTableStatus>
-        </template>
-        <template #operate="{ row }">
-          <ProTableActions @edit="handleEdit(row.id)" @delete="handleDelete(row)" />
-        </template>
-      </ProTable>
-    </VCard>
-
-    <UserOperateDrawer
-      v-model:visible="drawerVisible"
-      :operate-type="operateType"
-      :row-data="editingData"
-      @submitted="getDataByPage"
-    />
-  </div>
+  <ListPageLayout>
+    <template #search>
+      <UserSearch v-model:model="searchParams" @search="getDataByPage" />
+    </template>
+    <ProTable
+      v-model="checkedRowKeys"
+      v-model:column-checks="columnChecks"
+      v-model:page="page"
+      v-model:page-size="pageSize"
+      :total="total"
+      :toolbar="{
+        title: $t('page.manage.user.title'),
+        addLabel: $t('page.manage.user.addUser'),
+        batchDelete: true,
+        refresh: true
+      }"
+      :aria-label="$t('page.manage.user.title')"
+      :columns="columns"
+      :data="data"
+      :loading="loading"
+      show-select
+      height="100%"
+      @add="handleAdd"
+      @batch-delete="handleBatchDelete"
+      @refresh="getData"
+    >
+      <template #userGender="{ row }">
+        <ProTableCell v-if="row.userGender" chip :tone="row.userGender === '1' ? 'accent' : 'danger'">
+          {{ $t(userGenderRecord[row.userGender]) }}
+        </ProTableCell>
+        <span v-else>—</span>
+      </template>
+      <template #status="{ row }">
+        <ProTableStatus :active="row.status ? row.status === '1' : null">
+          {{ row.status ? $t(enableStatusRecord[row.status]) : '—' }}
+        </ProTableStatus>
+      </template>
+      <template #operate="{ row }">
+        <ProTableActions @edit="handleEdit(row.id)" @delete="handleDelete(row)" />
+      </template>
+    </ProTable>
+    <template #overlay>
+      <UserOperateDrawer
+        v-model:visible="drawerVisible"
+        :operate-type="operateType"
+        :row-data="editingData"
+        @submitted="getDataByPage"
+      />
+    </template>
+  </ListPageLayout>
 </template>

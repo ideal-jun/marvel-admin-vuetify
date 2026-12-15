@@ -51,7 +51,7 @@ const columns = defineModel<TableColumnCheck[]>('columns', { default: () => [] }
         {{ $t('common.batchDelete') }}
       </VBtn>
     </slot>
-    <VBtn variant="outlined" slim density="comfortable" color="primary" @click="emit('refresh')">
+    <VBtn variant="text" border slim density="comfortable" @click="emit('refresh')">
       <template #prepend>
         <VIcon icon="mdi-refresh" :class="{ 'animate-spin': loading }" />
       </template>

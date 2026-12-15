@@ -7,7 +7,7 @@ import { $t } from '@/locales';
 
 defineOptions({ name: 'TableColumnSetting' });
 
-const props = defineProps<{ requiredColumns?: string[]; neutral?: boolean }>();
+const props = defineProps<{ requiredColumns?: string[] }>();
 const columns = defineModel<ProColumnCheck[]>('columns', { required: true });
 
 function canToggle(column: ProColumnCheck) {
@@ -52,15 +52,7 @@ function toggleSelectAll(checked: boolean | null) {
 <template>
   <VMenu location="bottom end" :close-on-content-click="false" :offset="6">
     <template #activator="{ props: activatorProps }">
-      <VBtn
-        v-bind="activatorProps"
-        density="comfortable"
-        base-color=""
-        slim
-        variant="outlined"
-        :color="neutral ? undefined : 'primary'"
-        prepend-icon="mdi-cog-outline"
-      >
+      <VBtn v-bind="activatorProps" density="comfortable" slim variant="text" border prepend-icon="mdi-cog-outline">
         {{ $t('common.columnSetting') }}
       </VBtn>
     </template>

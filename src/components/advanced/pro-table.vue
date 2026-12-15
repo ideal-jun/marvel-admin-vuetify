@@ -211,7 +211,7 @@ defineExpose({ grid, expandAll, collapseAll });
         </VBtn>
         <VBtn
           v-if="toolbar.addLabel"
-          variant="flat"
+          variant="outlined"
           color="primary"
           density="comfortable"
           prepend-icon="mdi-plus"
@@ -221,7 +221,7 @@ defineExpose({ grid, expandAll, collapseAll });
         </VBtn>
         <VBtn
           v-if="toolbar.batchDelete && showSelect"
-          variant="text"
+          variant="outlined"
           slim
           density="comfortable"
           :class="{ 'pro-table__danger': selected.length }"
@@ -232,16 +232,11 @@ defineExpose({ grid, expandAll, collapseAll });
           {{ $t('common.batchDelete') }}
           <span v-if="selected.length">（{{ selected.length }}）</span>
         </VBtn>
-        <VBtn v-if="toolbar.refresh" variant="outlined" slim density="comfortable" @click="emit('refresh')">
+        <VBtn v-if="toolbar.refresh" variant="text" border slim density="comfortable" @click="emit('refresh')">
           <template #prepend><VIcon icon="mdi-refresh" :class="{ 'animate-spin': loading }" /></template>
           {{ $t('common.refresh') }}
         </VBtn>
-        <TableColumnSetting
-          v-if="columnChecks"
-          v-model:columns="columnChecks"
-          :required-columns="requiredColumns"
-          neutral
-        />
+        <TableColumnSetting v-if="columnChecks" v-model:columns="columnChecks" :required-columns="requiredColumns" />
       </div>
     </div>
     <div class="pro-table__body" :aria-busy="loading">
@@ -330,9 +325,6 @@ defineExpose({ grid, expandAll, collapseAll });
 }
 .pro-table__toolbar :deep(.v-btn) {
   letter-spacing: 0;
-}
-.pro-table__toolbar :deep(.v-btn--variant-outlined) {
-  border-color: rgba(var(--v-theme-on-surface), 0.2);
 }
 .pro-table__danger {
   color: var(--table-danger);

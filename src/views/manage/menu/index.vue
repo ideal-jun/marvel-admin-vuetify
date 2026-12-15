@@ -192,75 +192,74 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex flex-col grow min-w-0 min-h-0 gap-4">
-    <VCard class="flex flex-col grow min-w-0 min-h-0 shadow-sm px-4 pb-4">
-      <ProTable
-        v-model:column-checks="columnChecks"
-        v-model:search="search"
-        v-model="checkedRowKeys"
-        :toolbar="{
-          title: $t('page.manage.menu.title'),
-          search: showSearch,
-          expandLabel: $t('page.manage.menu.expandAll'),
-          collapseLabel: $t('page.manage.menu.collapseAll'),
-          addLabel: $t('page.manage.menu.addMenu'),
-          batchDelete: true,
-          refresh: true
-        }"
-        :columns="columns"
-        :searching="Boolean(query)"
-        :aria-label="$t('page.manage.menu.title')"
-        :data="visibleData"
-        :tree-config="{ childrenField: 'children' }"
-        :virtual-y-config="{ enabled: false }"
-        :loading="loading"
-        show-select
-        height="100%"
-        class="grow min-h-0"
-        @add="handleAdd"
-        @batch-delete="handleBatchDelete"
-        @refresh="getData"
-      >
-        <template #menuType="{ row: item }">
-          <ProTableCell chip :tone="item.menuType === '1' ? undefined : 'accent'">
-            {{ $t(menuTypeRecord[item.menuType]) }}
-          </ProTableCell>
-        </template>
+  <ListPageLayout>
+    <ProTable
+      v-model:column-checks="columnChecks"
+      v-model:search="search"
+      v-model="checkedRowKeys"
+      :toolbar="{
+        title: $t('page.manage.menu.title'),
+        search: showSearch,
+        expandLabel: $t('page.manage.menu.expandAll'),
+        collapseLabel: $t('page.manage.menu.collapseAll'),
+        addLabel: $t('page.manage.menu.addMenu'),
+        batchDelete: true,
+        refresh: true
+      }"
+      :columns="columns"
+      :searching="Boolean(query)"
+      :aria-label="$t('page.manage.menu.title')"
+      :data="visibleData"
+      :tree-config="{ childrenField: 'children' }"
+      :virtual-y-config="{ enabled: false }"
+      :loading="loading"
+      show-select
+      height="100%"
+      @add="handleAdd"
+      @batch-delete="handleBatchDelete"
+      @refresh="getData"
+    >
+      <template #menuType="{ row: item }">
+        <ProTableCell chip :tone="item.menuType === '1' ? undefined : 'accent'">
+          {{ $t(menuTypeRecord[item.menuType]) }}
+        </ProTableCell>
+      </template>
 
-        <template #menuName="{ row: item }">
-          <ProTableCell :tone="item.menuType === '1' ? 'strong' : undefined">{{ menuNameOf(item) }}</ProTableCell>
-        </template>
+      <template #menuName="{ row: item }">
+        <ProTableCell :tone="item.menuType === '1' ? 'strong' : undefined">{{ menuNameOf(item) }}</ProTableCell>
+      </template>
 
-        <template #icon="{ row: item }">
-          <SvgIcon
-            v-if="item.icon"
-            :icon="item.iconType === '1' ? item.icon : undefined"
-            :local-icon="item.iconType === '2' ? item.icon : undefined"
-            class="text-icon"
-          />
-        </template>
+      <template #icon="{ row: item }">
+        <SvgIcon
+          v-if="item.icon"
+          :icon="item.iconType === '1' ? item.icon : undefined"
+          :local-icon="item.iconType === '2' ? item.icon : undefined"
+          class="text-icon"
+        />
+      </template>
 
-        <template #status="{ row: item }">
-          <ProTableStatus :active="item.status ? item.status === '1' : null">
-            {{ item.status ? $t(enableStatusRecord[item.status]) : '—' }}
-          </ProTableStatus>
-        </template>
+      <template #status="{ row: item }">
+        <ProTableStatus :active="item.status ? item.status === '1' : null">
+          {{ item.status ? $t(enableStatusRecord[item.status]) : '—' }}
+        </ProTableStatus>
+      </template>
 
-        <template #hideInMenu="{ row: item }">
-          <ProTableCell tone="muted" :icon="item.hideInMenu ? 'mdi-eye-off-outline' : undefined">
-            {{ $t(yesOrNoRecord[item.hideInMenu ? 'Y' : 'N']) }}
-          </ProTableCell>
-        </template>
+      <template #hideInMenu="{ row: item }">
+        <ProTableCell tone="muted" :icon="item.hideInMenu ? 'mdi-eye-off-outline' : undefined">
+          {{ $t(yesOrNoRecord[item.hideInMenu ? 'Y' : 'N']) }}
+        </ProTableCell>
+      </template>
 
-        <template #operate="{ row: item }">
-          <ProTableActions
-            :extra-label="item.menuType === '1' ? $t('page.manage.menu.addChildMenu') : undefined"
-            @extra="openAddChildModal(item)"
-            @edit="handleEdit(item.id)"
-            @delete="handleDelete"
-          />
-        </template>
-      </ProTable>
+      <template #operate="{ row: item }">
+        <ProTableActions
+          :extra-label="item.menuType === '1' ? $t('page.manage.menu.addChildMenu') : undefined"
+          @extra="openAddChildModal(item)"
+          @edit="handleEdit(item.id)"
+          @delete="handleDelete"
+        />
+      </template>
+    </ProTable>
+    <template #overlay>
       <MenuOperateModal
         v-model:visible="modalVisible"
         :operate-type="operateType"
@@ -268,6 +267,6 @@ onMounted(() => {
         :all-pages="allPages"
         @submitted="getData"
       />
-    </VCard>
-  </div>
+    </template>
+  </ListPageLayout>
 </template>

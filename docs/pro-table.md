@@ -2,6 +2,30 @@
 
 [ProTable](../src/components/advanced/pro-table.vue) 使用 VXE Table 4 的 VxeGrid。列定义、插槽、排序、固定列、列宽拖拽和树形行为使用 VXE API。菜单管理使用树形表格，用户管理与角色管理使用服务端分页。
 
+## 管理页布局
+
+[ListPageLayout](../src/components/advanced/list-page-layout.vue) 提供可选的筛选区、默认表格卡片和独立的弹层插槽。父容器应有可用高度，表格设置 height="100%" 后将填满剩余空间。没有筛选区时可直接省略 #search。
+
+```vue
+<ListPageLayout>
+  <template #search>
+    <ProSearchPanel v-model:model="searchParams" @search="getDataByPage">
+      <VCol cols="12" sm="6" md="3">
+        <VTextField v-model="searchParams.userName" label="用户名" clearable />
+      </VCol>
+    </ProSearchPanel>
+  </template>
+
+  <ProTable :columns="columns" :data="data" :loading="loading" height="100%" />
+
+  <template #overlay>
+    <UserOperateDrawer v-model:visible="drawerVisible" :operate-type="operateType" @submitted="getDataByPage" />
+  </template>
+</ListPageLayout>
+```
+
+[ProSearchPanel](../src/components/advanced/pro-search-panel.vue) 内置表单和紧凑栅格，桌面端默认展开，移动端默认收起。点击搜索或按回车触发 search。请用 ref 保存筛选对象，重置时通过 v-model:model 返回初始值的副本，不自动发起查询。
+
 ## 普通列表
 
 ```vue
