@@ -2,6 +2,7 @@ import { computed, ref, toRefs, watch } from 'vue';
 import type { Ref } from 'vue';
 import { useDateFormat, useNow } from '@vueuse/core';
 import { defineStore } from 'pinia';
+import { getLogoUrl } from '@/theme/logo';
 import { localStg } from '@/utils/storage';
 import { SetupStoreId } from '@/enum';
 import { useAuthStore } from '../auth';
@@ -18,6 +19,8 @@ export const useThemeStore = defineStore(SetupStoreId.Theme, () => {
   const { now: watermarkTime, pause: pauseWatermarkTime, resume: resumeWatermarkTime } = useNow({ controls: true });
 
   const themeColors = computed(() => getThemeColors(settings.value));
+
+  const logoUrl = computed(() => getLogoUrl(themeColors.value.primary));
 
   /**
    * Settings json
@@ -112,6 +115,7 @@ export const useThemeStore = defineStore(SetupStoreId.Theme, () => {
     ...toRefs(settings.value),
     settings,
     themeColors,
+    logoUrl,
     settingsJson,
     watermarkContent,
     applySettings,

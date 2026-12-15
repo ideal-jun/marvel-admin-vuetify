@@ -1,4 +1,5 @@
 import { computed, toRef, watch } from 'vue';
+import { useFavicon } from '@vueuse/core';
 import { useTheme } from 'vuetify';
 import { useThemeStore } from '@/store/modules/theme';
 
@@ -8,6 +9,8 @@ const supportsThemeTransition = CSS.supports('selector(:active-view-transition-t
 export function useThemeSync() {
   const store = useThemeStore();
   const theme = useTheme();
+
+  useFavicon(() => store.logoUrl);
 
   watch(
     () => store.themeScheme,
