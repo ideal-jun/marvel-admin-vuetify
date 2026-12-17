@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { fetchDepartments, fetchLeaderOptions, type UserOption } from '@/service/api/system/department';
 import { fetchManagementDetail, fetchParentOptions, saveManagementRecord } from '@/service/api/system/management';
 import { parentTree } from './parent-tree';
@@ -23,6 +23,10 @@ const users = ref<UserOption[]>([]);
 const parents = ref<Node[]>([]);
 const departmentNodes = ref<Node[]>([]);
 const editing = ref(false);
+const fields = computed(() => {
+  const mode = editing.value ? 'edit' : 'create';
+  return spec.fields.filter(f => !f.writeOn || f.writeOn === mode);
+});
 
 function options(items: Choices = {}) {
   return Object.entries(items).map(([value, title]) => ({ value, title }));
@@ -42,7 +46,7 @@ function open(id?: string, defaults: Row = {}) {
     editing.value = Boolean(id);
     const values: Row = {
       ...Object.fromEntries(
-        spec.fields.map(f => [f.key, f.initial ?? (['multi', 'tags'].includes(f.kind ?? '') ? [] : '')])
+        fields.value.map(f => [f.key, f.initial ?? (['multi', 'tags'].includes(f.kind ?? '') ? [] : '')])
       ),
       ...defaults
     };
@@ -69,7 +73,7 @@ function open(id?: string, defaults: Row = {}) {
 }
 function save() {
   const values = form.value;
-  const payload: Row = Object.fromEntries(spec.fields.map(f => [f.key, values[f.key]]));
+  const payload: Row = Object.fromEntries(fields.value.map(f => [f.key, values[f.key]]));
   if (editing.value) {
     payload[spec.id] = values[spec.id];
     if (props.resource === 'client') payload.clientId = values.clientId;
@@ -88,7 +92,7 @@ defineExpose({ open });
     @submit="save"
   >
     <VRow>
-      <VCol v-for="f in spec.fields" :key="f.key" cols="12" :sm="f.kind === 'area' ? 12 : 6">
+      <VCol v-for="f in fields" :key="f.key" cols="12" :sm="f.kind === 'area' ? 12 : 6">
         <VCombobox v-if="f.kind === 'tags'" v-model="form[f.key]" :label="f.label" multiple chips closable-chips />
         <TreeSelect
           v-else-if="resource !== 'custom' && f.key === 'parentId'"

@@ -9,6 +9,7 @@ export interface Field {
   dict?: string;
   initial?: string | number;
   required?: boolean;
+  writeOn?: 'create' | 'edit';
 }
 function field(
   key: string,

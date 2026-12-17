@@ -9,10 +9,12 @@ interface ListOptions<K extends string> {
   search: NoInfer<K>[];
   columns: [NoInfer<K>, ...NoInfer<K>[]];
   dateLabel?: string;
+  dateField?: NoInfer<K>;
   protectedRow?: (row: Row) => boolean;
 }
 
-export type ListPage = ReturnType<typeof definition> & Pick<ListOptions<string>, 'dateLabel' | 'protectedRow'>;
+export type ListPage = ReturnType<typeof definition> &
+  Pick<ListOptions<string>, 'dateLabel' | 'dateField' | 'protectedRow'>;
 
 /** 用字段名约束筛选项和表格列。只读字段不进编辑表单及提交参数。 */
 export function defineListPage<K extends string>(options: ListOptions<K>): ListPage {

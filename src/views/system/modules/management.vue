@@ -95,7 +95,7 @@ function label(field: string, fallback: string) {
   return fallback;
 }
 const filters = computed(() => {
-  const params = listParams(key, applied.value);
+  const params = listParams(key, applied.value, custom?.dateField);
   if (props.dictType) params.dictType = props.dictType;
   return params;
 });

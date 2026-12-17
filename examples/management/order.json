@@ -1,0 +1,36 @@
+{
+  "info": { "tplCategory": "crud", "moduleName": "sales", "businessName": "order", "functionName": "订单" },
+  "rows": [
+    { "javaField": "orderId", "columnComment": "订单编号", "isPk": "1" },
+    {
+      "javaField": "orderName",
+      "columnComment": "订单名称",
+      "htmlType": "input",
+      "isQuery": "1",
+      "isList": "1",
+      "isInsert": "1",
+      "isEdit": "1",
+      "isRequired": "1"
+    },
+    {
+      "javaField": "status",
+      "columnComment": "状态",
+      "htmlType": "radio",
+      "dictType": "sys_normal_disable",
+      "isQuery": "1",
+      "isList": "1",
+      "isInsert": "1",
+      "isEdit": "1",
+      "isRequired": "1"
+    },
+    { "javaField": "remark", "columnComment": "备注", "htmlType": "textarea", "isInsert": "1", "isEdit": "1" },
+    {
+      "javaField": "createTime",
+      "columnComment": "创建时间",
+      "htmlType": "datetime",
+      "queryType": "BETWEEN",
+      "isQuery": "1",
+      "isList": "1"
+    }
+  ]
+}

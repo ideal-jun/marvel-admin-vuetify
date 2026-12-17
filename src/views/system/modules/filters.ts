@@ -22,15 +22,17 @@ export function cleanFilters<T extends object>(values: T) {
   ) as Partial<T>;
 }
 
-export function listParams(key: ManagementKey, values: SearchValues) {
+export function listParams(key: ManagementKey, values: SearchValues, dateField?: string) {
   const { beginTime, endTime, ...params } = cleanFilters(values);
   if (key === 'operlog' && params.businessType != null) {
     params.businessTypes = params.businessType;
     delete params.businessType;
   }
   if (beginTime && endTime) {
-    params[key === 'oss' ? 'params[beginCreateTime]' : 'params[beginTime]'] = beginTime + ' 00:00:00';
-    params[key === 'oss' ? 'params[endCreateTime]' : 'params[endTime]'] = endTime + ' 23:59:59';
+    const field = dateField || (key === 'oss' ? 'createTime' : 'time');
+    const suffix = field[0].toUpperCase() + field.slice(1);
+    params[`params[begin${suffix}]`] = beginTime + ' 00:00:00';
+    params[`params[end${suffix}]`] = endTime + ' 23:59:59';
   }
   return params;
 }

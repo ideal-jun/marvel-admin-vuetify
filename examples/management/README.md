@@ -25,3 +25,20 @@ pnpm gen:page sales/order 订单
 4. 在若依配置菜单组件路径 `sales/order/index`，分配对应的 list、query、add、edit、remove 权限，刷新后按[布局验收清单](../../docs/pro-table.md#布局验收清单)检查。
 
 树形、左右分栏页面请参考上表中的业务实现。它们保留各自的联动和权限规则。
+
+## 根据若依表配置生成
+
+将若依代码生成服务 `GET /gen/{tableId}` 返回的 JSON 保存到本地。可以用完整响应，也可以只保存 `data` 下的 `info` 和 `rows`。仓库提供[订单配置示例](order.json)，只包含生成页面需要的字段。
+
+```sh
+pnpm gen:page --from examples/management/order.json --dry-run
+pnpm gen:page --from examples/management/order.json
+```
+
+两种生成方式都写入 `src/views/<moduleName>/<businessName>/index.vue`，同一页面选一种即可。生成的 Vue 文件独立维护，运行时不读取配置文件。命令不会连接数据库或调用后端生成接口。
+
+- 使用 `javaField` 作为字段名，按 `rows` 顺序读取 `isQuery`、`isList`、`isRequired`。主键保持字符串。主键和审计字段不进入提交数据。
+- `isInsert` 和 `isEdit` 分别决定新增、编辑时显示和提交的字段。仅在一种模式可写时生成 `writeOn`。
+- 支持文本、数字、文本域、字典选择。单选和开关使用已有的字典选择组件。请为 select、radio、switch 指定 `dictType`。
+- 支持一个只用于查询的 datetime 范围。若依的 BETWEEN 条件按字段生成参数，例如 createTime 对应 `params[beginCreateTime]` 和 `params[endCreateTime]`。手写页面只设置 `dateLabel` 时仍使用 beginTime 和 endTime。
+- 单表 CRUD 以外的模板、复合主键、多个日期范围和需要专用编辑控件的字段会提示错误。此时可使用普通列表模板并按业务接入独立编辑器。生成后请核对权限前缀、状态字典、保护行规则和接口路径。
