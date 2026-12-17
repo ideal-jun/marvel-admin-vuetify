@@ -1,8 +1,4 @@
-export interface CacheSnapshot {
-  info: Record<string, string>;
-  dbSize: number | string;
-  commandStats: { name: string; value: string | number }[];
-}
+import type { CacheSnapshot } from '@/service/api/monitor/cache';
 export function commandRows(stats: CacheSnapshot['commandStats']) {
   const commands = stats
     .map(({ name, value }) => ({ name, calls: Number(value) }))

@@ -1,4 +1,5 @@
-export type Row = Record<string, string | number | boolean | string[] | null | undefined>;
+import type { ManagementRow as Row } from '@/service/api/system/management';
+export type { Row };
 export type Choices = Record<string, string>;
 export interface Field {
   key: string;

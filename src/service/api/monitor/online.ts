@@ -1,4 +1,4 @@
-import { request } from '../request';
+import { request } from '@/service/request';
 import dayjs from 'dayjs';
 
 export interface Session {

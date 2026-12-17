@@ -3,7 +3,7 @@ import { message } from '@/utils/ui';
 import { useColumnStorage } from '@/hooks/common/column-storage';
 import { useProColumns, useProPagination } from '@/hooks/common/pro-table';
 import { ref, watch } from 'vue';
-import { request } from '@/service/request';
+import { fetchRoleUsers, changeRoleUsers, type RoleUser as Row } from '@/service/api/system/role';
 import { useNavigation, usePageParams } from '@/hooks/common/navigation';
 import { useAuthStore } from '@/store/modules/auth';
 import { canAssignUser } from '../modules/permissions';
@@ -11,7 +11,6 @@ import { useAuth } from '@/hooks/business/auth';
 import { cleanFilters } from '../modules/filters';
 import { confirmAction } from '../modules/actions';
 
-type Row = { userId: string; userName: string; nickName: string; phoneNumber?: string; deptName?: string };
 const params = usePageParams('system/role/authUser', p =>
   typeof p.roleId === 'string' && /^\d+$/.test(p.roleId) ? { roleId: p.roleId } : null
 );
@@ -26,7 +25,6 @@ const allocated = ref(true),
   query = ref({ userName: '', phoneNumber: '' });
 const applied = ref<Partial<typeof query.value>>({});
 
-const base = '/system/role/authUser/';
 const { columns, columnChecks, resetColumns } = useProColumns<Row>(
   () => [
     { field: 'userName', title: '用户名', minWidth: 140 },
@@ -46,14 +44,11 @@ const {
   getDataByPage
 } = useProPagination<Row>(async ({ current, size }) => {
   if (!params.value) return { data: null };
-  const { data, error } = await request<{ rows: Row[]; total: number }>({
-    url: base + (allocated.value ? 'allocatedList' : 'unallocatedList'),
-    params: {
-      ...params.value,
-      ...applied.value,
-      pageNum: current,
-      pageSize: size
-    }
+  const { data, error } = await fetchRoleUsers(allocated.value, {
+    ...params.value,
+    ...applied.value,
+    pageNum: current,
+    pageSize: size
   });
   return { data: error ? null : { records: data.rows, total: Number(data.total), current, size } };
 }, 15);
@@ -81,11 +76,7 @@ async function submit() {
   )
     return;
   busy.value = true;
-  const { error } = await request({
-    url: base + (cancel ? 'cancelAll' : 'selectAll'),
-    method: 'put',
-    params: { roleId, userIds: ids }
-  });
+  const { error } = await changeRoleUsers(roleId, ids, cancel);
   busy.value = false;
   if (!error) {
     message.success('授权已更新');

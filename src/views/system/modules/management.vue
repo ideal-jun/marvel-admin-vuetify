@@ -3,11 +3,19 @@ import { useDictStore } from '@/store/modules/dict';
 import { message } from '@/utils/ui';
 import { useColumnStorage } from '@/hooks/common/column-storage';
 import { useProColumns, useProPagination } from '@/hooks/common/pro-table';
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch, type Component } from 'vue';
 import { menuIcon } from '@/router/utils/icon';
 import type { ProColumn } from '@/hooks/common/pro-table';
 import { $t } from '@/locales';
-import { request } from '@/service/request';
+import { clearLogs, unlockLogin } from '@/service/api/monitor/log';
+import { fetchFile } from '@/service/api/files';
+import {
+  fetchManagementList,
+  fetchManagementDetail,
+  removeRecords,
+  updateRecordStatus,
+  refreshResourceCache
+} from '@/service/api/system/management';
 import { useAuth } from '@/hooks/business/auth';
 import { useNavigation } from '@/hooks/common/navigation';
 import { confirmAction, download } from './actions';
@@ -16,13 +24,13 @@ import { formatCell, protectedRow, type Resource, type Row } from './resources';
 import { cleanFilters, dateLabels, listParams, type SearchValues } from './filters';
 import Editor from './editor.vue';
 
-const props = defineProps<{ resource: Resource; dictType?: string }>();
+const props = defineProps<{ resource: Resource; dictType?: string; editorComponent?: Component }>();
 const key = props.resource;
 const spec = useDefinition(key);
 const { hasAuth } = useAuth();
 const { push } = useNavigation();
 const can = (op: string) => hasAuth(spec.permission + op);
-const editor = ref<InstanceType<typeof Editor>>();
+const editor = ref<{ open: (id?: string, defaults?: Row) => void; openScope?: (id: string) => void }>();
 const query = ref<SearchValues>({});
 const applied = ref<SearchValues>({});
 const dateLabel = dateLabels[key];
@@ -152,9 +160,9 @@ const {
   getData: load,
   getDataByPage
 } = useProPagination<Row>(async ({ current, size }) => {
-  const { data, error } = await request<Row[] | { rows: Row[]; total: number }>({
-    url: spec.url + '/list',
-    params: { ...filters.value, ...(spec.tree ? {} : { pageNum: current, pageSize: size }) }
+  const { data, error } = await fetchManagementList(spec.url, {
+    ...filters.value,
+    ...(spec.tree ? {} : { pageNum: current, pageSize: size })
   });
   if (error) return { data: null };
   const records = Array.isArray(data) ? data : data.rows;
@@ -184,9 +192,9 @@ function filterLabel(field: string, fallback: string) {
   if (key === 'operlog' && field === 'status') return '操作结果';
   return label(field, fallback);
 }
-async function change(path: string, question: string, method = 'delete', data?: Row) {
+async function change(question: string, send: () => Promise<{ error: unknown }>) {
   if (!(await confirmAction(question))) return;
-  const res = await request({ url: spec.url + '/' + path, method, data });
+  const res = await send();
   if (!res.error) {
     message.success('操作成功');
     afterMutation();
@@ -194,7 +202,7 @@ async function change(path: string, question: string, method = 'delete', data?: 
 }
 function batchDelete() {
   if (!selected.value.length || rows.value.some(row => locked(row) && selected.value.includes(id(row)))) return;
-  const prefix = key === 'menu' ? 'cascade/' : '';
+  const ids = [...selected.value];
   if (
     key === 'menu' &&
     rows.value.some(row => selected.value.includes(String(row.parentId)) && !selected.value.includes(id(row)))
@@ -202,17 +210,19 @@ function batchDelete() {
     message.warning('存在未选中的下级菜单或按钮，请先检查选择范围');
     return;
   }
-  change(prefix + selected.value.join(','), '确认删除选中的 ' + selected.value.length + ' 条记录？');
+  change('确认删除选中的 ' + ids.length + ' 条记录？', () => removeRecords(spec.url, ids, key === 'menu'));
 }
 function changeStatus(row: Row) {
   const status = key === 'ossConfig' ? 'Y' : row.status === '0' ? '1' : '0';
   const action = status === 'Y' ? '设为默认' : status === '1' ? '停用' : '启用';
-  change('changeStatus', '确认将 ' + row[spec.columns[0]] + ' ' + action + '？', 'put', {
-    [spec.id]: id(row),
-    status,
-    clientId: row.clientId,
-    configKey: row.configKey
-  });
+  change('确认将 ' + row[spec.columns[0]] + ' ' + action + '？', () =>
+    updateRecordStatus(spec.url, {
+      [spec.id]: id(row),
+      status,
+      clientId: row.clientId,
+      configKey: row.configKey
+    })
+  );
 }
 const preview = ref('');
 function clearPreview() {
@@ -224,7 +234,7 @@ watch(detail, clearPreview, { flush: 'sync' });
 async function show(row: Row) {
   if (key === 'oss' && can('download') && /\.(png|jpe?g|webp|gif|avif)$/i.test(String(row.originalName))) {
     detail.value = row;
-    const r = await request<Blob, 'blob'>({ url: spec.url + '/download/' + id(row), responseType: 'blob' });
+    const r = await fetchFile(spec.url + '/download/' + id(row));
     if (!r.error && detail.value === row) preview.value = URL.createObjectURL(r.data);
     return;
   }
@@ -232,7 +242,7 @@ async function show(row: Row) {
     detail.value = row;
     return;
   }
-  const r = await request<Row>({ url: spec.url + '/' + id(row) });
+  const r = await fetchManagementDetail(spec.url, id(row));
   if (!r.error) detail.value = r.data;
 }
 </script>
@@ -319,7 +329,7 @@ async function show(row: Row) {
         <VBtn
           v-if="['dict', 'config'].includes(resource) && can('remove')"
           prepend-icon="mdi-cached"
-          @click="change('refreshCache', '确认刷新' + spec.title + '缓存？')"
+          @click="change('确认刷新' + spec.title + '缓存？', () => refreshResourceCache(spec.url))"
         >
           刷新缓存
         </VBtn>
@@ -328,7 +338,7 @@ async function show(row: Row) {
           prepend-icon="mdi-delete-sweep-outline"
           color="error"
           variant="outlined"
-          @click="change('clean', '将永久清空全部' + spec.title + '，包括未筛选的记录。确认继续？')"
+          @click="change('将永久清空全部' + spec.title + '，包括未筛选的记录。确认继续？', () => clearLogs(spec.url))"
         >
           清空日志
         </VBtn>
@@ -396,7 +406,9 @@ async function show(row: Row) {
             editable && can('edit') && !(resource === 'role' && locked(row)) ? () => editor?.open(id(row)) : undefined
           "
           :on-delete="
-            !locked(row) && can('remove') ? () => change(id(row), '确认删除 ' + row[spec.columns[0]] + '？') : undefined
+            !locked(row) && can('remove')
+              ? () => change('确认删除 ' + row[spec.columns[0]] + '？', () => removeRecords(spec.url, [id(row)]))
+              : undefined
           "
         >
           <VBtn v-if="resource === 'dict'" size="small" variant="text" slim @click="dictionary = String(row.dictType)">
@@ -406,7 +418,7 @@ async function show(row: Row) {
             <VListItem v-if="canView" title="详情" @click="show(row)" />
             <template v-if="!locked(row) && can('edit')">
               <template v-if="resource === 'role'">
-                <VListItem title="分配权限" @click="editor?.open(id(row), {}, 'scope')" />
+                <VListItem title="分配权限" @click="editor?.openScope?.(id(row))" />
                 <VListItem title="分配用户" @click="push('system/role/authUser', { roleId: id(row) })" />
               </template>
               <VListItem
@@ -423,16 +435,15 @@ async function show(row: Row) {
             <VListItem
               v-if="resource === 'logininfo' && can('unlock')"
               title="解锁账户"
-              @click="
-                change('unlock/' + encodeURIComponent(String(row.userName)), '确认解锁 ' + row.userName + '？', 'get')
-              "
+              @click="change('确认解锁 ' + row.userName + '？', () => unlockLogin(String(row.userName)))"
             />
           </template>
         </ProTableActions>
       </template>
     </ProTable>
     <template #overlay>
-      <Editor ref="editor" :definition="spec" :resource="resource" @saved="afterMutation" />
+      <component :is="editorComponent" v-if="editorComponent" ref="editor" @saved="afterMutation" />
+      <Editor v-else-if="editable" ref="editor" :definition="spec" :resource="resource" @saved="afterMutation" />
       <VDialog :model-value="!!detail" max-width="720" scrollable @update:model-value="detail = undefined">
         <VCard v-if="detail" :title="spec.title + '详情'">
           <VCardText>

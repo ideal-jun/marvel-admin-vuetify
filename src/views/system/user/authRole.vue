@@ -3,11 +3,14 @@ import { message } from '@/utils/ui';
 import { useColumnStorage } from '@/hooks/common/column-storage';
 import { useProColumns } from '@/hooks/common/pro-table';
 import { ref, watch } from 'vue';
-import { request } from '@/service/request';
+import {
+  fetchUserRoles,
+  assignUserRoles,
+  type AssignedRole as Row,
+  type AssignmentUser as User
+} from '@/service/api/system/user';
 import { useNavigation, usePageParams } from '@/hooks/common/navigation';
 import { useAuth } from '@/hooks/business/auth';
-type Row = { roleId: string; roleName: string; roleKey: string; remark?: string; status: string; flag: boolean };
-type User = { userName: string; nickName: string };
 const params = usePageParams('system/user/authRole', p =>
   typeof p.userId === 'string' && /^\d+$/.test(p.userId) ? { userId: p.userId } : null
 );
@@ -34,7 +37,7 @@ watch(
     selected.value = [];
     loading.value = Boolean(p);
     if (!p) return;
-    const { data, error } = await request<{ roles: Row[]; user: User }>({ url: '/system/user/authRole/' + p.userId });
+    const { data, error } = await fetchUserRoles(p.userId);
     if (p !== params.value) return;
     loading.value = false;
     if (error) return;
@@ -56,11 +59,7 @@ async function save() {
     message.warning('请至少选择一个角色');
     return;
   }
-  const { error } = await request({
-    url: '/system/user/authRole',
-    method: 'put',
-    params: { userId: params.value.userId, roleIds: [...assigned].join(',') }
-  });
+  const { error } = await assignUserRoles(params.value.userId, [...assigned]);
   busy.value = false;
   if (!error) {
     message.success('已分配角色');

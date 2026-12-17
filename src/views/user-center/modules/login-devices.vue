@@ -2,7 +2,7 @@
 import { message } from '@/utils/ui';
 import { ref, onMounted } from 'vue';
 import { useAuthStore } from '@/store/modules/auth';
-import { fetchSessions, logoutSession, loginTime, type Session } from '@/service/api/online';
+import { fetchSessions, logoutSession, loginTime, type Session } from '@/service/api/monitor/online';
 import { $t } from '@/locales';
 import { confirmAction } from '../../system/modules/actions';
 const auth = useAuthStore();

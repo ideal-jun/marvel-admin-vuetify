@@ -19,3 +19,7 @@ export function uploadFile(file: File) {
 export function importUsers(file: File, updateSupport: boolean) {
   return request({ url: '/system/user/importData', method: 'post', data: fileBody(file), params: { updateSupport } });
 }
+
+export function fetchFile(url: string, params?: object) {
+  return request<Blob, 'blob'>({ url, method: params ? 'post' : 'get', params, responseType: 'blob' });
+}

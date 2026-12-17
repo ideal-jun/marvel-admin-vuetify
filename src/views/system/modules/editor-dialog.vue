@@ -1,0 +1,38 @@
+<script setup lang="ts">
+import { ref } from 'vue';
+import { editDefaults } from '@/theme/form-defaults';
+
+withDefaults(defineProps<{ title: string; loading: boolean; persistent?: boolean; maxWidth?: number }>(), {
+  maxWidth: 740
+});
+const visible = defineModel<boolean>({ required: true });
+const emit = defineEmits<{ submit: [] }>();
+const form = ref<{ validate: () => Promise<{ valid: boolean }> }>();
+async function confirm() {
+  if ((await form.value?.validate())?.valid) emit('submit');
+}
+</script>
+
+<template>
+  <AppDialog
+    v-model="visible"
+    :max-width="maxWidth"
+    :loading="loading"
+    :persistent="persistent"
+    :title="title"
+    @confirm="confirm"
+  >
+    <VDefaultsProvider :defaults="editDefaults">
+      <VForm
+        ref="form"
+        @submit.prevent="
+          async event => {
+            if ((await event).valid) emit('submit');
+          }
+        "
+      >
+        <slot />
+      </VForm>
+    </VDefaultsProvider>
+  </AppDialog>
+</template>

@@ -3,8 +3,8 @@ import { computed, onMounted, ref } from 'vue';
 import dayjs from 'dayjs';
 import { useColumnStorage } from '@/hooks/common/column-storage';
 import { useProColumns } from '@/hooks/common/pro-table';
-import { request } from '@/service/request';
-import { commandRows, hitRate, type CacheSnapshot } from './stats';
+import { fetchCache, type CacheSnapshot } from '@/service/api/monitor/cache';
+import { commandRows, hitRate } from './stats';
 
 const snapshot = ref<CacheSnapshot>();
 const loading = ref(false);
@@ -34,7 +34,7 @@ async function load() {
   if (loading.value) return;
   loading.value = true;
   try {
-    const { data, error } = await request<CacheSnapshot>({ url: '/monitor/cache' });
+    const { data, error } = await fetchCache();
     if (error) return;
     snapshot.value = data;
     updated.value = dayjs().format('HH:mm:ss');

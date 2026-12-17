@@ -6,7 +6,7 @@ import { useColumnStorage } from '@/hooks/common/column-storage';
 import { useProColumns, type ProColumn } from '@/hooks/common/pro-table';
 import { useAuth } from '@/hooks/business/auth';
 import { useAuthStore } from '@/store/modules/auth';
-import { fetchSessions, logoutSession, loginTime, type Session } from '@/service/api/online';
+import { fetchSessions, logoutSession, loginTime, type Session } from '@/service/api/monitor/online';
 import { confirmAction } from '../../system/modules/actions';
 import { cleanFilters } from '../../system/modules/filters';
 

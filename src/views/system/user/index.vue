@@ -9,12 +9,13 @@ import { useColumnStorage } from '@/hooks/common/column-storage';
 import { useProColumns, useProPagination } from '@/hooks/common/pro-table';
 import { useAuth } from '@/hooks/business/auth';
 import { useAuthStore } from '@/store/modules/auth';
-import { request } from '@/service/request';
+import { removeUsers, unlockUser, changeUserStatus } from '@/service/api/system/user';
+import { userFilters } from '@/service/api/system/user-params';
 import { useNavigation } from '@/hooks/common/navigation';
 import { importUsers } from '@/service/api/files';
 import { confirmAction, download } from '../modules/actions';
 import { cleanFilters } from '../modules/filters';
-import Editor from '../modules/editor.vue';
+import UserEditor from './modules/user-editor.vue';
 import DepartmentTree from './modules/department-tree.vue';
 import UserSearch from './modules/user-search.vue';
 import UserOperateDrawer from './modules/user-operate-drawer.vue';
@@ -25,7 +26,7 @@ type Filters = Api.SystemManage.UserSearchParams;
 const { hasAuth } = useAuth();
 const auth = useAuthStore();
 const { push } = useNavigation();
-const editor = ref<InstanceType<typeof Editor>>();
+const editor = ref<InstanceType<typeof UserEditor>>();
 const importing = ref(false);
 const can = (action: string) => hasAuth('system:user:' + action);
 const protectedId = (id: string | number) => String(id) === '1761100000000000001';
@@ -50,7 +51,7 @@ watch(data, () => {
 
 async function remove(ids: (string | number)[]) {
   if (ids.some(cannotRemove) || !(await confirmAction('确认删除选中的 ' + ids.length + ' 名用户？'))) return;
-  const { error } = await request({ url: '/system/user/' + ids.join(','), method: 'delete' });
+  const { error } = await removeUsers(ids);
   if (!error) {
     message.success('删除成功');
     getData();
@@ -64,27 +65,14 @@ async function change(row: Row, unlock = false) {
     ))
   )
     return;
-  const { error } = await request(
-    unlock
-      ? { url: '/system/user/unlock/' + row.id }
-      : { url: '/system/user/changeStatus', method: 'put', data: { userId: row.id, status } }
-  );
+  const { error } = await (unlock ? unlockUser(row.id) : changeUserStatus(row.id, status));
   if (!error) {
     message.success('操作成功');
     getData();
   }
 }
 function exportUsers() {
-  const f = applied.value;
-  download('/system/user/export', '用户列表.xlsx', {
-    userName: f.userName,
-    nickName: f.nickName,
-    deptId: f.deptId,
-    phoneNumber: f.userPhone,
-    status: f.status ? Number(f.status) - 1 : undefined,
-    'params[beginTime]': f.startDate ? f.startDate + ' 00:00:00' : undefined,
-    'params[endTime]': f.endDate ? f.endDate + ' 23:59:59' : undefined
-  });
+  download('/system/user/export', '用户列表.xlsx', userFilters(applied.value));
 }
 function search() {
   applied.value = cleanFilters({ ...filters.value, deptId: applied.value.deptId });
@@ -247,11 +235,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
                 title="分配角色"
                 @click="push('system/user/authRole', { userId: String(row.id) })"
               />
-              <VListItem
-                v-if="can('resetPwd')"
-                title="重置密码"
-                @click="editor?.open(String(row.id), {}, 'password')"
-              />
+              <VListItem v-if="can('resetPwd')" title="重置密码" @click="editor?.openPassword(String(row.id))" />
               <VListItem v-if="can('edit')" title="解锁账户" @click="change(row, true)" />
               <VListItem
                 v-if="can('edit') && !cannotRemove(row.id)"
@@ -264,7 +248,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
         </template>
       </ProTable>
       <template #overlay>
-        <Editor ref="editor" resource="user" @saved="getData" />
+        <UserEditor ref="editor" @saved="getData" />
         <ImportDialog
           v-model="importing"
           title="导入用户"

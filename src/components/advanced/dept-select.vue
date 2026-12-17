@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { fetchDepartments } from '@/service/api/system-manage';
+import { fetchDepartments } from '@/service/api/system/department';
 
 const props = defineProps<{ source: 'user' | 'post'; items?: Api.SystemManage.DepartmentNode[]; showPath?: boolean }>();
 const options = ref<Api.SystemManage.DepartmentNode[]>([]);

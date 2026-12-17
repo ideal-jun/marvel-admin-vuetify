@@ -123,7 +123,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Item, 'detail'>(
 - ProTableCell 支持 chip、icon 和 tone（accent、danger、muted、strong）。ProTableStatus 的 active 为 true、false 或 null，分别显示启用圆点、停用圆点或仅显示文案。
 - ProTableActions 根据 @edit、@delete 显示对应按钮，通过 extra-label 和 @extra 添加业务操作，也可用默认插槽追加自定义按钮。低频操作放在 `#more` 插槽，直接写 `VListItem`。用 `<template v-if="hasActions(row)" #more>` 控制整个菜单的显隐，避免显示空菜单。末尾的普通按钮可放入 `#after`。页面负责权限、确认框和接口调用。
 - 弹窗的 `persistent` 默认为 `false`，需要禁止点击遮罩或按 Esc 关闭时由调用方传入 `persistent`。
-- 可选的 `before-close` 返回布尔值或 Promise，返回 false 阻止用户取消，不拦截父组件直接更新 v-model。按需使用 `confirm-disabled`、`show-close`、`mobile-fullscreen` 和 `#headerActions`，窄屏默认不强制全屏。新增、编辑参考 [Editor](../src/views/system/modules/editor.vue) 对 [AppDialog](../src/components/common/app-dialog.vue) 的使用。
+- 可选的 `before-close` 返回布尔值或 Promise，返回 false 阻止用户取消，不拦截父组件直接更新 v-model。按需使用 `confirm-disabled`、`show-close`、`mobile-fullscreen` 和 `#headerActions`，窄屏默认不强制全屏。新增、编辑统一使用 [EditorDialog](../src/views/system/modules/editor-dialog.vue)，内部用 [AppDialog](../src/components/common/app-dialog.vue) 承载表单。
 
 ## 服务端分页
 
@@ -207,3 +207,10 @@ const { columns, columnChecks } = useProColumns<Row>(() => [
 - `TreeSelect` 传入含 id、label、disabled、children 的节点。点击箭头折叠，点击名称选择，输入关键词搜索路径。选部门时用 DeptSelect，指定 `source="user"` 或 `source="post"`，岗位筛选加 show-path。编辑表单可传入已加载的 items，用户切换部门时清空岗位并重新请求。角色和负责人使用 RoleSelect、UserSelect，直接传入接口返回的可选项。
 - 详情用 AppDescriptions 和 AppDescriptionsItem。默认自适应分栏，长文本用 full 独占一行。标签与内容左右排列时在父组件传入 rows。现有编辑页继续用 AppDialog，需要侧边面板时使用 AppDrawer。
 - FileUpload 使用文件服务上传，成功时通过 uploaded 返回 ossId、fileName 和 url。ImageUpload 的 v-model 保存同一对象，移除只解除当前表单引用。ImportDialog 通过 submit 接收业务导入函数，监听 template 下载模板、imported 刷新列表，传入 update-label 才展示更新选项。
+
+## 编辑表单与接口
+
+- 用户、角色、菜单、通知公告、存储配置分别在页面目录的 modules 中维护独立表单。参考 [用户编辑](../src/views/system/user/modules/user-editor.vue) 和 [菜单编辑](../src/views/system/menu/modules/menu-editor.vue)。复杂联动直接用 Vue 模板表达，沿用 VRow、VCol 的字段顺序、列宽和原有组件。
+- 在使用 Management 的页面入口通过 `:editor-component="MenuEditor"` 指定编辑器。组件暴露 `open(id?, defaults?)`，新增加载默认值，编辑读取详情。角色编辑器额外暴露 openScope。保存成功触发 saved，由列表刷新当前页。简单表单继续使用 [通用编辑器](../src/views/system/modules/editor.vue)。
+- [EditorDialog](../src/views/system/modules/editor-dialog.vue) 负责统一样式、表单校验、回车和确认按钮提交。[useEditor](../src/views/system/modules/use-editor.ts) 管理打开、加载和防重复提交。读取失败不打开，保存失败保留输入。editorFields 从 resources 读取标签和校验，字段名用表单模型的键约束。
+- 请求和接口类型按业务放在 [系统管理](../src/service/api/system/) 或 [系统监控](../src/service/api/monitor/)。提交只带允许编辑的字段，保留字符串 ID、空值语义和必要的加密。用户搜索和导出共用 userFilters，只有列表请求添加分页参数。菜单按类型组装提交字段，角色普通编辑不提交权限。
