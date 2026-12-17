@@ -214,6 +214,12 @@ const local: App.I18n.Schema = {
   page: {
     userCenter: {
       basicInfo: '基本资料',
+      devices: '登录设备',
+      currentDevice: '当前设备',
+      signOutDevice: '下线',
+      deviceQuestion: '确认退出 {device} 上的登录？',
+      deviceRemoved: '该设备已退出登录',
+      noDevices: '暂无登录设备',
       security: '安全设置',
       age: '年龄',
       address: '地址',

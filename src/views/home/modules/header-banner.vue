@@ -3,6 +3,7 @@ import { useTabStore } from '@/store/modules/tab';
 import { useRouteStore } from '@/store/modules/route';
 import { computed } from 'vue';
 import { useAuthStore } from '@/store/modules/auth';
+import avatar from '@/assets/imgs/marvel.jpg';
 import { $t } from '@/locales';
 
 defineOptions({
@@ -26,11 +27,15 @@ const statisticData = computed(() => [
       <div class="flex flex-wrap items-center gap-4">
         <div class="flex-y-center flex-1 gap-2">
           <div class="size-72px shrink-0 overflow-hidden rd-1/2">
-            <img src="@/assets/imgs/marvel.jpg" class="size-full" alt="marvel" />
+            <img :src="authStore.userInfo.profile.avatarUrl || avatar" class="size-full object-cover" alt="" />
           </div>
           <div>
             <h3 class="text-18px font-semibold">
-              {{ $t('page.home.greeting', { userName: authStore.userInfo.userName }) }}
+              {{
+                $t('page.home.greeting', {
+                  userName: authStore.userInfo.profile.nickName || authStore.userInfo.userName
+                })
+              }}
             </h3>
             <p class="text-medium-emphasis leading-30px">
               {{ authStore.userInfo.profile.deptName || authStore.userInfo.roles.join(' · ') }}

@@ -58,7 +58,15 @@ export async function fetchGetUserList(params: Api.SystemManage.UserSearchParams
     }
   });
   if (error) return { data: null, error };
-  const records = data.rows.map<Api.SystemManage.User>(row => ({
+  const records = data.rows.map(userRecord);
+  return {
+    data: { records, total: Number(data.total), current: params.current ?? 1, size: params.size ?? 10 },
+    error: null
+  };
+}
+
+function userRecord(row: User): Api.SystemManage.User {
+  return {
     id: String(row.userId),
     userName: row.userName,
     deptName: row.deptName || '—',
@@ -67,11 +75,30 @@ export async function fetchGetUserList(params: Api.SystemManage.UserSearchParams
     userPhone: row.phoneNumber || '',
     userEmail: row.email || '',
     userGender: row.gender === '0' ? '1' : row.gender === '1' ? '2' : null,
-    userRoles: row.roles?.map(role => role.roleKey) || [],
+    userRoles: row.roles?.map(role => role.roleName) || [],
     status: status(row.status)
-  }));
+  };
+}
+
+export async function fetchUserDetail(id: string) {
+  const { data, error } = await request<{
+    user: User & { remark?: string; loginDate?: string };
+    roles: Role[];
+    roleIds?: string[];
+    posts?: { postId: string; postName: string }[];
+    postIds?: string[];
+  }>({ url: '/system/user/' + id });
+  if (error || !data?.user) return null;
+  const roles = new Set(data.roleIds?.map(String));
+  const posts = new Set(data.postIds?.map(String));
+  const record = userRecord(data.user);
   return {
-    data: { records, total: Number(data.total), current: params.current ?? 1, size: params.size ?? 10 },
-    error: null
+    ...record,
+    userRoles: data.roleIds
+      ? data.roles.filter(role => roles.has(String(role.roleId))).map(role => role.roleName)
+      : record.userRoles,
+    postNames: data.posts?.filter(post => posts.has(String(post.postId))).map(post => post.postName) ?? [],
+    remark: data.user.remark,
+    loginDate: data.user.loginDate
   };
 }

@@ -35,8 +35,11 @@ declare namespace Api {
       userPhone: string;
       /** user email */
       userEmail: string;
-      /** user role code collection */
+      /** user role names */
       userRoles: string[];
+      postNames?: string[];
+      loginDate?: string;
+      remark?: string;
     }>;
 
     /** user search params */

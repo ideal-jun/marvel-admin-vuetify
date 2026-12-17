@@ -31,3 +31,13 @@ export function listParams(key: Resource, values: SearchValues) {
   }
   return params;
 }
+
+export function departmentItems(
+  nodes: Api.SystemManage.DepartmentNode[],
+  path = ''
+): { title: string; value: string }[] {
+  return nodes.flatMap(node => {
+    const title = path + node.label;
+    return [{ title, value: String(node.id) }, ...departmentItems(node.children ?? [], title + ' / ')];
+  });
+}

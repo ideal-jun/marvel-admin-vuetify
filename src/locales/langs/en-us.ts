@@ -215,6 +215,12 @@ const local: App.I18n.Schema = {
   page: {
     userCenter: {
       basicInfo: 'Basic Info',
+      devices: 'Devices',
+      currentDevice: 'This device',
+      signOutDevice: 'Sign out',
+      deviceQuestion: 'Sign out of {device}?',
+      deviceRemoved: 'Device signed out',
+      noDevices: 'No devices found',
       security: 'Security',
       age: 'Age',
       address: 'Address',

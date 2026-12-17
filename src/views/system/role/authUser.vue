@@ -3,6 +3,8 @@ import { useProColumns, useProPagination } from '@/hooks/common/pro-table';
 import { ref, watch } from 'vue';
 import { request } from '@/service/request';
 import { useNavigation, usePageParams } from '@/hooks/common/navigation';
+import { useAuthStore } from '@/store/modules/auth';
+import { canAssignUser } from '../modules/permissions';
 import { useAuth } from '@/hooks/business/auth';
 import type { Row } from '../modules/resources';
 import { cleanFilters } from '../modules/filters';
@@ -12,6 +14,9 @@ const params = usePageParams('system/role/authUser', p =>
 );
 const { push } = useNavigation();
 const { hasAuth } = useAuth();
+const auth = useAuthStore();
+const selectable = (row: Row) =>
+  canAssignUser(row.userId, auth.userInfo.userId) && params.value?.roleId !== '1761300000000000001';
 const selected = ref<(string | number)[]>([]);
 const allocated = ref(true),
   busy = ref(false),
@@ -63,6 +68,8 @@ async function submit() {
   const roleId = params.value?.roleId;
   if (
     !ids ||
+    selected.value.some(id => !canAssignUser(id, auth.userInfo.userId)) ||
+    roleId === '1761300000000000001' ||
     !roleId ||
     !(await confirmAction('确认' + (cancel ? '取消授权' : '授权') + '选中的 ' + selected.value.length + ' 名用户？'))
   )
@@ -110,7 +117,7 @@ async function submit() {
       :loading="loading"
       row-key="userId"
       show-select
-      :selectable="row => String(row.userId) !== '1761100000000000001'"
+      :selectable="selectable"
       height="100%"
       style="min-height: 260px"
       @refresh="load"

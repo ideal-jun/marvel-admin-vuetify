@@ -45,6 +45,11 @@ async function save() {
   for (const role of roles.value) {
     if (role.status !== '0' && role.flag) assigned.add(String(role.roleId));
   }
+  if (!assigned.size) {
+    busy.value = false;
+    window.$message?.warning('请至少选择一个角色');
+    return;
+  }
   const { error } = await request({
     url: '/system/user/authRole',
     method: 'put',

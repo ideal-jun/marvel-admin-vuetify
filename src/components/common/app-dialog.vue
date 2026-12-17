@@ -19,6 +19,7 @@ const props = withDefaults(
   }>(),
   {
     maxWidth: 720,
+    persistent: false,
     draggable: true,
     resizable: true,
     fullscreenable: true,

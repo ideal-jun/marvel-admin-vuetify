@@ -12,3 +12,7 @@ export function permissionIds(nodes: Node[], selected: string[], linked: boolean
   nodes.forEach(visit);
   return [...ids];
 }
+
+export function canAssignUser(userId: unknown, currentUserId: string) {
+  return Boolean(userId) && String(userId) !== '1761100000000000001' && String(userId) !== currentUserId;
+}

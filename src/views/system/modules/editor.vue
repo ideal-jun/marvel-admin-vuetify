@@ -2,11 +2,16 @@
 import { computed, ref } from 'vue';
 import { request } from '@/service/request';
 import { encodePayload } from '@/service/encryption';
+import { validateField } from './validation';
 import { permissionIds } from './permissions';
 import { useDefinition } from './dictionaries';
 import { type Resource, type Row, type Choices } from './resources';
 type Node = Api.SystemManage.DepartmentNode;
-const props = defineProps<{ resource: Resource; definition?: ReturnType<typeof useDefinition> }>();
+const props = defineProps<{
+  resource: Resource;
+  persistent?: boolean;
+  definition?: ReturnType<typeof useDefinition>;
+}>();
 const emit = defineEmits<{ saved: [] }>();
 const spec = props.definition ?? useDefinition(props.resource);
 const visible = ref(false),
@@ -207,9 +212,6 @@ function isReadonly(key: string) {
     (props.resource === 'data' && key === 'dictType') || (editing.value && ['userName', 'clientKey'].includes(key))
   );
 }
-function mobile(v: unknown) {
-  return !v || /^1[3-9]\d{9}$/.test(String(v)) || '请输入正确的手机号';
-}
 function required(v: unknown) {
   return (Array.isArray(v) ? v.length > 0 : Boolean(String(v ?? '').trim())) || '此项必填';
 }
@@ -221,7 +223,7 @@ defineExpose({ open });
     v-model="visible"
     :max-width="resource === 'menu' ? 800 : mode === 'password' ? 520 : 740"
     :loading="busy"
-    persistent
+    :persistent="props.persistent"
     :title="
       mode === 'password'
         ? '重置密码'
@@ -242,6 +244,7 @@ defineExpose({ open });
       <VTextField
         v-if="mode === 'password'"
         v-model="form.password"
+        :hide-details="false"
         type="password"
         label="新密码"
         autocomplete="new-password"
@@ -250,6 +253,7 @@ defineExpose({ open });
       <VSelect
         v-else-if="mode === 'scope'"
         v-model="form.dataScope"
+        :hide-details="false"
         label="数据范围"
         :items="
           options({
@@ -262,17 +266,26 @@ defineExpose({ open });
           })
         "
       />
-      <div v-else class="editor-grid">
-        <div v-for="f in fields" :key="f.key" :class="{ wide: f.kind === 'area' }">
-          <VCombobox v-if="f.kind === 'tags'" v-model="form[f.key]" :label="f.label" multiple chips closable-chips />
+      <VRow v-else density="compact">
+        <VCol v-for="f in fields" :key="f.key" cols="12" :sm="f.kind === 'area' ? 12 : 6">
+          <VCombobox
+            v-if="f.kind === 'tags'"
+            v-model="form[f.key]"
+            :hide-details="false"
+            :label="f.label"
+            multiple
+            chips
+            closable-chips
+          />
           <VAutocomplete
             v-else-if="f.kind === 'select' || f.kind === 'multi'"
             v-model="form[f.key]"
+            :hide-details="false"
             :label="f.label"
             :multiple="f.kind === 'multi'"
             :clearable="!f.required"
             :items="options(choices[f.key] ?? f.choices)"
-            :rules="f.required ? [required] : []"
+            :rules="[value => validateField(resource, f, value)]"
             @update:model-value="
               value => {
                 if (f.key === 'deptId') changeDept(value);
@@ -282,24 +295,26 @@ defineExpose({ open });
           <VTextarea
             v-else-if="f.kind === 'area'"
             v-model="form[f.key]"
+            :hide-details="false"
             :label="f.label"
             :rows="f.key === 'noticeContent' ? 8 : 2"
-            :rules="f.required ? [required] : []"
+            :rules="[value => validateField(resource, f, value)]"
           />
           <VTextField
             v-else
             v-model="form[f.key]"
+            :hide-details="false"
             :type="f.kind === 'number' ? 'number' : f.kind === 'secret' ? 'password' : 'text'"
             :label="f.label"
             :autocomplete="f.kind === 'secret' ? 'new-password' : 'off'"
             :readonly="isReadonly(f.key)"
-            :rules="f.key === 'phoneNumber' ? [mobile] : f.required ? [required] : []"
+            :rules="[value => validateField(resource, f, value)]"
           />
-        </div>
-      </div>
+        </VCol>
+      </VRow>
       <div v-if="resource === 'role' && (!editing || mode === 'scope')">
         <template v-if="mode === 'scope' && form.dataScope === '2'">
-          <VCheckbox v-model="form.deptCheckStrictly" label="部门权限 · 父子联动" hide-details />
+          <VCheckbox v-model="form.deptCheckStrictly" label="部门权限 · 父子联动" :hide-details="false" />
           <VTreeview
             :key="'dept' + form.deptCheckStrictly"
             v-model:selected="deptIds"
@@ -311,7 +326,7 @@ defineExpose({ open });
             density="compact"
           />
         </template>
-        <VCheckbox v-model="form.menuCheckStrictly" label="菜单和按钮权限 · 父子联动" hide-details />
+        <VCheckbox v-model="form.menuCheckStrictly" label="菜单和按钮权限 · 父子联动" :hide-details="false" />
         <VTreeview
           :key="String(form.menuCheckStrictly)"
           v-model:selected="checked"
@@ -326,17 +341,3 @@ defineExpose({ open });
     </VForm>
   </AppDialog>
 </template>
-
-<style scoped>
-.editor-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 6px 16px;
-}
-.editor-grid > div {
-  min-width: 0;
-}
-.wide {
-  grid-column: 1/-1;
-}
-</style>

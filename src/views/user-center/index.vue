@@ -2,6 +2,7 @@
 import { computed, nextTick, reactive, ref } from 'vue';
 import { userGenderOptions } from '@/constants/business';
 import { REG_EMAIL, REG_PHONE } from '@/constants/reg';
+import LoginDevices from './modules/login-devices.vue';
 import { $t } from '@/locales';
 import { useForm, useFormRules } from '@/hooks/common/form';
 import { useAuthStore } from '@/store/modules/auth';
@@ -11,7 +12,7 @@ import marvelAvatar from '@/assets/imgs/marvel.jpg';
 
 defineOptions({ name: 'UserCenter' });
 
-type ActiveTab = 'basic' | 'security';
+type ActiveTab = 'basic' | 'security' | 'devices';
 
 const authStore = useAuthStore();
 
@@ -132,6 +133,7 @@ async function handlePwdSubmit() {
           <VTabs v-model="activeTab" color="primary">
             <VTab value="basic">{{ $t('page.userCenter.basicInfo') }}</VTab>
             <VTab value="security">{{ $t('page.userCenter.security') }}</VTab>
+            <VTab value="devices">{{ $t('page.userCenter.devices') }}</VTab>
           </VTabs>
           <VDivider />
           <VWindow v-model="activeTab">
@@ -226,6 +228,7 @@ async function handlePwdSubmit() {
                 </VForm>
               </VCardText>
             </VWindowItem>
+            <VWindowItem value="devices"><LoginDevices v-if="activeTab === 'devices'" /></VWindowItem>
           </VWindow>
         </VCard>
       </VCol>

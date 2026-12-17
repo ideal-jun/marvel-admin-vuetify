@@ -62,3 +62,12 @@ test('操作日志和文件管理分别使用对应的日期参数', () => {
     'params[endCreateTime]': '2026-01-02 23:59:59'
   });
 });
+
+test('同一天覆盖全天，清空日期后不提交时间条件', () => {
+  const day = '2026-01-01';
+  assert.deepEqual(listParams('post', { beginTime: day, endTime: day }), {
+    'params[beginTime]': '2026-01-01 00:00:00',
+    'params[endTime]': '2026-01-01 23:59:59'
+  });
+  assert.deepEqual(listParams('post', { beginTime: null, endTime: null }), {});
+});

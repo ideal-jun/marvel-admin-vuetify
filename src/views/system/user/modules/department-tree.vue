@@ -65,34 +65,36 @@ onMounted(load);
         size="18"
       />
     </button>
-    <div v-show="!collapsed" class="tree-body">
-      <VTextField
-        v-model="keyword"
-        :placeholder="$t('page.manage.user.findDept')"
-        :aria-label="$t('page.manage.user.findDept')"
-        clearable
-        hide-details
-        density="compact"
-        prepend-inner-icon="mdi-magnify"
-      />
-      <VProgressLinear v-if="loading" indeterminate />
-      <VTreeview
-        v-else-if="departments.length"
-        :items="departments"
-        :search="keyword || ''"
-        item-title="label"
-        item-value="id"
-        :item-props="item => ({ disabled: item.disabled })"
-        open-all
-        activatable
-        active-strategy="single-independent"
-        :activated="active"
-        density="compact"
-        color="primary"
-        :indent="16"
-        @update:activated="select"
-      />
-      <VBtn v-else variant="text" prepend-icon="mdi-refresh" @click="load">{{ $t('common.refresh') }}</VBtn>
+    <div v-show="width <= 900 || !collapsed" class="tree-viewport" :inert="collapsed">
+      <div class="tree-body">
+        <VTextField
+          v-model="keyword"
+          :placeholder="$t('page.manage.user.findDept')"
+          :aria-label="$t('page.manage.user.findDept')"
+          clearable
+          hide-details
+          density="compact"
+          prepend-inner-icon="mdi-magnify"
+        />
+        <VProgressLinear v-if="loading" indeterminate />
+        <VTreeview
+          v-else-if="departments.length"
+          :items="departments"
+          :search="keyword || ''"
+          item-title="label"
+          item-value="id"
+          :item-props="item => ({ disabled: item.disabled })"
+          open-all
+          activatable
+          active-strategy="single-independent"
+          :activated="active"
+          density="compact"
+          color="primary"
+          :indent="16"
+          @update:activated="select"
+        />
+        <VBtn v-else variant="text" prepend-icon="mdi-refresh" @click="load">{{ $t('common.refresh') }}</VBtn>
+      </div>
     </div>
   </VCard>
 </template>
@@ -103,6 +105,12 @@ onMounted(load);
   flex-direction: column;
   min-width: 0;
   min-height: 0;
+}
+.tree-viewport {
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+  flex: 1 1 auto;
 }
 .tree-body {
   padding: 12px;
@@ -126,6 +134,9 @@ onMounted(load);
   width: 4px;
 }
 @media (min-width: 901px) {
+  .panel-heading span {
+    overflow: hidden;
+  }
   .department-panel.compact button.panel-heading {
     justify-content: center;
     padding-inline: 0;
@@ -136,8 +147,20 @@ onMounted(load);
   }
 }
 @media (max-width: 900px) {
+  .department-panel {
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+  .department-panel.compact {
+    grid-template-rows: auto 0fr;
+  }
   .tree-body {
     max-height: 285px;
+  }
+}
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .department-panel {
+    transition: grid-template-rows 220ms ease-in-out;
   }
 }
 </style>

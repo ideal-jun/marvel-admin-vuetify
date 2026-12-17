@@ -9,8 +9,8 @@ import { useAuth } from '@/hooks/business/auth';
 import { useNavigation } from '@/hooks/common/navigation';
 import { confirmAction, download, upload } from './actions';
 import { useDefinition } from './dictionaries';
-import { formatCell, type Resource, type Row } from './resources';
-import { cleanFilters, dateLabels, listParams, type SearchValues } from './filters';
+import { formatCell, protectedRow, type Resource, type Row } from './resources';
+import { cleanFilters, departmentItems, dateLabels, listParams, type SearchValues } from './filters';
 import DateRange from './date-range.vue';
 import Editor from './editor.vue';
 
@@ -30,11 +30,9 @@ const selected = ref<(string | number)[]>([]);
 const detail = ref<Row>(),
   dictionary = ref<string>();
 const uploader = ref<HTMLInputElement>();
-const departments = ref<Row[]>([]);
+const departments = ref<ReturnType<typeof departmentItems>>([]);
 const id = (row: Row) => String(row[spec.id]);
-const locked = (row: Row) =>
-  (key === 'role' && (row.roleKey === 'superadmin' || id(row) === '1761300000000000001')) ||
-  (key === 'ossConfig' && row.status === 'Y');
+const locked = (row: Row) => protectedRow(key, row);
 const editable = !spec.log && key !== 'oss';
 
 const exportable = spec.log || ['role', 'post', 'dict', 'data', 'config', 'client'].includes(key);
@@ -55,10 +53,11 @@ const toolbar = computed(() => ({
   collapseLabel: spec.tree ? $t('page.manage.menu.collapseAll') : undefined
 }));
 
-const canView = can('query') || key === 'oss' || key === 'ossConfig';
+const canView = can('query') || key === 'ossConfig';
 function hasActions(row: Row) {
   return (
     canView ||
+    (key === 'oss' && can('download')) ||
     (!locked(row) && ['role', 'client', 'ossConfig'].includes(key) && can('edit')) ||
     (key === 'logininfo' && can('unlock'))
   );
@@ -164,8 +163,8 @@ watch(
   () => getDataByPage()
 );
 if (key === 'post')
-  request<Row[]>({ url: '/system/dept/list' }).then(r => {
-    if (!r.error) departments.value = r.data;
+  request<Api.SystemManage.DepartmentNode[]>({ url: '/system/post/deptTree' }).then(r => {
+    if (!r.error) departments.value = departmentItems(r.data);
   });
 function search() {
   applied.value = cleanFilters(query.value);
@@ -189,8 +188,15 @@ async function change(path: string, question: string, method = 'delete', data?: 
   }
 }
 function batchDelete() {
-  if (!selected.value.length) return;
+  if (!selected.value.length || rows.value.some(row => locked(row) && selected.value.includes(id(row)))) return;
   const prefix = key === 'menu' ? 'cascade/' : '';
+  if (
+    key === 'menu' &&
+    rows.value.some(row => selected.value.includes(String(row.parentId)) && !selected.value.includes(id(row)))
+  ) {
+    window.$message?.warning('存在未选中的下级菜单或按钮，请先检查选择范围');
+    return;
+  }
   change(prefix + selected.value.join(','), '确认删除选中的 ' + selected.value.length + ' 条记录？');
 }
 function changeStatus(row: Row) {
@@ -248,8 +254,6 @@ async function sendFile() {
             v-if="f.key === 'deptId'"
             v-model="query[f.key]"
             :items="departments"
-            item-title="deptName"
-            item-value="deptId"
             :label="filterLabel(f.key, f.label)"
             :placeholder="'请选择' + filterLabel(f.key, f.label)"
             clearable

@@ -398,6 +398,12 @@ declare namespace App {
       page: {
         userCenter: {
           basicInfo: string;
+          devices: string;
+          currentDevice: string;
+          signOutDevice: string;
+          deviceQuestion: string;
+          deviceRemoved: string;
+          noDevices: string;
           security: string;
           age: string;
           address: string;

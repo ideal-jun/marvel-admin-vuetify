@@ -45,9 +45,9 @@
 
 ### 筛选和日期
 
-参考[用户搜索栏](../src/views/system/user/modules/user-search.vue)。直接在面板中放 `VCol`，普通字段等宽，日期范围使用 `class="search-range"`，按面板可用宽度自动排布，不单独指定断点列宽。沿用面板右下角的描边重置按钮和主色搜索按钮。只展示接口支持的筛选项。
+参考[用户搜索栏](../src/views/system/user/modules/user-search.vue)。直接在面板中放 `VCol`，普通字段等宽，日期范围使用 `class="search-range"`，多列时宽度上限为 300px，单列时填满可用宽度，不单独指定断点列宽。沿用面板右下角的描边重置按钮和主色搜索按钮。只展示接口支持的筛选项。
 
-日期使用 Vuetify 的 `VDateInput`。区间复用 [DateRange](../src/views/system/modules/date-range.vue)，不要手写日历弹层或使用原生日期输入框。
+日期使用 Vuetify 的 `VDateInput`。起止日期共用一个 `multiple="range"` 输入框，复用 [DateRange](../src/views/system/modules/date-range.vue)，不要手写日历弹层或使用原生日期输入框。
 
 ```vue
 <DateRange v-model:start="searchParams.startDate" v-model:end="searchParams.endDate" label="创建时间" />
@@ -115,7 +115,7 @@ const { columns, columnChecks } = useProColumns<Item>(() => [
 - `#toolbarInfo` 放当前部门等上下文，`#toolbarActions` 放导入、导出等业务操作。按钮多时放入更多菜单，避免挤压原有工具栏。
 - 普通分页列表保留序号，文本列左对齐，状态和操作列居中。操作列固定在右侧，窄屏由组件解除固定。菜单树保留图标、类型标签、状态圆点和新增下级入口。
 - ProTableCell 支持 chip、icon 和 tone（accent、danger、muted、strong）。ProTableStatus 的 active 为 true、false 或 null，分别显示启用圆点、停用圆点或仅显示文案。
-- ProTableActions 根据 @edit、@delete 显示对应按钮，通过 extra-label 和 @extra 添加业务操作，也可用默认插槽追加自定义按钮。低频操作放在 `#more` 插槽。页面负责权限、确认框和接口调用。新增、编辑参考 [Editor](../src/views/system/modules/editor.vue) 对 [AppDialog](../src/components/common/app-dialog.vue) 的使用。
+- ProTableActions 根据 @edit、@delete 显示对应按钮，通过 extra-label 和 @extra 添加业务操作，也可用默认插槽追加自定义按钮。低频操作放在 `#more` 插槽。页面负责权限、确认框和接口调用。弹窗的 `persistent` 默认为 `false`，需要禁止点击遮罩或按 Esc 关闭时由调用方传入 `persistent`。新增、编辑参考 [Editor](../src/views/system/modules/editor.vue) 对 [AppDialog](../src/components/common/app-dialog.vue) 的使用。
 
 ## 服务端分页
 

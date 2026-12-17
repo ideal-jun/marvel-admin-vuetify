@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue';
 import { useMediaQuery } from '@vueuse/core';
 import { $t } from '@/locales';
-import { fetchGetUserList } from '@/service/api';
+import { fetchGetUserList, fetchUserDetail } from '@/service/api';
 import { enableStatusRecord, userGenderRecord } from '@/constants/business';
 import { useProColumns, useProPagination } from '@/hooks/common/pro-table';
 import { useAuth } from '@/hooks/business/auth';
@@ -86,13 +86,16 @@ function exportUsers() {
     'params[endTime]': f.endDate ? f.endDate + ' 23:59:59' : undefined
   });
 }
+function openImport() {
+  file.value = undefined;
+  updating.value = false;
+  importing.value = true;
+}
 async function importUsers() {
   if (!file.value || sending.value) return;
   sending.value = true;
   if (await upload(file.value, true, updating.value)) {
     importing.value = false;
-    file.value = undefined;
-    updating.value = false;
     getDataByPage();
   }
   sending.value = false;
@@ -114,18 +117,12 @@ function reset() {
   getDataByPage();
 }
 
+let detailRequest = 0;
 async function showDetails(row: Row) {
-  if (can('query')) {
-    const { data: info, error } = await request<{ roleIds: string[]; roles: { roleId: string; roleName: string }[] }>({
-      url: '/system/user/' + row.id
-    });
-    if (error) return;
-    const roleIds = new Set(info.roleIds);
-    selected.value = {
-      ...row,
-      userRoles: info.roles.filter(item => roleIds.has(item.roleId)).map(item => item.roleName)
-    };
-  } else selected.value = row;
+  const current = ++detailRequest;
+  const detail = can('query') ? await fetchUserDetail(row.id) : row;
+  if (!detail || current !== detailRequest) return;
+  selected.value = detail;
   visible.value = true;
 }
 
@@ -230,7 +227,7 @@ const { columns, columnChecks } = useProColumns<Row>(() => [
                 prepend-icon="mdi-file-tree-outline"
                 @click="collapsed = !collapsed"
               />
-              <VListItem v-if="can('import')" title="导入用户" prepend-icon="mdi-import" @click="importing = true" />
+              <VListItem v-if="can('import')" title="导入用户" prepend-icon="mdi-import" @click="openImport" />
               <VListItem v-if="can('export')" title="导出用户" prepend-icon="mdi-export" @click="exportUsers" />
             </VList>
           </VMenu>
@@ -290,8 +287,9 @@ const { columns, columnChecks } = useProColumns<Row>(() => [
         <VDialog v-model="importing" max-width="480" :persistent="sending">
           <VCard title="导入用户">
             <VCardText>
-              <VFileInput v-model="file" accept=".xls,.xlsx" label="选择 Excel 文件" />
-              <VCheckbox v-model="updating" label="更新已存在的用户" hide-details />
+              <p class="mb-4 text-body-2 text-medium-emphasis">部门名称请按模板填写完整路径，例如「总公司/市场部」。</p>
+              <VFileInput v-model="file" :disabled="sending" accept=".xls,.xlsx" label="选择 Excel 文件" />
+              <VCheckbox v-model="updating" :disabled="sending" label="更新已存在的用户" hide-details />
               <VBtn
                 variant="text"
                 color="primary"
@@ -341,6 +339,11 @@ const { columns, columnChecks } = useProColumns<Row>(() => [
   grid-template-rows: minmax(0, 1fr);
   min-width: 0;
 }
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .user-layout {
+    transition: grid-template-columns 220ms ease-in-out;
+  }
+}
 @media (min-width: 901px) {
   .user-layout.collapsed {
     grid-template-columns: 52px minmax(0, 1fr);
@@ -354,7 +357,7 @@ const { columns, columnChecks } = useProColumns<Row>(() => [
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  flex-wrap: wrap;
+  white-space: nowrap;
   padding: 12px 16px;
   width: 100%;
   border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

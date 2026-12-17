@@ -88,7 +88,8 @@ function reset() {
     --columns: 2;
   }
   .search-fields :slotted(.search-range) {
-    grid-column: span 2;
+    grid-column: span var(--range-span, 2);
+    max-width: 300px;
   }
 }
 @container (min-width: 532px) {
@@ -100,10 +101,15 @@ function reset() {
   .search-fields {
     --columns: 4;
   }
+  .search-fields:has(.search-range:nth-child(3)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 300px;
+    --range-span: 1;
+  }
 }
 @container (min-width: 892px) {
   .search-fields:has(.search-range:nth-child(4)) {
-    --columns: 5;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 300px;
+    --range-span: 1;
   }
 }
 /* 四个普通字段加日期共占六格，放不下一行时分成两排。 */
@@ -114,15 +120,14 @@ function reset() {
 }
 @container (min-width: 960px) {
   .search-fields:has(.search-range:nth-child(5)) {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(288px, 1.65fr);
-  }
-  .search-fields :slotted(.search-range:nth-child(5)) {
-    grid-column: auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) 300px;
+    --range-span: 1;
   }
 }
 @container (min-width: 1252px) {
   .search-fields:has(.search-range:nth-child(6)) {
-    --columns: 7;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) 300px;
+    --range-span: 1;
   }
 }
 </style>
