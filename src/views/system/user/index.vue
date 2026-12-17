@@ -11,7 +11,8 @@ import { useAuth } from '@/hooks/business/auth';
 import { useAuthStore } from '@/store/modules/auth';
 import { request } from '@/service/request';
 import { useNavigation } from '@/hooks/common/navigation';
-import { confirmAction, download, upload } from '../modules/actions';
+import { importUsers } from '@/service/api/files';
+import { confirmAction, download } from '../modules/actions';
 import { cleanFilters } from '../modules/filters';
 import Editor from '../modules/editor.vue';
 import DepartmentTree from './modules/department-tree.vue';
@@ -25,10 +26,7 @@ const { hasAuth } = useAuth();
 const auth = useAuthStore();
 const { push } = useNavigation();
 const editor = ref<InstanceType<typeof Editor>>();
-const importing = ref(false),
-  updating = ref(false),
-  sending = ref(false);
-const file = ref<File>();
+const importing = ref(false);
 const can = (action: string) => hasAuth('system:user:' + action);
 const protectedId = (id: string | number) => String(id) === '1761100000000000001';
 const cannotRemove = (id: string | number) => protectedId(id) || String(id) === auth.userInfo.userId;
@@ -87,20 +85,6 @@ function exportUsers() {
     'params[beginTime]': f.startDate ? f.startDate + ' 00:00:00' : undefined,
     'params[endTime]': f.endDate ? f.endDate + ' 23:59:59' : undefined
   });
-}
-function openImport() {
-  file.value = undefined;
-  updating.value = false;
-  importing.value = true;
-}
-async function importUsers() {
-  if (!file.value || sending.value) return;
-  sending.value = true;
-  if (await upload(file.value, true, updating.value)) {
-    importing.value = false;
-    getDataByPage();
-  }
-  sending.value = false;
 }
 function search() {
   applied.value = cleanFilters({ ...filters.value, deptId: applied.value.deptId });
@@ -233,7 +217,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
                 prepend-icon="mdi-file-tree-outline"
                 @click="collapsed = !collapsed"
               />
-              <VListItem v-if="can('import')" title="导入用户" prepend-icon="mdi-import" @click="openImport" />
+              <VListItem v-if="can('import')" title="导入用户" prepend-icon="mdi-import" @click="importing = true" />
               <VListItem v-if="can('export')" title="导出用户" prepend-icon="mdi-export" @click="exportUsers" />
             </VList>
           </VMenu>
@@ -281,27 +265,15 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
       </ProTable>
       <template #overlay>
         <Editor ref="editor" resource="user" @saved="getData" />
-        <VDialog v-model="importing" max-width="480" :persistent="sending">
-          <VCard title="导入用户">
-            <VCardText>
-              <p class="mb-4 text-body-2 text-medium-emphasis">部门名称请按模板填写完整路径，例如「总公司/市场部」。</p>
-              <VFileInput v-model="file" :disabled="sending" accept=".xls,.xlsx" label="选择 Excel 文件" />
-              <VCheckbox v-model="updating" :disabled="sending" label="更新已存在的用户" hide-details />
-              <VBtn
-                variant="text"
-                color="primary"
-                @click="download('/system/user/importTemplate', '用户导入模板.xlsx', {})"
-              >
-                下载导入模板
-              </VBtn>
-            </VCardText>
-            <VCardActions>
-              <VSpacer />
-              <VBtn :disabled="sending" @click="importing = false">取消</VBtn>
-              <VBtn color="primary" :disabled="!file" :loading="sending" @click="importUsers">确认导入</VBtn>
-            </VCardActions>
-          </VCard>
-        </VDialog>
+        <ImportDialog
+          v-model="importing"
+          title="导入用户"
+          hint="部门名称请按模板填写完整路径，例如「总公司/市场部」。"
+          :submit="importUsers"
+          update-label="更新已存在的用户"
+          @template="download('/system/user/importTemplate', '用户导入模板.xlsx', {})"
+          @imported="getDataByPage"
+        />
         <UserOperateDrawer v-if="selected" v-model:visible="visible" :row-data="selected" />
       </template>
     </ListPageLayout>

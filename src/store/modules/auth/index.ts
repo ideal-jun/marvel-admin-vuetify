@@ -9,6 +9,7 @@ import { localStg } from '@/utils/storage';
 import { SetupStoreId } from '@/enum';
 import { $t } from '@/locales';
 import { useRouteStore } from '../route';
+import { useDictStore } from '../dict';
 import { useTabStore } from '../tab';
 import { clearAuthStorage, getToken } from './shared';
 
@@ -35,6 +36,7 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
 
   /** Reset auth store */
   async function resetStore() {
+    useDictStore().clear();
     clearAuthStorage();
 
     authStore.$reset();

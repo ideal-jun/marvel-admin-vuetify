@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useDictStore } from '@/store/modules/dict';
 import { message } from '@/utils/ui';
 import { useColumnStorage } from '@/hooks/common/column-storage';
 import { useProColumns, useProPagination } from '@/hooks/common/pro-table';
@@ -9,11 +10,10 @@ import { $t } from '@/locales';
 import { request } from '@/service/request';
 import { useAuth } from '@/hooks/business/auth';
 import { useNavigation } from '@/hooks/common/navigation';
-import { confirmAction, download, upload } from './actions';
+import { confirmAction, download } from './actions';
 import { useDefinition } from './dictionaries';
 import { formatCell, protectedRow, type Resource, type Row } from './resources';
-import { cleanFilters, departmentItems, dateLabels, listParams, type SearchValues } from './filters';
-import DateRange from './date-range.vue';
+import { cleanFilters, dateLabels, listParams, type SearchValues } from './filters';
 import Editor from './editor.vue';
 
 const props = defineProps<{ resource: Resource; dictType?: string }>();
@@ -31,8 +31,8 @@ const selected = ref<(string | number)[]>([]);
 
 const detail = ref<Row>(),
   dictionary = ref<string>();
-const uploader = ref<HTMLInputElement>();
-const departments = ref<ReturnType<typeof departmentItems>>([]);
+
+const dictStore = useDictStore();
 const id = (row: Row) => String(row[spec.id]);
 const locked = (row: Row) => protectedRow(key, row);
 const editable = !spec.log && key !== 'oss';
@@ -167,10 +167,10 @@ watch(
   () => props.dictType,
   () => getDataByPage()
 );
-if (key === 'post')
-  request<Api.SystemManage.DepartmentNode[]>({ url: '/system/post/deptTree' }).then(r => {
-    if (!r.error) departments.value = departmentItems(r.data);
-  });
+function afterMutation() {
+  if (key === 'data' || key === 'dict') dictStore.refresh(props.dictType);
+  load();
+}
 function search() {
   applied.value = cleanFilters(query.value);
   getDataByPage();
@@ -189,7 +189,7 @@ async function change(path: string, question: string, method = 'delete', data?: 
   const res = await request({ url: spec.url + '/' + path, method, data });
   if (!res.error) {
     message.success('操作成功');
-    load();
+    afterMutation();
   }
 }
 function batchDelete() {
@@ -235,13 +235,6 @@ async function show(row: Row) {
   const r = await request<Row>({ url: spec.url + '/' + id(row) });
   if (!r.error) detail.value = r.data;
 }
-async function sendFile() {
-  const input = uploader.value;
-  if (!input?.files?.length) return;
-  const file = input.files[0];
-  input.value = '';
-  if (await upload(file)) load();
-}
 </script>
 
 <template>
@@ -255,12 +248,22 @@ async function sendFile() {
         @reset="search"
       >
         <VCol v-for="f in spec.filters" :key="f.key">
-          <VAutocomplete
+          <DeptSelect
             v-if="f.key === 'deptId'"
-            v-model="query[f.key]"
-            :items="departments"
+            v-model="query.deptId"
+            source="post"
+            show-path
             :label="filterLabel(f.key, f.label)"
             :placeholder="'请选择' + filterLabel(f.key, f.label)"
+          />
+          <DictSelect
+            v-else-if="f.dict"
+            :model-value="query[f.key] == null ? null : String(query[f.key])"
+            :type="f.dict"
+            :fallback="f.choices"
+            :label="filterLabel(f.key, f.label)"
+            :placeholder="'请选择' + filterLabel(f.key, f.label)"
+            @update:model-value="query[f.key] = $event"
           />
           <VSelect
             v-else-if="f.choices"
@@ -330,10 +333,7 @@ async function sendFile() {
           清空日志
         </VBtn>
         <template v-if="resource === 'oss'">
-          <input ref="uploader" type="file" hidden @change="sendFile" />
-          <VBtn v-if="can('upload')" prepend-icon="mdi-upload" color="primary" @click="uploader?.click()">
-            上传文件
-          </VBtn>
+          <FileUpload v-if="can('upload')" @uploaded="load" />
           <VBtn
             v-if="hasAuth('system:ossConfig:list')"
             prepend-icon="mdi-cog-outline"
@@ -371,6 +371,13 @@ async function sendFile() {
         >
           {{ row.visible === '1' ? '是' : '否' }}
         </ProTableCell>
+        <DictTag
+          v-else-if="f.dict && !Array.isArray(row[f.key])"
+          :type="f.dict"
+          :value="String(row[f.key] ?? '')"
+          :fallback="formatCell(f, row)"
+          plain
+        />
         <span v-else :title="formatCell(f, row)">{{ formatCell(f, row) }}</span>
       </template>
       <template #operate="{ row }">
@@ -425,7 +432,7 @@ async function sendFile() {
       </template>
     </ProTable>
     <template #overlay>
-      <Editor ref="editor" :definition="spec" :resource="resource" @saved="load" />
+      <Editor ref="editor" :definition="spec" :resource="resource" @saved="afterMutation" />
       <VDialog :model-value="!!detail" max-width="720" scrollable @update:model-value="detail = undefined">
         <VCard v-if="detail" :title="spec.title + '详情'">
           <VCardText>
@@ -435,14 +442,15 @@ async function sendFile() {
               alt="图片预览"
               style="max-width: 100%; max-height: 320px; object-fit: contain"
             />
-            <div
-              v-for="f in [...spec.fields, ...spec.display.filter(d => !spec.fields.some(x => x.key === d.key))]"
-              :key="f.key"
-              class="detail"
-            >
-              <strong>{{ f.label }}</strong>
-              <span>{{ f.kind === 'secret' ? '••••••' : formatCell(f, detail) }}</span>
-            </div>
+            <AppDescriptions rows>
+              <AppDescriptionsItem
+                v-for="f in [...spec.fields, ...spec.display.filter(d => !spec.fields.some(x => x.key === d.key))]"
+                :key="f.key"
+                :label="f.label"
+              >
+                <span>{{ f.kind === 'secret' ? '••••••' : formatCell(f, detail) }}</span>
+              </AppDescriptionsItem>
+            </AppDescriptions>
           </VCardText>
           <VCardActions>
             <VSpacer />
@@ -459,14 +467,3 @@ async function sendFile() {
     </template>
   </ListPageLayout>
 </template>
-
-<style scoped>
-.detail {
-  display: grid;
-  grid-template-columns: 118px 1fr;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-  padding: 9px 0;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-}
-</style>

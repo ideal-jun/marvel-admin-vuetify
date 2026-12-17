@@ -1,7 +1,8 @@
+import { parentTree } from '../src/views/system/modules/parent-tree';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { commandRows, hitRate } from '../src/views/monitor/cache/stats';
-import { departmentItems } from '../src/views/system/modules/filters';
+import { treeOptions } from '../src/components/advanced/tree-options';
 import { canAssignUser } from '../src/views/system/modules/permissions';
 import { protectedRow, resources } from '../src/views/system/modules/resources';
 import { validateField } from '../src/views/system/modules/validation';
@@ -22,10 +23,16 @@ test('批量角色授权排除当前账号和超级管理员', () => {
 });
 test('岗位筛选展示部门完整路径并保留长字符串 ID', () => {
   const id = '1761100000000000002';
-  assert.deepEqual(departmentItems([{ id: '1', label: '总部', children: [{ id, label: '运营部' }] }]), [
-    { title: '总部', value: '1' },
-    { title: '总部 / 运营部', value: id }
-  ]);
+  assert.deepEqual(
+    treeOptions([{ id: '1', label: '总部', children: [{ id, label: '运营部' }] }], true).map(({ title, value }) => ({
+      title,
+      value
+    })),
+    [
+      { title: '总部', value: '1' },
+      { title: '总部 / 运营部', value: id }
+    ]
+  );
 });
 test('表单校验保留零值，拒绝缺失角色和非法邮箱', () => {
   for (const [resource, key, value, valid] of [
@@ -63,4 +70,26 @@ test('缓存命令按次数降序，空统计不产生无效百分比', () => {
   assert.equal(commandRows([{ name: 'ping', value: '0' }])[0].percent, 0);
   assert.equal(hitRate({ keyspace_hits: '0', keyspace_misses: '0' }), '—');
   assert.equal(hitRate({ keyspace_hits: '99', keyspace_misses: '1' }), '99.0%');
+});
+
+test('上级菜单排除自身、所有下级以及按钮，保留顶级和可选兄弟节点', () => {
+  const rows = [
+    { menuId: '3', menuName: '操作', menuType: 'F', parentId: '1' },
+    { menuId: '4', menuName: '下级', parentId: '2' },
+    { menuId: '5', menuName: '下级的下级', parentId: '4' },
+    { menuId: '1', menuName: '目录', parentId: 0 },
+    { menuId: '2', menuName: '编辑中', parentId: '1' },
+    { menuId: '6', menuName: '同级', parentId: '1' }
+  ];
+  const options = treeOptions(parentTree(rows, 'menu', '2'));
+  assert.deepEqual(
+    options.map(item => item.value),
+    ['0', '1', '6']
+  );
+  assert.deepEqual(options[2]?.ancestors, ['0', '1']);
+});
+test('部门树保留禁选父级和可选子级', () => {
+  const options = treeOptions([{ id: '1', label: '总部', disabled: true, children: [{ id: '2', label: '分部' }] }]);
+  assert.equal(options[0]?.props.disabled, true);
+  assert.equal(options[1]?.props.disabled, false);
 });

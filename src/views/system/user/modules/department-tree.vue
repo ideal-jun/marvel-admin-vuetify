@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useDisplay } from 'vuetify';
-import { fetchUserDepartments } from '@/service/api';
+import { fetchDepartments } from '@/service/api';
 import { $t } from '@/locales';
 
 const selected = defineModel<string | null>('selected', { default: null });
@@ -15,7 +15,7 @@ const active = computed(() => (selected.value ? [selected.value] : []));
 async function load() {
   loading.value = true;
   try {
-    const { data, error } = await fetchUserDepartments();
+    const { data, error } = await fetchDepartments('user');
     if (!error) departments.value = data;
   } finally {
     loading.value = false;

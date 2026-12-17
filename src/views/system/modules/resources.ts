@@ -5,6 +5,7 @@ export interface Field {
   label: string;
   kind?: 'number' | 'secret' | 'area' | 'multi' | 'select' | 'tags';
   choices?: Choices;
+  dict?: string;
   initial?: string | number;
   required?: boolean;
 }

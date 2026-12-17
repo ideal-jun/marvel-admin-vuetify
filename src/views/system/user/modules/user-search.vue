@@ -5,8 +5,6 @@ import { enableStatusOptions } from '@/constants/business';
 import { $t } from '@/locales';
 import { translateOptions } from '@/utils/common';
 
-import DateRange from '../../modules/date-range.vue';
-
 const props = defineProps<{ applied: Api.SystemManage.UserSearchParams }>();
 const activeCount = computed(
   () =>

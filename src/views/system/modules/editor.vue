@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { parentTree } from './parent-tree';
+import { fetchDepartments } from '@/service/api';
 import { message } from '@/utils/ui';
 import { editDefaults } from '@/theme/form-defaults';
 import { computed, ref } from 'vue';
@@ -8,6 +10,8 @@ import { validateField } from './validation';
 import { permissionIds } from './permissions';
 import { useDefinition } from './dictionaries';
 import { type Resource, type Row, type Choices } from './resources';
+type RoleOption = { roleId: string; roleName: string };
+type UserOption = { userId: string; nickName: string; userName?: string };
 type Node = Api.SystemManage.DepartmentNode;
 const props = defineProps<{
   resource: Resource;
@@ -18,7 +22,11 @@ const emit = defineEmits<{ saved: [] }>();
 const spec = props.definition ?? useDefinition(props.resource);
 const visible = ref(false),
   busy = ref(false);
-const form = ref<Row>({});
+const form = ref<Row & { parentId?: string; deptId?: string; roleIds?: string[]; leader?: string | null }>({});
+const roles = ref<RoleOption[]>([]);
+const users = ref<UserOption[]>([]);
+const parents = ref<Node[]>([]);
+const departmentNodes = ref<Node[]>([]);
 const editing = ref(false);
 const mode = ref<'edit' | 'scope' | 'password'>('edit');
 const choices = ref<Record<string, Choices>>({});
@@ -77,14 +85,14 @@ async function open(id?: string, defaults: Row = {}, action: typeof mode.value =
     if (props.resource === 'user') {
       const { data, error } = await request<{
         user?: Row;
-        roles: Row[];
+        roles: RoleOption[];
         posts?: Row[];
         roleIds?: string[];
         postIds?: string[];
       }>({ url: url + '/' + (id || '') });
       if (error) return;
       Object.assign(values, data.user, { roleIds: data.roleIds ?? [], postIds: data.postIds ?? [] });
-      choices.value.roleIds = pairs(data.roles, 'roleId', 'roleName');
+      roles.value = data.roles;
       choices.value.postIds = pairs(data.posts ?? [], 'postId', 'postName');
     } else if (id) {
       const { data, error } = await request<Row>({ url: url + '/' + id });
@@ -113,34 +121,17 @@ async function open(id?: string, defaults: Row = {}, action: typeof mode.value =
         url: props.resource === 'dept' && id ? url + '/list/exclude/' + id : url + '/list'
       });
       if (error) return;
-      const excluded = new Set([id]);
-      if (id && props.resource === 'menu') {
-        const children = new Map<string, string[]>();
-        for (const row of data) {
-          const parent = String(row.parentId);
-          if (!children.has(parent)) children.set(parent, []);
-          children.get(parent)!.push(String(row.menuId));
-        }
-        for (const parent of excluded) if (parent) children.get(parent)?.forEach(child => excluded.add(child));
-      }
-      choices.value.parentId = {
-        '0': '顶级',
-        ...pairs(
-          data.filter(r => !excluded.has(String(r[key])) && r.menuType !== 'F'),
-          key,
-          props.resource === 'dept' ? 'deptName' : 'menuName'
-        )
-      };
+      parents.value = parentTree(data, props.resource === 'dept' ? 'dept' : 'menu', id);
       values.parentId = String(values.parentId ?? 0);
       if (props.resource === 'dept') {
-        const users = await request<Row[]>({ url: '/system/user/optionselect', params: { deptId: id } });
-        if (!users.error) choices.value.leader = pairs(users.data, 'userId', 'nickName');
+        const leaders = await request<UserOption[]>({ url: '/system/user/optionselect', params: { deptId: id } });
+        users.value = leaders.error ? [] : leaders.data;
       }
     }
-    if (['user', 'post'].includes(props.resource)) {
-      const { data, error } = await request<Node[]>({ url: url + '/deptTree' });
+    if (props.resource === 'user' || props.resource === 'post') {
+      const { data, error } = await fetchDepartments(props.resource);
       if (error) return;
-      choices.value.deptId = departmentOptions(data);
+      departmentNodes.value = data;
     }
     form.value = values;
     visible.value = true;
@@ -148,12 +139,15 @@ async function open(id?: string, defaults: Row = {}, action: typeof mode.value =
     busy.value = false;
   }
 }
-function departmentOptions(nodes: Node[], prefix = '', result: Choices = {}) {
-  for (const n of nodes) {
-    if (!n.disabled) result[n.id] = prefix + n.label;
-    if (n.children) departmentOptions(n.children, prefix + '　', result);
-  }
-  return result;
+function dictValue(value: Row[string]) {
+  return Array.isArray(value) || value == null ? value : String(value);
+}
+function selectProps(field: (typeof spec.fields)[number]) {
+  return {
+    label: field.label,
+    clearable: !field.required,
+    rules: [(value: unknown) => validateField(props.resource, field, value)]
+  };
 }
 const formRef = ref<{ validate: () => Promise<{ valid: boolean }> }>();
 async function confirmForm() {
@@ -270,19 +264,38 @@ defineExpose({ open });
         <VRow v-else>
           <VCol v-for="f in fields" :key="f.key" cols="12" :sm="f.kind === 'area' ? 12 : 6">
             <VCombobox v-if="f.kind === 'tags'" v-model="form[f.key]" :label="f.label" multiple chips closable-chips />
+            <TreeSelect
+              v-else-if="f.key === 'parentId'"
+              v-model="form.parentId"
+              :items="parents"
+              v-bind="selectProps(f)"
+            />
+            <DeptSelect
+              v-else-if="f.key === 'deptId'"
+              v-model="form.deptId"
+              :source="resource === 'post' ? 'post' : 'user'"
+              :items="departmentNodes"
+              v-bind="selectProps(f)"
+              @update:model-value="changeDept"
+            />
+            <RoleSelect v-else-if="f.key === 'roleIds'" v-model="form.roleIds" :items="roles" v-bind="selectProps(f)" />
+            <UserSelect v-else-if="f.key === 'leader'" v-model="form.leader" :items="users" v-bind="selectProps(f)" />
+            <DictSelect
+              v-else-if="f.dict"
+              :model-value="dictValue(form[f.key])"
+              :type="f.dict"
+              :multiple="f.kind === 'multi'"
+              :fallback="f.choices"
+              searchable
+              v-bind="selectProps(f)"
+              @update:model-value="form[f.key] = $event"
+            />
             <VAutocomplete
               v-else-if="f.kind === 'select' || f.kind === 'multi'"
               v-model="form[f.key]"
-              :label="f.label"
+              v-bind="selectProps(f)"
               :multiple="f.kind === 'multi'"
-              :clearable="!f.required"
               :items="options(choices[f.key] ?? f.choices)"
-              :rules="[value => validateField(resource, f, value)]"
-              @update:model-value="
-                value => {
-                  if (f.key === 'deptId') changeDept(value);
-                }
-              "
             />
             <VTextarea
               v-else-if="f.kind === 'area'"

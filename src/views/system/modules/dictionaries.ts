@@ -1,6 +1,5 @@
-import { onActivated, onMounted, reactive } from 'vue';
-import { request } from '@/service/request';
-import { definition, type Resource, type Choices, type Field } from './resources';
+import { useDict } from '@/store/modules/dict';
+import { definition, type Resource, type Field } from './resources';
 
 const dictionaries: Record<string, string> = {
   gender: 'sys_user_gender',
@@ -13,8 +12,7 @@ const dictionaries: Record<string, string> = {
 
 export function useDefinition(resource: Resource) {
   const spec = definition(resource);
-  const loaded = reactive<Record<string, Choices>>({});
-  const types = new Set<string>();
+  const sources = new Map<string, ReturnType<typeof useDict>>();
   function bind(f: Field) {
     const dict =
       f.key === 'status'
@@ -27,34 +25,20 @@ export function useDefinition(resource: Resource) {
               : 'sys_normal_disable'
         : (dictionaries[f.key] ?? (f.choices?.Y ? 'sys_yes_no' : undefined));
     if (!dict) return f;
-    types.add(dict);
+    const source = sources.get(dict) ?? useDict(dict);
+    sources.set(dict, source);
     return {
       ...f,
+      dict,
       get choices() {
-        return loaded[dict] ?? f.choices;
+        return source.items.value.length ? source.labels.value : f.choices;
       }
     };
   }
-  const result = {
+  return {
     ...spec,
     fields: spec.fields.map(bind),
     filters: spec.filters.map(bind),
     display: spec.display.map(bind)
   };
-  function refresh() {
-    for (const dict of types) {
-      request<{ dictValue: string; dictLabel: string }[]>({ url: '/system/dict/data/type/' + dict }).then(
-        ({ data, error }) => {
-          if (!error && data?.length) loaded[dict] = Object.fromEntries(data.map(r => [r.dictValue, r.dictLabel]));
-        }
-      );
-    }
-  }
-  onMounted(refresh);
-  let firstActivation = true;
-  onActivated(() => {
-    if (!firstActivation) refresh();
-    firstActivation = false;
-  });
-  return result;
 }

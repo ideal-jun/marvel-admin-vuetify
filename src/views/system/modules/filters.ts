@@ -1,6 +1,6 @@
 import type { Resource, Row } from './resources';
 
-export type SearchValues = Row & { beginTime?: string | null; endTime?: string | null };
+export type SearchValues = Row & { deptId?: string | null; beginTime?: string | null; endTime?: string | null };
 
 // 文件管理和日志的日期字段由各自的查询接口定义。
 export const dateLabels: Partial<Record<Resource, string>> = {
@@ -30,14 +30,4 @@ export function listParams(key: Resource, values: SearchValues) {
     params[key === 'oss' ? 'params[endCreateTime]' : 'params[endTime]'] = endTime + ' 23:59:59';
   }
   return params;
-}
-
-export function departmentItems(
-  nodes: Api.SystemManage.DepartmentNode[],
-  path = ''
-): { title: string; value: string }[] {
-  return nodes.flatMap(node => {
-    const title = path + node.label;
-    return [{ title, value: String(node.id) }, ...departmentItems(node.children ?? [], title + ' / ')];
-  });
 }

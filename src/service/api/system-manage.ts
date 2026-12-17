@@ -35,8 +35,8 @@ function filters(params: Api.SystemManage.UserSearchParams) {
   };
 }
 
-export function fetchUserDepartments() {
-  return request<Api.SystemManage.DepartmentNode[]>({ url: '/system/user/deptTree' });
+export function fetchDepartments(source: 'user' | 'post') {
+  return request<Api.SystemManage.DepartmentNode[]>({ url: `/system/${source}/deptTree` });
 }
 
 export async function fetchGetUserList(params: Api.SystemManage.UserSearchParams) {

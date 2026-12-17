@@ -29,24 +29,14 @@ const entries = computed<[string, string | null | undefined][]>(() => {
     </ProTableStatus>
   </div>
   <VDivider />
-  <dl class="user-info">
-    <div v-for="[label, value] in entries" :key="label">
-      <dt class="text-body-2 text-medium-emphasis">{{ label }}</dt>
-      <dd class="mt-1">{{ value || '—' }}</dd>
-    </div>
-  </dl>
+  <AppDescriptions>
+    <AppDescriptionsItem
+      v-for="([label, value], i) in entries"
+      :key="label"
+      :label="label"
+      :full="i === entries.length - 1"
+    >
+      {{ value || '—' }}
+    </AppDescriptionsItem>
+  </AppDescriptions>
 </template>
-
-<style scoped>
-.user-info {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-  gap: 20px;
-  padding-top: 20px;
-  overflow-wrap: anywhere;
-}
-.user-info > div:last-child {
-  grid-column: 1/-1;
-  white-space: pre-wrap;
-}
-</style>

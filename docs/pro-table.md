@@ -47,7 +47,7 @@
 
 参考[用户搜索栏](../src/views/system/user/modules/user-search.vue)。直接在面板中放 `VCol`，普通字段等宽，日期范围使用 `class="search-range"`，多列时宽度上限为 300px，单列时填满可用宽度，不单独指定断点列宽。沿用面板右下角的描边重置按钮和主色搜索按钮。只展示接口支持的筛选项。
 
-日期使用 Vuetify 的 `VDateInput`。起止日期共用一个 `multiple="range"` 输入框，复用 [DateRange](../src/views/system/modules/date-range.vue)，不要手写日历弹层或使用原生日期输入框。
+日期使用 Vuetify 的 `VDateInput`。起止日期共用一个 `multiple="range"` 输入框，复用 [DateRange](../src/components/advanced/date-range.vue)，不要手写日历弹层或使用原生日期输入框。
 
 ```vue
 <DateRange v-model:start="searchParams.startDate" v-model:end="searchParams.endDate" label="创建时间" />
@@ -199,3 +199,11 @@ const { columns, columnChecks } = useProColumns<Row>(() => [
 - [ ] 有部门树时，检查左右独立滚动、选择部门联动查询、重置和窄屏折叠。树形列表检查全选、收起后选中数量及禁选行。
 - [ ] 验证搜索回第一页、刷新保留页码、列设置生效。日期筛选检查单日、跨日、取消、清空和重置后的请求参数。
 - [ ] 检查新增、编辑弹窗和权限控制。验证删除入口时可取消确认，避免修改已有业务数据。
+
+## 管理页公共组件
+
+- 字典通过 `useDict(type)` 获取 `items` 和 `labels`。同一登录会话共享请求，退出时清空。维护字典数据后调用 `useDictStore().refresh(type)`，修改类型或手动刷新缓存后调用 `refresh()`。值统一使用字符串，保留 `'0'`。
+- `DictSelect` 默认使用 VSelect，编辑表单加 `searchable` 启用 VAutocomplete。单选和多选分别传入字符串和字符串数组。单选组、复选组分别用 DictRadio、DictCheckbox。DictTag 默认使用字典颜色，原有文本列用 plain，状态圆点继续用 ProTableStatus。
+- `TreeSelect` 传入含 id、label、disabled、children 的节点。点击箭头折叠，点击名称选择，输入关键词搜索路径。选部门时用 DeptSelect，指定 `source="user"` 或 `source="post"`，岗位筛选加 show-path。编辑表单可传入已加载的 items，用户切换部门时清空岗位并重新请求。角色和负责人使用 RoleSelect、UserSelect，直接传入接口返回的可选项。
+- 详情用 AppDescriptions 和 AppDescriptionsItem。默认自适应分栏，长文本用 full 独占一行。标签与内容左右排列时在父组件传入 rows。现有编辑页继续用 AppDialog，需要侧边面板时使用 AppDrawer。
+- FileUpload 使用文件服务上传，成功时通过 uploaded 返回 ossId、fileName 和 url。ImageUpload 的 v-model 保存同一对象，移除只解除当前表单引用。ImportDialog 通过 submit 接收业务导入函数，监听 template 下载模板、imported 刷新列表，传入 update-label 才展示更新选项。

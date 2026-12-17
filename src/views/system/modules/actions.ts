@@ -22,15 +22,3 @@ export async function download(url: string, name: string, params?: Row) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
-export async function upload(file: File, user = false, updateSupport = false) {
-  const body = new FormData();
-  body.append('file', file);
-  const res = await request({
-    url: user ? '/system/user/importData' : '/resource/oss/upload',
-    method: 'post',
-    data: body,
-    params: user ? { updateSupport } : undefined
-  });
-  if (!res.error) message.success(user ? '导入完成' : '文件已上传');
-  return !res.error;
-}
