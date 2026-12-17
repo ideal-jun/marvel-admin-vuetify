@@ -3,6 +3,7 @@ import { useAuth } from '@/hooks/business/auth';
 import { computed, ref } from 'vue';
 import { fetchDepartments, fetchLeaderOptions, type UserOption } from '@/service/api/system/department';
 import { fetchManagementDetail, fetchParentOptions, saveManagementRecord } from '@/service/api/system/management';
+import type { ListPage } from './list-page';
 import { parentTree } from './parent-tree';
 import { validateField } from './validation';
 import type { useDefinition } from './dictionaries';
@@ -12,6 +13,7 @@ import { useEditor } from './use-editor';
 
 const props = defineProps<{
   resource: ManagementKey;
+  hierarchy?: ListPage['hierarchy'];
   persistent?: boolean;
   definition: ReturnType<typeof useDefinition>;
 }>();
@@ -58,6 +60,13 @@ function open(id?: string, defaults: Row = {}) {
       if (error) return false;
       Object.assign(values, data, { [spec.id]: id });
     }
+    if (props.hierarchy) {
+      const { parent, label, root } = props.hierarchy;
+      const result = await fetchParentOptions(spec.url);
+      if (result.error) return false;
+      parents.value = parentTree(result.data, { id: spec.id, label, parent }, id, root);
+      values[parent] = String(values[parent] ?? root);
+    }
     if (props.resource === 'dept') {
       const [nodes, leaders] = await Promise.all([
         fetchParentOptions(spec.url, id),
@@ -100,6 +109,13 @@ defineExpose({ open });
     <VRow>
       <VCol v-for="f in fields" :key="f.key" cols="12" :sm="f.kind === 'area' ? 12 : 6">
         <VCombobox v-if="f.kind === 'tags'" v-model="form[f.key]" :label="f.label" multiple chips closable-chips />
+        <TreeSelect
+          v-else-if="hierarchy?.parent === f.key"
+          :model-value="String(form[f.key] ?? hierarchy.root)"
+          :items="parents"
+          v-bind="selectProps(f)"
+          @update:model-value="form[f.key] = $event"
+        />
         <TreeSelect
           v-else-if="resource !== 'custom' && f.key === 'parentId'"
           v-model="form.parentId"

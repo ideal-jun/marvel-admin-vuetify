@@ -1,6 +1,6 @@
 import type { Field, Row, definition } from './resources';
 
-interface ListOptions<K extends string> {
+export interface ListOptions<K extends string> {
   title: string;
   url: string;
   permission: string;
@@ -8,13 +8,15 @@ interface ListOptions<K extends string> {
   fields: Record<K, Omit<Field, 'key'> & { readonly?: boolean }>;
   search: NoInfer<K>[];
   columns: [NoInfer<K>, ...NoInfer<K>[]];
+  hierarchy?: { parent: NoInfer<K>; label: NoInfer<K>; root: string };
+  extraDates?: NoInfer<K>[];
   dateLabel?: string;
   dateField?: NoInfer<K>;
   protectedRow?: (row: Row) => boolean;
 }
 
 export type ListPage = ReturnType<typeof definition> &
-  Pick<ListOptions<string>, 'dateLabel' | 'dateField' | 'protectedRow'>;
+  Pick<ListOptions<string>, 'hierarchy' | 'dateLabel' | 'dateField' | 'protectedRow'> & { ranges: Field[] };
 
 /** 用字段名约束筛选项和表格列。只读字段不进编辑表单及提交参数。 */
 export function defineListPage<K extends string>(options: ListOptions<K>): ListPage {
@@ -24,7 +26,8 @@ export function defineListPage<K extends string>(options: ListOptions<K>): ListP
   return {
     ...rest,
     permission: permission + ':',
-    tree: false,
+    tree: Boolean(options.hierarchy),
+    ranges: (options.extraDates ?? []).map(lookup),
     log: false,
     fields: editable.map(lookup),
     search,

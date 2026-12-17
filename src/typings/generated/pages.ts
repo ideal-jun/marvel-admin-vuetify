@@ -19,6 +19,8 @@ export const pages = {
   "system/user/authRole": () => import("@/views/system/user/authRole.vue"),
   "system/user/detail": () => import("@/views/system/user/detail.vue"),
   "system/user/index": () => import("@/views/system/user/index.vue"),
+  "tool/gen/editTable": () => import("@/views/tool/gen/editTable.vue"),
+  "tool/gen/index": () => import("@/views/tool/gen/index.vue"),
   "user-center/index": () => import("@/views/user-center/index.vue"),
 } as const;
 export type PageKey = keyof typeof pages;

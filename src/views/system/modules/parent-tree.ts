@@ -2,22 +2,29 @@ import type { Row } from './resources';
 import type { TreeNode } from '@/components/advanced/tree-options';
 
 /** 部门接口负责排除子树，菜单接口返回所有节点，前端同时排除按钮和正在编辑的子树。 */
-export function parentTree(rows: Row[], resource: 'dept' | 'menu', editingId?: string): TreeNode[] {
+export function parentTree(
+  rows: Row[],
+  resource: 'dept' | 'menu' | { id: string; parent: string; label: string },
+  editingId?: string,
+  root = '0'
+): TreeNode[] {
+  const fields =
+    typeof resource === 'string' ? { id: resource + 'Id', parent: 'parentId', label: resource + 'Name' } : resource;
   const byParent = new Map<string, Row[]>();
-  const ids = new Set(rows.map(row => String(row[resource + 'Id'])));
+  const ids = new Set(rows.map(row => String(row[fields.id])));
   for (const row of rows) {
-    const parent = String(row.parentId);
-    const key = ids.has(parent) ? parent : '0';
+    const parent = String(row[fields.parent]);
+    const key = ids.has(parent) ? parent : root;
     const group = byParent.get(key) ?? [];
     group.push(row);
     byParent.set(key, group);
   }
   function children(parent: string): TreeNode[] {
     return (byParent.get(parent) ?? []).flatMap(row => {
-      const id = String(row[resource + 'Id']);
-      if (id === '0' || id === editingId || row.menuType === 'F') return [];
-      return [{ id, label: String(row[resource + 'Name']), children: children(id) }];
+      const id = String(row[fields.id]);
+      if (id === root || id === editingId || (resource === 'menu' && row.menuType === 'F')) return [];
+      return [{ id, label: String(row[fields.label]), children: children(id) }];
     });
   }
-  return [{ id: '0', label: '顶级', children: children('0') }];
+  return [{ id: root, label: '顶级', children: children(root) }];
 }

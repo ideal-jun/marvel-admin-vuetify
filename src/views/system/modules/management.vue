@@ -38,7 +38,9 @@ const editor = ref<{ open: (id?: string, defaults?: Row) => void; openScope?: (i
 const query = ref<SearchValues>({});
 const applied = ref<SearchValues>({});
 const dateLabel = custom?.dateLabel ?? dateLabels[key];
-const activeCount = computed(() => Object.keys(applied.value).filter(name => name !== 'endTime').length);
+const activeCount = computed(
+  () => Object.keys(applied.value).filter(name => name !== 'endTime' && !name.startsWith('end:')).length
+);
 const selected = ref<(string | number)[]>([]);
 
 const detail = ref<Row>(),
@@ -77,18 +79,24 @@ function hasActions(row: Row) {
 }
 function addChild(row: Row) {
   editor.value?.open(undefined, {
-    parentId: id(row),
+    [custom?.hierarchy?.parent ?? 'parentId']: id(row),
     ...(key === 'menu' ? { menuType: row.menuType === 'C' ? 'F' : 'C' } : {})
   });
 }
 const filters = computed(() => {
-  const params = listParams(key, applied.value, custom?.dateField);
+  const params = listParams(key, applied.value, custom?.dateField, custom?.ranges);
   if (props.dictType) params.dictType = props.dictType;
   return params;
 });
 
 const treeConfig = spec.tree
-  ? { transform: true, rowField: spec.id, parentField: 'parentId', childrenField: 'children', reserve: true }
+  ? {
+      transform: true,
+      rowField: spec.id,
+      parentField: custom?.hierarchy?.parent ?? 'parentId',
+      childrenField: 'children',
+      reserve: true
+    }
   : undefined;
 const searching = computed(() => spec.tree && Object.values(applied.value).some(Boolean));
 const {
@@ -222,6 +230,13 @@ async function show(row: Row) {
         </VCol>
         <VCol v-if="dateLabel" class="search-range">
           <DateRange v-model:start="query.beginTime" v-model:end="query.endTime" :label="dateLabel" />
+        </VCol>
+        <VCol v-for="range in custom?.ranges" :key="range.key" class="search-range">
+          <DateRange
+            v-model:start="query[`start:${range.key}`]"
+            v-model:end="query[`end:${range.key}`]"
+            :label="range.label"
+          />
         </VCol>
       </ProSearchPanel>
     </template>
@@ -378,7 +393,14 @@ async function show(row: Row) {
     </ProTable>
     <template #overlay>
       <component :is="editorComponent" v-if="editorComponent" ref="editor" @saved="afterMutation" />
-      <Editor v-else-if="editable" ref="editor" :definition="spec" :resource="key" @saved="afterMutation" />
+      <Editor
+        v-else-if="editable"
+        ref="editor"
+        :definition="spec"
+        :hierarchy="custom?.hierarchy"
+        :resource="key"
+        @saved="afterMutation"
+      />
       <VDialog :model-value="!!detail" max-width="720" scrollable @update:model-value="detail = undefined">
         <VCard v-if="detail" :title="spec.title + '详情'">
           <VCardText>
