@@ -42,8 +42,6 @@ const local: App.I18n.Schema = {
     refresh: 'Refresh',
     reset: 'Reset',
     search: 'Search',
-    moreFilters: 'More filters',
-    fewerFilters: 'Fewer filters',
     activeFilters: '{count} active',
     switch: 'Switch',
     tip: 'Tip',

@@ -8,14 +8,11 @@ const props = defineProps<{
   collapsed?: boolean;
   disabled?: boolean;
   activeCount?: number;
-  extraCount?: number;
-  more?: boolean;
 }>();
 const model = defineModel<T>('model', { required: true });
 const emit = defineEmits<{ search: []; reset: [] }>();
 const initial = jsonClone(toRaw(model.value));
 const { mdAndUp } = useDisplay();
-const expanded = ref(false);
 const opened = ref<string[]>([]);
 
 watch(
@@ -47,25 +44,9 @@ function reset() {
         </VChip>
       </VExpansionPanelTitle>
       <VExpansionPanelText>
-        <VForm class="flex flex-col gap-4" @submit.prevent="submit">
-          <VRow density="compact">
-            <slot :expanded="expanded" />
-          </VRow>
+        <VForm class="search-form flex flex-col gap-4" @submit.prevent="submit">
+          <div class="search-fields"><slot /></div>
           <div class="flex flex-wrap items-center justify-end gap-2">
-            <VBtn
-              v-if="more"
-              type="button"
-              class="me-auto"
-              color="primary"
-              variant="text"
-              slim
-              :aria-expanded="expanded"
-              :append-icon="expanded ? 'mdi-chevron-up' : 'mdi-chevron-down'"
-              @click="expanded = !expanded"
-            >
-              {{ $t(expanded ? 'common.fewerFilters' : 'common.moreFilters') }}
-              <span v-if="!expanded && extraCount">（{{ extraCount }}）</span>
-            </VBtn>
             <VBtn
               type="button"
               variant="outlined"
@@ -85,3 +66,63 @@ function reset() {
     </VExpansionPanel>
   </VExpansionPanels>
 </template>
+
+<style scoped>
+.search-form {
+  container-type: inline-size;
+}
+.search-fields {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
+  gap: 8px;
+}
+.search-fields :slotted(.v-col) {
+  min-width: 0;
+  padding: 0;
+}
+.search-fields :slotted(.search-full) {
+  grid-column: 1 / -1;
+}
+@container (min-width: 352px) {
+  .search-fields {
+    --columns: 2;
+  }
+  .search-fields :slotted(.search-range) {
+    grid-column: span 2;
+  }
+}
+@container (min-width: 532px) {
+  .search-fields {
+    --columns: 3;
+  }
+}
+@container (min-width: 712px) {
+  .search-fields {
+    --columns: 4;
+  }
+}
+@container (min-width: 892px) {
+  .search-fields:has(.search-range:nth-child(4)) {
+    --columns: 5;
+  }
+}
+/* 四个普通字段加日期共占六格，放不下一行时分成两排。 */
+@container (min-width: 532px) and (width < 960px) {
+  .search-fields:has(.search-range:nth-child(5)) {
+    --columns: 3;
+  }
+}
+@container (min-width: 960px) {
+  .search-fields:has(.search-range:nth-child(5)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(288px, 1.65fr);
+  }
+  .search-fields :slotted(.search-range:nth-child(5)) {
+    grid-column: auto;
+  }
+}
+@container (min-width: 1252px) {
+  .search-fields:has(.search-range:nth-child(6)) {
+    --columns: 7;
+  }
+}
+</style>

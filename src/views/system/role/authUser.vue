@@ -90,10 +90,10 @@ async function submit() {
         @search="search"
         @reset="search"
       >
-        <VCol cols="12" sm="6" md="3">
+        <VCol>
           <VTextField v-model="query.userName" label="用户名" placeholder="请输入用户名" clearable />
         </VCol>
-        <VCol cols="12" sm="6" md="3">
+        <VCol>
           <VTextField v-model="query.phoneNumber" label="手机号" placeholder="请输入手机号" clearable />
         </VCol>
       </ProSearchPanel>

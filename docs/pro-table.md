@@ -10,7 +10,7 @@
 <ListPageLayout>
   <template #search>
     <ProSearchPanel v-model:model="searchParams" @search="getDataByPage" @reset="getDataByPage">
-      <VCol cols="12" sm="6" md="3">
+      <VCol>
         <VTextField v-model="searchParams.userName" label="用户名" clearable />
       </VCol>
     </ProSearchPanel>
@@ -41,11 +41,11 @@
 
 [ProSearchPanel](../src/components/advanced/pro-search-panel.vue) 内置表单和紧凑栅格，桌面端默认展开，移动端默认收起。点击搜索或按回车触发 search。请用 ref 保存筛选对象，重置时通过 v-model:model 返回初始值的副本，并触发 `reset`。页面在 `@reset` 中清除已应用的条件，再回到第一页查询。若保留单独的已应用条件，搜索时也要先同步它。
 
-常用条件放在首行，日志优先展示日期。低频条件通过 `ProSearchPanel` 的 `more` 和默认插槽的 `expanded` 控制显示。收起时保留输入，`activeCount` 和 `extraCount` 分别统计已应用的全部条件和更多条件，日期范围计为一项。分页、切换标签和导出使用已应用条件。
+筛选面板展开时显示所有条件，只保留面板本身的折叠开关。日期范围计为一项。分页、切换标签和导出使用已应用条件。
 
 ### 筛选和日期
 
-参考[用户搜索栏](../src/views/system/user/modules/user-search.vue)。直接在面板中放 `VCol`，常用宽度为 `cols="12" sm="6" md="3"`。桌面端优先保持常用条件单行，空间不足时换行。沿用面板右下角的描边重置按钮和主色搜索按钮。只展示接口支持的筛选项。
+参考[用户搜索栏](../src/views/system/user/modules/user-search.vue)。直接在面板中放 `VCol`，普通字段等宽，日期范围使用 `class="search-range"`，按面板可用宽度自动排布，不单独指定断点列宽。沿用面板右下角的描边重置按钮和主色搜索按钮。只展示接口支持的筛选项。
 
 日期使用 Vuetify 的 `VDateInput`。区间复用 [DateRange](../src/views/system/modules/date-range.vue)，不要手写日历弹层或使用原生日期输入框。
 

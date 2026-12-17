@@ -10,7 +10,7 @@ import { useNavigation } from '@/hooks/common/navigation';
 import { confirmAction, download, upload } from './actions';
 import { useDefinition } from './dictionaries';
 import { formatCell, type Resource, type Row } from './resources';
-import { cleanFilters, filterLayout, listParams, type SearchValues } from './filters';
+import { cleanFilters, dateLabels, listParams, type SearchValues } from './filters';
 import DateRange from './date-range.vue';
 import Editor from './editor.vue';
 
@@ -23,9 +23,8 @@ const can = (op: string) => hasAuth(spec.permission + op);
 const editor = ref<InstanceType<typeof Editor>>();
 const query = ref<SearchValues>({});
 const applied = ref<SearchValues>({});
-const layout = filterLayout(key);
+const dateLabel = dateLabels[key];
 const activeCount = computed(() => Object.keys(applied.value).filter(name => name !== 'endTime').length);
-const extraCount = computed(() => layout.moreKeys.filter(name => applied.value[name] != null).length);
 const selected = ref<(string | number)[]>([]);
 
 const detail = ref<Row>(),
@@ -240,52 +239,40 @@ async function sendFile() {
       <ProSearchPanel
         v-model:model="query"
         :active-count="activeCount"
-        :extra-count="extraCount"
-        :more="layout.moreKeys.length > 0"
         :collapsed="key === 'menu'"
         @search="search"
         @reset="search"
       >
-        <template #default="{ expanded }">
-          <template v-for="f in spec.filters" :key="f.key">
-            <VCol
-              v-if="expanded || !layout.extra.includes(f.key)"
-              cols="12"
-              sm="6"
-              :md="spec.log && f.key === 'status' ? 2 : 3"
-              :class="{ 'order-last': layout.extra.includes(f.key) }"
-            >
-              <VAutocomplete
-                v-if="f.key === 'deptId'"
-                v-model="query[f.key]"
-                :items="departments"
-                item-title="deptName"
-                item-value="deptId"
-                :label="filterLabel(f.key, f.label)"
-                :placeholder="'请选择' + filterLabel(f.key, f.label)"
-                clearable
-              />
-              <VSelect
-                v-else-if="f.choices"
-                v-model="query[f.key]"
-                :items="Object.entries(f.choices).map(([value, title]) => ({ value, title }))"
-                :label="filterLabel(f.key, f.label)"
-                :placeholder="'请选择' + filterLabel(f.key, f.label)"
-                clearable
-              />
-              <VTextField
-                v-else
-                v-model="query[f.key]"
-                :label="filterLabel(f.key, f.label)"
-                :placeholder="'请输入' + filterLabel(f.key, f.label)"
-                clearable
-              />
-            </VCol>
-          </template>
-          <VCol v-if="layout.dateLabel && (!layout.dateInMore || expanded)" cols="12" :sm="spec.log ? 6 : 12" md="4">
-            <DateRange v-model:start="query.beginTime" v-model:end="query.endTime" :label="layout.dateLabel" />
-          </VCol>
-        </template>
+        <VCol v-for="f in spec.filters" :key="f.key">
+          <VAutocomplete
+            v-if="f.key === 'deptId'"
+            v-model="query[f.key]"
+            :items="departments"
+            item-title="deptName"
+            item-value="deptId"
+            :label="filterLabel(f.key, f.label)"
+            :placeholder="'请选择' + filterLabel(f.key, f.label)"
+            clearable
+          />
+          <VSelect
+            v-else-if="f.choices"
+            v-model="query[f.key]"
+            :items="Object.entries(f.choices).map(([value, title]) => ({ value, title }))"
+            :label="filterLabel(f.key, f.label)"
+            :placeholder="'请选择' + filterLabel(f.key, f.label)"
+            clearable
+          />
+          <VTextField
+            v-else
+            v-model="query[f.key]"
+            :label="filterLabel(f.key, f.label)"
+            :placeholder="'请输入' + filterLabel(f.key, f.label)"
+            clearable
+          />
+        </VCol>
+        <VCol v-if="dateLabel" class="search-range">
+          <DateRange v-model:start="query.beginTime" v-model:end="query.endTime" :label="dateLabel" />
+        </VCol>
       </ProSearchPanel>
     </template>
     <ProTable

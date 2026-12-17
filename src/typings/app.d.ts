@@ -275,8 +275,6 @@ declare namespace App {
         refresh: string;
         reset: string;
         search: string;
-        moreFilters: string;
-        fewerFilters: string;
         activeFilters: string;
         switch: string;
         tip: string;

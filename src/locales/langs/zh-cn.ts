@@ -42,8 +42,6 @@ const local: App.I18n.Schema = {
     refresh: '刷新',
     reset: '重置',
     search: '搜索',
-    moreFilters: '更多筛选',
-    fewerFilters: '收起筛选',
     activeFilters: '已筛选 {count} 项',
     switch: '切换',
     tip: '提示',

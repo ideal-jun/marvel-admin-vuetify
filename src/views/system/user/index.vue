@@ -347,7 +347,6 @@ const { columns, columnChecks } = useProColumns<Row>(() => [
   }
 }
 .main-panel {
-  container: user-main / inline-size;
   gap: 16px;
 }
 .user-layout :deep(button.panel-heading) {

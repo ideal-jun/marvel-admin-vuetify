@@ -3,7 +3,7 @@ import type { Resource, Row } from './resources';
 export type SearchValues = Row & { beginTime?: string | null; endTime?: string | null };
 
 // 文件管理和日志的日期字段由各自的查询接口定义。
-const dates: Partial<Record<Resource, string>> = {
+export const dateLabels: Partial<Record<Resource, string>> = {
   role: '创建时间',
   dept: '创建时间',
   post: '创建时间',
@@ -13,17 +13,6 @@ const dates: Partial<Record<Resource, string>> = {
   logininfo: '登录时间',
   operlog: '操作时间'
 };
-const secondary: Partial<Record<Resource, string[]>> = {
-  oss: ['fileName'],
-  operlog: ['businessType', 'operIp']
-};
-export function filterLayout(key: Resource) {
-  const extra = secondary[key] ?? [];
-  const dateLabel = dates[key];
-  const dateInMore = Boolean(dateLabel) && key !== 'operlog' && key !== 'logininfo';
-  const moreKeys = dateInMore ? [...extra, 'beginTime'] : extra;
-  return { dateLabel, dateInMore, extra, moreKeys };
-}
 
 export function cleanFilters<T extends object>(values: T) {
   return Object.fromEntries(
