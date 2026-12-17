@@ -16,6 +16,8 @@ const params = usePageParams('system/user/authRole', p =>
 );
 const { push } = useNavigation();
 const { hasAuth } = useAuth();
+const canQuery = hasAuth('system:user:query');
+const canSave = canQuery && hasAuth('system:user:edit');
 const roles = ref<Row[]>([]),
   selected = ref<(string | number)[]>([]),
   user = ref<User>();
@@ -35,8 +37,8 @@ watch(
     user.value = undefined;
     roles.value = [];
     selected.value = [];
-    loading.value = Boolean(p);
-    if (!p) return;
+    loading.value = canQuery && Boolean(p);
+    if (!canQuery || !p) return;
     const { data, error } = await fetchUserRoles(p.userId);
     if (p !== params.value) return;
     loading.value = false;
@@ -48,7 +50,7 @@ watch(
   { immediate: true }
 );
 async function save() {
-  if (!user.value || !params.value || busy.value) return;
+  if (!canSave || !user.value || !params.value || busy.value) return;
   busy.value = true;
   const assigned = new Set(selected.value);
   for (const role of roles.value) {
@@ -87,7 +89,7 @@ async function save() {
       <template #toolbarActions>
         <VBtn variant="text" @click="push('system/user/index')">返回</VBtn>
         <VBtn
-          v-if="hasAuth('system:user:edit')"
+          v-if="canSave"
           color="primary"
           :loading="busy"
           :disabled="!user || params?.userId === '1761100000000000001'"

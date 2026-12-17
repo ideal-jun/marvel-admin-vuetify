@@ -73,3 +73,25 @@ test('单页包装、外链、内嵌页和未实现页面不会覆盖固定路�
   assert.equal(menus[2].meta.href, 'https://example.org');
   assert.deepEqual(records[3].props, { url: 'https://example.org' });
 });
+
+test('菜单诊断只报告有问题的内部入口，保留原有注册和占位行为', () => {
+  const { records, diagnostics } = transformRoutes([
+    { name: 'Short', path: 'users', component: 'system/user' },
+    { name: 'Typo', path: 'typo', component: 'system/typo/index' },
+    { name: 'Empty', path: 'empty' },
+    { name: 'Conflict', path: '/home', component: 'home/index' },
+    { name: 'Short', path: 'other', component: 'system/user/index' },
+    { name: 'Duplicate', path: 'users', component: 'system/user/index' },
+    { name: 'Link', path: 'https://example.org' },
+    { name: 'Docs', path: 'docs', component: 'InnerLink', meta: { title: '文档', link: 'https://example.org' } },
+    { name: 'Broken', path: 'broken', component: 'InnerLink' },
+    { name: 'Valid', path: 'valid', component: '/system/user/index.vue' }
+  ]);
+  assert.deepEqual(
+    diagnostics.map(d => d.reason),
+    ['未找到页面', '未找到页面', '缺少组件路径', '固定路由冲突', '菜单名称重复', '菜单路径重复', '内嵌地址无效']
+  );
+  assert.equal(diagnostics[0].suggestion, 'system/user/index');
+  assert.equal(records[0].meta?.page, undefined);
+  assert.equal(records.at(-1)?.meta?.page, 'system/user/index');
+});

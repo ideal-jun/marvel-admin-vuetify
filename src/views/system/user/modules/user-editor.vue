@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAuth } from '@/hooks/business/auth';
 import { ref } from 'vue';
 import { fetchUserEditor, saveUser, resetUserPassword, type UserForm, type Role } from '@/service/api/system/user';
 import { fetchDepartments, fetchPostOptions, type PostOption } from '@/service/api/system/department';
@@ -15,13 +16,15 @@ const password = ref('');
 const roles = ref<Role[]>([]);
 const posts = ref<PostOption[]>([]);
 const departments = ref<Api.SystemManage.DepartmentNode[]>([]);
+const { hasAuth } = useAuth();
+const canQueryPosts = hasAuth('system:post:query');
 let revision = 0;
 async function changeDepartment(deptId?: string | null) {
   if (!form.value) return;
   const current = ++revision;
   form.value.postIds = [];
   posts.value = [];
-  if (!deptId) return;
+  if (!deptId || !canQueryPosts) return;
   const { data, error } = await fetchPostOptions(deptId);
   if (!error && current === revision) posts.value = data;
 }
@@ -99,6 +102,7 @@ defineExpose({ open, openPassword });
           v-bind="field('deptId')"
           source="user"
           :items="departments"
+          :readonly="!canQueryPosts && !!form.postIds?.length"
           @update:model-value="changeDepartment"
         />
       </VCol>
@@ -121,6 +125,7 @@ defineExpose({ open, openPassword });
           v-model="form.postIds"
           v-bind="field('postIds')"
           :items="posts"
+          :readonly="!canQueryPosts"
           item-value="postId"
           item-title="postName"
           multiple

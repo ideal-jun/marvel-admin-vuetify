@@ -1,5 +1,6 @@
 import type { Router } from 'vue-router';
 import { useRouteStore } from '@/store/modules/route';
+import { useAuth } from '@/hooks/business/auth';
 import { getToken } from '@/store/modules/auth/shared';
 import { knownPagePath } from '../utils/component';
 
@@ -23,6 +24,13 @@ export function createRouteGuard(router: Router) {
       return { path: to.path, query: to.query, hash: to.hash, replace: true };
     }
     if (to.name === 'not-found' && knownPagePath(to.path)) return { name: '403' };
+    const required =
+      to.meta.page === 'system/user/authRole'
+        ? 'system:user:query'
+        : to.meta.page === 'system/role/authUser'
+          ? 'system:role:list'
+          : undefined;
+    if (required && !useAuth().hasAuth(required)) return { name: '403' };
     const defaults = to.meta.query?.filter(item => !(item.key in to.query));
     if (defaults?.length) {
       const query = Object.fromEntries(defaults.map(item => [item.key, item.value]));

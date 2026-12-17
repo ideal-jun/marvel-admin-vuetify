@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { commandRows, hitRate } from '../src/views/monitor/cache/stats';
 import { treeOptions } from '../src/components/advanced/tree-options';
-import { canAssignUser } from '../src/views/system/modules/permissions';
+import { canAssignUser, managementAccess } from '../src/views/system/modules/permissions';
 import { protectedRow, resources } from '../src/views/system/modules/resources';
 import { validateField } from '../src/views/system/modules/validation';
 
@@ -92,4 +92,28 @@ test('部门树保留禁选父级和可选子级', () => {
   const options = treeOptions([{ id: '1', label: '总部', disabled: true, children: [{ id: '2', label: '分部' }] }]);
   assert.equal(options[0]?.props.disabled, true);
   assert.equal(options[1]?.props.disabled, false);
+});
+
+test('用户表单依赖详情权限，状态修改和密码重置各自独立', () => {
+  const access = managementAccess('user', 'system:user:', code =>
+    ['system:user:add', 'system:user:edit', 'system:user:resetPwd'].includes(code)
+  );
+  assert.equal(access.add, false);
+  assert.equal(access.edit, false);
+  assert.equal(access.can('edit'), true);
+  assert.equal(access.can('resetPwd'), true);
+});
+
+test('普通编辑、角色权限树和存储配置按各自接口授权', () => {
+  const limited = managementAccess('role', 'system:role:', code => code.startsWith('system:role:'));
+  assert.equal(limited.edit, true);
+  assert.equal(limited.assignUsers, true);
+  assert.equal(limited.scope, false);
+  assert.equal(limited.add, false);
+  assert.equal(managementAccess('role', 'system:role:', () => true).scope, true);
+  assert.equal(managementAccess('ossConfig', 'system:ossConfig:', code => code.endsWith(':list')).view, true);
+  const notice = managementAccess('notice', 'system:notice:', code => !code.endsWith(':query'));
+  assert.equal(notice.add, true);
+  assert.equal(notice.edit, false);
+  assert.equal(notice.view, false);
 });

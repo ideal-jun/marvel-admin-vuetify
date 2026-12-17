@@ -16,6 +16,8 @@ const params = usePageParams('system/role/authUser', p =>
 );
 const { push } = useNavigation();
 const { hasAuth } = useAuth();
+const canList = hasAuth('system:role:list');
+const canAssign = canList && hasAuth('system:role:edit');
 const auth = useAuthStore();
 const selectable = (row: Row) =>
   canAssignUser(row.userId, auth.userInfo.userId) && params.value?.roleId !== '1761300000000000001';
@@ -43,7 +45,7 @@ const {
   getData: load,
   getDataByPage
 } = useProPagination<Row>(async ({ current, size }) => {
-  if (!params.value) return { data: null };
+  if (!canList || !params.value) return { data: null };
   const { data, error } = await fetchRoleUsers(allocated.value, {
     ...params.value,
     ...applied.value,
@@ -65,6 +67,7 @@ function search() {
 }
 async function submit() {
   const ids = selected.value.join(',');
+  if (!canAssign) return;
   const cancel = allocated.value;
   const roleId = params.value?.roleId;
   if (
@@ -113,7 +116,7 @@ async function submit() {
       :total="total"
       :loading="loading"
       row-key="userId"
-      show-select
+      :show-select="canAssign"
       :selectable="selectable"
       height="100%"
       style="min-height: 260px"
@@ -128,7 +131,7 @@ async function submit() {
       </template>
       <template #toolbarActions>
         <VBtn
-          v-if="hasAuth('system:role:edit')"
+          v-if="canAssign"
           :loading="busy"
           :disabled="loading || !selected.length || params?.roleId === '1761300000000000001'"
           color="primary"

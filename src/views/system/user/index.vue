@@ -14,6 +14,7 @@ import { userFilters } from '@/service/api/system/user-params';
 import { useNavigation } from '@/hooks/common/navigation';
 import { importUsers } from '@/service/api/files';
 import { confirmAction, download } from '../modules/actions';
+import { managementAccess } from '../modules/permissions';
 import { cleanFilters } from '../modules/filters';
 import UserEditor from './modules/user-editor.vue';
 import DepartmentTree from './modules/department-tree.vue';
@@ -25,10 +26,11 @@ type Row = Api.SystemManage.User;
 type Filters = Api.SystemManage.UserSearchParams;
 const { hasAuth } = useAuth();
 const auth = useAuthStore();
-const { push } = useNavigation();
+const { push, hasPage } = useNavigation();
 const editor = ref<InstanceType<typeof UserEditor>>();
 const importing = ref(false);
-const can = (action: string) => hasAuth('system:user:' + action);
+const access = managementAccess('user', 'system:user:', hasAuth);
+const { can } = access;
 const protectedId = (id: string | number) => String(id) === '1761100000000000001';
 const cannotRemove = (id: string | number) => protectedId(id) || String(id) === auth.userInfo.userId;
 const tree = ref<InstanceType<typeof DepartmentTree>>();
@@ -158,11 +160,11 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
         v-model:page-size="pageSize"
         :toolbar="{
           title: $t('page.manage.user.title'),
-          addLabel: can('add') ? $t('page.manage.user.addUser') : undefined,
+          addLabel: access.add ? $t('page.manage.user.addUser') : undefined,
           batchDelete: can('remove'),
           refresh: true
         }"
-        show-select
+        :show-select="can('remove')"
         :selectable="row => !cannotRemove(row.id)"
         :total="total"
         :aria-label="$t('page.manage.user.title')"
@@ -226,12 +228,12 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
         </template>
         <template #operate="{ row }">
           <ProTableActions
-            :on-edit="!protectedId(row.id) && can('edit') ? () => editor?.open(row.id) : undefined"
+            :on-edit="!protectedId(row.id) && access.edit ? () => editor?.open(row.id) : undefined"
             :on-delete="can('remove') && !cannotRemove(row.id) ? () => remove([row.id]) : undefined"
           >
             <template v-if="!protectedId(row.id) && (can('edit') || can('resetPwd'))" #more>
               <VListItem
-                v-if="can('edit')"
+                v-if="access.edit && hasPage('system/user/authRole')"
                 title="分配角色"
                 @click="push('system/user/authRole', { userId: String(row.id) })"
               />

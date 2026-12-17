@@ -22,7 +22,11 @@ export function useNavigation() {
     return router.push({ name: route.name, params, query });
   }
 
-  return { push };
+  function hasPage(page: PageKey) {
+    return router.getRoutes().some(route => route.meta.page === page);
+  }
+
+  return { push, hasPage };
 }
 
 /** URLs can also come from outside the application. Validate before exposing typed values. */

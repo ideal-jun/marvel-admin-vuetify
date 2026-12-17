@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAuth } from '@/hooks/business/auth';
 import { computed, ref } from 'vue';
 import { fetchDepartments, fetchLeaderOptions, type UserOption } from '@/service/api/system/department';
 import { fetchManagementDetail, fetchParentOptions, saveManagementRecord } from '@/service/api/system/management';
@@ -15,6 +16,8 @@ const props = defineProps<{
   definition: ReturnType<typeof useDefinition>;
 }>();
 const spec = props.definition;
+const { hasAuth } = useAuth();
+const canQueryLeaders = hasAuth('system:user:query');
 const emit = defineEmits<{ saved: [] }>();
 const { visible, busy, open: prepare, submit } = useEditor(() => emit('saved'));
 type Node = Api.SystemManage.DepartmentNode;
@@ -56,11 +59,14 @@ function open(id?: string, defaults: Row = {}) {
       Object.assign(values, data, { [spec.id]: id });
     }
     if (props.resource === 'dept') {
-      const [nodes, leaders] = await Promise.all([fetchParentOptions(spec.url, id), fetchLeaderOptions(id)]);
+      const [nodes, leaders] = await Promise.all([
+        fetchParentOptions(spec.url, id),
+        canQueryLeaders ? fetchLeaderOptions(id) : null
+      ]);
       if (nodes.error) return false;
       parents.value = parentTree(nodes.data, 'dept', id);
       values.parentId = String(values.parentId ?? 0);
-      users.value = leaders.error ? [] : leaders.data;
+      users.value = !leaders || leaders.error ? [] : leaders.data;
     }
     if (props.resource === 'post') {
       const { data, error } = await fetchDepartments('post');
@@ -111,6 +117,7 @@ defineExpose({ open });
           v-else-if="resource !== 'custom' && f.key === 'leader'"
           v-model="form.leader"
           :items="users"
+          :readonly="!canQueryLeaders"
           v-bind="selectProps(f)"
         />
         <DictSelect

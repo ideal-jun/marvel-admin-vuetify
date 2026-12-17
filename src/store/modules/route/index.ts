@@ -43,6 +43,11 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
     const { data, error } = await fetchGetUserRoutes();
     if (session !== generation || error || !Array.isArray(data)) return;
     const tree = transformRoutes(data);
+    if (import.meta.env.DEV && tree.diagnostics.length) {
+      console.groupCollapsed('若依菜单诊断', tree.diagnostics.length);
+      console.table(tree.diagnostics);
+      console.groupEnd();
+    }
     try {
       for (const record of tree.records) removeRoutes.push(router.addRoute('root', record));
       menus.value = getGlobalMenusByAuthRoutes([home, ...tree.menus]);

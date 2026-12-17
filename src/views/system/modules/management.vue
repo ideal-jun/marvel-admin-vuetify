@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { useDictStore } from '@/store/modules/dict';
 import { message } from '@/utils/ui';
-import { useColumnStorage } from '@/hooks/common/column-storage';
-import { useProColumns, useProPagination } from '@/hooks/common/pro-table';
+import { useManagementColumns } from './management-columns';
+import { useProPagination } from '@/hooks/common/pro-table';
 import { computed, onBeforeUnmount, ref, watch, type Component } from 'vue';
 import { menuIcon } from '@/router/utils/icon';
-import type { ProColumn } from '@/hooks/common/pro-table';
+import { managementAccess } from './permissions';
 import { $t } from '@/locales';
 import { clearLogs, unlockLogin } from '@/service/api/monitor/log';
 import { fetchFile } from '@/service/api/files';
@@ -30,8 +30,10 @@ const custom = typeof props.resource === 'string' ? undefined : props.resource;
 const key = typeof props.resource === 'string' ? props.resource : 'custom';
 const spec = useDefinition(props.resource);
 const { hasAuth } = useAuth();
-const { push } = useNavigation();
-const can = (op: string) => hasAuth(spec.permission + op);
+const { push, hasPage } = useNavigation();
+const access = managementAccess(key, spec.permission, hasAuth);
+const { can, view: canView } = access;
+const { columns, columnChecks, resetColumns, filterLabel } = useManagementColumns(key, spec);
 const editor = ref<{ open: (id?: string, defaults?: Row) => void; openScope?: (id: string) => void }>();
 const query = ref<SearchValues>({});
 const applied = ref<SearchValues>({});
@@ -58,14 +60,13 @@ const toolbar = computed(() => ({
         : props.dictType
           ? spec.title + ' · ' + props.dictType
           : spec.title + '列表',
-  addLabel: editable && can('add') ? '新增' + spec.title : undefined,
+  addLabel: editable && access.add ? '新增' + spec.title : undefined,
   batchDelete: batch,
   refresh: true,
   expandLabel: spec.tree ? $t('page.manage.menu.expandAll') : undefined,
   collapseLabel: spec.tree ? $t('page.manage.menu.collapseAll') : undefined
 }));
 
-const canView = can('query') || key === 'ossConfig';
 function hasActions(row: Row) {
   return (
     canView ||
@@ -80,75 +81,12 @@ function addChild(row: Row) {
     ...(key === 'menu' ? { menuType: row.menuType === 'C' ? 'F' : 'C' } : {})
   });
 }
-function label(field: string, fallback: string) {
-  if (key === 'role') {
-    if (field === 'roleKey') return $t('page.manage.role.roleCode');
-    if (field === 'remark') return $t('page.manage.role.roleDesc');
-    if (field === 'status') return $t('page.manage.role.roleStatus');
-    if (field === 'roleName') return $t('page.manage.role.roleName');
-  }
-  if (key === 'menu') {
-    if (field === 'path') return $t('page.manage.menu.routePath');
-    if (field === 'visible') return $t('page.manage.menu.hideInMenu');
-    if (field === 'status') return $t('page.manage.menu.menuStatus');
-  }
-  return fallback;
-}
 const filters = computed(() => {
   const params = listParams(key, applied.value, custom?.dateField);
   if (props.dictType) params.dictType = props.dictType;
   return params;
 });
 
-const { columns, columnChecks, resetColumns } = useProColumns<Row>(
-  () => {
-    const defs: ProColumn<Row>[] = spec.tree
-      ? []
-      : [{ field: 'index', type: 'seq', title: $t('common.index'), width: 72, align: 'center' }];
-    for (const [i, f] of spec.display.entries()) {
-      const col: ProColumn<Row> = {
-        field: f.key,
-        title: label(f.key, f.label),
-        treeNode: spec.tree && i === 0,
-        slots: { default: f.key }
-      };
-      const widths: Record<string, number> = {
-        status: key === 'menu' ? 94 : 126,
-        menuType: 92,
-        icon: 64,
-        orderNum: 70,
-        visible: 94
-      };
-      if (widths[f.key]) {
-        col.width = widths[f.key];
-        col.align = 'center';
-      } else
-        col.minWidth =
-          (spec.tree && i === 0) || f.key === 'remark'
-            ? 210
-            : f.key.endsWith('Time')
-              ? 178
-              : f.key === 'path'
-                ? 164
-                : 150;
-      if ((key === 'role' && ['roleSort', 'createTime'].includes(f.key)) || (key === 'menu' && f.key === 'perms'))
-        col.visible = false;
-      defs.push(col);
-    }
-    defs.push({
-      field: 'operate',
-      title: $t('common.operate'),
-      fixed: 'right',
-      align: 'center',
-      headerAlign: 'center',
-      resizable: false,
-      width: spec.tree || key === 'dict' ? 220 : 170,
-      slots: { default: 'operate' }
-    });
-    return defs;
-  },
-  useColumnStorage(custom?.url ?? `system.${key}`)
-);
 const treeConfig = spec.tree
   ? { transform: true, rowField: spec.id, parentField: 'parentId', childrenField: 'children', reserve: true }
   : undefined;
@@ -184,15 +122,6 @@ function afterMutation() {
 function search() {
   applied.value = cleanFilters(query.value);
   getDataByPage();
-}
-function filterLabel(field: string, fallback: string) {
-  if (key === 'menu' && field === 'visible') return '显示状态';
-  if (key === 'notice' && field === 'createByName') return '创建人账号';
-  if (key === 'oss' && field === 'fileName') return '存储文件名';
-  if (key === 'oss' && field === 'originalName') return '原始文件名';
-  if (key === 'logininfo' && field === 'status') return '登录结果';
-  if (key === 'operlog' && field === 'status') return '操作结果';
-  return label(field, fallback);
 }
 async function change(question: string, send: () => Promise<{ error: unknown }>) {
   if (!(await confirmAction(question))) return;
@@ -347,7 +276,7 @@ async function show(row: Row) {
         <template v-if="resource === 'oss'">
           <FileUpload v-if="can('upload')" @uploaded="load" />
           <VBtn
-            v-if="hasAuth('system:ossConfig:list')"
+            v-if="hasAuth('system:ossConfig:list') && hasPage('system/oss/config')"
             prepend-icon="mdi-cog-outline"
             @click="push('system/oss/config')"
           >
@@ -395,7 +324,7 @@ async function show(row: Row) {
       <template #operate="{ row }">
         <ProTableActions
           :extra-label="
-            spec.tree && can('add') && row.menuType !== 'F'
+            spec.tree && access.add && row.menuType !== 'F'
               ? resource === 'menu'
                 ? row.menuType === 'C'
                   ? '新增按钮'
@@ -405,7 +334,7 @@ async function show(row: Row) {
           "
           :on-extra="() => addChild(row)"
           :on-edit="
-            editable && can('edit') && !(resource === 'role' && locked(row)) ? () => editor?.open(id(row)) : undefined
+            editable && access.edit && !(resource === 'role' && locked(row)) ? () => editor?.open(id(row)) : undefined
           "
           :on-delete="
             !locked(row) && can('remove')
@@ -420,8 +349,12 @@ async function show(row: Row) {
             <VListItem v-if="canView" title="详情" @click="show(row)" />
             <template v-if="!locked(row) && can('edit')">
               <template v-if="resource === 'role'">
-                <VListItem title="分配权限" @click="editor?.openScope?.(id(row))" />
-                <VListItem title="分配用户" @click="push('system/role/authUser', { roleId: id(row) })" />
+                <VListItem v-if="access.scope" title="分配权限" @click="editor?.openScope?.(id(row))" />
+                <VListItem
+                  v-if="access.assignUsers && hasPage('system/role/authUser')"
+                  title="分配用户"
+                  @click="push('system/role/authUser', { roleId: id(row) })"
+                />
               </template>
               <VListItem
                 v-if="['role', 'client', 'ossConfig'].includes(key)"
