@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { message } from '@/utils/ui';
 import { ref, onMounted } from 'vue';
 import { useAuthStore } from '@/store/modules/auth';
 import { fetchSessions, logoutSession, loginTime, type Session } from '@/service/api/online';
@@ -30,7 +31,7 @@ async function signOut(item: Session) {
   try {
     const { error } = await logoutSession(item.tokenId, 'self');
     if (!error) {
-      window.$message?.success($t('page.userCenter.deviceRemoved'));
+      message.success($t('page.userCenter.deviceRemoved'));
       await load();
     }
   } finally {

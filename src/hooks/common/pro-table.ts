@@ -2,11 +2,38 @@ import { computed, ref, shallowRef, watch } from 'vue';
 import type { TableColumnCheck } from '@sa/hooks';
 import type { VxeGridPropTypes, VxeTablePropTypes } from 'vxe-table';
 
-export type ProColumn<T> = Omit<VxeGridPropTypes.Column<T>, 'children'> & {
-  field: string;
+export type ProColumn<T, Extra extends string = never> = Omit<VxeGridPropTypes.Column<T>, 'children' | 'field'> & {
   title: string;
-  children?: ProColumn<T>[];
-};
+} & ({ field: (keyof T & string) | Extra; children?: never } | { field: string; children: ProColumn<T, Extra>[] });
+
+type ColumnPreference = Pick<ProColumnCheck, 'key' | 'checked' | 'fixed'> & { children?: ColumnPreference[] };
+
+export interface ColumnStorage {
+  read: () => unknown;
+  write: (value: ColumnPreference[] | null) => void;
+}
+
+function preferences(checks: ProColumnCheck[]): ColumnPreference[] {
+  return checks.map(({ key, checked, fixed, children }) => ({
+    key,
+    checked,
+    fixed,
+    children: children && preferences(children)
+  }));
+}
+
+function validPreferences(value: unknown): value is ColumnPreference[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      item =>
+        typeof item?.key === 'string' &&
+        typeof item.checked === 'boolean' &&
+        ['left', 'right', 'unFixed'].includes(item.fixed) &&
+        (item.children === undefined || validPreferences(item.children))
+    )
+  );
+}
 
 export interface ProColumnCheck extends TableColumnCheck {
   children?: ProColumnCheck[];
@@ -17,7 +44,7 @@ export function leafChecks(checks: ProColumnCheck[]): ProColumnCheck[] {
   return checks.flatMap(check => (check.children?.length ? leafChecks(check.children) : [check]));
 }
 
-function reconcile<T>(columns: ProColumn<T>[], previous: ProColumnCheck[], hidden = false): ProColumnCheck[] {
+function reconcile<T>(columns: ProColumn<T, string>[], previous: ColumnPreference[], hidden = false): ProColumnCheck[] {
   const definitions = new Map(columns.map(col => [col.field, col]));
   const existing = new Map(previous.map(check => [check.key, check]));
   const checks: ProColumnCheck[] = [];
@@ -42,7 +69,7 @@ function reconcile<T>(columns: ProColumn<T>[], previous: ProColumnCheck[], hidde
 }
 
 function resolveColumns<T>(
-  definitions: ProColumn<T>[],
+  definitions: ProColumn<T, string>[],
   checks: ProColumnCheck[],
   nested = false
 ): VxeGridPropTypes.Columns<T> {
@@ -61,18 +88,47 @@ function resolveColumns<T>(
 }
 
 /** 在每层独立保留拖动顺序、显隐和固定位置。 */
-export function useProColumns<T>(factory: () => ProColumn<T>[]) {
+export function useProColumns<T = Record<string, unknown>, Extra extends string = never>(
+  factory: () => ProColumn<T, Extra>[],
+  storage?: ColumnStorage
+) {
   const definitions = computed(factory);
-  const columnChecks = ref<ProColumnCheck[]>([]);
+  let saved: ColumnPreference[] = [];
+  try {
+    const value = storage?.read();
+    if (validPreferences(value)) saved = value;
+  } catch {
+    // 浏览器禁止访问存储时仍可在当前页调整列。
+  }
+  const columnChecks = ref<ProColumnCheck[]>(reconcile<T>(definitions.value, saved));
   watch(
     definitions,
     defs => {
-      columnChecks.value = reconcile(defs, columnChecks.value);
+      columnChecks.value = reconcile<T>(defs, columnChecks.value);
     },
-    { immediate: true, flush: 'sync' }
+    { flush: 'sync' }
   );
-  const columns = computed(() => resolveColumns(definitions.value, columnChecks.value));
-  return { columns, columnChecks };
+
+  if (storage) {
+    watch(
+      columnChecks,
+      checks => {
+        const current = preferences(checks);
+        const defaults = preferences(reconcile<T>(definitions.value, []));
+        try {
+          storage.write(JSON.stringify(current) === JSON.stringify(defaults) ? null : current);
+        } catch {
+          // 存储不可用或已满，保留内存设置。
+        }
+      },
+      { deep: true }
+    );
+  }
+  function resetColumns() {
+    columnChecks.value = reconcile<T>(definitions.value, []);
+  }
+  const columns = computed(() => resolveColumns<T>(definitions.value, columnChecks.value));
+  return { columns, columnChecks, resetColumns };
 }
 
 /** 按实际显示顺序合并连续相同值，空值保持独立。 */

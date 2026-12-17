@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { message } from '@/utils/ui';
 import { onMounted, onUnmounted, ref } from 'vue';
 import Clipboard from 'clipboard';
 import { themeSettings } from '@/theme/settings';
@@ -21,7 +22,7 @@ function initClipboard() {
   onUnmounted(() => clipboard.destroy());
 
   clipboard.on('success', () => {
-    window.$message?.success($t('theme.configOperation.copySuccessMsg'));
+    message.success($t('theme.configOperation.copySuccessMsg'));
   });
 }
 
@@ -37,7 +38,7 @@ function handleReset() {
   themeStore.applySettings(themeSettings);
 
   setTimeout(() => {
-    window.$message?.success($t('theme.configOperation.resetSuccessMsg'));
+    message.success($t('theme.configOperation.resetSuccessMsg'));
   }, 50);
 }
 

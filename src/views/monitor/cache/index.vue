@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import dayjs from 'dayjs';
+import { useColumnStorage } from '@/hooks/common/column-storage';
 import { useProColumns } from '@/hooks/common/pro-table';
 import { request } from '@/service/request';
 import { commandRows, hitRate, type CacheSnapshot } from './stats';
@@ -21,11 +22,14 @@ const metrics = computed(() => [
   { label: '每秒操作数', value: info.value.instantaneous_ops_per_sec, icon: 'mdi-pulse' },
   { label: '缓存命中率', value: hitRate(info.value), icon: 'mdi-target' }
 ]);
-const { columns, columnChecks } = useProColumns<ReturnType<typeof commandRows>[number]>(() => [
-  { field: 'name', title: '命令', minWidth: 150, slots: { default: 'name' } },
-  { field: 'calls', title: '累计调用次数', minWidth: 138, align: 'right', slots: { default: 'calls' } },
-  { field: 'percent', title: '调用占比', minWidth: 190, slots: { default: 'percent' } }
-]);
+const { columns, columnChecks, resetColumns } = useProColumns<ReturnType<typeof commandRows>[number]>(
+  () => [
+    { field: 'name', title: '命令', minWidth: 150, slots: { default: 'name' } },
+    { field: 'calls', title: '累计调用次数', minWidth: 138, align: 'right', slots: { default: 'calls' } },
+    { field: 'percent', title: '调用占比', minWidth: 190, slots: { default: 'percent' } }
+  ],
+  useColumnStorage('monitor.cache')
+);
 async function load() {
   if (loading.value) return;
   loading.value = true;
@@ -71,6 +75,7 @@ onMounted(load);
       height="100%"
       row-key="name"
       :toolbar="{ title: '命令统计', refresh: true }"
+      @reset-columns="resetColumns"
       @refresh="load"
     >
       <template #name="{ row }">

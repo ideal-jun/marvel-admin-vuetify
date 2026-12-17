@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="T extends object">
+import { searchDefaults } from '@/theme/form-defaults';
 import { ref, toRaw, watch } from 'vue';
 import { useDisplay } from 'vuetify';
 import { jsonClone } from '@sa/utils';
@@ -45,7 +46,9 @@ function reset() {
       </VExpansionPanelTitle>
       <VExpansionPanelText>
         <VForm class="search-form flex flex-col gap-4" @submit.prevent="submit">
-          <div class="search-fields"><slot /></div>
+          <VDefaultsProvider :defaults="searchDefaults">
+            <div class="search-fields"><slot /></div>
+          </VDefaultsProvider>
           <div class="flex flex-wrap items-center justify-end gap-2">
             <VBtn
               type="button"
@@ -67,7 +70,7 @@ function reset() {
   </VExpansionPanels>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .search-form {
   container-type: inline-size;
 }
@@ -101,33 +104,22 @@ function reset() {
   .search-fields {
     --columns: 4;
   }
-  .search-fields:has(.search-range:nth-child(3)) {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) 300px;
-    --range-span: 1;
+}
+
+/* 普通字段数量和日期能同行显示的最小容器宽度，保持各列表原来的换行位置。 */
+@each $fields, $width in (2: 712px, 3: 892px, 4: 960px, 5: 1252px) {
+  @container (min-width: #{$width}) {
+    .search-fields:has(.search-range:nth-child(#{$fields + 1})) {
+      grid-template-columns: repeat($fields, minmax(0, 1fr)) 300px;
+      --range-span: 1;
+    }
   }
 }
-@container (min-width: 892px) {
-  .search-fields:has(.search-range:nth-child(4)) {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) 300px;
-    --range-span: 1;
-  }
-}
+
 /* 四个普通字段加日期共占六格，放不下一行时分成两排。 */
 @container (min-width: 532px) and (width < 960px) {
   .search-fields:has(.search-range:nth-child(5)) {
     --columns: 3;
-  }
-}
-@container (min-width: 960px) {
-  .search-fields:has(.search-range:nth-child(5)) {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) 300px;
-    --range-span: 1;
-  }
-}
-@container (min-width: 1252px) {
-  .search-fields:has(.search-range:nth-child(6)) {
-    grid-template-columns: repeat(5, minmax(0, 1fr)) 300px;
-    --range-span: 1;
   }
 }
 </style>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { message } from '@/utils/ui';
+import { useColumnStorage } from '@/hooks/common/column-storage';
 import { useProColumns, useProPagination } from '@/hooks/common/pro-table';
 import { ref, watch } from 'vue';
 import { request } from '@/service/request';
@@ -6,9 +8,10 @@ import { useNavigation, usePageParams } from '@/hooks/common/navigation';
 import { useAuthStore } from '@/store/modules/auth';
 import { canAssignUser } from '../modules/permissions';
 import { useAuth } from '@/hooks/business/auth';
-import type { Row } from '../modules/resources';
 import { cleanFilters } from '../modules/filters';
 import { confirmAction } from '../modules/actions';
+
+type Row = { userId: string; userName: string; nickName: string; phoneNumber?: string; deptName?: string };
 const params = usePageParams('system/role/authUser', p =>
   typeof p.roleId === 'string' && /^\d+$/.test(p.roleId) ? { roleId: p.roleId } : null
 );
@@ -24,12 +27,15 @@ const allocated = ref(true),
 const applied = ref<Partial<typeof query.value>>({});
 
 const base = '/system/role/authUser/';
-const { columns, columnChecks } = useProColumns<Row>(() => [
-  { field: 'userName', title: '用户名', minWidth: 140 },
-  { field: 'nickName', title: '昵称', minWidth: 140 },
-  { field: 'phoneNumber', title: '手机号', minWidth: 140 },
-  { field: 'deptName', title: '部门', minWidth: 130 }
-]);
+const { columns, columnChecks, resetColumns } = useProColumns<Row>(
+  () => [
+    { field: 'userName', title: '用户名', minWidth: 140 },
+    { field: 'nickName', title: '昵称', minWidth: 140 },
+    { field: 'phoneNumber', title: '手机号', minWidth: 140 },
+    { field: 'deptName', title: '部门', minWidth: 130 }
+  ],
+  useColumnStorage('system.role.authUser')
+);
 const {
   data: rows,
   page,
@@ -82,7 +88,7 @@ async function submit() {
   });
   busy.value = false;
   if (!error) {
-    window.$message?.success('授权已更新');
+    message.success('授权已更新');
     await load();
   }
 }
@@ -98,10 +104,10 @@ async function submit() {
         @reset="search"
       >
         <VCol>
-          <VTextField v-model="query.userName" label="用户名" placeholder="请输入用户名" clearable />
+          <VTextField v-model="query.userName" label="用户名" placeholder="请输入用户名" />
         </VCol>
         <VCol>
-          <VTextField v-model="query.phoneNumber" label="手机号" placeholder="请输入手机号" clearable />
+          <VTextField v-model="query.phoneNumber" label="手机号" placeholder="请输入手机号" />
         </VCol>
       </ProSearchPanel>
     </template>
@@ -120,6 +126,7 @@ async function submit() {
       :selectable="selectable"
       height="100%"
       style="min-height: 260px"
+      @reset-columns="resetColumns"
       @refresh="load"
     >
       <template #toolbarInfo>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { dialog } from '@/utils/ui';
 import { computed } from 'vue';
 import type { VNode } from 'vue';
 import { useAuthStore } from '@/store/modules/auth';
@@ -40,7 +41,7 @@ const options = computed<DropdownOption[]>(() => [
 ]);
 
 async function logout() {
-  const confirmed = await window.$dialog?.info({
+  const confirmed = await dialog.info({
     title: $t('common.tip'),
     content: $t('common.logoutConfirm'),
     positiveText: $t('common.confirm'),

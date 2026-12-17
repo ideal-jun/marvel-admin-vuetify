@@ -1,21 +1,12 @@
 <script setup lang="ts">
-import { watch } from 'vue';
 import { $t } from '@/locales';
 import { closeDialog, dialogQueue } from '@/utils/ui/dialog';
-import { takeOnLeave, toastQueue } from '@/utils/ui/message';
+import { toastQueue } from '@/utils/ui/message';
 import { closeNotice, noticeQueue } from '@/utils/ui/notification';
 
 defineOptions({
   name: 'FeedbackHost'
 });
-
-/** 消息出队时触发对应的 onLeave 回调 */
-watch(
-  () => toastQueue.value.map(toast => toast.id),
-  (current, previous) => {
-    previous?.filter(id => !current.includes(id)).forEach(id => takeOnLeave(id)?.());
-  }
-);
 </script>
 
 <template>

@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { message } from '@/utils/ui';
+import { useColumnStorage } from '@/hooks/common/column-storage';
 import { useProColumns } from '@/hooks/common/pro-table';
 import { ref, watch } from 'vue';
 import { request } from '@/service/request';
 import { useNavigation, usePageParams } from '@/hooks/common/navigation';
 import { useAuth } from '@/hooks/business/auth';
-import type { Row } from '../modules/resources';
+type Row = { roleId: string; roleName: string; roleKey: string; remark?: string; status: string; flag: boolean };
+type User = { userName: string; nickName: string };
 const params = usePageParams('system/user/authRole', p =>
   typeof p.userId === 'string' && /^\d+$/.test(p.userId) ? { userId: p.userId } : null
 );
@@ -12,12 +15,15 @@ const { push } = useNavigation();
 const { hasAuth } = useAuth();
 const roles = ref<Row[]>([]),
   selected = ref<(string | number)[]>([]),
-  user = ref<Row>();
-const { columns, columnChecks } = useProColumns<Row>(() => [
-  { field: 'roleName', title: '角色名称', minWidth: 160 },
-  { field: 'roleKey', title: '权限字符', minWidth: 140 },
-  { field: 'remark', title: '备注', minWidth: 160 }
-]);
+  user = ref<User>();
+const { columns, columnChecks, resetColumns } = useProColumns<Row>(
+  () => [
+    { field: 'roleName', title: '角色名称', minWidth: 160 },
+    { field: 'roleKey', title: '权限字符', minWidth: 140 },
+    { field: 'remark', title: '备注', minWidth: 160 }
+  ],
+  useColumnStorage('system.user.authRole')
+);
 const loading = ref(false);
 const busy = ref(false);
 watch(
@@ -28,7 +34,7 @@ watch(
     selected.value = [];
     loading.value = Boolean(p);
     if (!p) return;
-    const { data, error } = await request<{ roles: Row[]; user: Row }>({ url: '/system/user/authRole/' + p.userId });
+    const { data, error } = await request<{ roles: Row[]; user: User }>({ url: '/system/user/authRole/' + p.userId });
     if (p !== params.value) return;
     loading.value = false;
     if (error) return;
@@ -47,7 +53,7 @@ async function save() {
   }
   if (!assigned.size) {
     busy.value = false;
-    window.$message?.warning('请至少选择一个角色');
+    message.warning('请至少选择一个角色');
     return;
   }
   const { error } = await request({
@@ -57,7 +63,7 @@ async function save() {
   });
   busy.value = false;
   if (!error) {
-    window.$message?.success('已分配角色');
+    message.success('已分配角色');
     push('system/user/index');
   }
 }
@@ -77,6 +83,7 @@ async function save() {
       :loading="loading"
       height="100%"
       style="min-height: 260px"
+      @reset-columns="resetColumns"
     >
       <template #toolbarActions>
         <VBtn variant="text" @click="push('system/user/index')">返回</VBtn>

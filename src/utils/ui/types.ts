@@ -2,6 +2,8 @@
 export type FeedbackType = 'success' | 'info' | 'warning' | 'error';
 
 export interface MessageOptions {
+  /** 在上一条同类型同文案消息关闭前忽略重复请求 */
+  deduplicate?: boolean;
   /** 展示时长（毫秒），默认 3000 */
   duration?: number;
   /** 消息离开后的回调 */

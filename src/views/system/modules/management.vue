@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { message } from '@/utils/ui';
+import { useColumnStorage } from '@/hooks/common/column-storage';
 import { useProColumns, useProPagination } from '@/hooks/common/pro-table';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { menuIcon } from '@/router/utils/icon';
@@ -88,52 +90,55 @@ const filters = computed(() => {
   return params;
 });
 
-const { columns, columnChecks } = useProColumns<Row>(() => {
-  const defs: ProColumn<Row>[] = spec.tree
-    ? []
-    : [{ field: 'index', type: 'seq', title: $t('common.index'), width: 72, align: 'center' }];
-  for (const [i, f] of spec.display.entries()) {
-    const col: ProColumn<Row> = {
-      field: f.key,
-      title: label(f.key, f.label),
-      treeNode: spec.tree && i === 0,
-      slots: { default: f.key }
-    };
-    const widths: Record<string, number> = {
-      status: key === 'menu' ? 94 : 126,
-      menuType: 92,
-      icon: 64,
-      orderNum: 70,
-      visible: 94
-    };
-    if (widths[f.key]) {
-      col.width = widths[f.key];
-      col.align = 'center';
-    } else
-      col.minWidth =
-        (spec.tree && i === 0) || f.key === 'remark'
-          ? 210
-          : f.key.endsWith('Time')
-            ? 178
-            : f.key === 'path'
-              ? 164
-              : 150;
-    if ((key === 'role' && ['roleSort', 'createTime'].includes(f.key)) || (key === 'menu' && f.key === 'perms'))
-      col.visible = false;
-    defs.push(col);
-  }
-  defs.push({
-    field: 'operate',
-    title: $t('common.operate'),
-    fixed: 'right',
-    align: 'center',
-    headerAlign: 'center',
-    resizable: false,
-    width: spec.tree || key === 'dict' ? 220 : 170,
-    slots: { default: 'operate' }
-  });
-  return defs;
-});
+const { columns, columnChecks, resetColumns } = useProColumns<Row>(
+  () => {
+    const defs: ProColumn<Row>[] = spec.tree
+      ? []
+      : [{ field: 'index', type: 'seq', title: $t('common.index'), width: 72, align: 'center' }];
+    for (const [i, f] of spec.display.entries()) {
+      const col: ProColumn<Row> = {
+        field: f.key,
+        title: label(f.key, f.label),
+        treeNode: spec.tree && i === 0,
+        slots: { default: f.key }
+      };
+      const widths: Record<string, number> = {
+        status: key === 'menu' ? 94 : 126,
+        menuType: 92,
+        icon: 64,
+        orderNum: 70,
+        visible: 94
+      };
+      if (widths[f.key]) {
+        col.width = widths[f.key];
+        col.align = 'center';
+      } else
+        col.minWidth =
+          (spec.tree && i === 0) || f.key === 'remark'
+            ? 210
+            : f.key.endsWith('Time')
+              ? 178
+              : f.key === 'path'
+                ? 164
+                : 150;
+      if ((key === 'role' && ['roleSort', 'createTime'].includes(f.key)) || (key === 'menu' && f.key === 'perms'))
+        col.visible = false;
+      defs.push(col);
+    }
+    defs.push({
+      field: 'operate',
+      title: $t('common.operate'),
+      fixed: 'right',
+      align: 'center',
+      headerAlign: 'center',
+      resizable: false,
+      width: spec.tree || key === 'dict' ? 220 : 170,
+      slots: { default: 'operate' }
+    });
+    return defs;
+  },
+  useColumnStorage(`system.${key}`)
+);
 const treeConfig = spec.tree
   ? { transform: true, rowField: spec.id, parentField: 'parentId', childrenField: 'children', reserve: true }
   : undefined;
@@ -183,7 +188,7 @@ async function change(path: string, question: string, method = 'delete', data?: 
   if (!(await confirmAction(question))) return;
   const res = await request({ url: spec.url + '/' + path, method, data });
   if (!res.error) {
-    window.$message?.success('操作成功');
+    message.success('操作成功');
     load();
   }
 }
@@ -194,7 +199,7 @@ function batchDelete() {
     key === 'menu' &&
     rows.value.some(row => selected.value.includes(String(row.parentId)) && !selected.value.includes(id(row)))
   ) {
-    window.$message?.warning('存在未选中的下级菜单或按钮，请先检查选择范围');
+    message.warning('存在未选中的下级菜单或按钮，请先检查选择范围');
     return;
   }
   change(prefix + selected.value.join(','), '确认删除选中的 ' + selected.value.length + ' 条记录？');
@@ -256,7 +261,6 @@ async function sendFile() {
             :items="departments"
             :label="filterLabel(f.key, f.label)"
             :placeholder="'请选择' + filterLabel(f.key, f.label)"
-            clearable
           />
           <VSelect
             v-else-if="f.choices"
@@ -264,14 +268,12 @@ async function sendFile() {
             :items="Object.entries(f.choices).map(([value, title]) => ({ value, title }))"
             :label="filterLabel(f.key, f.label)"
             :placeholder="'请选择' + filterLabel(f.key, f.label)"
-            clearable
           />
           <VTextField
             v-else
             v-model="query[f.key]"
             :label="filterLabel(f.key, f.label)"
             :placeholder="'请输入' + filterLabel(f.key, f.label)"
-            clearable
           />
         </VCol>
         <VCol v-if="dateLabel" class="search-range">
@@ -297,6 +299,7 @@ async function sendFile() {
       height="100%"
       style="min-height: 260px"
       :aria-label="spec.title"
+      @reset-columns="resetColumns"
       @add="editor?.open(undefined, dictType ? { dictType } : {})"
       @batch-delete="batchDelete"
       @refresh="load"
@@ -392,42 +395,31 @@ async function sendFile() {
           <VBtn v-if="resource === 'dict'" size="small" variant="text" slim @click="dictionary = String(row.dictType)">
             字典数据
           </VBtn>
-          <template #more>
-            <VMenu v-if="hasActions(row)">
-              <template #activator="{ props: trigger }">
-                <VBtn v-bind="trigger" variant="text" size="small" icon="mdi-dots-horizontal" aria-label="更多操作" />
+          <template v-if="hasActions(row)" #more>
+            <VListItem v-if="canView" title="详情" @click="show(row)" />
+            <template v-if="!locked(row) && can('edit')">
+              <template v-if="resource === 'role'">
+                <VListItem title="分配权限" @click="editor?.open(id(row), {}, 'scope')" />
+                <VListItem title="分配用户" @click="push('system/role/authUser', { roleId: id(row) })" />
               </template>
-              <VList density="compact">
-                <VListItem v-if="canView" title="详情" @click="show(row)" />
-                <template v-if="!locked(row) && can('edit')">
-                  <template v-if="resource === 'role'">
-                    <VListItem title="分配权限" @click="editor?.open(id(row), {}, 'scope')" />
-                    <VListItem title="分配用户" @click="push('system/role/authUser', { roleId: id(row) })" />
-                  </template>
-                  <VListItem
-                    v-if="['role', 'client', 'ossConfig'].includes(resource)"
-                    :title="resource === 'ossConfig' ? '设为默认' : row.status === '0' ? '停用' : '启用'"
-                    @click="changeStatus(row)"
-                  />
-                </template>
-                <VListItem
-                  v-if="resource === 'oss' && can('download')"
-                  title="下载"
-                  @click="download(spec.url + '/download/' + id(row), String(row.originalName))"
-                />
-                <VListItem
-                  v-if="resource === 'logininfo' && can('unlock')"
-                  title="解锁账户"
-                  @click="
-                    change(
-                      'unlock/' + encodeURIComponent(String(row.userName)),
-                      '确认解锁 ' + row.userName + '？',
-                      'get'
-                    )
-                  "
-                />
-              </VList>
-            </VMenu>
+              <VListItem
+                v-if="['role', 'client', 'ossConfig'].includes(resource)"
+                :title="resource === 'ossConfig' ? '设为默认' : row.status === '0' ? '停用' : '启用'"
+                @click="changeStatus(row)"
+              />
+            </template>
+            <VListItem
+              v-if="resource === 'oss' && can('download')"
+              title="下载"
+              @click="download(spec.url + '/download/' + id(row), String(row.originalName))"
+            />
+            <VListItem
+              v-if="resource === 'logininfo' && can('unlock')"
+              title="解锁账户"
+              @click="
+                change('unlock/' + encodeURIComponent(String(row.userName)), '确认解锁 ' + row.userName + '？', 'get')
+              "
+            />
           </template>
         </ProTableActions>
       </template>

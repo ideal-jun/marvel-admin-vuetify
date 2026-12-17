@@ -7,7 +7,7 @@ import { $t } from '@/locales';
 
 defineOptions({ name: 'TableColumnSetting' });
 
-const props = defineProps<{ requiredColumns?: string[] }>();
+const props = defineProps<{ requiredColumns?: string[]; onReset?: () => void }>();
 const columns = defineModel<ProColumnCheck[]>('columns', { required: true });
 
 function canToggle(column: ProColumnCheck) {
@@ -69,6 +69,9 @@ function toggleSelectAll(checked: boolean | null) {
             hide-details
             @update:model-value="toggleSelectAll"
           />
+          <template v-if="onReset" #append>
+            <VBtn size="small" variant="text" @click="onReset()">{{ $t('common.reset') }}</VBtn>
+          </template>
         </VListItem>
         <VDivider />
       </VList>

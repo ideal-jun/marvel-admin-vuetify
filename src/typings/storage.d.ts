@@ -10,6 +10,7 @@ declare namespace StorageType {
   }
 
   interface Local {
+    [key: `columns:v1:${string}`]: unknown;
     /** The i18n language */
     lang: App.I18n.LangType;
     /** The token */

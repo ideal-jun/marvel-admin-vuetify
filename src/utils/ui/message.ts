@@ -2,7 +2,7 @@ import { ref } from 'vue';
 import type { FeedbackType, MessageOptions } from './types';
 
 export interface ToastItem {
-  id: number;
+  onDismiss: () => void;
   text: string;
   color: FeedbackType;
   timeout: number;
@@ -11,10 +11,8 @@ export interface ToastItem {
 /** 消息队列：直接作为 VSnackbarQueue 的 v-model */
 export const toastQueue = ref<ToastItem[]>([]);
 
-/** 记录每条消息的 onLeave 回调，由宿主在消息出队时触发 */
-const onLeaveMap = new Map<number, () => void>();
-
-let seed = 0;
+// VSnackbarQueue 展示消息时就会将它移出队列，关闭时才释放去重标记。
+const pending = new Map<string, symbol>();
 
 /**
  * 0 或负数表示常驻
@@ -28,19 +26,20 @@ function toTimeout(duration: number | undefined, fallback: number) {
 }
 
 function push(type: FeedbackType, text: string, options: MessageOptions = {}) {
-  const id = ++seed;
+  const key = options.deduplicate ? `${type}:${text}` : undefined;
+  if (key && pending.has(key)) return;
+  const token = Symbol();
+  if (key) pending.set(key, token);
 
-  if (options.onLeave) onLeaveMap.set(id, options.onLeave);
-
-  toastQueue.value.push({ id, text, color: type, timeout: toTimeout(options.duration, 3000) });
-}
-
-export function takeOnLeave(id: number) {
-  const callback = onLeaveMap.get(id);
-
-  onLeaveMap.delete(id);
-
-  return callback;
+  toastQueue.value.push({
+    text,
+    color: type,
+    timeout: toTimeout(options.duration, 3000),
+    onDismiss() {
+      if (key && pending.get(key) === token) pending.delete(key);
+      options.onLeave?.();
+    }
+  });
 }
 
 export const message = {
@@ -50,6 +49,6 @@ export const message = {
   error: (text: string, options?: MessageOptions) => push('error', text, options),
   clear: () => {
     toastQueue.value = [];
-    onLeaveMap.clear();
+    pending.clear();
   }
 };

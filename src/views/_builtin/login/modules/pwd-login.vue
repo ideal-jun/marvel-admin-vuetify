@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { message } from '@/utils/ui';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { fetchCaptcha } from '@/service/api';
 import { useAuthStore } from '@/store/modules/auth';
@@ -70,7 +71,7 @@ async function handleSubmit() {
   try {
     await authStore.login(model.userName, model.password, true, captcha);
   } catch (error) {
-    window.$message?.error(String(error));
+    message.error(String(error));
   } finally {
     if (!authStore.isLogin) await refreshCaptcha();
   }

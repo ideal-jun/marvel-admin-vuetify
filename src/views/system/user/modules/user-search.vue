@@ -37,7 +37,6 @@ const invalid = computed(() => {
         v-model="model[field]"
         :label="$t(`page.manage.user.${field}`)"
         :placeholder="$t(`page.manage.user.form.${field}`)"
-        clearable
       />
     </VCol>
     <VCol>
@@ -48,7 +47,6 @@ const invalid = computed(() => {
         item-value="value"
         :label="$t('page.manage.user.userStatus')"
         :placeholder="$t('page.manage.user.form.userStatus')"
-        clearable
       />
     </VCol>
     <VCol class="search-range">

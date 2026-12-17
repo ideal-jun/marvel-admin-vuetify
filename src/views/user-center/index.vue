@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { message } from '@/utils/ui';
 import { computed, nextTick, reactive, ref } from 'vue';
 import { userGenderOptions } from '@/constants/business';
 import { REG_EMAIL, REG_PHONE } from '@/constants/reg';
@@ -72,7 +73,7 @@ async function handleBasicSubmit() {
   if (error) return;
   Object.assign(profile, fields);
   Object.assign(savedProfile, basicModel);
-  window.$message?.success($t('page.userCenter.saveSuccess'));
+  message.success($t('page.userCenter.saveSuccess'));
 }
 
 function resetBasic() {
@@ -86,11 +87,11 @@ async function handlePwdSubmit() {
     const { error } = await updatePassword(oldPassword.value, newPassword.value);
     if (error) return;
   } catch (error) {
-    window.$message?.error(String(error));
+    message.error(String(error));
     return;
   }
 
-  window.$message?.success($t('page.userCenter.password.success'));
+  message.success($t('page.userCenter.password.success'));
   oldPassword.value = '';
   newPassword.value = '';
   confirmPassword.value = '';

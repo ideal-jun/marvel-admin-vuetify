@@ -159,3 +159,83 @@ test('同值合并仅处理指定列的连续非空值，按显示顺序重新�
   visibleData.sort((a, b) => a.region.localeCompare(b.region));
   assert.deepEqual(at(2), { rowspan: 3, colspan: 1 });
 });
+
+test('恢复嵌套列偏好时按当前权限和语言合并，重置清除存储', async t => {
+  const scope = effectScope();
+  t.after(() => scope.stop());
+  let saved: unknown = null;
+  const storage = {
+    read: () => saved,
+    write: (value: unknown) => {
+      saved = value;
+    }
+  };
+  type Row = { name: string; email: string; status: string };
+  const table = scope.run(() =>
+    useProColumns<Row, 'operate'>(
+      () => [
+        {
+          field: 'account',
+          title: '账号',
+          children: [
+            { field: 'name', title: '姓名' },
+            { field: 'email', title: '邮箱' }
+          ]
+        },
+        { field: 'operate', title: '操作' }
+      ],
+      storage
+    )
+  )!;
+  const account = table.columnChecks.value[0]!;
+  account.fixed = 'left';
+  account.children![1]!.checked = false;
+  account.children!.reverse();
+  await nextTick();
+  assert.doesNotMatch(JSON.stringify(saved), /title|姓名|locked/);
+  const restored = scope.run(() =>
+    useProColumns<Row>(
+      () => [
+        {
+          field: 'account',
+          title: 'Account',
+          children: [
+            { field: 'name', title: 'Name' },
+            { field: 'email', title: 'Email' }
+          ]
+        },
+        { field: 'status', title: 'Status' }
+      ],
+      storage
+    )
+  )!;
+  assert.deepEqual(
+    restored.columns.value.map(c => c.field),
+    ['account', 'status']
+  );
+  assert.equal(restored.columns.value[0]?.fixed, 'left');
+  assert.equal(restored.columns.value[0]?.children?.[0]?.title, 'Email');
+  assert.equal(restored.columns.value[0]?.children?.[0]?.visible, false);
+  restored.resetColumns();
+  await nextTick();
+  assert.equal(saved, null);
+  assert.equal(restored.columns.value[0]?.children?.[0]?.field, 'name');
+  assert.equal(restored.columns.value[0]?.children?.[1]?.visible, true);
+});
+
+test('损坏的列偏好和写入失败不影响当前页面', async t => {
+  const scope = effectScope();
+  t.after(() => scope.stop());
+  const table = scope.run(() =>
+    useProColumns(() => [{ field: 'name', title: '姓名' }], {
+      read: () => [{ key: 'name', checked: false, fixed: 'invalid' }],
+      write: () => {
+        throw new Error('quota');
+      }
+    })
+  )!;
+  assert.equal(table.columns.value[0]?.visible, true);
+  table.columnChecks.value[0]!.checked = false;
+  await nextTick();
+  assert.equal(table.columns.value[0]?.visible, false);
+});

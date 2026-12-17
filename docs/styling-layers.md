@@ -38,6 +38,7 @@ Uno 的输出通过 `uno.config.ts` 的 `outputToCssLayers` 包进 `uno-*` 层�
 - 页面用 `flex flex-col gap-4` 管理区块间距。用一个 `VRow` 容纳可换行的多组 `VCol`。默认 `comfortable` 密度提供 16px 间距，相邻 `VRow` 自带外边距，避免与父级 `gap` 叠加。
 - 页面卡片使用 `VCard` 的原生阴影与主题圆角。标题放在 `VCardItem` 或 `VCardTitle`，正文使用 `VCardText` 的 16px 内边距。图表的画布放在正文内，数据表格可以直接放在卡片里以便横向滚动。小控件之间用 `gap-2`。
 - 表单的密度、颜色和提示信息显示方式在 `src/plugins/vuetify.ts` 统一配置。默认 `hideDetails: 'auto'` 在有校验消息时显示详情，空白状态不占位。
+- 管理页的局部默认值见 [form-defaults.ts](../src/theme/form-defaults.ts)。ProSearchPanel 内的文本、选择和自动补全默认可清空。编辑表单用 `<VDefaultsProvider :defaults="editDefaults">` 包裹 VForm，VRow 采用 compact 密度，表单项保留校验提示空间。特殊字段可单独覆盖。
 - 侧栏和筛选面板使用 Vuetify Display 的 `md` 分界，宽度小于 960px 时采用移动布局。修改断点时保持 `src/theme/breakpoints.ts` 和 `src/styles/settings.scss` 的 Sass 断点一致。
 
 ## 字体（官方方案）

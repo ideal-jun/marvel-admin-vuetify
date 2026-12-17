@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { message } from '@/utils/ui';
 import { defu } from 'defu';
 import { useAppTheme } from '@/hooks/common/theme';
 import { useThemeStore } from '@/store/modules/theme';
@@ -63,7 +64,7 @@ const getPresetDesc = (preset: ThemePreset): string => {
 const applyPreset = (preset: ThemePreset, event: MouseEvent): void => {
   if (preset.settings.themeScheme !== themeStore.themeScheme) setTransitionOrigin(event);
   themeStore.applySettings(preset.settings);
-  window.$message?.success($t('theme.appearance.preset.applySuccess'));
+  message.success($t('theme.appearance.preset.applySuccess'));
 };
 </script>
 

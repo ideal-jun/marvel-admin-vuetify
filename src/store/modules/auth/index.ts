@@ -1,3 +1,4 @@
+import { notification } from '@/utils/ui';
 import { computed, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { defineStore } from 'pinia';
@@ -64,7 +65,7 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
           await redirectFromLogin(redirect);
           if (!isLogin.value) return;
 
-          window.$notification?.success({
+          notification.success({
             title: $t('page.login.common.loginSuccess'),
             content: $t('page.login.common.welcomeBack', { userName: userInfo.userName }),
             duration: 4500

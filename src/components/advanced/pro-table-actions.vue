@@ -17,7 +17,13 @@ defineProps<{
     <VBtn v-if="onDelete" class="danger" variant="text" size="small" slim @click="onDelete()">
       {{ $t('common.delete') }}
     </VBtn>
-    <slot name="more" />
+    <VMenu v-if="$slots.more">
+      <template #activator="{ props }">
+        <VBtn v-bind="props" variant="text" size="small" icon="mdi-dots-horizontal" aria-label="更多操作" />
+      </template>
+      <VList density="compact"><slot name="more" /></VList>
+    </VMenu>
+    <slot name="after" />
   </div>
 </template>
 

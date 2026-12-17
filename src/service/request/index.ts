@@ -3,8 +3,8 @@ import { createFlatRequest } from '@sa/axios';
 import { useAuthStore } from '@/store/modules/auth';
 import { proxyPattern } from '@/utils/service';
 import { clientId } from '../encryption';
-import { getAuthorization, showErrorMsg } from './shared';
-import type { RequestInstanceState } from './type';
+import { getAuthorization } from './shared';
+import { message } from '@/utils/ui';
 
 const proxy = import.meta.env.DEV && import.meta.env.VITE_HTTP_PROXY === 'Y';
 
@@ -14,7 +14,6 @@ export const request = createFlatRequest(
     headers: { clientid: clientId }
   },
   {
-    defaultState: { errMsgStack: [] } as RequestInstanceState,
     transform(response: AxiosResponse<App.Service.Response>) {
       const body = response.data;
       return 'rows' in body ? body : body.data;
@@ -36,7 +35,7 @@ export const request = createFlatRequest(
       ) {
         useAuthStore().resetStore();
       }
-      showErrorMsg(request.state, response?.data?.msg || error.message);
+      message.error(response?.data?.msg || error.message, { deduplicate: true });
     }
   }
 );

@@ -1,3 +1,4 @@
+import { notification } from '@/utils/ui';
 import type { App } from 'vue';
 import { $t } from '@/locales';
 
@@ -31,7 +32,7 @@ export function setupAppVersionNotification() {
     isShow = true;
 
     // Show update notification
-    window.$notification?.info({
+    notification.info({
       title: $t('system.updateTitle'),
       content: $t('system.updateContent'),
       duration: 0,

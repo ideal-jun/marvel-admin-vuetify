@@ -14,7 +14,7 @@ import { equalValueSpan, type ProColumnCheck } from '@/hooks/common/pro-table';
 import { useElementSize } from '@vueuse/core';
 import { useLocale } from 'vuetify';
 import { VxeGrid } from 'vxe-table';
-import type { VxeGridInstance, VxeGridPropTypes, VxeTablePropTypes } from 'vxe-table';
+import type { VxeGridInstance, VxeGridPropTypes, VxeTableDefines, VxeTablePropTypes } from 'vxe-table';
 import { $t } from '@/locales';
 import 'vxe-table/es/style.css';
 import 'vxe-pc-ui/es/loading/style.css';
@@ -24,6 +24,7 @@ import '@/styles/vxe-table.css';
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(
   defineProps<{
+    onResetColumns?: () => void;
     data: T[];
     columns: VxeGridPropTypes.Columns<T>;
     rowKey?: string;
@@ -53,6 +54,7 @@ const props = withDefaults(
   }>(),
   {
     rowKey: 'id',
+    onResetColumns: undefined,
     selectable: undefined,
     height: undefined,
     maxHeight: undefined,
@@ -68,8 +70,11 @@ const props = withDefaults(
   }
 );
 
+type CellScope = Pick<VxeTableDefines.CellRenderBodyParams<T>, 'row' | 'rowIndex' | 'column' | 'columnIndex'>;
 defineSlots<
-  { toolbarActions?: () => unknown; toolbarInfo?: () => unknown } & { [name: string]: (scope: { row: T }) => unknown }
+  { toolbarActions?: () => unknown; toolbarInfo?: () => unknown } & {
+    [name: string]: (scope: CellScope) => unknown;
+  }
 >();
 const emit = defineEmits<{ add: []; batchDelete: []; refresh: [] }>();
 const columnChecks = defineModel<ProColumnCheck[]>('columnChecks');
@@ -258,7 +263,12 @@ defineExpose({ grid, expandAll, collapseAll });
           <template #prepend><VIcon icon="mdi-refresh" :class="{ 'animate-spin': loading }" /></template>
           {{ $t('common.refresh') }}
         </VBtn>
-        <TableColumnSetting v-if="columnChecks" v-model:columns="columnChecks" :required-columns="requiredColumns" />
+        <TableColumnSetting
+          v-if="columnChecks"
+          v-model:columns="columnChecks"
+          :required-columns="requiredColumns"
+          :on-reset="onResetColumns"
+        />
       </div>
     </div>
     <div class="pro-table__body" :aria-busy="loading">

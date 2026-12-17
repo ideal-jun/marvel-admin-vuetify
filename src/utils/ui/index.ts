@@ -2,12 +2,7 @@ import { message } from './message';
 import { dialog } from './dialog';
 import { notification } from './notification';
 
-/**
- * 把命令式反馈挂到 window 上
- *
- * 保留 `window.$message` / `$dialog` / `$notification` / `$loadingBar` 这套外观，
- * 迁移期不需要改动 20 处调用点（design.md D4）。
- */
+/** 兼容旧的全局入口，应用代码直接导入反馈方法。 */
 export function setupFeedback() {
   window.$message = message;
   window.$dialog = dialog;

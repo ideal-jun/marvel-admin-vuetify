@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { message } from '@/utils/ui';
 import { computed, onMounted, ref } from 'vue';
 
+import { useColumnStorage } from '@/hooks/common/column-storage';
 import { useProColumns, type ProColumn } from '@/hooks/common/pro-table';
 import { useAuth } from '@/hooks/business/auth';
 import { useAuthStore } from '@/store/modules/auth';
@@ -18,8 +20,8 @@ const busy = ref(false);
 const page = ref(1);
 const pageSize = ref(10);
 const canLogout = computed(() => hasAuth('monitor:online:forceLogout'));
-const { columns, columnChecks } = useProColumns<Session>(() => {
-  const list: ProColumn<Session>[] = [
+const { columns, columnChecks, resetColumns } = useProColumns<Session, 'operate'>(() => {
+  const list: ProColumn<Session, 'operate'>[] = [
     { field: 'userName', title: '用户名', minWidth: 145, slots: { default: 'userName' } },
     { field: 'deptName', title: '所属部门', minWidth: 130 },
     { field: 'ipaddr', title: '登录 IP', minWidth: 150 },
@@ -40,7 +42,7 @@ const { columns, columnChecks } = useProColumns<Session>(() => {
       slots: { default: 'operate' }
     });
   return list;
-});
+}, useColumnStorage('monitor.online'));
 // 在线会话接口返回全部匹配项，分页只切换本地数据。
 const visibleRows = computed(() => rows.value.slice((page.value - 1) * pageSize.value, page.value * pageSize.value));
 let revision = 0;
@@ -70,7 +72,7 @@ async function logout(row: Session) {
   try {
     const { error } = await logoutSession(row.tokenId, 'admin');
     if (!error) {
-      window.$message?.success('会话已下线');
+      message.success('会话已下线');
       await load();
     }
   } finally {
@@ -89,8 +91,8 @@ onMounted(load);
         @search="search"
         @reset="search"
       >
-        <VCol><VTextField v-model="query.userName" label="用户名" placeholder="请输入完整用户名" clearable /></VCol>
-        <VCol><VTextField v-model="query.ipaddr" label="登录 IP" placeholder="请输入完整 IP 地址" clearable /></VCol>
+        <VCol><VTextField v-model="query.userName" label="用户名" placeholder="请输入完整用户名" /></VCol>
+        <VCol><VTextField v-model="query.ipaddr" label="登录 IP" placeholder="请输入完整 IP 地址" /></VCol>
       </ProSearchPanel>
     </template>
     <ProTable
@@ -103,6 +105,7 @@ onMounted(load);
       :total="rows.length"
       height="100%"
       :toolbar="{ title: '在线用户', refresh: true }"
+      @reset-columns="resetColumns"
       @update:page-size="changeSize"
       @refresh="load"
     >

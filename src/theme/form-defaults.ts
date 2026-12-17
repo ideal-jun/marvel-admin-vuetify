@@ -1,0 +1,20 @@
+const searchField = { clearable: true, hideDetails: 'auto' } as const;
+export const searchDefaults = {
+  VTextField: searchField,
+  VSelect: searchField,
+  VAutocomplete: searchField
+};
+
+const editField = { hideDetails: false } as const;
+export const editDefaults = {
+  VRow: { density: 'compact' },
+  VTextField: editField,
+  VTextarea: editField,
+  VSelect: editField,
+  VAutocomplete: editField,
+  VCombobox: editField,
+  VNumberInput: editField,
+  VCheckbox: editField,
+  VRadioGroup: editField,
+  VSwitch: editField
+} as const;

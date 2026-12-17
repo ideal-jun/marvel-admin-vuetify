@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { message } from '@/utils/ui';
+import { editDefaults } from '@/theme/form-defaults';
 import { computed, ref } from 'vue';
 import { request } from '@/service/request';
 import { encodePayload } from '@/service/encryption';
@@ -200,7 +202,7 @@ async function save() {
           : await request({ url, method: editing.value ? 'put' : 'post', data: payload });
     if (!response.error) {
       visible.value = false;
-      window.$message?.success('保存成功');
+      message.success('保存成功');
       emit('saved');
     }
   } finally {
@@ -233,111 +235,100 @@ defineExpose({ open });
     "
     @confirm="confirmForm"
   >
-    <VForm
-      ref="formRef"
-      @submit.prevent="
-        async e => {
-          if ((await e).valid) await save();
-        }
-      "
-    >
-      <VTextField
-        v-if="mode === 'password'"
-        v-model="form.password"
-        :hide-details="false"
-        type="password"
-        label="新密码"
-        autocomplete="new-password"
-        :rules="[required]"
-      />
-      <VSelect
-        v-else-if="mode === 'scope'"
-        v-model="form.dataScope"
-        :hide-details="false"
-        label="数据范围"
-        :items="
-          options({
-            '1': '全部数据',
-            '2': '自定义部门',
-            '3': '本部门',
-            '4': '本部门及以下',
-            '5': '仅本人',
-            '6': '本部门及以下或本人'
-          })
+    <VDefaultsProvider :defaults="editDefaults">
+      <VForm
+        ref="formRef"
+        @submit.prevent="
+          async e => {
+            if ((await e).valid) await save();
+          }
         "
-      />
-      <VRow v-else density="compact">
-        <VCol v-for="f in fields" :key="f.key" cols="12" :sm="f.kind === 'area' ? 12 : 6">
-          <VCombobox
-            v-if="f.kind === 'tags'"
-            v-model="form[f.key]"
-            :hide-details="false"
-            :label="f.label"
-            multiple
-            chips
-            closable-chips
-          />
-          <VAutocomplete
-            v-else-if="f.kind === 'select' || f.kind === 'multi'"
-            v-model="form[f.key]"
-            :hide-details="false"
-            :label="f.label"
-            :multiple="f.kind === 'multi'"
-            :clearable="!f.required"
-            :items="options(choices[f.key] ?? f.choices)"
-            :rules="[value => validateField(resource, f, value)]"
-            @update:model-value="
-              value => {
-                if (f.key === 'deptId') changeDept(value);
-              }
-            "
-          />
-          <VTextarea
-            v-else-if="f.kind === 'area'"
-            v-model="form[f.key]"
-            :hide-details="false"
-            :label="f.label"
-            :rows="f.key === 'noticeContent' ? 8 : 2"
-            :rules="[value => validateField(resource, f, value)]"
-          />
-          <VTextField
-            v-else
-            v-model="form[f.key]"
-            :hide-details="false"
-            :type="f.kind === 'number' ? 'number' : f.kind === 'secret' ? 'password' : 'text'"
-            :label="f.label"
-            :autocomplete="f.kind === 'secret' ? 'new-password' : 'off'"
-            :readonly="isReadonly(f.key)"
-            :rules="[value => validateField(resource, f, value)]"
-          />
-        </VCol>
-      </VRow>
-      <div v-if="resource === 'role' && (!editing || mode === 'scope')">
-        <template v-if="mode === 'scope' && form.dataScope === '2'">
-          <VCheckbox v-model="form.deptCheckStrictly" label="部门权限 · 父子联动" :hide-details="false" />
+      >
+        <VTextField
+          v-if="mode === 'password'"
+          v-model="form.password"
+          type="password"
+          label="新密码"
+          autocomplete="new-password"
+          :rules="[required]"
+        />
+        <VSelect
+          v-else-if="mode === 'scope'"
+          v-model="form.dataScope"
+          label="数据范围"
+          :items="
+            options({
+              '1': '全部数据',
+              '2': '自定义部门',
+              '3': '本部门',
+              '4': '本部门及以下',
+              '5': '仅本人',
+              '6': '本部门及以下或本人'
+            })
+          "
+        />
+        <VRow v-else>
+          <VCol v-for="f in fields" :key="f.key" cols="12" :sm="f.kind === 'area' ? 12 : 6">
+            <VCombobox v-if="f.kind === 'tags'" v-model="form[f.key]" :label="f.label" multiple chips closable-chips />
+            <VAutocomplete
+              v-else-if="f.kind === 'select' || f.kind === 'multi'"
+              v-model="form[f.key]"
+              :label="f.label"
+              :multiple="f.kind === 'multi'"
+              :clearable="!f.required"
+              :items="options(choices[f.key] ?? f.choices)"
+              :rules="[value => validateField(resource, f, value)]"
+              @update:model-value="
+                value => {
+                  if (f.key === 'deptId') changeDept(value);
+                }
+              "
+            />
+            <VTextarea
+              v-else-if="f.kind === 'area'"
+              v-model="form[f.key]"
+              :label="f.label"
+              :rows="f.key === 'noticeContent' ? 8 : 2"
+              :rules="[value => validateField(resource, f, value)]"
+            />
+            <VTextField
+              v-else
+              v-model="form[f.key]"
+              :type="f.kind === 'number' ? 'number' : f.kind === 'secret' ? 'password' : 'text'"
+              :label="f.label"
+              :autocomplete="f.kind === 'secret' ? 'new-password' : 'off'"
+              :readonly="isReadonly(f.key)"
+              :rules="[value => validateField(resource, f, value)]"
+            />
+          </VCol>
+        </VRow>
+        <div v-if="resource === 'role' && (!editing || mode === 'scope')">
+          <template v-if="mode === 'scope' && form.dataScope === '2'">
+            <VCheckbox v-model="form.deptCheckStrictly" label="部门权限 · 父子联动" />
+            <VTreeview
+              :key="'dept' + form.deptCheckStrictly"
+              v-model:selected="deptIds"
+              :items="departments"
+              item-title="label"
+              item-value="id"
+              selectable
+              :select-strategy="form.deptCheckStrictly ? 'classic' : 'independent'"
+              density="compact"
+            />
+          </template>
+          <VCheckbox v-model="form.menuCheckStrictly" label="菜单和按钮权限 · 父子联动" />
           <VTreeview
-            :key="'dept' + form.deptCheckStrictly"
-            v-model:selected="deptIds"
-            :items="departments"
+            :key="String(form.menuCheckStrictly)"
+            v-model:selected="checked"
+            :items="tree"
             item-title="label"
             item-value="id"
             selectable
-            :select-strategy="form.deptCheckStrictly ? 'classic' : 'independent'"
+            :select-strategy="form.menuCheckStrictly ? 'classic' : 'independent'"
             density="compact"
           />
-        </template>
-        <VCheckbox v-model="form.menuCheckStrictly" label="菜单和按钮权限 · 父子联动" :hide-details="false" />
-        <VTreeview
-          :key="String(form.menuCheckStrictly)"
-          v-model:selected="checked"
-          :items="tree"
-          item-title="label"
-          item-value="id"
-          selectable
-          :select-strategy="form.menuCheckStrictly ? 'classic' : 'independent'"
-          density="compact"
-        />
-      </div>
-    </VForm>
+        </div>
+      </VForm>
+    </VDefaultsProvider>
   </AppDialog>
 </template>

@@ -14,6 +14,10 @@ const props = withDefaults(
     resizable?: boolean;
     fullscreenable?: boolean;
     showFooter?: boolean;
+    showClose?: boolean;
+    confirmDisabled?: boolean;
+    mobileFullscreen?: boolean;
+    beforeClose?: () => boolean | Promise<boolean>;
     confirmText?: string;
     cancelText?: string;
   }>(),
@@ -24,6 +28,8 @@ const props = withDefaults(
     resizable: true,
     fullscreenable: true,
     showFooter: true,
+    showClose: true,
+    beforeClose: undefined,
     confirmText: undefined,
     cancelText: undefined
   }
@@ -31,10 +37,12 @@ const props = withDefaults(
 
 const visible = defineModel<boolean>({ default: false });
 const emit = defineEmits<{ confirm: []; cancel: [] }>();
-const fullscreen = ref(false);
+const expanded = ref(false);
 const origin = { x: 0, y: 0 };
 const position = ref(origin);
-const { width, height } = useDisplay();
+const { width, height, mobile } = useDisplay();
+const forceFullscreen = computed(() => props.mobileFullscreen && mobile.value);
+const fullscreen = computed(() => expanded.value || forceFullscreen.value);
 const size = ref<{ width: number; height: number }>();
 
 function resetGeometry() {
@@ -73,9 +81,13 @@ const dragOptions = computed(() => ({
 const titleId = useId();
 const fullscreenLabel = computed(() => (fullscreen.value ? $t('icon.fullscreenExit') : $t('icon.fullscreen')));
 
+// 等待异步确认时父组件可能已关闭并重新打开另一条记录。
+const closeRequest = ref<symbol>();
+const closing = computed(() => Boolean(closeRequest.value));
 watch(visible, open => {
+  closeRequest.value = undefined;
   if (open) {
-    fullscreen.value = false;
+    expanded.value = false;
     resetGeometry();
   }
 });
@@ -85,8 +97,17 @@ function updateVisible(open: boolean) {
   else cancel();
 }
 
-function cancel() {
-  if (props.loading) return;
+async function cancel() {
+  if (props.loading || closing.value) return;
+  if (props.beforeClose) {
+    const request = Symbol();
+    closeRequest.value = request;
+    try {
+      if (!(await props.beforeClose()) || props.loading || !visible.value || closeRequest.value !== request) return;
+    } finally {
+      if (closeRequest.value === request) closeRequest.value = undefined;
+    }
+  }
   visible.value = false;
   emit('cancel');
 }
@@ -99,7 +120,7 @@ function cancel() {
     :width="fullscreen ? undefined : size?.width"
     :height="fullscreen ? undefined : size?.height"
     :fullscreen="fullscreen"
-    :persistent="persistent || loading"
+    :persistent="persistent || loading || closing"
     :content-props="{ 'aria-labelledby': titleId }"
     scrollable
     @update:model-value="updateVisible"
@@ -109,16 +130,18 @@ function cancel() {
         <h2 :id="titleId" class="text-h6 flex-1 min-w-0 truncate" :title="title">
           <slot name="title">{{ title }}</slot>
         </h2>
+        <slot name="headerActions" />
         <VBtn
-          v-if="fullscreenable"
+          v-if="fullscreenable && !forceFullscreen"
           :icon="fullscreen ? 'mdi-fullscreen-exit' : 'mdi-fullscreen'"
           :aria-label="fullscreenLabel"
           :title="fullscreenLabel"
           variant="text"
           size="small"
-          @click="fullscreen = !fullscreen"
+          @click="expanded = !expanded"
         />
         <VBtn
+          v-if="showClose"
           icon="mdi-close"
           :aria-label="$t('common.close')"
           :title="$t('common.close')"
@@ -137,7 +160,13 @@ function cancel() {
         <VCardActions class="app-dialog__footer shrink-0">
           <slot name="footer" :cancel="cancel">
             <VBtn variant="text" :disabled="loading" @click="cancel">{{ cancelText ?? $t('common.cancel') }}</VBtn>
-            <VBtn variant="flat" color="primary" :loading="loading" @click="emit('confirm')">
+            <VBtn
+              variant="flat"
+              color="primary"
+              :disabled="confirmDisabled || closing"
+              :loading="loading"
+              @click="emit('confirm')"
+            >
               {{ confirmText ?? $t('common.confirm') }}
             </VBtn>
           </slot>

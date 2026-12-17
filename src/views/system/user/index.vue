@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { message } from '@/utils/ui';
 import { ref, watch } from 'vue';
 import { useMediaQuery } from '@vueuse/core';
 import { $t } from '@/locales';
 import { fetchGetUserList, fetchUserDetail } from '@/service/api';
 import { enableStatusRecord, userGenderRecord } from '@/constants/business';
+import { useColumnStorage } from '@/hooks/common/column-storage';
 import { useProColumns, useProPagination } from '@/hooks/common/pro-table';
 import { useAuth } from '@/hooks/business/auth';
 import { useAuthStore } from '@/store/modules/auth';
@@ -52,7 +54,7 @@ async function remove(ids: (string | number)[]) {
   if (ids.some(cannotRemove) || !(await confirmAction('确认删除选中的 ' + ids.length + ' 名用户？'))) return;
   const { error } = await request({ url: '/system/user/' + ids.join(','), method: 'delete' });
   if (!error) {
-    window.$message?.success('删除成功');
+    message.success('删除成功');
     getData();
   }
 }
@@ -70,7 +72,7 @@ async function change(row: Row, unlock = false) {
       : { url: '/system/user/changeStatus', method: 'put', data: { userId: row.id, status } }
   );
   if (!error) {
-    window.$message?.success('操作成功');
+    message.success('操作成功');
     getData();
   }
 }
@@ -126,40 +128,43 @@ async function showDetails(row: Row) {
   visible.value = true;
 }
 
-const { columns, columnChecks } = useProColumns<Row>(() => [
-  { field: 'index', type: 'seq', title: $t('common.index'), width: 72, align: 'center' },
-  { field: 'userName', title: $t('page.manage.user.userName'), minWidth: 136, slots: { default: 'userName' } },
-  {
-    field: 'userGender',
-    title: $t('page.manage.user.userGender'),
-    width: 100,
-    align: 'center',
-    slots: { default: 'userGender' }
-  },
-  { field: 'nickName', title: $t('page.manage.user.nickName'), minWidth: 130 },
-  { field: 'userPhone', title: $t('page.manage.user.userPhone'), minWidth: 150 },
-  { field: 'userEmail', title: $t('page.manage.user.userEmail'), minWidth: 200 },
-  {
-    field: 'status',
-    title: $t('page.manage.user.userStatus'),
-    width: 126,
-    align: 'center',
-    slots: { default: 'status' }
-  },
-  { field: 'deptName', title: $t('page.manage.user.department'), minWidth: 120, visible: false },
-  { field: 'createTime', title: $t('page.manage.user.created'), width: 176, visible: false },
-  { field: 'id', title: $t('page.manage.user.userId'), width: 195, visible: false },
-  {
-    field: 'operate',
-    title: $t('common.operate'),
-    width: 170,
-    align: 'center',
-    headerAlign: 'center',
-    fixed: 'right',
-    resizable: false,
-    slots: { default: 'operate' }
-  }
-]);
+const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'operate'>(
+  () => [
+    { field: 'index', type: 'seq', title: $t('common.index'), width: 72, align: 'center' },
+    { field: 'userName', title: $t('page.manage.user.userName'), minWidth: 136, slots: { default: 'userName' } },
+    {
+      field: 'userGender',
+      title: $t('page.manage.user.userGender'),
+      width: 100,
+      align: 'center',
+      slots: { default: 'userGender' }
+    },
+    { field: 'nickName', title: $t('page.manage.user.nickName'), minWidth: 130 },
+    { field: 'userPhone', title: $t('page.manage.user.userPhone'), minWidth: 150 },
+    { field: 'userEmail', title: $t('page.manage.user.userEmail'), minWidth: 200 },
+    {
+      field: 'status',
+      title: $t('page.manage.user.userStatus'),
+      width: 126,
+      align: 'center',
+      slots: { default: 'status' }
+    },
+    { field: 'deptName', title: $t('page.manage.user.department'), minWidth: 120, visible: false },
+    { field: 'createTime', title: $t('page.manage.user.created'), width: 176, visible: false },
+    { field: 'id', title: $t('page.manage.user.userId'), width: 195, visible: false },
+    {
+      field: 'operate',
+      title: $t('common.operate'),
+      width: 170,
+      align: 'center',
+      headerAlign: 'center',
+      fixed: 'right',
+      resizable: false,
+      slots: { default: 'operate' }
+    }
+  ],
+  useColumnStorage('system.user')
+);
 </script>
 
 <template>
@@ -193,6 +198,7 @@ const { columns, columnChecks } = useProColumns<Row>(() => [
         :data="data"
         :loading="loading"
         height="100%"
+        @reset-columns="resetColumns"
         @add="editor?.open()"
         @batch-delete="remove(checked)"
         @refresh="getData"
@@ -251,34 +257,25 @@ const { columns, columnChecks } = useProColumns<Row>(() => [
             :on-edit="!protectedId(row.id) && can('edit') ? () => editor?.open(row.id) : undefined"
             :on-delete="can('remove') && !cannotRemove(row.id) ? () => remove([row.id]) : undefined"
           >
-            <template #more>
-              <template v-if="!protectedId(row.id) && (can('edit') || can('resetPwd'))">
-                <VMenu>
-                  <template #activator="{ props }">
-                    <VBtn v-bind="props" icon="mdi-dots-horizontal" variant="text" size="small" aria-label="更多操作" />
-                  </template>
-                  <VList density="compact">
-                    <VListItem
-                      v-if="can('edit')"
-                      title="分配角色"
-                      @click="push('system/user/authRole', { userId: String(row.id) })"
-                    />
-                    <VListItem
-                      v-if="can('resetPwd')"
-                      title="重置密码"
-                      @click="editor?.open(String(row.id), {}, 'password')"
-                    />
-                    <VListItem v-if="can('edit')" title="解锁账户" @click="change(row, true)" />
-                    <VListItem
-                      v-if="can('edit') && !cannotRemove(row.id)"
-                      :title="row.status === '1' ? '停用' : '启用'"
-                      @click="change(row)"
-                    />
-                  </VList>
-                </VMenu>
-              </template>
-              <VBtn v-else variant="text" size="small" @click="showDetails(row)">详情</VBtn>
+            <template v-if="!protectedId(row.id) && (can('edit') || can('resetPwd'))" #more>
+              <VListItem
+                v-if="can('edit')"
+                title="分配角色"
+                @click="push('system/user/authRole', { userId: String(row.id) })"
+              />
+              <VListItem
+                v-if="can('resetPwd')"
+                title="重置密码"
+                @click="editor?.open(String(row.id), {}, 'password')"
+              />
+              <VListItem v-if="can('edit')" title="解锁账户" @click="change(row, true)" />
+              <VListItem
+                v-if="can('edit') && !cannotRemove(row.id)"
+                :title="row.status === '1' ? '停用' : '启用'"
+                @click="change(row)"
+              />
             </template>
+            <template v-else #after><VBtn variant="text" size="small" @click="showDetails(row)">详情</VBtn></template>
           </ProTableActions>
         </template>
       </ProTable>

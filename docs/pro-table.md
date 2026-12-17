@@ -11,7 +11,7 @@
   <template #search>
     <ProSearchPanel v-model:model="searchParams" @search="getDataByPage" @reset="getDataByPage">
       <VCol>
-        <VTextField v-model="searchParams.userName" label="用户名" clearable />
+        <VTextField v-model="searchParams.userName" label="用户名" />
       </VCol>
     </ProSearchPanel>
   </template>
@@ -66,17 +66,21 @@
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useColumnStorage } from '@/hooks/common/column-storage';
 import { useProColumns } from '@/hooks/common/pro-table';
 import ProTable from '@/components/advanced/pro-table.vue';
 
 type Item = { id: number; name: string; children?: Item[] };
 const data = ref<Item[]>([{ id: 1, name: '系统管理' }]);
 const selected = ref<(string | number)[]>([]);
-const { columns, columnChecks } = useProColumns<Item>(() => [
-  { field: 'name', title: '名称', minWidth: 240, sortable: true },
-  { field: 'id', title: '编号', width: 100, visible: false },
-  { field: 'detail', title: '详情', width: 120, fixed: 'right', slots: { default: 'detail' } }
-]);
+const { columns, columnChecks, resetColumns } = useProColumns<Item, 'detail'>(
+  () => [
+    { field: 'name', title: '名称', minWidth: 240, sortable: true },
+    { field: 'id', title: '编号', width: 100, visible: false },
+    { field: 'detail', title: '详情', width: 120, fixed: 'right', slots: { default: 'detail' } }
+  ],
+  useColumnStorage('system.example')
+);
 </script>
 
 <template>
@@ -87,13 +91,15 @@ const { columns, columnChecks } = useProColumns<Item>(() => [
     :columns="columns"
     :data="data"
     show-select
+    @reset-columns="resetColumns"
   >
     <template #detail="{ row }">{{ row.name }}</template>
   </ProTable>
 </template>
 ```
 
-- 管理列表通过 `useProColumns` 定义列，为每列指定唯一 field 和 title。语言切换保留显隐、固定位置和顺序。
+- 管理列表通过 `useProColumns` 定义列，为每列指定唯一 field 和 title。叶列的 field 使用行类型中的字段，序号、操作等额外字段通过第二个泛型参数声明，如 `useProColumns<User, 'index' | 'operate'>`。
+- 通过第二个参数 `useColumnStorage(tableKey)` 按账号和表格在当前浏览器保存显隐、固定位置和顺序。tableKey 使用稳定的业务标识，不拼接查询条件或翻译后的标题。列标题和锁定状态始终来自当前定义。绑定 `@reset-columns="resetColumns"` 后列设置菜单提供重置操作。
 - row-key 默认 id，键值必须稳定且在所有层级唯一。v-model 保存勾选的主键。若依长整型 ID 保留字符串。通过 `selectable` 禁选受保护行。列表重新加载及删除后清理失效的选中项。
 - height="100%" 需要父级具有确定高度。在 flex 容器中可使用 class="grow min-h-0"。宽度小于 640px 时解除业务列固定，保留选择列，方便横向滚动。
 - 通过组件实例的 grid 调用原生 VXE 方法。组件还暴露 expandAll() 和 collapseAll()。
@@ -115,7 +121,9 @@ const { columns, columnChecks } = useProColumns<Item>(() => [
 - `#toolbarInfo` 放当前部门等上下文，`#toolbarActions` 放导入、导出等业务操作。按钮多时放入更多菜单，避免挤压原有工具栏。
 - 普通分页列表保留序号，文本列左对齐，状态和操作列居中。操作列固定在右侧，窄屏由组件解除固定。菜单树保留图标、类型标签、状态圆点和新增下级入口。
 - ProTableCell 支持 chip、icon 和 tone（accent、danger、muted、strong）。ProTableStatus 的 active 为 true、false 或 null，分别显示启用圆点、停用圆点或仅显示文案。
-- ProTableActions 根据 @edit、@delete 显示对应按钮，通过 extra-label 和 @extra 添加业务操作，也可用默认插槽追加自定义按钮。低频操作放在 `#more` 插槽。页面负责权限、确认框和接口调用。弹窗的 `persistent` 默认为 `false`，需要禁止点击遮罩或按 Esc 关闭时由调用方传入 `persistent`。新增、编辑参考 [Editor](../src/views/system/modules/editor.vue) 对 [AppDialog](../src/components/common/app-dialog.vue) 的使用。
+- ProTableActions 根据 @edit、@delete 显示对应按钮，通过 extra-label 和 @extra 添加业务操作，也可用默认插槽追加自定义按钮。低频操作放在 `#more` 插槽，直接写 `VListItem`。用 `<template v-if="hasActions(row)" #more>` 控制整个菜单的显隐，避免显示空菜单。末尾的普通按钮可放入 `#after`。页面负责权限、确认框和接口调用。
+- 弹窗的 `persistent` 默认为 `false`，需要禁止点击遮罩或按 Esc 关闭时由调用方传入 `persistent`。
+- 可选的 `before-close` 返回布尔值或 Promise，返回 false 阻止用户取消，不拦截父组件直接更新 v-model。按需使用 `confirm-disabled`、`show-close`、`mobile-fullscreen` 和 `#headerActions`，窄屏默认不强制全屏。新增、编辑参考 [Editor](../src/views/system/modules/editor.vue) 对 [AppDialog](../src/components/common/app-dialog.vue) 的使用。
 
 ## 服务端分页
 
