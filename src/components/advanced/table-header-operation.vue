@@ -17,6 +17,7 @@ interface Props {
 
 withDefaults(defineProps<Props>(), {
   requiredColumns: () => [],
+  addLabel: undefined,
   disabledDelete: false,
   loading: false
 });

@@ -14,7 +14,7 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   arrowIcon: false,
-  zIndex: 98
+  zIndex: undefined
 });
 
 type NumberBool = 0 | 1;

@@ -19,7 +19,7 @@ interface Props {
   tooltipContent?: string;
   /** Tooltip placement */
   tooltipPlacement?: TooltipPlacement;
-  /** 保留以兼容既有调用；Vuetify 的 tooltip 没有 z-index 选项 */
+  /** 提示层的层级，未指定时沿用 Vuetify 默认值 */
   zIndex?: number;
 }
 
@@ -28,7 +28,7 @@ const props = withDefaults(defineProps<Props>(), {
   icon: '',
   tooltipContent: '',
   tooltipPlacement: 'bottom',
-  zIndex: 98
+  zIndex: undefined
 });
 
 const DEFAULT_CLASS = '';
@@ -49,7 +49,7 @@ const location = computed(() => LOCATIONS[props.tooltipPlacement]);
 </script>
 
 <template>
-  <VTooltip :location="location" :disabled="!tooltipContent">
+  <VTooltip :location="location" :z-index="props.zIndex" :disabled="!tooltipContent">
     <template #activator="{ props: activatorProps }">
       <VIconBtn
         v-bind="{ ...activatorProps, ...$attrs }"
