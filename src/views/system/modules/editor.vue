@@ -5,11 +5,15 @@ import { fetchManagementDetail, fetchParentOptions, saveManagementRecord } from 
 import { parentTree } from './parent-tree';
 import { validateField } from './validation';
 import type { useDefinition } from './dictionaries';
-import type { Resource, Row, Choices, Field } from './resources';
+import type { ManagementKey, Row, Choices, Field } from './resources';
 import EditorDialog from './editor-dialog.vue';
 import { useEditor } from './use-editor';
 
-const props = defineProps<{ resource: Resource; persistent?: boolean; definition: ReturnType<typeof useDefinition> }>();
+const props = defineProps<{
+  resource: ManagementKey;
+  persistent?: boolean;
+  definition: ReturnType<typeof useDefinition>;
+}>();
 const spec = props.definition;
 const emit = defineEmits<{ saved: [] }>();
 const { visible, busy, open: prepare, submit } = useEditor(() => emit('saved'));
@@ -86,15 +90,25 @@ defineExpose({ open });
     <VRow>
       <VCol v-for="f in spec.fields" :key="f.key" cols="12" :sm="f.kind === 'area' ? 12 : 6">
         <VCombobox v-if="f.kind === 'tags'" v-model="form[f.key]" :label="f.label" multiple chips closable-chips />
-        <TreeSelect v-else-if="f.key === 'parentId'" v-model="form.parentId" :items="parents" v-bind="selectProps(f)" />
+        <TreeSelect
+          v-else-if="resource !== 'custom' && f.key === 'parentId'"
+          v-model="form.parentId"
+          :items="parents"
+          v-bind="selectProps(f)"
+        />
         <DeptSelect
-          v-else-if="f.key === 'deptId'"
+          v-else-if="resource !== 'custom' && f.key === 'deptId'"
           v-model="form.deptId"
           source="post"
           :items="departmentNodes"
           v-bind="selectProps(f)"
         />
-        <UserSelect v-else-if="f.key === 'leader'" v-model="form.leader" :items="users" v-bind="selectProps(f)" />
+        <UserSelect
+          v-else-if="resource !== 'custom' && f.key === 'leader'"
+          v-model="form.leader"
+          :items="users"
+          v-bind="selectProps(f)"
+        />
         <DictSelect
           v-else-if="f.dict"
           :model-value="dictValue(form[f.key])"
@@ -125,7 +139,9 @@ defineExpose({ open });
           :type="f.kind === 'number' ? 'number' : f.kind === 'secret' ? 'password' : 'text'"
           :label="f.label"
           :autocomplete="f.kind === 'secret' ? 'new-password' : 'off'"
-          :readonly="(resource === 'data' && f.key === 'dictType') || (editing && f.key === 'clientKey')"
+          :readonly="
+            (resource === 'data' && f.key === 'dictType') || (editing && resource !== 'custom' && f.key === 'clientKey')
+          "
           :rules="[value => validateField(resource, f, value)]"
         />
       </VCol>

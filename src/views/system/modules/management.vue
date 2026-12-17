@@ -20,20 +20,22 @@ import { useAuth } from '@/hooks/business/auth';
 import { useNavigation } from '@/hooks/common/navigation';
 import { confirmAction, download } from './actions';
 import { useDefinition } from './dictionaries';
+import type { ListPage } from './list-page';
 import { formatCell, protectedRow, type Resource, type Row } from './resources';
 import { cleanFilters, dateLabels, listParams, type SearchValues } from './filters';
 import Editor from './editor.vue';
 
-const props = defineProps<{ resource: Resource; dictType?: string; editorComponent?: Component }>();
-const key = props.resource;
-const spec = useDefinition(key);
+const props = defineProps<{ resource: Resource | ListPage; dictType?: string; editorComponent?: Component }>();
+const custom = typeof props.resource === 'string' ? undefined : props.resource;
+const key = typeof props.resource === 'string' ? props.resource : 'custom';
+const spec = useDefinition(props.resource);
 const { hasAuth } = useAuth();
 const { push } = useNavigation();
 const can = (op: string) => hasAuth(spec.permission + op);
 const editor = ref<{ open: (id?: string, defaults?: Row) => void; openScope?: (id: string) => void }>();
 const query = ref<SearchValues>({});
 const applied = ref<SearchValues>({});
-const dateLabel = dateLabels[key];
+const dateLabel = custom?.dateLabel ?? dateLabels[key];
 const activeCount = computed(() => Object.keys(applied.value).filter(name => name !== 'endTime').length);
 const selected = ref<(string | number)[]>([]);
 
@@ -42,7 +44,7 @@ const detail = ref<Row>(),
 
 const dictStore = useDictStore();
 const id = (row: Row) => String(row[spec.id]);
-const locked = (row: Row) => protectedRow(key, row);
+const locked = (row: Row) => custom?.protectedRow?.(row) ?? protectedRow(key, row);
 const editable = !spec.log && key !== 'oss';
 
 const exportable = spec.log || ['role', 'post', 'dict', 'data', 'config', 'client'].includes(key);
@@ -145,7 +147,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row>(
     });
     return defs;
   },
-  useColumnStorage(`system.${key}`)
+  useColumnStorage(custom?.url ?? `system.${key}`)
 );
 const treeConfig = spec.tree
   ? { transform: true, rowField: spec.id, parentField: 'parentId', childrenField: 'children', reserve: true }
@@ -259,7 +261,7 @@ async function show(row: Row) {
       >
         <VCol v-for="f in spec.filters" :key="f.key">
           <DeptSelect
-            v-if="f.key === 'deptId'"
+            v-if="!custom && f.key === 'deptId'"
             v-model="query.deptId"
             source="post"
             show-path
@@ -327,7 +329,7 @@ async function show(row: Row) {
         </VBtn>
 
         <VBtn
-          v-if="['dict', 'config'].includes(resource) && can('remove')"
+          v-if="['dict', 'config'].includes(key) && can('remove')"
           prepend-icon="mdi-cached"
           @click="change('确认刷新' + spec.title + '缓存？', () => refreshResourceCache(spec.url))"
         >
@@ -356,26 +358,26 @@ async function show(row: Row) {
       <template v-for="f in spec.display" :key="f.key" #[f.key]="{ row }">
         <ProTableStatus v-if="f.key === 'status'" :active="['Y', '0'].includes(String(row.status))">
           {{
-            ['role', 'menu'].includes(resource)
+            ['role', 'menu'].includes(key)
               ? $t(row.status === '0' ? 'page.manage.common.status.enable' : 'page.manage.common.status.disable')
               : formatCell(f, row)
           }}
         </ProTableStatus>
         <ProTableCell
-          v-else-if="f.key === 'menuType'"
+          v-else-if="!custom && f.key === 'menuType'"
           chip
           :tone="row.menuType === 'C' ? 'accent' : row.menuType === 'F' ? 'muted' : undefined"
         >
           {{ formatCell(f, row) }}
         </ProTableCell>
-        <ProTableCell v-else-if="f.key === 'menuName'" :tone="row.menuType === 'M' ? 'strong' : undefined">
+        <ProTableCell v-else-if="!custom && f.key === 'menuName'" :tone="row.menuType === 'M' ? 'strong' : undefined">
           {{ row.menuName }}
         </ProTableCell>
-        <template v-else-if="f.key === 'icon'">
+        <template v-else-if="!custom && f.key === 'icon'">
           <VIcon v-if="row.icon && row.icon !== '#'" :icon="menuIcon(String(row.icon))" size="18" />
         </template>
         <ProTableCell
-          v-else-if="f.key === 'visible'"
+          v-else-if="!custom && f.key === 'visible'"
           tone="muted"
           :icon="row.visible === '1' ? 'mdi-eye-off-outline' : undefined"
         >
@@ -422,7 +424,7 @@ async function show(row: Row) {
                 <VListItem title="分配用户" @click="push('system/role/authUser', { roleId: id(row) })" />
               </template>
               <VListItem
-                v-if="['role', 'client', 'ossConfig'].includes(resource)"
+                v-if="['role', 'client', 'ossConfig'].includes(key)"
                 :title="resource === 'ossConfig' ? '设为默认' : row.status === '0' ? '停用' : '启用'"
                 @click="changeStatus(row)"
               />
@@ -443,7 +445,7 @@ async function show(row: Row) {
     </ProTable>
     <template #overlay>
       <component :is="editorComponent" v-if="editorComponent" ref="editor" @saved="afterMutation" />
-      <Editor v-else-if="editable" ref="editor" :definition="spec" :resource="resource" @saved="afterMutation" />
+      <Editor v-else-if="editable" ref="editor" :definition="spec" :resource="key" @saved="afterMutation" />
       <VDialog :model-value="!!detail" max-width="720" scrollable @update:model-value="detail = undefined">
         <VCard v-if="detail" :title="spec.title + '详情'">
           <VCardText>

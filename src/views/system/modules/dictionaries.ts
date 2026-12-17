@@ -1,3 +1,4 @@
+import type { ListPage } from './list-page';
 import { useDict } from '@/store/modules/dict';
 import { definition, type Resource, type Field } from './resources';
 
@@ -10,20 +11,22 @@ const dictionaries: Record<string, string> = {
   businessType: 'sys_oper_type'
 };
 
-export function useDefinition(resource: Resource) {
-  const spec = definition(resource);
+export function useDefinition(resource: Resource | ListPage) {
+  const spec = typeof resource === 'string' ? definition(resource) : resource;
   const sources = new Map<string, ReturnType<typeof useDict>>();
   function bind(f: Field) {
     const dict =
-      f.key === 'status'
-        ? spec.log
-          ? 'sys_common_status'
-          : resource === 'notice'
-            ? 'sys_notice_status'
-            : resource === 'ossConfig'
-              ? 'sys_yes_no'
-              : 'sys_normal_disable'
-        : (dictionaries[f.key] ?? (f.choices?.Y ? 'sys_yes_no' : undefined));
+      typeof resource !== 'string'
+        ? f.dict
+        : f.key === 'status'
+          ? spec.log
+            ? 'sys_common_status'
+            : resource === 'notice'
+              ? 'sys_notice_status'
+              : resource === 'ossConfig'
+                ? 'sys_yes_no'
+                : 'sys_normal_disable'
+          : (dictionaries[f.key] ?? (f.choices?.Y ? 'sys_yes_no' : undefined));
     if (!dict) return f;
     const source = sources.get(dict) ?? useDict(dict);
     sources.set(dict, source);

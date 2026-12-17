@@ -1,0 +1,33 @@
+import type { Field, Row, definition } from './resources';
+
+interface ListOptions<K extends string> {
+  title: string;
+  url: string;
+  permission: string;
+  id: string;
+  fields: Record<K, Omit<Field, 'key'> & { readonly?: boolean }>;
+  search: NoInfer<K>[];
+  columns: [NoInfer<K>, ...NoInfer<K>[]];
+  dateLabel?: string;
+  protectedRow?: (row: Row) => boolean;
+}
+
+export type ListPage = ReturnType<typeof definition> & Pick<ListOptions<string>, 'dateLabel' | 'protectedRow'>;
+
+/** 用字段名约束筛选项和表格列。只读字段不进编辑表单及提交参数。 */
+export function defineListPage<K extends string>(options: ListOptions<K>): ListPage {
+  const { fields, search, columns, permission, ...rest } = options;
+  const lookup = (key: K): Field => ({ ...fields[key], key });
+  const editable = (Object.keys(fields) as K[]).filter(key => key !== options.id && !fields[key].readonly);
+  return {
+    ...rest,
+    permission: permission + ':',
+    tree: false,
+    log: false,
+    fields: editable.map(lookup),
+    search,
+    columns,
+    filters: search.map(lookup),
+    display: columns.map(lookup)
+  };
+}

@@ -1,7 +1,7 @@
-import type { Field, Resource } from './resources';
+import type { Field, ManagementKey } from './resources';
 
 // 与若依各模块 BO 的校验长度保持一致。
-const limits: Partial<Record<Resource, Record<string, number>>> = {
+const limits: Partial<Record<ManagementKey, Record<string, number>>> = {
   user: { userName: 30, nickName: 30, email: 50 },
   dept: { deptName: 30, deptCategory: 100, phone: 11, email: 50 },
   role: { roleName: 30, roleKey: 100 },
@@ -13,11 +13,12 @@ const limits: Partial<Record<Resource, Record<string, number>>> = {
   data: { dictLabel: 100, dictValue: 100, dictType: 100, cssClass: 100 }
 };
 
-export function validateField(resource: Resource, field: Field, value: unknown) {
+export function validateField(resource: ManagementKey, field: Field, value: unknown) {
   const { key, label } = field;
   if (Array.isArray(value)) return !field.required || value.length > 0 || '请选择' + label;
   const text = String(value ?? '');
   if (!text.trim()) return !field.required || '请填写' + label;
+  if (resource === 'custom') return true;
   const limit = limits[resource]?.[key];
   if (limit && text.length > limit) return label + '不能超过' + limit + '个字符';
   if (key === 'userName' && text.length < 2) return '用户账号至少需要2个字符';

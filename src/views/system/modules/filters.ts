@@ -1,9 +1,9 @@
-import type { Resource, Row } from './resources';
+import type { ManagementKey, Row } from './resources';
 
 export type SearchValues = Row & { deptId?: string | null; beginTime?: string | null; endTime?: string | null };
 
 // 文件管理和日志的日期字段由各自的查询接口定义。
-export const dateLabels: Partial<Record<Resource, string>> = {
+export const dateLabels: Partial<Record<ManagementKey, string>> = {
   role: '创建时间',
   dept: '创建时间',
   post: '创建时间',
@@ -22,9 +22,12 @@ export function cleanFilters<T extends object>(values: T) {
   ) as Partial<T>;
 }
 
-export function listParams(key: Resource, values: SearchValues) {
-  const { beginTime, endTime, businessType, ...params } = cleanFilters(values);
-  if (key === 'operlog' && businessType != null) params.businessTypes = businessType;
+export function listParams(key: ManagementKey, values: SearchValues) {
+  const { beginTime, endTime, ...params } = cleanFilters(values);
+  if (key === 'operlog' && params.businessType != null) {
+    params.businessTypes = params.businessType;
+    delete params.businessType;
+  }
   if (beginTime && endTime) {
     params[key === 'oss' ? 'params[beginCreateTime]' : 'params[beginTime]'] = beginTime + ' 00:00:00';
     params[key === 'oss' ? 'params[endCreateTime]' : 'params[endTime]'] = endTime + ' 23:59:59';

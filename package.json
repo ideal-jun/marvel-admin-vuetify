@@ -34,6 +34,7 @@
     "dev": "vite --mode test",
     "dev:prod": "vite --mode prod",
     "fmt": "oxfmt",
+    "gen:page": "tsx build/scripts/generate-list-page.ts",
     "gen:types": "tsx build/scripts/generate-pages.ts",
     "lint": "oxlint --fix && eslint --fix .",
     "prepare": "simple-git-hooks",

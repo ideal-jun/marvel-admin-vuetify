@@ -284,6 +284,8 @@ pnpm build
 
 ## 菜单与页面类型
 
+普通列表可以用 `pnpm gen:page sales/order 订单 --dry-run` 预览。参见[管理页示例与生成步骤](./examples/management/README.md)。
+
 登录和刷新后，应用请求 `/system/user/getInfo` 与 `/system/menu/getRouters`。首页、个人中心、登录和错误页由前端保留。其他页面按当前账号的菜单注册，隐藏页面也需要授权。菜单变更后刷新即可。后端应独立验证接口权限。
 
 - 新建 `src/views/business/order/index.vue`，在菜单管理中把组件路径配置为 `business/order/index`。目录使用 Layout 或 ParentView。页面路径由菜单树决定。

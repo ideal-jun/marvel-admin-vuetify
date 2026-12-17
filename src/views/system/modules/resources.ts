@@ -281,6 +281,7 @@ export const resources = {
   )
 };
 export type Resource = keyof typeof resources;
+export type ManagementKey = Resource | 'custom';
 export function definition(key: Resource) {
   const item = resources[key];
   const log = key === 'logininfo' || key === 'operlog';
@@ -316,7 +317,7 @@ export function formatCell(f: Field, row: Row) {
   return (Array.isArray(v) ? v : [v]).map(x => f.choices?.[String(x)] ?? x ?? '—').join('、');
 }
 
-export function protectedRow(key: Resource, row: Row) {
+export function protectedRow(key: ManagementKey, row: Row) {
   if (key === 'config') return row.configType === 'Y';
   if (key === 'role') return row.roleKey === 'superadmin' || String(row.roleId) === '1761300000000000001';
   return key === 'ossConfig' && row.status === 'Y';
