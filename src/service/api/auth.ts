@@ -1,4 +1,13 @@
 import { request } from '../request';
+import { clientId, encodePayload } from '../encryption';
+
+export function fetchCaptcha() {
+  return request<{ captchaEnabled: boolean; uuid?: string; img?: string }>({ url: '/auth/code' });
+}
+
+export function fetchLogout() {
+  return request({ url: '/auth/logout', method: 'post' });
+}
 
 /**
  * Login
@@ -6,43 +15,45 @@ import { request } from '../request';
  * @param userName User name
  * @param password Password
  */
-export function fetchLogin(userName: string, password: string) {
-  return request<Api.Auth.LoginToken>({
+export async function fetchLogin(userName: string, password: string, captcha?: { code: string; uuid: string }) {
+  const body = await encodePayload({ username: userName, password, clientId, grantType: 'password', ...captcha });
+  const result = await request<{ access_token: string; refresh_token?: string }>({
     url: '/auth/login',
     method: 'post',
-    data: {
-      userName,
-      password
-    }
+    ...body
   });
+  if (result.error) return result;
+  if (!result.data?.access_token) throw new Error('登录响应缺少 access_token');
+  return { error: null, data: { token: result.data.access_token, refreshToken: result.data.refresh_token || '' } };
 }
 
 /** Get user info */
-export function fetchGetUserInfo() {
-  return request<Api.Auth.UserInfo>({ url: '/auth/getUserInfo' });
-}
-
-/**
- * Refresh token
- *
- * @param refreshToken Refresh token
- */
-export function fetchRefreshToken(refreshToken: string) {
-  return request<Api.Auth.LoginToken>({
-    url: '/auth/refreshToken',
-    method: 'post',
+export async function fetchGetUserInfo() {
+  const result = await request<{
+    user: Api.Auth.Profile & { userId: string | number; userName: string };
+    roles: string[];
+    permissions: string[];
+  }>({ url: '/system/user/getInfo' });
+  if (result.error) return result;
+  const { user, roles, permissions } = result.data;
+  const { nickName, gender, phoneNumber, email, avatarUrl, deptName } = user;
+  return {
+    error: null,
     data: {
-      refreshToken
+      userId: String(user.userId),
+      userName: user.userName,
+      roles: roles ?? [],
+      buttons: permissions ?? [],
+      profile: { nickName, gender, phoneNumber, email, avatarUrl, deptName }
     }
-  });
+  };
 }
 
-/**
- * return custom backend error
- *
- * @param code error code
- * @param msg error message
- */
-export function fetchCustomBackendError(code: string, msg: string) {
-  return request({ url: '/auth/error', params: { code, msg } });
+export function updateProfile(data: Pick<Api.Auth.Profile, 'nickName' | 'email' | 'phoneNumber' | 'gender'>) {
+  return request({ url: '/system/user/profile', method: 'put', data });
+}
+
+export async function updatePassword(oldPassword: string, newPassword: string) {
+  const body = await encodePayload({ oldPassword, newPassword });
+  return request({ url: '/system/user/profile/updatePwd', method: 'put', ...body });
 }

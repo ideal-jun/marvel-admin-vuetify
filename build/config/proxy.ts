@@ -1,7 +1,7 @@
 import type { ProxyOptions } from 'vite';
 import { bgRed, bgYellow, green, lightBlue } from 'kolorist';
 import { consola } from 'consola';
-import { createServiceConfig } from '../../src/utils/service';
+import { proxyPattern } from '../../src/utils/service';
 
 /**
  * Set http proxy
@@ -16,14 +16,7 @@ export function createViteProxy(env: Env.ImportMeta, enable: boolean) {
 
   const isEnableProxyLog = env.VITE_PROXY_LOG === 'Y';
 
-  const { baseURL, proxyPattern, other } = createServiceConfig(env);
-
-  const proxy: Record<string, ProxyOptions> = createProxyItem({ baseURL, proxyPattern }, isEnableProxyLog);
-
-  other.forEach(item => {
-    Object.assign(proxy, createProxyItem(item, isEnableProxyLog));
-  });
-
+  const proxy = createProxyItem({ baseURL: env.VITE_SERVICE_BASE_URL, proxyPattern }, isEnableProxyLog);
   return proxy;
 }
 

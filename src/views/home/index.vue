@@ -1,38 +1,41 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { useRouteStore } from '@/store/modules/route';
+import { $t } from '@/locales';
 import HeaderBanner from './modules/header-banner.vue';
-import CardData from './modules/card-data.vue';
-import LineChart from './modules/line-chart.vue';
 import PieChart from './modules/pie-chart.vue';
-import ProjectNews from './modules/project-news.vue';
-import CreativityBanner from './modules/creativity-banner.vue';
+
+const routeStore = useRouteStore();
+const links = computed(() => routeStore.searchMenus.filter(menu => menu.routeKey !== 'home').slice(0, 8));
 </script>
 
 <template>
   <div class="flex-col shrink-0 gap-4">
-    <div>
-      <VAlert type="warning" variant="tonal" :title="$t('common.tip')">
-        {{ $t('page.home.branchDesc') }}
-      </VAlert>
-    </div>
-
     <HeaderBanner />
-    <CardData />
-
     <VRow>
       <VCol cols="12" md="7">
-        <LineChart />
+        <VCard class="h-full shadow-sm" :title="$t('page.home.links')">
+          <VList>
+            <VListItem
+              v-for="item in links"
+              :key="item.key"
+              :title="item.label"
+              :prepend-icon="item.icon"
+              :to="{ name: item.routeKey }"
+              append-icon="mdi-chevron-right"
+            />
+            <VListItem
+              :title="$t('common.userCenter')"
+              prepend-icon="mdi-account-circle-outline"
+              :to="{ name: 'user-center' }"
+              append-icon="mdi-chevron-right"
+            />
+          </VList>
+        </VCard>
       </VCol>
       <VCol cols="12" md="5">
         <PieChart />
       </VCol>
-      <VCol cols="12" md="7">
-        <ProjectNews />
-      </VCol>
-      <VCol cols="12" md="5">
-        <CreativityBanner />
-      </VCol>
     </VRow>
   </div>
 </template>
-
-<style scoped></style>

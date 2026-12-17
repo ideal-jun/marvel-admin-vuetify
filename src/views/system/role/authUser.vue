@@ -1,0 +1,138 @@
+<script setup lang="ts">
+import { useProColumns, useProPagination } from '@/hooks/common/pro-table';
+import { ref, watch } from 'vue';
+import { request } from '@/service/request';
+import { useNavigation, usePageParams } from '@/hooks/common/navigation';
+import { useAuth } from '@/hooks/business/auth';
+import type { Row } from '../modules/resources';
+import { cleanFilters } from '../modules/filters';
+import { confirmAction } from '../modules/actions';
+const params = usePageParams('system/role/authUser', p =>
+  typeof p.roleId === 'string' && /^\d+$/.test(p.roleId) ? { roleId: p.roleId } : null
+);
+const { push } = useNavigation();
+const { hasAuth } = useAuth();
+const selected = ref<(string | number)[]>([]);
+const allocated = ref(true),
+  busy = ref(false),
+  query = ref({ userName: '', phoneNumber: '' });
+const applied = ref<Partial<typeof query.value>>({});
+
+const base = '/system/role/authUser/';
+const { columns, columnChecks } = useProColumns<Row>(() => [
+  { field: 'userName', title: '用户名', minWidth: 140 },
+  { field: 'nickName', title: '昵称', minWidth: 140 },
+  { field: 'phoneNumber', title: '手机号', minWidth: 140 },
+  { field: 'deptName', title: '部门', minWidth: 130 }
+]);
+const {
+  data: rows,
+  page,
+  pageSize,
+  total,
+  loading,
+  getData: load,
+  getDataByPage
+} = useProPagination<Row>(async ({ current, size }) => {
+  if (!params.value) return { data: null };
+  const { data, error } = await request<{ rows: Row[]; total: number }>({
+    url: base + (allocated.value ? 'allocatedList' : 'unallocatedList'),
+    params: {
+      ...params.value,
+      ...applied.value,
+      pageNum: current,
+      pageSize: size
+    }
+  });
+  return { data: error ? null : { records: data.rows, total: Number(data.total), current, size } };
+}, 15);
+watch(rows, () => {
+  selected.value = [];
+});
+watch([params, allocated], () => {
+  selected.value = [];
+  getDataByPage();
+});
+function search() {
+  applied.value = cleanFilters(query.value);
+  getDataByPage();
+}
+async function submit() {
+  const ids = selected.value.join(',');
+  const cancel = allocated.value;
+  const roleId = params.value?.roleId;
+  if (
+    !ids ||
+    !roleId ||
+    !(await confirmAction('确认' + (cancel ? '取消授权' : '授权') + '选中的 ' + selected.value.length + ' 名用户？'))
+  )
+    return;
+  busy.value = true;
+  const { error } = await request({
+    url: base + (cancel ? 'cancelAll' : 'selectAll'),
+    method: 'put',
+    params: { roleId, userIds: ids }
+  });
+  busy.value = false;
+  if (!error) {
+    window.$message?.success('授权已更新');
+    await load();
+  }
+}
+</script>
+
+<template>
+  <ListPageLayout>
+    <template #search>
+      <ProSearchPanel
+        v-model:model="query"
+        :active-count="Object.keys(applied).length"
+        @search="search"
+        @reset="search"
+      >
+        <VCol cols="12" sm="6" md="3">
+          <VTextField v-model="query.userName" label="用户名" placeholder="请输入用户名" clearable />
+        </VCol>
+        <VCol cols="12" sm="6" md="3">
+          <VTextField v-model="query.phoneNumber" label="手机号" placeholder="请输入手机号" clearable />
+        </VCol>
+      </ProSearchPanel>
+    </template>
+    <ProTable
+      v-model="selected"
+      v-model:page="page"
+      v-model:page-size="pageSize"
+      v-model:column-checks="columnChecks"
+      :toolbar="{ title: '分配用户', refresh: true }"
+      :columns="columns"
+      :data="rows"
+      :total="total"
+      :loading="loading"
+      row-key="userId"
+      show-select
+      :selectable="row => String(row.userId) !== '1761100000000000001'"
+      height="100%"
+      style="min-height: 260px"
+      @refresh="load"
+    >
+      <template #toolbarInfo>
+        <VTabs v-model="allocated" color="primary">
+          <VTab :value="true">已授权</VTab>
+          <VTab :value="false">未授权</VTab>
+        </VTabs>
+      </template>
+      <template #toolbarActions>
+        <VBtn
+          v-if="hasAuth('system:role:edit')"
+          :loading="busy"
+          :disabled="loading || !selected.length || params?.roleId === '1761300000000000001'"
+          color="primary"
+          @click="submit"
+        >
+          {{ allocated ? '取消授权' : '确认授权' }}
+        </VBtn>
+        <VBtn prepend-icon="mdi-arrow-left" @click="push('system/role/index')">返回角色列表</VBtn>
+      </template>
+    </ProTable>
+  </ListPageLayout>
+</template>

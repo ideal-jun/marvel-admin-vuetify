@@ -9,6 +9,8 @@ defineOptions({
   name: 'GlobalContent'
 });
 
+withDefaults(defineProps<{ showPadding?: boolean }>(), { showPadding: true });
+
 const appStore = useAppStore();
 const themeStore = useThemeStore();
 const routeStore = useRouteStore();
@@ -27,7 +29,11 @@ function resetScroll() {
 </script>
 
 <template>
-  <VContainer fluid class="flex flex-col grow min-h-0 overflow-x-hidden overflow-y-auto">
+  <VContainer
+    fluid
+    :class="{ 'no-padding': !showPadding }"
+    class="flex flex-col grow min-h-0 overflow-x-hidden overflow-y-auto"
+  >
     <RouterView v-slot="{ Component, route }">
       <Transition :name="transitionName" mode="out-in" @after-leave="resetScroll">
         <KeepAlive :include="routeStore.cacheRoutes" :exclude="routeStore.excludeCacheRoutes">
@@ -43,4 +49,8 @@ function resetScroll() {
   </VContainer>
 </template>
 
-<style></style>
+<style scoped>
+.no-padding {
+  padding: 0;
+}
+</style>

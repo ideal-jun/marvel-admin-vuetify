@@ -65,7 +65,7 @@
 
 ## 简介
 
-[`SoybeanAdmin`](https://github.com/soybeanjs/soybean-admin) 是一个清新优雅、高颜值且功能强大的后台管理模板，基于最新的前端技术栈，包括 Vue3, Vite7, TypeScript, Pinia 和 UnoCSS。它内置了丰富的主题配置和组件，代码规范严谨，实现了自动化的文件路由系统。此外，它还采用了基于 ApiFox 的在线Mock数据方案。`SoybeanAdmin` 为您提供了一站式的后台管理解决方案，无需额外配置，开箱即用。同样是一个快速学习前沿技术的最佳实践。
+Marvel Admin 基于 Vue、Vuetify 和 TypeScript，直接对接 RuoYi-Cloud-Plus。
 
 ## 特性
 
@@ -75,8 +75,7 @@
 - **TypeScript**： 支持严格的类型检查，提高代码的可维护性。
 - **丰富的主题配置**：内置多样的主题配置，与 UnoCSS 完美结合。
 - **内置国际化方案**：轻松实现多语言支持。
-- **自动化文件路由系统**：自动生成路由导入、声明和类型。更多细节请查看 [Elegant Router](https://github.com/soybeanjs/elegant-router)。
-- **灵活的权限路由**：同时支持前端静态路由和后端动态路由。
+- 页面类型由 `pnpm gen:types` 生成，开发时自动更新。
 - **丰富的页面组件**：内置多样页面和组件，包括403、404、500页面，以及布局组件、标签组件、主题配置组件等。
 - **命令行工具**：内置高效的命令行工具，git提交、删除文件、发布等。
 - **移动端适配**：完美支持移动端，实现自适应布局。
@@ -199,7 +198,6 @@ pnpm build
 ## 周边生态
 
 - [skyroc-admin](https://github.com/Ohh-889/skyroc-admin): SoybeanAdmin的React版本实现.
-- [electron-mock-admin](https://github.com/lixin59/electron-mock-api): 一个 Mock Api 管理系统，帮助前端开发伙伴快速实现接口的 mock。
 - [T-Shell](https://github.com/TheBlindM/T-Shell): 是一个可配置命令提示的终端模拟器和 SSH 客户端。
 - [pea](https://github.com/haitang1894/pea) : 采用SpringBoot3.2 + JDK21、MyBatis-Plus、SpringSecurity安全框架等，适配 [soybean-admin](https://gitee.com/honghuangdc/soybean-admin) 开发的简单权限系统。
 - [MalusAdmin](https://github.com/pridejoy/MalusAdmin): 基于 Vue3/TypeScript/NaiveUI 和 NET7 & Sqlsugar 开发的后台管理框架。采用最原生最简洁的方式来实现, 前端清新优雅高颜值，后端 结构清晰，优雅易懂，功能强大。
@@ -272,3 +270,25 @@ pnpm build
 ## 开源协议
 
 项目基于 [MIT © 2021 Soybean](./LICENSE) 协议，仅供学习参考，商业使用请保留作者版权信息，作者不保证也不承担任何软件的使用风险。
+
+## 连接 RuoYi-Cloud-Plus
+
+1. 启动 [RuoYi-Cloud-Plus](https://gitee.com/dromara/RuoYi-Cloud-Plus/tree/8bb23fa703bf53eb023a3e520ffe860d5e44cde3) 网关、认证、系统服务及所需依赖。确认网关的 `GET /auth/code` 返回业务码 200。
+2. 执行 `pnpm install` 和 `pnpm dev`。开发模式使用 [.env.test](./.env.test)，通过 Vite 代理连接 `http://127.0.0.1:8080`。网关地址可在 `.env.test.local` 中用 `VITE_SERVICE_BASE_URL` 覆盖。
+3. [公共配置](./.env) 使用上游示例 PC 客户端和请求加密公钥。部署前更换密钥对，在对应环境覆盖 `VITE_RUOYI_CLIENT_ID` 和 `VITE_RUOYI_PUBLIC_KEY`。公钥须与后端请求解密私钥匹配，私钥只保存在后端。仅当后端关闭 api-decrypt 时设置 `VITE_RUOYI_ENCRYPT=N`。
+4. 执行 `pnpm build`，生产环境默认使用同源 `/api`。反向代理需去掉此前缀再转发到网关，其他前端路径使用 history 回退到 index.html。
+
+## 管理页面开发
+
+新增或改造列表页前，先看[项目开发约定](./AGENTS.md)、[列表布局、组件示例与验收清单](./docs/pro-table.md)和[样式分层](./docs/styling-layers.md)。
+
+## 菜单与页面类型
+
+登录和刷新后，应用请求 `/system/user/getInfo` 与 `/system/menu/getRouters`。首页、个人中心、登录和错误页由前端保留。其他页面按当前账号的菜单注册，隐藏页面也需要授权。菜单变更后刷新即可。后端应独立验证接口权限。
+
+- 新建 `src/views/business/order/index.vue`，在菜单管理中把组件路径配置为 `business/order/index`。目录使用 Layout 或 ParentView。页面路径由菜单树决定。
+- 开发服务器监听文件增删，`pnpm gen:types` 可单独更新 [页面注册表](./src/typings/generated/pages.ts)。生成时跳过 \_builtin、components、modules、hooks、utils 目录。生成文件随代码提交。
+- 在模块的 [route.d.ts](./src/views/system/user/route.d.ts) 中合并 `App.PageParams`。使用 [useNavigation](./src/hooks/common/navigation.ts) 的 `push('system/user/detail', { id: '123' })` 跳转，路径参数之外的值进入 query。页面通过 `usePageParams` 校验外部 URL。若同一组件被多个菜单引用，使用具体菜单的 routeKey 跳转。
+- 运行 `pnpm typecheck` 检查类型，运行 `pnpm exec tsx --test tests/*.test.ts` 测试路由和表格。
+
+无法匹配的地址按本地页面目录判断，已知页面返回 403，其他地址显示 404。后端自定义别名未授权时，前端没有对应的路径信息。

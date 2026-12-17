@@ -108,15 +108,13 @@ declare namespace App {
     type ThemeColor = Record<ThemeColorKey, string>;
   }
 
+  interface PageParams {}
+
   /** Global namespace */
   namespace Global {
     type VNode = import('vue').VNode;
     type RouteLocationNormalizedLoaded = import('vue-router').RouteLocationNormalizedLoaded;
-    type RouteKey = import('@elegant-router/types').RouteKey;
-    type RouteMap = import('@elegant-router/types').RouteMap;
-    type RoutePath = import('@elegant-router/types').RoutePath;
-    type LastLevelRouteKey = import('@elegant-router/types').LastLevelRouteKey;
-
+    type RouteKey = import('@/router/routes/constant').RouteKey;
     /** The router push options */
     type RouterPushOptions = {
       query?: Record<string, string>;
@@ -149,7 +147,7 @@ declare namespace App {
       /** The route key */
       routeKey: RouteKey;
       /** The route path */
-      routePath: RoutePath;
+      routePath: string;
       /** The menu icon name (MDI icon name) */
       icon?: string;
       /** The menu children */
@@ -183,9 +181,9 @@ declare namespace App {
        */
       oldLabel?: string;
       /** The tab route key */
-      routeKey: LastLevelRouteKey;
+      routeKey: RouteKey;
       /** The tab route path */
-      routePath: RouteMap[LastLevelRouteKey];
+      routePath: string;
       /** The tab route full path */
       fullPath: string;
       /** The tab fixed index */
@@ -219,8 +217,6 @@ declare namespace App {
    * Locales type
    */
   namespace I18n {
-    type RouteKey = import('@elegant-router/types').RouteKey;
-
     type LangType = 'en-US' | 'zh-CN';
 
     type LangOption = {
@@ -228,7 +224,7 @@ declare namespace App {
       key: LangType;
     };
 
-    type I18nRouteKey = Exclude<RouteKey, 'root' | 'not-found'>;
+    type I18nRouteKey = 'home' | 'user-center' | 'login' | '403' | '404' | '500';
 
     type FormMsg = {
       required: string;
@@ -269,6 +265,7 @@ declare namespace App {
         searchHint: string;
         logout: string;
         logoutConfirm: string;
+        details: string;
         lookForward: string;
         modify: string;
         modifySuccess: string;
@@ -278,6 +275,9 @@ declare namespace App {
         refresh: string;
         reset: string;
         search: string;
+        moreFilters: string;
+        fewerFilters: string;
+        activeFilters: string;
         switch: string;
         tip: string;
         trigger: string;
@@ -288,14 +288,6 @@ declare namespace App {
           yes: string;
           no: string;
         };
-      };
-      request: {
-        logout: string;
-        logoutMsg: string;
-        logoutWithModal: string;
-        logoutWithModalMsg: string;
-        refreshToken: string;
-        tokenExpired: string;
       };
       theme: {
         themeDrawerTitle: string;
@@ -426,6 +418,7 @@ declare namespace App {
         };
         login: {
           common: {
+            refreshCaptcha: string;
             loginOrRegister: string;
             userName: string;
             phone: string;
@@ -446,61 +439,15 @@ declare namespace App {
           };
           pwdLogin: {
             title: string;
-            rememberMe: string;
-            forgetPassword: string;
-            register: string;
-            otherAccountLogin: string;
-            otherLoginMode: string;
-            superAdmin: string;
-            admin: string;
-            user: string;
-          };
-          codeLogin: {
-            title: string;
-            getCode: string;
-            reGetCode: string;
-            sendCodeSuccess: string;
-            imageCodePlaceholder: string;
-          };
-          register: {
-            title: string;
-            agreement: string;
-            protocol: string;
-            policy: string;
-          };
-          resetPwd: {
-            title: string;
-          };
-          bindWeChat: {
-            title: string;
           };
         };
         home: {
-          branchDesc: string;
           greeting: string;
-          weatherDesc: string;
-          projectCount: string;
-          todo: string;
-          message: string;
-          downloadCount: string;
-          registerCount: string;
-          schedule: string;
-          study: string;
-          work: string;
-          rest: string;
-          entertainment: string;
-          visitCount: string;
-          turnover: string;
-          dealCount: string;
-          projectNews: {
-            title: string;
-            moreNews: string;
-            desc1: string;
-            desc2: string;
-            desc3: string;
-            desc4: string;
-            desc5: string;
-          };
+          links: string;
+          pages: string;
+          roles: string;
+          tabs: string;
+          distribution: string;
           creativity: string;
         };
         manage: {
@@ -512,6 +459,17 @@ declare namespace App {
           };
           user: {
             title: string;
+            department: string;
+            departments: string;
+            findDept: string;
+            filters: string;
+            created: string;
+            startDate: string;
+            endDate: string;
+            userId: string;
+            summary: string;
+            selectedCount: string;
+            dateError: string;
             userName: string;
             userGender: string;
             nickName: string;
@@ -681,9 +639,6 @@ declare namespace App {
 
   /** Service namespace */
   namespace Service {
-    /** Other baseURL key */
-    type OtherBaseURLKey = 'demo';
-
     interface ServiceConfigItem {
       /** The backend service base url */
       baseURL: string;
@@ -691,38 +646,14 @@ declare namespace App {
       proxyPattern: string;
     }
 
-    interface OtherServiceConfigItem extends ServiceConfigItem {
-      key: OtherBaseURLKey;
-    }
-
-    /** The backend service config */
-    interface ServiceConfig extends ServiceConfigItem {
-      /** Other backend service config */
-      other: OtherServiceConfigItem[];
-    }
-
-    interface SimpleServiceConfig extends Pick<ServiceConfigItem, 'baseURL'> {
-      other: Record<OtherBaseURLKey, string>;
-    }
-
     /** The backend service response data */
     type Response<T = unknown> = {
       /** The backend service response code */
-      code: string;
+      code: number;
       /** The backend service response message */
       msg: string;
       /** The backend service response data */
       data: T;
-    };
-
-    /** The demo backend service response data */
-    type DemoResponse<T = unknown> = {
-      /** The backend service response code */
-      status: string;
-      /** The backend service response message */
-      message: string;
-      /** The backend service response data */
-      result: T;
     };
   }
 }

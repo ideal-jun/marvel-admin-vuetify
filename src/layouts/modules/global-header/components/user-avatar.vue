@@ -47,7 +47,7 @@ async function logout() {
     negativeText: $t('common.cancel')
   });
 
-  if (confirmed) authStore.resetStore();
+  if (confirmed) authStore.logout();
 }
 
 function handleDropdown(key: DropdownKey) {

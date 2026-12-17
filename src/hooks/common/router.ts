@@ -1,6 +1,6 @@
 import { useRouter } from 'vue-router';
 import type { RouteLocationRaw } from 'vue-router';
-import type { RouteKey } from '@elegant-router/types';
+import type { RouteKey } from '@/router/routes/constant';
 import { router as globalRouter } from '@/router';
 
 /**
@@ -53,39 +53,8 @@ export function useRouterPush(inSetup = true) {
     return routerPushByKey('root');
   }
 
-  /**
-   * Navigate to login page
-   *
-   * @param loginModule The login module
-   * @param redirectUrl The redirect url, if not specified, it will be the current route fullPath
-   */
-  async function toLogin(loginModule?: UnionKey.LoginModule, redirectUrl?: string) {
-    const module = loginModule || 'pwd-login';
-
-    const options: App.Global.RouterPushOptions = {
-      params: {
-        module
-      }
-    };
-
-    const redirect = redirectUrl || route.value.fullPath;
-
-    options.query = {
-      redirect
-    };
-
-    return routerPushByKey('login', options);
-  }
-
-  /**
-   * Toggle login module
-   *
-   * @param module
-   */
-  async function toggleLoginModule(module: UnionKey.LoginModule) {
-    const query = route.value.query as Record<string, string>;
-
-    return routerPushByKey('login', { query, params: { module } });
+  function toLogin() {
+    return routerPushByKey('login', { query: { redirect: route.value.fullPath } });
   }
 
   /**
@@ -96,7 +65,7 @@ export function useRouterPush(inSetup = true) {
   async function redirectFromLogin(needRedirect = true) {
     const redirect = route.value.query?.redirect as string;
 
-    if (needRedirect && redirect) {
+    if (needRedirect && typeof redirect === 'string' && /^\/(?!\/)/.test(redirect)) {
       await routerPush(redirect);
     } else {
       await toHome();
@@ -109,7 +78,7 @@ export function useRouterPush(inSetup = true) {
     routerPushByKey,
     routerPushByKeyWithMetaQuery,
     toLogin,
-    toggleLoginModule,
+
     redirectFromLogin
   };
 }

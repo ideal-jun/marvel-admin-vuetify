@@ -10,6 +10,9 @@ declare namespace Env {
   /** Interface for import.meta */
   // eslint-disable-next-line @typescript-eslint/no-shadow
   interface ImportMeta extends ImportMetaEnv {
+    readonly VITE_RUOYI_CLIENT_ID: string;
+    readonly VITE_RUOYI_PUBLIC_KEY: string;
+    readonly VITE_RUOYI_ENCRYPT: 'Y' | 'N';
     /** The base url of the application */
     readonly VITE_BASE_URL: string;
     /** The title of the application */
@@ -27,63 +30,11 @@ declare namespace Env {
     /** backend service base url */
     readonly VITE_SERVICE_BASE_URL: string;
     /**
-     * success code of backend service
-     *
-     * when the code is received, the request is successful
-     */
-    readonly VITE_SERVICE_SUCCESS_CODE: string;
-    /**
-     * logout codes of backend service
-     *
-     * when the code is received, the user will be logged out and redirected to login page
-     *
-     * use "," to separate multiple codes
-     */
-    readonly VITE_SERVICE_LOGOUT_CODES: string;
-    /**
-     * modal logout codes of backend service
-     *
-     * when the code is received, the user will be logged out by displaying a modal
-     *
-     * use "," to separate multiple codes
-     */
-    readonly VITE_SERVICE_MODAL_LOGOUT_CODES: string;
-    /**
-     * token expired codes of backend service
-     *
-     * when the code is received, it will refresh the token and resend the request
-     *
-     * use "," to separate multiple codes
-     */
-    readonly VITE_SERVICE_EXPIRED_TOKEN_CODES: string;
-    /** when the route mode is static, the defined super role */
-    readonly VITE_STATIC_SUPER_ROLE: string;
-    /**
-     * other backend service base url
-     *
-     * the value is a json
-     */
-    readonly VITE_OTHER_SERVICE_BASE_URL: string;
-    /**
      * Whether to enable the http proxy
      *
      * Only valid in the development environment
      */
     readonly VITE_HTTP_PROXY?: CommonType.YesOrNo;
-    /**
-     * The auth route mode
-     *
-     * - Static: the auth routes is generated in front-end
-     * - Dynamic: the auth routes is generated in back-end
-     */
-    readonly VITE_AUTH_ROUTE_MODE: 'static' | 'dynamic';
-    /**
-     * The home route key
-     *
-     * It only has effect when the auth route mode is static, if the route mode is dynamic, the home route key is
-     * defined in the back-end
-     */
-    readonly VITE_ROUTE_HOME: import('@elegant-router/types').LastLevelRouteKey;
     /**
      * Default menu icon if menu icon is not set
      *

@@ -1,19 +1,19 @@
-declare namespace Api {
-  /**
-   * namespace Route
-   *
-   * backend api module: "route"
-   */
-  namespace Route {
-    type ElegantConstRoute = import('@elegant-router/types').ElegantConstRoute;
-
-    interface MenuRoute extends ElegantConstRoute {
-      id: string;
-    }
-
-    interface UserRoute {
-      routes: MenuRoute[];
-      home: import('@elegant-router/types').LastLevelRouteKey;
-    }
+declare namespace Api.Route {
+  interface MenuRoute {
+    name: string;
+    path: string;
+    component?: string;
+    hidden?: boolean;
+    query?: string;
+    redirect?: string;
+    alwaysShow?: boolean;
+    meta?: {
+      title: string;
+      icon?: string;
+      noCache?: boolean;
+      link?: string;
+      activeMenu?: string;
+    } | null;
+    children?: MenuRoute[];
   }
 }

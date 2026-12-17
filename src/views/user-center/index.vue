@@ -5,13 +5,11 @@ import { REG_EMAIL, REG_PHONE } from '@/constants/reg';
 import { $t } from '@/locales';
 import { useForm, useFormRules } from '@/hooks/common/form';
 import { useAuthStore } from '@/store/modules/auth';
-import { localStg } from '@/utils/storage';
+import { updateProfile, updatePassword } from '@/service/api';
 import { translateOptions } from '@/utils/common';
 import marvelAvatar from '@/assets/imgs/marvel.jpg';
 
 defineOptions({ name: 'UserCenter' });
-
-type Profile = StorageType.Local['userCenterProfile'];
 
 type ActiveTab = 'basic' | 'security';
 
@@ -19,21 +17,14 @@ const authStore = useAuthStore();
 
 const genderOptions = translateOptions(userGenderOptions);
 
-function createDefaultProfile(): Profile {
-  return {
-    nickName: authStore.userInfo.userName,
-    gender: '1',
-    age: 18,
-    phone: '',
-    email: '',
-    address: '',
-    signature: ''
-  };
-}
-
-const savedProfile = reactive<Profile>(localStg.get('userCenterProfile') ?? createDefaultProfile());
-
-const basicModel = reactive<Profile>({ ...savedProfile });
+const profile = authStore.userInfo.profile;
+const savedProfile = reactive({
+  nickName: profile.nickName || authStore.userInfo.userName,
+  gender: profile.gender === '0' ? '1' : profile.gender === '1' ? '2' : '',
+  phone: profile.phoneNumber || '',
+  email: profile.email || ''
+});
+const basicModel = reactive({ ...savedProfile });
 
 const activeTab = ref<ActiveTab>('basic');
 
@@ -62,22 +53,24 @@ const genderLabel = computed(() => genderOptions.find(item => item.value === sav
 const infoItems = computed(() =>
   [
     { icon: 'mdi-gender-male-female', label: $t('page.manage.user.userGender'), value: genderLabel.value },
-    {
-      icon: 'mdi-cake-variant-outline',
-      label: $t('page.userCenter.age'),
-      value: savedProfile.age ? String(savedProfile.age) : ''
-    },
     { icon: 'mdi-phone-outline', label: $t('page.manage.user.userPhone'), value: savedProfile.phone },
-    { icon: 'mdi-email-outline', label: $t('page.manage.user.userEmail'), value: savedProfile.email },
-    { icon: 'mdi-map-marker-outline', label: $t('page.userCenter.address'), value: savedProfile.address }
+    { icon: 'mdi-email-outline', label: $t('page.manage.user.userEmail'), value: savedProfile.email }
   ].map(item => ({ ...item, value: item.value || $t('page.userCenter.empty') }))
 );
 
 async function handleBasicSubmit() {
   if (!(await validateBasic())) return;
 
+  const fields = {
+    nickName: basicModel.nickName,
+    gender: basicModel.gender ? String(Number(basicModel.gender) - 1) : '2',
+    phoneNumber: basicModel.phone,
+    email: basicModel.email
+  };
+  const { error } = await updateProfile(fields);
+  if (error) return;
+  Object.assign(profile, fields);
   Object.assign(savedProfile, basicModel);
-  localStg.set('userCenterProfile', { ...savedProfile });
   window.$message?.success($t('page.userCenter.saveSuccess'));
 }
 
@@ -88,6 +81,13 @@ function resetBasic() {
 
 async function handlePwdSubmit() {
   if (!(await validatePwd())) return;
+  try {
+    const { error } = await updatePassword(oldPassword.value, newPassword.value);
+    if (error) return;
+  } catch (error) {
+    window.$message?.error(String(error));
+    return;
+  }
 
   window.$message?.success($t('page.userCenter.password.success'));
   oldPassword.value = '';
@@ -106,12 +106,12 @@ async function handlePwdSubmit() {
         <VCard class="shadow-sm">
           <VCardText class="flex flex-col items-center gap-3">
             <VAvatar size="110" class="elevation-2">
-              <VImg :src="marvelAvatar" alt="avatar" />
+              <VImg :src="profile.avatarUrl || marvelAvatar" alt="avatar" />
             </VAvatar>
             <div class="text-center">
               <div class="text-18px font-600">{{ savedProfile.nickName || authStore.userInfo.userName }}</div>
               <div class="mt-1 text-13px opacity-60">
-                {{ savedProfile.signature || $t('page.userCenter.signaturePlaceholder') }}
+                {{ profile.deptName || authStore.userInfo.userName }}
               </div>
             </div>
             <VDivider class="w-full" />
@@ -172,15 +172,6 @@ async function handlePwdSubmit() {
                           :value="item.value"
                         />
                       </VRadioGroup>
-                    </VCol>
-                    <VCol cols="12">
-                      <VTextarea
-                        v-model="basicModel.signature"
-                        :label="$t('page.userCenter.signature')"
-                        :placeholder="$t('page.userCenter.signaturePlaceholder')"
-                        rows="3"
-                        hide-details
-                      />
                     </VCol>
                   </VRow>
                   <div class="mt-4 flex gap-2">

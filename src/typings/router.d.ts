@@ -14,14 +14,7 @@ declare module 'vue-router' {
      * It's used in i18n, if it is set, the title will be ignored
      */
     i18nKey?: App.I18n.I18nKey | null;
-    /**
-     * Roles of the route
-     *
-     * Route can be accessed if the current user has at least one of the roles
-     *
-     * It only works when the route mode is "static", if the route mode is "dynamic", it will be ignored
-     */
-    roles?: string[];
+    page?: import('@/typings/generated/pages').PageKey;
     /** Whether to cache the route */
     keepAlive?: boolean | null;
     /**
@@ -58,7 +51,7 @@ declare module 'vue-router' {
      * @example
      *   the route is "user_detail", if it is set to "user_list", the menu "user_list" will be activated
      */
-    activeMenu?: import('@elegant-router/types').RouteKey | null;
+    activeMenu?: string | null;
     /**
      * By default, the same route path will use one tab, even with different query, if set true, the route with
      * different query will use different tabs

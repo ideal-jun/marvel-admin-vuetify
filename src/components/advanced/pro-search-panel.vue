@@ -4,34 +4,68 @@ import { useDisplay } from 'vuetify';
 import { jsonClone } from '@sa/utils';
 import { $t } from '@/locales';
 
+const props = defineProps<{
+  collapsed?: boolean;
+  disabled?: boolean;
+  activeCount?: number;
+  extraCount?: number;
+  more?: boolean;
+}>();
 const model = defineModel<T>('model', { required: true });
-const emit = defineEmits<{ search: [] }>();
+const emit = defineEmits<{ search: []; reset: [] }>();
 const initial = jsonClone(toRaw(model.value));
 const { mdAndUp } = useDisplay();
+const expanded = ref(false);
 const opened = ref<string[]>([]);
 
 watch(
   mdAndUp,
   desktop => {
-    opened.value = desktop ? ['search'] : [];
+    opened.value = desktop && !props.collapsed ? ['search'] : [];
   },
   { immediate: true }
 );
 
+function submit() {
+  if (props.disabled) return;
+  emit('search');
+  if (!mdAndUp.value) opened.value = [];
+}
 function reset() {
   model.value = jsonClone(initial);
+  emit('reset');
 }
 </script>
 
 <template>
   <VExpansionPanels v-model="opened" multiple static :hover="false" flat>
-    <VExpansionPanel value="search" :title="$t('common.search')" class="shadow-sm">
+    <VExpansionPanel value="search" class="shadow-sm">
+      <VExpansionPanelTitle>
+        {{ $t('common.search') }}
+        <VChip v-if="activeCount" class="ms-2" color="primary" size="x-small">
+          {{ $t('common.activeFilters', { count: activeCount }) }}
+        </VChip>
+      </VExpansionPanelTitle>
       <VExpansionPanelText>
-        <VForm class="flex flex-col gap-4" @submit.prevent="emit('search')">
+        <VForm class="flex flex-col gap-4" @submit.prevent="submit">
           <VRow density="compact">
-            <slot />
+            <slot :expanded="expanded" />
           </VRow>
-          <div class="flex justify-end gap-2">
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <VBtn
+              v-if="more"
+              type="button"
+              class="me-auto"
+              color="primary"
+              variant="text"
+              slim
+              :aria-expanded="expanded"
+              :append-icon="expanded ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+              @click="expanded = !expanded"
+            >
+              {{ $t(expanded ? 'common.fewerFilters' : 'common.moreFilters') }}
+              <span v-if="!expanded && extraCount">（{{ extraCount }}）</span>
+            </VBtn>
             <VBtn
               type="button"
               variant="outlined"
@@ -42,7 +76,7 @@ function reset() {
             >
               {{ $t('common.reset') }}
             </VBtn>
-            <VBtn type="submit" color="primary" variant="flat" prepend-icon="mdi-magnify">
+            <VBtn :disabled="disabled" type="submit" color="primary" variant="flat" prepend-icon="mdi-magnify">
               {{ $t('common.search') }}
             </VBtn>
           </div>

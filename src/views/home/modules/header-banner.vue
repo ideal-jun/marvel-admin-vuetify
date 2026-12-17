@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useTabStore } from '@/store/modules/tab';
+import { useRouteStore } from '@/store/modules/route';
 import { computed } from 'vue';
 import { useAuthStore } from '@/store/modules/auth';
 import { $t } from '@/locales';
@@ -9,16 +11,12 @@ defineOptions({
 
 const authStore = useAuthStore();
 
-interface StatisticData {
-  id: number;
-  label: string;
-  value: string;
-}
-
-const statisticData = computed<StatisticData[]>(() => [
-  { id: 0, label: $t('page.home.projectCount'), value: '25' },
-  { id: 1, label: $t('page.home.todo'), value: '4/16' },
-  { id: 2, label: $t('page.home.message'), value: '12' }
+const routeStore = useRouteStore();
+const tabs = useTabStore();
+const statisticData = computed(() => [
+  { id: 0, label: $t('page.home.pages'), value: routeStore.searchMenus.length },
+  { id: 1, label: $t('page.home.roles'), value: authStore.userInfo.roles.length },
+  { id: 2, label: $t('page.home.tabs'), value: tabs.tabs.length }
 ]);
 </script>
 
@@ -34,7 +32,9 @@ const statisticData = computed<StatisticData[]>(() => [
             <h3 class="text-18px font-semibold">
               {{ $t('page.home.greeting', { userName: authStore.userInfo.userName }) }}
             </h3>
-            <p class="text-medium-emphasis leading-30px">{{ $t('page.home.weatherDesc') }}</p>
+            <p class="text-medium-emphasis leading-30px">
+              {{ authStore.userInfo.profile.deptName || authStore.userInfo.roles.join(' · ') }}
+            </p>
           </div>
         </div>
 

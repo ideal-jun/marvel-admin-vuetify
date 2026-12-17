@@ -32,6 +32,7 @@ const local: App.I18n.Schema = {
     searchHint: '您的搜索结果将显示在这里',
     logout: '退出登录',
     logoutConfirm: '确认退出登录吗？',
+    details: '详情',
     lookForward: '敬请期待',
     modify: '修改',
     modifySuccess: '修改成功',
@@ -41,6 +42,9 @@ const local: App.I18n.Schema = {
     refresh: '刷新',
     reset: '重置',
     search: '搜索',
+    moreFilters: '更多筛选',
+    fewerFilters: '收起筛选',
+    activeFilters: '已筛选 {count} 项',
     switch: '切换',
     tip: '提示',
     trigger: '触发',
@@ -51,14 +55,6 @@ const local: App.I18n.Schema = {
       yes: '是',
       no: '否'
     }
-  },
-  request: {
-    logout: '请求失败后登出用户',
-    logoutMsg: '用户状态失效，请重新登录',
-    logoutWithModal: '请求失败后弹出模态框再登出用户',
-    logoutWithModalMsg: '用户状态失效，请重新登录',
-    refreshToken: '请求的token已过期，刷新token',
-    tokenExpired: 'token已过期'
   },
   theme: {
     themeDrawerTitle: '主题配置',
@@ -214,14 +210,8 @@ const local: App.I18n.Schema = {
     403: '无权限',
     404: '页面不存在',
     500: '服务器错误',
-    'iframe-page': '外链页面',
     'user-center': '个人中心',
-    home: '首页',
-    manage: '系统管理',
-    manage_user: '用户管理',
-    'manage_user-detail': '用户详情',
-    manage_role: '角色管理',
-    manage_menu: '菜单管理'
+    home: '首页'
   },
   page: {
     userCenter: {
@@ -251,6 +241,17 @@ const local: App.I18n.Schema = {
       },
       user: {
         title: '用户列表',
+        department: '部门',
+        departments: '部门结构',
+        findDept: '请输入部门名称',
+        filters: '筛选条件',
+        created: '创建时间',
+        startDate: '开始日期',
+        endDate: '结束日期',
+        userId: '用户编号',
+        summary: '共 {total} 条记录',
+        selectedCount: '已选 {count} 人',
+        dateError: '请选择完整的日期范围，结束日期不能早于开始日期',
         userName: '用户名',
         userGender: '性别',
         nickName: '昵称',
@@ -364,6 +365,7 @@ const local: App.I18n.Schema = {
     },
     login: {
       common: {
+        refreshCaptcha: '换一张验证码',
         loginOrRegister: '登录 / 注册',
         userName: '用户名',
         phone: '手机号',
@@ -383,63 +385,16 @@ const local: App.I18n.Schema = {
         welcomeBack: '欢迎回来，{userName} ！'
       },
       pwdLogin: {
-        title: '密码登录',
-        rememberMe: '记住我',
-        forgetPassword: '忘记密码？',
-        register: '注册账号',
-        otherAccountLogin: '其他账号登录',
-        otherLoginMode: '其他登录方式',
-        superAdmin: '超级管理员',
-        admin: '管理员',
-        user: '普通用户'
-      },
-      codeLogin: {
-        title: '验证码登录',
-        getCode: '获取验证码',
-        reGetCode: '{time}秒后重新获取',
-        sendCodeSuccess: '验证码发送成功',
-        imageCodePlaceholder: '请输入图片验证码'
-      },
-      register: {
-        title: '注册账号',
-        agreement: '我已经仔细阅读并接受',
-        protocol: '《用户协议》',
-        policy: '《隐私权政策》'
-      },
-      resetPwd: {
-        title: '重置密码'
-      },
-      bindWeChat: {
-        title: '绑定微信'
+        title: '密码登录'
       }
     },
     home: {
-      branchDesc:
-        '为了方便大家开发和更新合并，我们对main分支的代码进行了精简，只保留了首页菜单，其余内容已移至example分支进行维护。预览地址显示的内容即为example分支的内容。',
-      greeting: '早安，{userName}, 今天又是充满活力的一天!',
-      weatherDesc: '今日多云转晴，20℃ - 25℃!',
-      projectCount: '项目数',
-      todo: '待办',
-      message: '消息',
-      downloadCount: '下载量',
-      registerCount: '注册量',
-      schedule: '作息安排',
-      study: '学习',
-      work: '工作',
-      rest: '休息',
-      entertainment: '娱乐',
-      visitCount: '访问量',
-      turnover: '成交额',
-      dealCount: '成交量',
-      projectNews: {
-        title: '项目动态',
-        moreNews: '更多动态',
-        desc1: 'Marvel 在 2021 年 5 月 28 日创建了开源项目 marvel-admin!',
-        desc2: 'Yanbowe 向 marvel-admin 提交了一个 bug，多标签栏不会自适应。',
-        desc3: 'Marvel 准备为 marvel-admin 的发布做充分的准备工作!',
-        desc4: 'Marvel 正在忙于为 marvel-admin 写项目说明文档！',
-        desc5: 'Marvel 刚才把工作台页面随便写了一些，凑合能看了！'
-      },
+      greeting: '你好，{userName}',
+      links: '快捷入口',
+      pages: '可访问页面',
+      roles: '角色',
+      tabs: '已打开标签',
+      distribution: '菜单分布',
       creativity: '创意'
     }
   },

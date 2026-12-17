@@ -9,22 +9,57 @@
 ```vue
 <ListPageLayout>
   <template #search>
-    <ProSearchPanel v-model:model="searchParams" @search="getDataByPage">
+    <ProSearchPanel v-model:model="searchParams" @search="getDataByPage" @reset="getDataByPage">
       <VCol cols="12" sm="6" md="3">
         <VTextField v-model="searchParams.userName" label="用户名" clearable />
       </VCol>
     </ProSearchPanel>
   </template>
 
-  <ProTable :columns="columns" :data="data" :loading="loading" height="100%" />
+  <ProTable
+    v-model="selected"
+    v-model:column-checks="columnChecks"
+    v-model:page="page"
+    v-model:page-size="pageSize"
+    :toolbar="{ title: '用户列表', addLabel: canAdd ? '新增用户' : undefined, batchDelete: canRemove, refresh: true }"
+    :columns="columns"
+    :data="data"
+    :loading="loading"
+    :total="total"
+    show-select
+    height="100%"
+    @add="editor?.open()"
+    @batch-delete="remove(selected)"
+    @refresh="getData"
+  />
 
   <template #overlay>
-    <UserOperateDrawer v-model:visible="drawerVisible" :operate-type="operateType" @submitted="getDataByPage" />
+    <Editor ref="editor" resource="user" @saved="getData" />
   </template>
 </ListPageLayout>
 ```
 
-[ProSearchPanel](../src/components/advanced/pro-search-panel.vue) 内置表单和紧凑栅格，桌面端默认展开，移动端默认收起。点击搜索或按回车触发 search。请用 ref 保存筛选对象，重置时通过 v-model:model 返回初始值的副本，不自动发起查询。
+[ProSearchPanel](../src/components/advanced/pro-search-panel.vue) 内置表单和紧凑栅格，桌面端默认展开，移动端默认收起。点击搜索或按回车触发 search。请用 ref 保存筛选对象，重置时通过 v-model:model 返回初始值的副本，并触发 `reset`。页面在 `@reset` 中清除已应用的条件，再回到第一页查询。若保留单独的已应用条件，搜索时也要先同步它。
+
+常用条件放在首行，日志优先展示日期。低频条件通过 `ProSearchPanel` 的 `more` 和默认插槽的 `expanded` 控制显示。收起时保留输入，`activeCount` 和 `extraCount` 分别统计已应用的全部条件和更多条件，日期范围计为一项。分页、切换标签和导出使用已应用条件。
+
+### 筛选和日期
+
+参考[用户搜索栏](../src/views/system/user/modules/user-search.vue)。直接在面板中放 `VCol`，常用宽度为 `cols="12" sm="6" md="3"`。桌面端优先保持常用条件单行，空间不足时换行。沿用面板右下角的描边重置按钮和主色搜索按钮。只展示接口支持的筛选项。
+
+日期使用 Vuetify 的 `VDateInput`。区间复用 [DateRange](../src/views/system/modules/date-range.vue)，不要手写日历弹层或使用原生日期输入框。
+
+```vue
+<DateRange v-model:start="searchParams.startDate" v-model:end="searchParams.endDate" label="创建时间" />
+```
+
+组件输出本地日期 `YYYY-MM-DD`，单日选择的起止日期相同，清空时两端都为 `null`。按接口要求在请求层补齐起止时间。用户查询与导出都覆盖开始日 00:00:00 到结束日 23:59:59。
+
+### 高度与分栏
+
+- 参考[用户管理](../src/views/system/user/index.vue)和[部门树](../src/views/system/user/modules/department-tree.vue)。桌面端左边是可收起的部门树，右边是完整的 `ListPageLayout`。用户页宽度不超过 900px 时，部门树移到上方并默认折叠。筛选面板沿用 Vuetify 自己的 `md` 断点。
+- 外层容器分配剩余高度，Flex 子项设置 `min-height: 0`，网格可伸缩行使用 `minmax(0, 1fr)`，右列使用 `minmax(0, 1fr)`。部门树内容和表格主体各自滚动，避免树的内容高度撑开整页。
+- 给工具栏、表头、分页留出空间。窗口缩小、筛选折叠和部门树开合时，表体跟随剩余高度变化。极小窗口允许外层滚动，保证表体仍可见、分页可达。不要把示例页的最小高度当成全部页面的固定高度。
 
 ## 普通列表
 
@@ -58,8 +93,8 @@ const { columns, columnChecks } = useProColumns<Item>(() => [
 </template>
 ```
 
-- 使用原生 VxeGrid 列数组即可渲染。需要项目的列设置面板时再使用 useProColumns，并为每列指定唯一 field 和 title。语言切换保留显隐、固定位置和顺序。
-- row-key 默认 id，键值必须稳定且在所有层级唯一。v-model 保存勾选的主键。默认父子独立勾选，搜索时保留其他分支已选项。业务删除后应清理无效主键。
+- 管理列表通过 `useProColumns` 定义列，为每列指定唯一 field 和 title。语言切换保留显隐、固定位置和顺序。
+- row-key 默认 id，键值必须稳定且在所有层级唯一。v-model 保存勾选的主键。若依长整型 ID 保留字符串。通过 `selectable` 禁选受保护行。列表重新加载及删除后清理失效的选中项。
 - height="100%" 需要父级具有确定高度。在 flex 容器中可使用 class="grow min-h-0"。宽度小于 640px 时解除业务列固定，保留选择列，方便横向滚动。
 - 通过组件实例的 grid 调用原生 VXE 方法。组件还暴露 expandAll() 和 collapseAll()。
 
@@ -67,24 +102,26 @@ const { columns, columnChecks } = useProColumns<Item>(() => [
 
 给名称列设置 treeNode 为 true，并为 ProTable 传入 `:tree-config="{ childrenField: 'children' }"`。内置列设置自动锁定树形列，避免用户隐藏展开入口。
 
-[菜单管理](../src/views/manage/menu/index.vue) 使用 xe-utils 的 searchTree 生成保留祖先的结果树。将过滤后的数据传入 data，用 searching 标记搜索状态。搜索时临时展开匹配路径，清空时恢复原来的展开状态。编辑按主键从原始数据取行，避免把搜索结果中的裁剪分支带进编辑框。
+[菜单管理](../src/views/system/menu/index.vue)和[部门管理](../src/views/system/dept/index.vue)通过[共用列表](../src/views/system/modules/management.vue)处理若依扁平数据。设置 `transform: true`，`rowField` 与 `row-key` 使用同一个业务主键，`parentField` 使用 `parentId`。用 `searching` 标记搜索状态，清空时恢复展开状态。父子独立勾选，折叠后不能把隐藏的子项带入批量删除。
 
 ## 工具栏和单元格
 
-省略 toolbar 时只显示表格。传入 toolbar 对象后，按需开启各项功能。
+管理列表统一使用内置 `toolbar`，复用紧凑按钮的图标、颜色、顺序和间距。不要在表格上方另写同功能的标题和按钮组。
 
 - title 设置标题。绑定 v-model:column-checks 后显示列设置。
 - search 开启搜索框，配合 v-model:search 读取关键词。页面负责过滤数据，searching 控制搜索期间的树形展开行为。
 - expandLabel 和 collapseLabel 为树形表格提供展开和收起按钮。
 - addLabel、batchDelete、refresh 分别启用新增、批量删除、刷新，监听 @add、@batch-delete、@refresh 处理业务。批量删除需要 show-select，从 v-model 读取选中的主键。
+- `#toolbarInfo` 放当前部门等上下文，`#toolbarActions` 放导入、导出等业务操作。按钮多时放入更多菜单，避免挤压原有工具栏。
+- 普通分页列表保留序号，文本列左对齐，状态和操作列居中。操作列固定在右侧，窄屏由组件解除固定。菜单树保留图标、类型标签、状态圆点和新增下级入口。
 - ProTableCell 支持 chip、icon 和 tone（accent、danger、muted、strong）。ProTableStatus 的 active 为 true、false 或 null，分别显示启用圆点、停用圆点或仅显示文案。
-- ProTableActions 根据 @edit、@delete 显示对应按钮，通过 extra-label 和 @extra 添加业务操作，也可用默认插槽追加自定义按钮。页面负责权限、确认框和接口调用。
+- ProTableActions 根据 @edit、@delete 显示对应按钮，通过 extra-label 和 @extra 添加业务操作，也可用默认插槽追加自定义按钮。低频操作放在 `#more` 插槽。页面负责权限、确认框和接口调用。新增、编辑参考 [Editor](../src/views/system/modules/editor.vue) 对 [AppDialog](../src/components/common/app-dialog.vue) 的使用。
 
 ## 服务端分页
 
-使用 useProPagination(params => fetchGetUserList({ ...searchParams, ...params })) 获取当前页数据。params 提供 current 和 size。将 page、pageSize 分别绑定到 v-model:page、v-model:page-size，并传入 :total="total"。省略 total 时隐藏分页栏。每页条数可通过 page-sizes 配置。
+使用 useProPagination(params => fetchGetUserList({ ...searchParams.value, ...params })) 获取当前页数据。params 提供 current 和 size。将 page、pageSize 分别绑定到 v-model:page、v-model:page-size，并传入 :total="total"。省略 total 时隐藏分页栏。每页条数可通过 page-sizes 配置。
 
-序号列使用 type: 'seq'，ProTable 根据页码计算跨页序号。刷新调用 getData()，搜索调用 getDataByPage() 回到第一页。参考[用户管理](../src/views/manage/user/index.vue)和[角色管理](../src/views/manage/role/index.vue)。
+序号列使用 type: 'seq'，ProTable 根据页码计算跨页序号。刷新调用 getData()，搜索调用 getDataByPage() 回到第一页。参考[用户管理](../src/views/system/user/index.vue)和[角色管理](../src/views/system/modules/management.vue)。
 
 ## 懒加载
 
@@ -146,3 +183,11 @@ const { columns, columnChecks } = useProColumns<Row>(() => [
 - gt 为 0 时始终启用，enabled 为 false 时关闭对应方向。
 - span-method 和 merge-fields 启用时，组件关闭双向虚拟滚动，保证合并范围完整。大表优先使用固定区域合并。
 - 树形表格仅在 tree-config.transform 为 true 时允许纵向虚拟滚动。请使用含主键和父级键的扁平数据，配置 rowField 和 parentField。嵌套 children 树维持普通渲染。
+
+## 布局验收清单
+
+- [ ] 同一窗口尺寸对照改动前后。检查搜索栏、工具栏、列顺序、状态、行操作和分页。可从 1280×720 桌面窗口和 632×850 窄屏开始。
+- [ ] 从高窗口缩到矮窗口再拉高，展开和收起筛选面板。用足够多的行验证能滚到末行、分页可达，没有大块空白或遮挡。
+- [ ] 有部门树时，检查左右独立滚动、选择部门联动查询、重置和窄屏折叠。树形列表检查全选、收起后选中数量及禁选行。
+- [ ] 验证搜索回第一页、刷新保留页码、列设置生效。日期筛选检查单日、跨日、取消、清空和重置后的请求参数。
+- [ ] 检查新增、编辑弹窗和权限控制。验证删除入口时可取消确认，避免修改已有业务数据。

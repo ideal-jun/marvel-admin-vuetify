@@ -17,6 +17,7 @@ defineProps<{
     <VBtn v-if="onDelete" class="danger" variant="text" size="small" slim @click="onDelete()">
       {{ $t('common.delete') }}
     </VBtn>
+    <slot name="more" />
   </div>
 </template>
 

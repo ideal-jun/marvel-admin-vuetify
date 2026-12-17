@@ -32,6 +32,7 @@ const local: App.I18n.Schema = {
     searchHint: 'Your search results will appear here',
     logout: 'Logout',
     logoutConfirm: 'Are you sure you want to log out?',
+    details: 'Details',
     lookForward: 'Coming soon',
     modify: 'Modify',
     modifySuccess: 'Modify Success',
@@ -41,6 +42,9 @@ const local: App.I18n.Schema = {
     refresh: 'Refresh',
     reset: 'Reset',
     search: 'Search',
+    moreFilters: 'More filters',
+    fewerFilters: 'Fewer filters',
+    activeFilters: '{count} active',
     switch: 'Switch',
     tip: 'Tip',
     trigger: 'Trigger',
@@ -51,14 +55,6 @@ const local: App.I18n.Schema = {
       yes: 'Yes',
       no: 'No'
     }
-  },
-  request: {
-    logout: 'Logout user after request failed',
-    logoutMsg: 'User status is invalid, please log in again',
-    logoutWithModal: 'Pop up modal after request failed and then log out user',
-    logoutWithModalMsg: 'User status is invalid, please log in again',
-    refreshToken: 'The requested token has expired, refresh the token',
-    tokenExpired: 'The requested token has expired'
   },
   theme: {
     themeDrawerTitle: 'Theme Configuration',
@@ -215,14 +211,8 @@ const local: App.I18n.Schema = {
     403: 'No Permission',
     404: 'Page Not Found',
     500: 'Server Error',
-    'iframe-page': 'Iframe',
     'user-center': 'User Center',
-    home: 'Home',
-    manage: 'System Manage',
-    manage_user: 'User Manage',
-    'manage_user-detail': 'User Detail',
-    manage_role: 'Role Manage',
-    manage_menu: 'Menu Manage'
+    home: 'Home'
   },
   page: {
     userCenter: {
@@ -252,6 +242,17 @@ const local: App.I18n.Schema = {
       },
       user: {
         title: 'User List',
+        department: 'Department',
+        departments: 'Departments',
+        findDept: 'Find a department',
+        filters: 'Search filters',
+        created: 'Created',
+        startDate: 'Start date',
+        endDate: 'End date',
+        userId: 'User ID',
+        summary: '{total} records',
+        selectedCount: '{count} selected',
+        dateError: 'Select both dates in chronological order',
         userName: 'User Name',
         userGender: 'Gender',
         nickName: 'Nick Name',
@@ -365,6 +366,7 @@ const local: App.I18n.Schema = {
     },
     login: {
       common: {
+        refreshCaptcha: 'Refresh captcha',
         loginOrRegister: 'Login / Register',
         userName: 'User name',
         phone: 'Phone',
@@ -384,63 +386,16 @@ const local: App.I18n.Schema = {
         welcomeBack: 'Welcome back, {userName} !'
       },
       pwdLogin: {
-        title: 'Password Login',
-        rememberMe: 'Remember me',
-        forgetPassword: 'Forget password?',
-        register: 'Register',
-        otherAccountLogin: 'Other Account Login',
-        otherLoginMode: 'Other Login Mode',
-        superAdmin: 'Super Admin',
-        admin: 'Admin',
-        user: 'User'
-      },
-      codeLogin: {
-        title: 'Verification Code Login',
-        getCode: 'Get verification code',
-        reGetCode: 'Reacquire after {time}s',
-        sendCodeSuccess: 'Verification code sent successfully',
-        imageCodePlaceholder: 'Please enter image verification code'
-      },
-      register: {
-        title: 'Register',
-        agreement: 'I have read and agree to',
-        protocol: '《User Agreement》',
-        policy: '《Privacy Policy》'
-      },
-      resetPwd: {
-        title: 'Reset Password'
-      },
-      bindWeChat: {
-        title: 'Bind WeChat'
+        title: 'Password Login'
       }
     },
     home: {
-      branchDesc:
-        'For the convenience of everyone in developing and updating the merge, we have streamlined the code of the main branch, only retaining the homepage menu, and the rest of the content has been moved to the example branch for maintenance. The preview address displays the content of the example branch.',
-      greeting: 'Good morning, {userName}, today is another day full of vitality!',
-      weatherDesc: 'Today is cloudy to clear, 20℃ - 25℃!',
-      projectCount: 'Project Count',
-      todo: 'Todo',
-      message: 'Message',
-      downloadCount: 'Download Count',
-      registerCount: 'Register Count',
-      schedule: 'Work and rest Schedule',
-      study: 'Study',
-      work: 'Work',
-      rest: 'Rest',
-      entertainment: 'Entertainment',
-      visitCount: 'Visit Count',
-      turnover: 'Turnover',
-      dealCount: 'Deal Count',
-      projectNews: {
-        title: 'Project News',
-        moreNews: 'More News',
-        desc1: 'Marvel created the open source project marvel-admin on May 28, 2021!',
-        desc2: 'Yanbowe submitted a bug to marvel-admin, the multi-tab bar will not adapt.',
-        desc3: 'Marvel is ready to do sufficient preparation for the release of marvel-admin!',
-        desc4: 'Marvel is busy writing project documentation for marvel-admin!',
-        desc5: 'Marvel just wrote some of the workbench pages casually, and it was enough to see!'
-      },
+      greeting: 'Hello, {userName}',
+      links: 'Quick links',
+      pages: 'Available pages',
+      roles: 'Roles',
+      tabs: 'Open tabs',
+      distribution: 'Pages by menu',
       creativity: 'Creativity'
     }
   },

@@ -1,7 +1,6 @@
 import type { Router } from 'vue-router';
-import type { LastLevelRouteKey, RouteKey, RouteMap } from '@elegant-router/types';
+import type { RouteKey } from '@/router/routes/constant';
 import { $t } from '@/locales';
-import { getRoutePath } from '@/router/elegant/transform';
 
 /**
  * Get all tabs
@@ -72,8 +71,8 @@ export function getTabByRoute(route: App.Global.TabRoute) {
   const tab: App.Global.Tab = {
     id: getTabIdByRoute(route),
     label,
-    routeKey: name as LastLevelRouteKey,
-    routePath: path as RouteMap[LastLevelRouteKey],
+    routeKey: name as RouteKey,
+    routePath: path,
     fullPath,
     fixedIndex: fixedIndexInTab,
     icon,
@@ -113,25 +112,8 @@ export function getRouteIcons(route: App.Global.TabRoute) {
  * @param router
  * @param homeRouteName routeHome in useRouteStore
  */
-export function getDefaultHomeTab(router: Router, homeRouteName: LastLevelRouteKey) {
-  const homeRoutePath = getRoutePath(homeRouteName);
-  const i18nLabel = $t(`route.${homeRouteName}`);
-
-  let homeTab: App.Global.Tab = {
-    id: getRoutePath(homeRouteName),
-    label: i18nLabel || homeRouteName,
-    routeKey: homeRouteName,
-    routePath: homeRoutePath,
-    fullPath: homeRoutePath
-  };
-
-  const routes = router.getRoutes();
-  const homeRoute = routes.find(route => route.name === homeRouteName);
-  if (homeRoute) {
-    homeTab = getTabByRoute(homeRoute);
-  }
-
-  return homeTab;
+export function getDefaultHomeTab(router: Router, homeRouteName: 'home') {
+  return getTabByRoute({ ...router.resolve({ name: homeRouteName }), name: homeRouteName });
 }
 
 /**
@@ -254,10 +236,5 @@ export function updateTabsByI18nKey(tabs: App.Global.Tab[]) {
  * @param tabs
  */
 export function findTabByRouteName(name: RouteKey, tabs: App.Global.Tab[]) {
-  const routePath = getRoutePath(name);
-
-  const tabId = routePath;
-  const multiTabId = `${routePath}?`;
-
-  return tabs.find(tab => tab.id === tabId || tab.id.startsWith(multiTabId));
+  return tabs.find(tab => tab.routeKey === name);
 }

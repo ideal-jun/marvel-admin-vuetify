@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue';
 import { useEventListener } from '@vueuse/core';
 import { defineStore } from 'pinia';
-import type { RouteKey } from '@elegant-router/types';
+import type { RouteKey } from '@/router/routes/constant';
 import { router } from '@/router';
 import { useRouteStore } from '@/store/modules/route';
 import { useRouterPush } from '@/hooks/common/router';
@@ -345,6 +345,13 @@ export const useTabStore = defineStore(SetupStoreId.Tab, () => {
     }
   }
 
+  function resetTabs() {
+    tabs.value = [];
+    activeTabId.value = '';
+    homeTab.value = undefined;
+    localStg.remove('globalTabs');
+  }
+
   /** Cache tabs */
   function cacheTabs() {
     if (!themeStore.tab.cache) return;
@@ -380,6 +387,7 @@ export const useTabStore = defineStore(SetupStoreId.Tab, () => {
     isTabRetain,
     updateTabsByLocale,
     getTabIdByRoute,
+    resetTabs,
     cacheTabs
   };
 });

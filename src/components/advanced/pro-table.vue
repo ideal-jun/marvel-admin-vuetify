@@ -36,6 +36,7 @@ const props = withDefaults(
     virtualYConfig?: VxeTablePropTypes.VirtualYConfig;
     treeConfig?: VxeTablePropTypes.TreeConfig<T>;
     showSelect?: boolean;
+    selectable?: (row: T) => boolean;
     loading?: boolean;
     searching?: boolean;
     total?: number;
@@ -52,6 +53,7 @@ const props = withDefaults(
   }>(),
   {
     rowKey: 'id',
+    selectable: undefined,
     height: undefined,
     maxHeight: undefined,
     mergeCells: undefined,
@@ -66,7 +68,9 @@ const props = withDefaults(
   }
 );
 
-defineSlots<{ [name: string]: (scope: { row: T }) => unknown }>();
+defineSlots<
+  { toolbarActions?: () => unknown; toolbarInfo?: () => unknown } & { [name: string]: (scope: { row: T }) => unknown }
+>();
 const emit = defineEmits<{ add: []; batchDelete: []; refresh: [] }>();
 const columnChecks = defineModel<ProColumnCheck[]>('columnChecks');
 const { t } = useLocale();
@@ -124,6 +128,14 @@ function syncSelection() {
   const api = grid.value;
   if (!api) return;
   const records = [...api.getCheckboxRecords(), ...api.getCheckboxReserveRecords()];
+  // 转换树的全选范围包含折叠节点，批量操作只保留当前展开的行。
+  if (props.treeConfig?.transform) {
+    const visible = new Set(api.getTableData().visibleData.map(keyOf));
+    const hidden = records.filter(row => !visible.has(keyOf(row)));
+    if (hidden.length) api.setCheckboxRow(hidden, false);
+    selected.value = [...new Set(records.map(keyOf).filter(key => visible.has(key)))];
+    return;
+  }
   selected.value = [...new Set(records.map(keyOf))];
 }
 watch(selected, keys => {
@@ -164,7 +176,13 @@ watch(
 );
 
 const expandAll = () => grid.value?.setAllTreeExpand(true);
-const collapseAll = () => grid.value?.setAllTreeExpand(false);
+function syncTreeSelection() {
+  if (props.showSelect && props.treeConfig?.transform) syncSelection();
+}
+async function collapseAll() {
+  await grid.value?.setAllTreeExpand(false);
+  syncTreeSelection();
+}
 defineExpose({ grid, expandAll, collapseAll });
 </script>
 
@@ -185,6 +203,7 @@ defineExpose({ grid, expandAll, collapseAll });
         flat
         density="compact"
       />
+      <slot name="toolbarInfo" />
       <VSpacer />
       <div class="flex flex-wrap items-center gap-2">
         <VBtn
@@ -232,6 +251,9 @@ defineExpose({ grid, expandAll, collapseAll });
           {{ $t('common.batchDelete') }}
           <span v-if="selected.length">（{{ selected.length }}）</span>
         </VBtn>
+        <VDefaultsProvider :defaults="{ VBtn: { variant: 'outlined', density: 'comfortable', color: 'primary' } }">
+          <slot name="toolbarActions" />
+        </VDefaultsProvider>
         <VBtn v-if="toolbar.refresh" variant="text" border slim density="comfortable" @click="emit('refresh')">
           <template #prepend><VIcon icon="mdi-refresh" :class="{ 'animate-spin': loading }" /></template>
           {{ $t('common.refresh') }}
@@ -261,7 +283,13 @@ defineExpose({ grid, expandAll, collapseAll });
         :header-align="grouped ? 'center' : undefined"
         :tree-config="tree"
         :row-config="{ keyField: rowKey, isHover: true }"
-        :checkbox-config="{ checkStrictly: true, showHeader: true, highlight: true, reserve: true }"
+        :checkbox-config="{
+          checkStrictly: true,
+          showHeader: true,
+          highlight: true,
+          reserve: true,
+          checkMethod: selectable ? ({ row }) => selectable?.(row) ?? true : undefined
+        }"
         :column-config="{ resizable: true }"
         :sort-config="{ multiple: true }"
         :empty-text="loading ? ' ' : $t('common.noData')"
@@ -269,10 +297,15 @@ defineExpose({ grid, expandAll, collapseAll });
         show-header-overflow="title"
         border="default"
         v-bind="{ ...$attrs, class: undefined, style: undefined }"
+        @toggle-tree-expand="syncTreeSelection"
         @checkbox-change="syncSelection"
         @checkbox-all="syncSelection"
       >
-        <template v-for="(_, name) in $slots" :key="name" #[name]="scope">
+        <template
+          v-for="name in Object.keys($slots).filter(n => n !== 'toolbarInfo' && n !== 'toolbarActions')"
+          :key="name"
+          #[name]="scope"
+        >
           <slot :name="name" v-bind="scope" />
         </template>
       </VxeGrid>

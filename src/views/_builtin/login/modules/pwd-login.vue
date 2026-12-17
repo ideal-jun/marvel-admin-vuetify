@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
-import { loginModuleRecord } from '@/constants/app';
+import { computed, onMounted, reactive, ref } from 'vue';
+import { fetchCaptcha } from '@/service/api';
 import { useAuthStore } from '@/store/modules/auth';
-import { useRouterPush } from '@/hooks/common/router';
 import { useForm, useFormRules } from '@/hooks/common/form';
 import { $t } from '@/locales';
 
@@ -11,7 +10,7 @@ defineOptions({
 });
 
 const authStore = useAuthStore();
-const { toggleLoginModule } = useRouterPush();
+
 const { formRef, validate } = useForm();
 
 interface FormModel {
@@ -20,45 +19,61 @@ interface FormModel {
 }
 
 const model: FormModel = reactive({
-  userName: 'Marvel',
-  password: '123456'
+  userName: '',
+  password: ''
 });
 
 const showPassword = ref(false);
-const rememberMe = ref(false);
 
 const rules = computed(() => {
-  const { formRules } = useFormRules();
+  const { required } = useFormRules();
 
   return {
-    userName: formRules.userName,
-    password: formRules.pwd
+    userName: [required($t('form.userName.required'))],
+    password: [required($t('form.pwd.required'))]
   };
 });
 
+const code = ref('');
+const challenge = ref<{ uuid: string; img: string }>();
+const ready = ref(false);
+const refreshing = ref(false);
+
+async function refreshCaptcha() {
+  if (refreshing.value) return;
+  refreshing.value = true;
+  ready.value = false;
+  challenge.value = undefined;
+  code.value = '';
+  try {
+    const { data, error } = await fetchCaptcha();
+    if (error) return;
+    if (data.captchaEnabled !== false) {
+      if (!data.uuid || !data.img) return;
+      challenge.value = { uuid: data.uuid, img: data.img };
+    }
+    ready.value = true;
+  } finally {
+    refreshing.value = false;
+  }
+}
+
+onMounted(() => {
+  refreshCaptcha();
+});
+
 async function handleSubmit() {
+  if (!ready.value || authStore.loginLoading || (challenge.value && !code.value.trim())) return;
   if (!(await validate())) return;
 
-  await authStore.login(model.userName, model.password);
-}
-
-type AccountKey = 'super' | 'admin' | 'user';
-
-interface Account {
-  key: AccountKey;
-  label: string;
-  userName: string;
-  password: string;
-}
-
-const accounts = computed<Account[]>(() => [
-  { key: 'super', label: $t('page.login.pwdLogin.superAdmin'), userName: 'Super', password: '123456' },
-  { key: 'admin', label: $t('page.login.pwdLogin.admin'), userName: 'Admin', password: '123456' },
-  { key: 'user', label: $t('page.login.pwdLogin.user'), userName: 'User', password: '123456' }
-]);
-
-async function handleAccountLogin(account: Account) {
-  await authStore.login(account.userName, account.password);
+  const captcha = challenge.value ? { code: code.value.trim(), uuid: challenge.value.uuid } : undefined;
+  try {
+    await authStore.login(model.userName, model.password, true, captcha);
+  } catch (error) {
+    window.$message?.error(String(error));
+  } finally {
+    if (!authStore.isLogin) await refreshCaptcha();
+  }
 }
 </script>
 
@@ -72,37 +87,74 @@ async function handleAccountLogin(account: Account) {
       :label="$t('page.login.common.password')"
       :append-inner-icon="showPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
       @click:append-inner="showPassword = !showPassword"
-      @keyup.enter="handleSubmit"
     />
 
-    <div class="flex-y-center justify-between">
-      <VCheckbox v-model="rememberMe" :label="$t('page.login.pwdLogin.rememberMe')" hide-details />
-      <VBtn variant="text" color="primary" @click="toggleLoginModule('reset-pwd')">
-        {{ $t('page.login.pwdLogin.forgetPassword') }}
-      </VBtn>
+    <div v-if="challenge || !ready" class="captcha-row">
+      <VTextField v-model="code" :label="$t('page.login.common.code')" autocomplete="off" :disabled="!ready" />
+      <button
+        type="button"
+        class="captcha-button"
+        :aria-label="$t('page.login.common.refreshCaptcha')"
+        :title="$t('page.login.common.refreshCaptcha')"
+        :disabled="authStore.loginLoading || refreshing"
+        @click="refreshCaptcha"
+      >
+        <VProgressCircular v-if="refreshing" indeterminate color="primary" size="18" width="2" />
+        <template v-else>
+          <img v-if="challenge" :src="'data:image/png;base64,' + challenge.img" alt="" />
+          <span v-else>{{ $t('common.refresh') }}</span>
+          <VIcon icon="mdi-refresh" size="17" />
+        </template>
+      </button>
     </div>
-
-    <VBtn color="primary" block size="large" rounded="pill" :loading="authStore.loginLoading" @click="handleSubmit">
+    <VBtn
+      color="primary"
+      block
+      size="large"
+      rounded="pill"
+      :loading="authStore.loginLoading"
+      type="submit"
+      :disabled="!ready || (!!challenge && !code.trim())"
+    >
       {{ $t('common.confirm') }}
     </VBtn>
-
-    <div class="flex-y-center gap-3">
-      <VBtn class="flex-1 min-w-0" variant="outlined" @click="toggleLoginModule('code-login')">
-        {{ $t(loginModuleRecord['code-login']) }}
-      </VBtn>
-      <VBtn class="flex-1 min-w-0" variant="outlined" @click="toggleLoginModule('register')">
-        {{ $t(loginModuleRecord.register) }}
-      </VBtn>
-    </div>
-
-    <VDivider class="my-1 text-sm">{{ $t('page.login.pwdLogin.otherAccountLogin') }}</VDivider>
-
-    <div class="flex-center flex-wrap gap-3">
-      <VBtn v-for="item in accounts" :key="item.key" color="primary" variant="flat" @click="handleAccountLogin(item)">
-        {{ item.label }}
-      </VBtn>
-    </div>
   </VForm>
 </template>
 
-<style scoped></style>
+<style scoped>
+.captcha-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 136px;
+  align-items: start;
+  gap: 12px;
+}
+.captcha-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  height: 40px;
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-primary));
+  box-shadow: inset 0 0 0 1px rgba(var(--v-theme-on-surface), 0.24);
+  cursor: pointer;
+  overflow: hidden;
+}
+.captcha-button img {
+  display: block;
+  height: 38px;
+  width: 102px;
+  object-fit: contain;
+  background: white;
+}
+.captcha-button:hover:not(:disabled),
+.captcha-button:focus-visible {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.captcha-button:disabled {
+  cursor: wait;
+}
+</style>

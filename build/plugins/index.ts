@@ -4,7 +4,7 @@ import vueJsx from '@vitejs/plugin-vue-jsx';
 import progress from 'vite-plugin-progress';
 import vueRootValidator from 'vite-plugin-vue-transition-root-validator';
 import { transformAssetUrls } from 'vite-plugin-vuetify';
-import { setupElegantRouter } from './router';
+import { pageTypes } from './router';
 import { setupUnocss } from './unocss';
 import { setupUnplugin } from './unplugin';
 import { setupVuetify } from './vuetify';
@@ -19,7 +19,7 @@ export function setupVitePlugins(viteEnv: Env.ImportMeta, buildTime: string) {
     ...setupVuetify(),
     setupMdiWoff2Only(),
     setupDevtoolsPlugin(viteEnv),
-    setupElegantRouter(),
+    pageTypes(),
     setupUnocss(),
     ...setupUnplugin(viteEnv),
     progress(),
