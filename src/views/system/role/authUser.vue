@@ -46,13 +46,12 @@ const {
   getDataByPage
 } = useProPagination<Row>(async ({ current, size }) => {
   if (!canList || !params.value) return { data: null };
-  const { data, error } = await fetchRoleUsers(allocated.value, {
+  return fetchRoleUsers(allocated.value, {
     ...params.value,
     ...applied.value,
     pageNum: current,
     pageSize: size
   });
-  return { data: error ? null : { records: data.rows, total: Number(data.total), current, size } };
 }, 15);
 watch(rows, () => {
   selected.value = [];

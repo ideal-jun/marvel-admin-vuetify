@@ -27,7 +27,7 @@ export function fetchDefinitions(
   published: boolean,
   params: Partial<DefinitionForm> & { pageNum: number; pageSize: number }
 ) {
-  return request<{ rows: Definition[]; total: number }>({
+  return request<Api.Common.TableDataInfo<Definition>>({
     url: base + (published ? '/list' : '/unPublishList'),
     params
   });

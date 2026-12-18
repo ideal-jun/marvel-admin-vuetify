@@ -1,4 +1,5 @@
-import { onActivated, onMounted, onBeforeUnmount, ref, shallowRef } from 'vue';
+import { onMounted, onBeforeUnmount, ref, shallowRef } from 'vue';
+import { onReactivated } from '@/hooks/common/on-reactivated';
 
 // 返回缓存的首页时刷新，避免首次挂载与激活重复请求。
 export function useDashboard<T>(load: () => Promise<T>) {
@@ -20,11 +21,7 @@ export function useDashboard<T>(load: () => Promise<T>) {
     }
   }
   onMounted(refresh);
-  let activated = false;
-  onActivated(() => {
-    if (activated) refresh();
-    activated = true;
-  });
+  onReactivated(refresh);
   onBeforeUnmount(() => {
     requestId++;
   });

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, watch, onActivated } from 'vue';
+import { ref, watch } from 'vue';
+import { onReactivated } from '@/hooks/common/on-reactivated';
 import { useAuth } from '@/hooks/business/auth';
 import { useNavigation } from '@/hooks/common/navigation';
 import { useColumnStorage } from '@/hooks/common/column-storage';
@@ -60,22 +61,17 @@ const {
   total,
   getData,
   getDataByPage
-} = useProPagination<GenTable>(async ({ current, size }) => {
-  const { data, error } = await fetchGenTables({
+} = useProPagination<GenTable>(({ current, size }) => {
+  return fetchGenTables({
     ...listParams('custom', applied.value),
     pageNum: current,
     pageSize: size
   });
-  return { data: error ? null : { records: data.rows, total: Number(data.total), current, size } };
 });
 watch(rows, () => {
   selected.value = [];
 });
-let activated = false;
-onActivated(() => {
-  if (activated) getData();
-  activated = true;
-});
+onReactivated(getData);
 function search() {
   applied.value = cleanFilters(query.value);
   getDataByPage();

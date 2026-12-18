@@ -2,7 +2,7 @@ import { request } from '@/service/request';
 
 export type ManagementRow = Record<string, string | number | boolean | string[] | null | undefined>;
 export function fetchManagementList(url: string, params: ManagementRow) {
-  return request<ManagementRow[] | { rows: ManagementRow[]; total: number }>({ url: url + '/list', params });
+  return request<ManagementRow[] | Api.Common.TableDataInfo<ManagementRow>>({ url: url + '/list', params });
 }
 export function fetchManagementDetail<T = ManagementRow>(url: string, id: string) {
   return request<T>({ url: url + '/' + id });

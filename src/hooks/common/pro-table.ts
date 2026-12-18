@@ -148,9 +148,20 @@ export function equalValueSpan<T extends object>(
   };
 }
 
+type PageData<T> = Api.Common.TableDataInfo<T> | Api.Common.PaginatingQueryRecord<T> | T[];
+
+function readPage<T>(result: PageData<T> | null) {
+  if (Array.isArray(result)) return { records: result, count: result.length };
+  if (!result) return null;
+  const records = 'rows' in result ? result.rows : result.records;
+  const count = Number(result.total);
+  if (!Array.isArray(records) || !Number.isSafeInteger(count) || count < 0) return null;
+  return { records, count };
+}
+
 /** 服务端分页。搜索和每页条数变更回到第一页，刷新保留当前页。 */
 export function useProPagination<T>(
-  fetchPage: (params: Api.Common.CommonSearchParams) => Promise<{ data: Api.Common.PaginatingQueryRecord<T> | null }>,
+  fetchPage: (params: Api.Common.CommonSearchParams) => Promise<{ data: PageData<T> | null }>,
   initialSize = 10
 ) {
   const page = ref(1);
@@ -182,12 +193,13 @@ export function useProPagination<T>(
         try {
           const result = await fetchPage({ current, size });
           if (!isCurrent()) return;
-          if (!result.data) {
+          const response = readPage(result.data);
+          if (!response) {
             data.value = [];
             total.value = 0;
             return;
           }
-          const { records, total: count } = result.data;
+          const { records, count } = response;
           total.value = count;
           const lastPage = Math.max(1, Math.ceil(count / size));
           if (current > lastPage) {

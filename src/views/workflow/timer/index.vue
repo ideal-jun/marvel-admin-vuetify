@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, onActivated } from 'vue';
+import { computed, ref } from 'vue';
+import { onReactivated } from '@/hooks/common/on-reactivated';
 import { useAuth } from '@/hooks/business/auth';
 import { useColumnStorage } from '@/hooks/common/column-storage';
 import { useProColumns, useProPagination } from '@/hooks/common/pro-table';
@@ -59,16 +60,10 @@ const { data, loading, page, pageSize, total, getData, getDataByPage } = useProP
       fetchTimerSummary(applied.value)
     ]);
     if (requestId === sequence) summary.value = counts.error ? undefined : counts.data;
-    return {
-      data: result.error ? null : { records: result.data.rows, total: Number(result.data.total), current, size }
-    };
+    return result;
   }
 );
-let activated = false;
-onActivated(() => {
-  if (activated) getData();
-  activated = true;
-});
+onReactivated(getData);
 function search() {
   applied.value = timerParams(query.value);
   getDataByPage();

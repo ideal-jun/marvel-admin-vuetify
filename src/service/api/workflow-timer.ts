@@ -40,7 +40,7 @@ export interface TimerQuery {
 }
 const base = '/workflow/eventWait';
 export function fetchTimers(params: TimerQuery & { pageNum: number; pageSize: number }) {
-  return request<{ rows: TimerRecord[]; total: number }>({ url: base + '/list', params });
+  return request<Api.Common.TableDataInfo<TimerRecord>>({ url: base + '/list', params });
 }
 export function fetchTimerSummary(params: TimerQuery) {
   return request<TimerSummary>({ url: base + '/summary', params });

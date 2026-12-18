@@ -107,14 +107,11 @@ const {
   total,
   getData: load,
   getDataByPage
-} = useProPagination<Row>(async ({ current, size }) => {
-  const { data, error } = await fetchManagementList(spec.url, {
+} = useProPagination<Row>(({ current, size }) => {
+  return fetchManagementList(spec.url, {
     ...filters.value,
     ...(spec.tree ? {} : { pageNum: current, pageSize: size })
   });
-  if (error) return { data: null };
-  const records = Array.isArray(data) ? data : data.rows;
-  return { data: { records, total: Array.isArray(data) ? records.length : Number(data.total), current, size } };
 });
 watch(rows, () => {
   selected.value = [];

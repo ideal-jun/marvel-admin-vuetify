@@ -5,6 +5,12 @@
  */
 declare namespace Api {
   namespace Common {
+    /** 若依分页接口响应 */
+    interface TableDataInfo<T> {
+      rows: T[];
+      total: number;
+    }
+
     /** common params of paginating */
     interface PaginatingCommonParams {
       /** current page number */

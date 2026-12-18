@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onActivated, ref } from 'vue';
+import { computed, ref } from 'vue';
+import { onReactivated } from '@/hooks/common/on-reactivated';
 import { useAuth } from '@/hooks/business/auth';
 import { useNavigation } from '@/hooks/common/navigation';
 import { useColumnStorage } from '@/hooks/common/column-storage';
@@ -52,20 +53,11 @@ const { columns, columnChecks, resetColumns } = useProColumns<
   useColumnStorage('workflow.definition')
 );
 const { data, loading, page, pageSize, total, getData, getDataByPage } = useProPagination<Definition>(
-  async ({ current, size }) => {
-    const result = await fetchDefinitions(published.value, { ...applied.value, pageNum: current, pageSize: size });
-    return {
-      data: result.error ? null : { records: result.data.rows, total: Number(result.data.total), current, size }
-    };
-  }
+  ({ current, size }) => fetchDefinitions(published.value, { ...applied.value, pageNum: current, pageSize: size })
 );
-let activated = false;
-onActivated(() => {
-  if (activated) {
-    loadCategories();
-    getData();
-  }
-  activated = true;
+onReactivated(() => {
+  loadCategories();
+  return getData();
 });
 function search() {
   applied.value = cleanFilters(query.value);

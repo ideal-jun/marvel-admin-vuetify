@@ -42,14 +42,12 @@ export interface GenColumn {
   sort: number;
 }
 
-interface Page<T> {
-  rows: T[];
-  total: number;
-}
 const base = '/tool/gen';
 export const fetchDataNames = () => request<string[]>({ url: base + '/getDataNames' });
-export const fetchGenTables = (params: object) => request<Page<GenTable>>({ url: base + '/list', params });
-export const fetchDbTables = (params: object) => request<Page<DbTable>>({ url: base + '/db/list', params });
+export const fetchGenTables = (params: object) =>
+  request<Api.Common.TableDataInfo<GenTable>>({ url: base + '/list', params });
+export const fetchDbTables = (params: object) =>
+  request<Api.Common.TableDataInfo<DbTable>>({ url: base + '/db/list', params });
 const loadTable = (id: string) => request<{ info: GenTable; rows: GenColumn[] }>({ url: base + '/' + id });
 
 // GenController.getInfo 对 GET 同样限制 5 秒内重复请求。预览和编辑共享读取，表单独立修改。

@@ -336,3 +336,30 @@ test('末页删空后只回退一次，回退期间保持加载状态', async t 
   assert.deepEqual(table.data.value, [2]);
   assert.equal(table.loading.value, false);
 });
+
+test('若依分页直接读取 rows 和 total，异常总数不会触发错误翻页', async t => {
+  const scope = effectScope();
+  t.after(() => scope.stop());
+  const row = { id: '1761400000000000001' };
+  let total = 21;
+  const table = scope.run(() => useProPagination(async () => ({ data: { rows: [row], total } })))!;
+  await nextTick();
+  assert.equal(table.data.value[0].id, row.id);
+  assert.equal(table.total.value, 21);
+  for (total of [-1, Number.NaN, Infinity, 1.5]) {
+    await table.getData();
+    assert.deepEqual(table.data.value, []);
+    assert.equal(table.total.value, 0);
+    assert.equal(table.loading.value, false);
+  }
+});
+
+test('不分页的树表直接保留节点层级，按根节点计算总数', async t => {
+  const scope = effectScope();
+  t.after(() => scope.stop());
+  const nodes = [{ id: '1', children: [{ id: '2' }] }];
+  const table = scope.run(() => useProPagination(async () => ({ data: nodes })))!;
+  await nextTick();
+  assert.equal(table.data.value[0].children[0].id, '2');
+  assert.equal(table.total.value, 1);
+});

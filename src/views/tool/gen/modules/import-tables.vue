@@ -28,9 +28,8 @@ const {
   total,
   getData,
   getDataByPage
-} = useProPagination<DbTable>(async ({ current, size }) => {
-  const { data, error } = await fetchDbTables({ ...cleanFilters(applied.value), pageNum: current, pageSize: size });
-  return { data: error ? null : { records: data.rows, total: Number(data.total), current, size } };
+} = useProPagination<DbTable>(({ current, size }) => {
+  return fetchDbTables({ ...cleanFilters(applied.value), pageNum: current, pageSize: size });
 });
 watch(rows, () => {
   selected.value = [];

@@ -129,6 +129,10 @@ const { columns, columnChecks, resetColumns } = useProColumns<Item, 'detail'>(
 
 使用 useProPagination(params => fetchGetUserList({ ...searchParams.value, ...params })) 获取当前页数据。params 提供 current 和 size。将 page、pageSize 分别绑定到 v-model:page、v-model:page-size，并传入 :total="total"。省略 total 时隐藏分页栏。每页条数可通过 page-sizes 配置。
 
+若依接口可直接返回带 `rows`、`total` 的分页响应，树表可直接返回节点数组。已有的 `records` 分页格式仍可用。页面负责传入已应用的筛选条件和 `pageNum`、`pageSize`，无需逐页转换响应。参考[请假申请](../src/views/workflow/leave/index.vue)。
+
+需要从缓存返回时刷新列表的页面使用 `onReactivated(getData)`。首次加载由 `useProPagination` 负责，避免首次激活时重复请求。
+
 序号列使用 type: 'seq'，ProTable 根据页码计算跨页序号。刷新调用 getData()，搜索调用 getDataByPage() 回到第一页。参考[用户管理](../src/views/system/user/index.vue)和[角色管理](../src/views/system/modules/management.vue)。
 
 ## 懒加载

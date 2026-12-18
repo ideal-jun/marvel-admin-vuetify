@@ -3,10 +3,6 @@ import { encodePayload } from '@/service/encryption';
 import type { PostOption } from './department';
 import { userFilters } from './user-params';
 
-interface Page<T> {
-  rows: T[];
-  total: number;
-}
 export interface Role {
   roleId: string;
   roleName: string;
@@ -34,7 +30,7 @@ function userStatus(value: string): Api.Common.EnableStatus {
 }
 
 export async function fetchGetUserList(params: Api.SystemManage.UserSearchParams) {
-  const { data, error } = await request<Page<User>>({
+  const { data, error } = await request<Api.Common.TableDataInfo<User>>({
     url: '/system/user/list',
     params: { ...userFilters(params), pageNum: params.current, pageSize: params.size }
   });

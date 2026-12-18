@@ -43,7 +43,7 @@ export function fetchRoleUsers(
   allocated: boolean,
   params: { roleId: string; userName?: string; phoneNumber?: string; pageNum: number; pageSize: number }
 ) {
-  return request<{ rows: RoleUser[]; total: number }>({
+  return request<Api.Common.TableDataInfo<RoleUser>>({
     url: '/system/role/authUser/' + (allocated ? 'allocatedList' : 'unallocatedList'),
     params
   });

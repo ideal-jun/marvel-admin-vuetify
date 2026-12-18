@@ -47,10 +47,9 @@ export const lists = {
   allDone: 'task/pageByAllTaskFinish'
 };
 export type Queue = keyof typeof lists;
-type Page<T> = { rows: T[]; total: number };
 const root = '/workflow/';
 export function fetchWorkItems(queue: Queue, params: object) {
-  return request<Page<WorkItem>>({ url: root + lists[queue], params });
+  return request<Api.Common.TableDataInfo<WorkItem>>({ url: root + lists[queue], params });
 }
 export function fetchHistory(instanceId?: string, businessId?: string) {
   return request<{ list: WorkItem[] }>({ url: root + 'instance/flowHisTaskList', params: { instanceId, businessId } });
@@ -97,7 +96,7 @@ export function deleteInstance(id: string, finished: boolean) {
   });
 }
 export function fetchLeaves(params: object) {
-  return request<Page<Leave>>({ url: root + 'leave/list', params });
+  return request<Api.Common.TableDataInfo<Leave>>({ url: root + 'leave/list', params });
 }
 export function fetchLeave(id: string) {
   return request<Leave>({ url: root + 'leave/' + id });
