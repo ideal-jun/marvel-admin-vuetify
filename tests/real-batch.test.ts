@@ -17,9 +17,17 @@ test('批量回归默认只读，写入需显式开启且仅允许本地地址',
     'crud',
     'workflow',
     'timer',
-    'permissions'
+    'permissions',
+    'files'
   ]);
-  for (const args of [['batch', '--write'], ['crud'], ['permissions'], ['workflow'], ['timer', '--revive']]) {
+  for (const args of [
+    ['batch', '--write'],
+    ['crud'],
+    ['permissions'],
+    ['files'],
+    ['workflow'],
+    ['timer', '--revive']
+  ]) {
     assert.throws(() => plan(args, remote), /本地测试站点/);
   }
   assert.deepEqual(plan(['layout', '--update'], local), ['layout']);

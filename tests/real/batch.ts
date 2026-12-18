@@ -4,7 +4,7 @@ import { join, relative } from 'node:path';
 import { RunReport } from './report';
 
 const readOnly = ['management', 'layout', 'recovery'] as const;
-const writes = ['crud', 'workflow', 'timer', 'permissions'] as const;
+const writes = ['crud', 'workflow', 'timer', 'permissions', 'files'] as const;
 export type Suite = (typeof readOnly)[number] | (typeof writes)[number];
 
 export function plan(args: string[], url: string): Suite[] {
