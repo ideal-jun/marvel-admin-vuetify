@@ -9,10 +9,11 @@ const local = 'http://127.0.0.1:9527';
 const remote = 'https://example.org';
 
 test('批量回归默认只读，写入需显式开启且仅允许本地地址', () => {
-  assert.deepEqual(plan(['batch'], remote), ['management', 'layout']);
+  assert.deepEqual(plan(['batch'], remote), ['management', 'layout', 'recovery']);
   assert.deepEqual(plan(['batch', '--write', '--revive'], local), [
     'management',
     'layout',
+    'recovery',
     'crud',
     'workflow',
     'timer',

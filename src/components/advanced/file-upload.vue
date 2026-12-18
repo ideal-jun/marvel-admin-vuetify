@@ -17,6 +17,10 @@ async function send() {
   try {
     const { data, error } = await uploadFile(file);
     if (error) return;
+    if (!data?.ossId || !data.url) {
+      message.error($t('request.failed'));
+      return;
+    }
     message.success($t('common.uploaded'));
     emit('uploaded', data);
   } finally {

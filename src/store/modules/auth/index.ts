@@ -5,13 +5,12 @@ import { defineStore } from 'pinia';
 import { useLoading } from '@sa/hooks';
 import { fetchGetUserInfo, fetchLogin, fetchLogout } from '@/service/api';
 import { useRouterPush } from '@/hooks/common/router';
-import { localStg } from '@/utils/storage';
 import { SetupStoreId } from '@/enum';
 import { $t } from '@/locales';
 import { useRouteStore } from '../route';
 import { useDictStore } from '../dict';
 import { useTabStore } from '../tab';
-import { clearAuthStorage, getToken } from './shared';
+import { clearAuthStorage, getToken, isCurrentSession, saveAuthStorage } from './shared';
 
 export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
   const route = useRoute();
@@ -36,6 +35,7 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
 
   /** Reset auth store */
   async function resetStore() {
+    if (!isCurrentSession()) return;
     useDictStore().clear();
     clearAuthStorage();
 
@@ -90,11 +90,7 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
   }
 
   async function loginByToken(loginToken: Api.Auth.LoginToken) {
-    // 1. stored in the localStorage, the later requests need it in headers
-    localStg.set('token', loginToken.token);
-    localStg.set('refreshToken', loginToken.refreshToken);
-
-    // 2. get user info
+    if (!saveAuthStorage(loginToken)) return false;
     const pass = await getUserInfo();
 
     if (pass) {
@@ -108,9 +104,10 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
   }
 
   async function getUserInfo() {
+    const expected = getToken();
     const { data: info, error } = await fetchGetUserInfo();
 
-    if (!error) {
+    if (!error && expected && getToken() === expected) {
       // update store
       Object.assign(userInfo, info);
 
@@ -123,14 +120,8 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
   async function initUserInfo() {
     const maybeToken = getToken();
 
-    if (maybeToken) {
-      token.value = maybeToken;
-      const pass = await getUserInfo();
-
-      if (!pass) {
-        resetStore();
-      }
-    }
+    // 401 由请求层统一退出。初始化遇到临时网络错误时，保留已有会话供重试。
+    if (maybeToken && (await getUserInfo())) token.value = maybeToken;
   }
 
   return {

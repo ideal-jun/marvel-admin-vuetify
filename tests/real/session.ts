@@ -85,7 +85,8 @@ export async function withSession(
   run: (session: Session) => Promise<void>,
   account?: Credentials
 ) {
-  const page = await browser.newPage({ baseURL, viewport: { width: 1280, height: 720 } });
+  const context = await browser.newContext({ baseURL, viewport: { width: 1280, height: 720 } });
+  const page = await context.newPage();
   page.setDefaultTimeout(30000);
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -123,7 +124,7 @@ export async function withSession(
     try {
       await api?.('auth/logout', { method: 'POST' });
     } finally {
-      await page.context().close();
+      await context.close();
     }
   }
 }

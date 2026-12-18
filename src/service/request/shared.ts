@@ -1,8 +1,6 @@
-import { localStg } from '@/utils/storage';
+import { getToken } from '@/store/modules/auth/shared';
 
 export function getAuthorization() {
-  const token = localStg.get('token');
-  const Authorization = token ? `Bearer ${token}` : null;
-
-  return Authorization;
+  const token = getToken();
+  return token ? `Bearer ${token}` : null;
 }

@@ -3,6 +3,7 @@ import './plugins/assets';
 import { setupVueRootValidator } from 'vite-plugin-vue-transition-root-validator/client';
 import { setupAppVersionNotification, setupDayjs, finishLoading, setupNProgress, updateLoading } from './plugins';
 import { setupFeedback } from './utils/ui';
+import { syncSessionTabs } from './store/modules/auth/shared';
 import { setupStore } from './store';
 import { setupRouter } from './router';
 import { $t, getLocale, setupI18n } from './locales';
@@ -26,6 +27,7 @@ async function setupApp() {
   setupI18n(app);
   app.use(vuetify);
 
+  syncSessionTabs();
   setupStore(app);
 
   await setupRouter(app);

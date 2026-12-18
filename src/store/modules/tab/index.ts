@@ -7,6 +7,7 @@ import { useRouteStore } from '@/store/modules/route';
 import { useRouterPush } from '@/hooks/common/router';
 import { localStg } from '@/utils/storage';
 import { SetupStoreId } from '@/enum';
+import { getToken } from '../auth/shared';
 import { useThemeStore } from '../theme';
 import { addOrUpdateTab, getTabIdByRoute, restoreTabs } from './routes';
 import {
@@ -358,7 +359,7 @@ export const useTabStore = defineStore(SetupStoreId.Tab, () => {
 
   /** Cache tabs */
   function cacheTabs() {
-    if (!themeStore.tab.cache) return;
+    if (!themeStore.tab.cache || !getToken()) return;
 
     localStg.set('globalTabs', tabs.value);
   }
