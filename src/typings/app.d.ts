@@ -446,6 +446,20 @@ declare namespace App {
           };
         };
         home: {
+          tasks: string;
+          messages: string;
+          viewAll: string;
+          openQueue: string;
+          retry: string;
+          waiting: string;
+          done: string;
+          mine: string;
+          copy: string;
+          noticeList: string;
+          systemList: string;
+          workflowList: string;
+          noMessages: string;
+          noTasks: string;
           greeting: string;
           links: string;
           pages: string;

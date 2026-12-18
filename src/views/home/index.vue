@@ -4,7 +4,17 @@ import { useRouteStore } from '@/store/modules/route';
 import { $t } from '@/locales';
 import HeaderBanner from './modules/header-banner.vue';
 import PieChart from './modules/pie-chart.vue';
+import { useAuth } from '@/hooks/business/auth';
+import { useAuthStore } from '@/store/modules/auth';
+import { useNavigation } from '@/hooks/common/navigation';
+import { visibleQueues } from './modules/dashboard';
+import TaskPanel from './modules/task-panel.vue';
+import MessagePanel from './modules/message-panel.vue';
 
+const auth = useAuthStore();
+const { hasAuth } = useAuth();
+const { hasPage } = useNavigation();
+const queues = computed(() => visibleQueues(hasPage, hasAuth('workflow:instance:currentList')));
 const routeStore = useRouteStore();
 const links = computed(() => routeStore.searchMenus.filter(menu => menu.routeKey !== 'home').slice(0, 8));
 </script>
@@ -12,6 +22,14 @@ const links = computed(() => routeStore.searchMenus.filter(menu => menu.routeKey
 <template>
   <div class="flex-col shrink-0 gap-4">
     <HeaderBanner />
+    <VRow :key="auth.userInfo.userId">
+      <VCol v-if="queues.length" cols="12" md="7">
+        <TaskPanel :queues="queues" />
+      </VCol>
+      <VCol cols="12" :md="queues.length ? 5 : 12">
+        <MessagePanel :queues="queues" />
+      </VCol>
+    </VRow>
     <VRow>
       <VCol cols="12" md="7">
         <VCard class="h-full shadow-sm" :title="$t('page.home.links')">

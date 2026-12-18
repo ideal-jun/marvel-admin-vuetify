@@ -1,0 +1,80 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { fetchWorkItems } from '@/service/api/workflow-runtime';
+import { useNavigation } from '@/hooks/common/navigation';
+import { $t } from '@/locales';
+import WorkDialog from '@/views/workflow/modules/work-dialog.vue';
+import { statusLabel } from '@/views/workflow/modules/runtime';
+import type { visibleQueues, PersonalQueue } from './dashboard';
+import { useDashboard } from './use-dashboard';
+
+const props = defineProps<{ queues: ReturnType<typeof visibleQueues> }>();
+const { push } = useNavigation();
+const dialog = ref<InstanceType<typeof WorkDialog>>();
+const active = ref<PersonalQueue>(props.queues[0].key);
+const current = computed(() => props.queues.find(q => q.key === active.value));
+const { data, loading, failed, refresh } = useDashboard(async () => {
+  const entries = await Promise.all(
+    props.queues.map(async item => {
+      const result = await fetchWorkItems(item.key, { pageNum: 1, pageSize: 3 });
+      return [item.key, result.error ? null : result.data] as const;
+    })
+  );
+  return Object.fromEntries(entries);
+});
+const list = computed(() => data.value?.[active.value]);
+</script>
+
+<template>
+  <VCard class="h-full shadow-sm flex flex-col" :loading="loading">
+    <VCardItem :title="$t('page.home.tasks')">
+      <template #append>
+        <VBtn
+          variant="text"
+          size="small"
+          icon="mdi-refresh"
+          :aria-label="$t('common.refresh')"
+          :disabled="loading"
+          @click="refresh"
+        />
+        <VBtn v-if="current" variant="text" size="small" append-icon="mdi-chevron-right" @click="push(current.page)">
+          {{ $t('page.home.viewAll') }}
+        </VBtn>
+      </template>
+    </VCardItem>
+    <VTabs v-model="active" color="primary" density="compact" show-arrows>
+      <VTab v-for="item in queues" :key="item.key" :value="item.key">
+        {{ $t(`page.home.${item.key}`) }} {{ data?.[item.key]?.total ?? '—' }}
+      </VTab>
+    </VTabs>
+    <VDivider />
+    <VCardText v-if="failed || list === null" class="text-center">
+      <VBtn variant="text" @click="refresh">{{ $t('page.home.retry') }}</VBtn>
+    </VCardText>
+    <VList v-else-if="list?.rows.length" lines="two" density="compact">
+      <VListItem
+        v-for="item in list.rows"
+        :key="item.id"
+        :title="item.flowName"
+        :subtitle="
+          [item.nodeName, item.createByName, item.flowStatusName || statusLabel(item.flowStatus)]
+            .filter(Boolean)
+            .join(' · ')
+        "
+        @click="dialog?.open(item, active)"
+      >
+        <template #append>
+          <span class="text-body-2 text-medium-emphasis">
+            {{ (active === 'done' ? item.updateTime || item.createTime : item.createTime)?.slice(5, 16) }}
+          </span>
+          <VIcon icon="mdi-chevron-right" size="small" />
+        </template>
+      </VListItem>
+    </VList>
+    <VCardText v-else-if="!loading" class="flex flex-col items-center justify-center gap-2 text-medium-emphasis">
+      <VIcon icon="mdi-clipboard-check-outline" size="32" />
+      {{ $t('page.home.noTasks') }}
+    </VCardText>
+    <WorkDialog ref="dialog" @saved="refresh" />
+  </VCard>
+</template>
