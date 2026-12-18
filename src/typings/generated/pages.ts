@@ -23,8 +23,16 @@ export const pages = {
   "tool/gen/index": () => import("@/views/tool/gen/index.vue"),
   "user-center/index": () => import("@/views/user-center/index.vue"),
   "workflow/category/index": () => import("@/views/workflow/category/index.vue"),
+  "workflow/leave/index": () => import("@/views/workflow/leave/index.vue"),
+  "workflow/leave/leaveEdit": () => import("@/views/workflow/leave/leaveEdit.vue"),
   "workflow/processDefinition/design": () => import("@/views/workflow/processDefinition/design.vue"),
   "workflow/processDefinition/index": () => import("@/views/workflow/processDefinition/index.vue"),
+  "workflow/processInstance/index": () => import("@/views/workflow/processInstance/index.vue"),
   "workflow/spel/index": () => import("@/views/workflow/spel/index.vue"),
+  "workflow/task/allTaskWaiting": () => import("@/views/workflow/task/allTaskWaiting.vue"),
+  "workflow/task/myDocument": () => import("@/views/workflow/task/myDocument.vue"),
+  "workflow/task/taskCopyList": () => import("@/views/workflow/task/taskCopyList.vue"),
+  "workflow/task/taskFinish": () => import("@/views/workflow/task/taskFinish.vue"),
+  "workflow/task/taskWaiting": () => import("@/views/workflow/task/taskWaiting.vue"),
 } as const;
 export type PageKey = keyof typeof pages;

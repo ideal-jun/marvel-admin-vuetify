@@ -1,0 +1,155 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useAuth } from '@/hooks/business/auth';
+import { message } from '@/utils/ui';
+import { confirmAction } from '@/views/system/modules/actions';
+import { useEditor } from '@/views/system/modules/use-editor';
+import {
+  fetchLeave,
+  fetchTask,
+  fetchHistory,
+  fetchBackNodes,
+  decide,
+  type Decision,
+  type Leave,
+  type Queue,
+  type WorkItem
+} from '@/service/api/workflow-runtime';
+import { historyInstanceId, isLeave, statusLabel } from './runtime';
+const emit = defineEmits<{ saved: [] }>();
+const { hasAuth } = useAuth();
+const { visible, busy, open: prepare, submit } = useEditor(() => emit('saved'));
+const row = ref<WorkItem>();
+const leave = ref<Leave>();
+const history = ref<WorkItem[]>([]);
+const task = ref<WorkItem>();
+const nodes = ref<{ nodeCode: string; nodeName: string }[]>([]);
+const decision = ref<Decision>('completeTask');
+const target = ref('');
+const opinion = ref('');
+const options = computed(() => {
+  const buttons = task.value?.buttonList?.filter(b => b.show).map(b => b.code) ?? [];
+  return [
+    { title: task.value?.applyNode ? '重新提交' : '同意', value: 'completeTask' },
+    ...(buttons.includes('back') && nodes.value.length ? [{ title: '退回', value: 'backProcess' }] : []),
+    ...(buttons.includes('termination') ? [{ title: '终止', value: 'terminationTask' }] : [])
+  ];
+});
+function open(item?: WorkItem, source?: Queue, application?: Leave) {
+  const approve = source === 'waiting';
+  return prepare(async () => {
+    row.value = item;
+    leave.value = application;
+    task.value = undefined;
+    history.value = [];
+    nodes.value = [];
+    target.value = '';
+    decision.value = 'completeTask';
+    opinion.value = '';
+    if (item && approve) {
+      const detail = await fetchTask(item.id);
+      if (detail.error || !detail.data) return false;
+      task.value = detail.data;
+      if (detail.data.buttonList?.some(b => b.code === 'back' && b.show)) {
+        const result = await fetchBackNodes(item.id, detail.data.nodeCode);
+        if (result.error) return false;
+        nodes.value = result.data ?? [];
+      }
+    }
+    if (item && isLeave(item) && hasAuth('workflow:leave:query')) {
+      const result = await fetchLeave(item.businessId);
+      if (result.error || !result.data) return false;
+      leave.value = result.data;
+    }
+    if (hasAuth('workflow:instance:query') && application?.status !== 'draft') {
+      const result = await fetchHistory(
+        item && source ? historyInstanceId(source, item) : undefined,
+        item?.businessId ?? application?.id
+      );
+      if (result.error && approve) return false;
+      if (!result.error) history.value = result.data?.list ?? [];
+    }
+    return true;
+  });
+}
+function confirm() {
+  if (!task.value) {
+    visible.value = false;
+    return;
+  }
+  const id = task.value.id;
+  const action = decision.value;
+  const text = opinion.value.trim();
+  if (action !== 'completeTask' && !text) {
+    message.warning('请填写审批意见');
+    return;
+  }
+  if (action === 'backProcess' && !target.value) {
+    message.warning('请选择退回节点');
+    return;
+  }
+  submit(async () => {
+    if (action === 'terminationTask' && !(await confirmAction('确认终止该流程？'))) return { error: true };
+    const { error, data } = await decide(id, action, text, target.value);
+    return { error: error || data === false };
+  });
+}
+defineExpose({ open });
+</script>
+
+<template>
+  <AppDialog
+    v-model="visible"
+    :title="task ? '任务审批' : leave ? '请假详情' : '流程详情'"
+    :loading="busy"
+    :confirm-text="task ? '提交审批' : '关闭'"
+    @confirm="confirm"
+  >
+    <div class="flex flex-col gap-4">
+      <div v-if="row">
+        <strong>{{ row.flowName }}</strong>
+        · {{ row.nodeName }} · {{ row.flowStatusName || statusLabel(row.flowStatus) }}
+        <div class="text-body-2">发起人 {{ row.createByName || '—' }}　业务编号 {{ row.businessId }}</div>
+      </div>
+      <div v-if="leave">
+        <strong>{{ leave.leaveType }} · {{ leave.leaveDays }} 天</strong>
+        <div>
+          {{ leave.startDate.slice(0, 10) }} 至 {{ leave.endDate.slice(0, 10) }}　{{ statusLabel(leave.status) }}
+        </div>
+        <div class="break-words">{{ leave.remark || '无备注' }}</div>
+      </div>
+      <template v-if="history.length">
+        <VDivider />
+        <strong>审批记录</strong>
+        <VList density="compact">
+          <VListItem
+            v-for="entry in history"
+            :key="entry.id"
+            :title="
+              [entry.nodeName, entry.approverName, entry.flowStatusName || statusLabel(entry.flowStatus)]
+                .filter(Boolean)
+                .join(' · ')
+            "
+          >
+            <div class="text-body-2 break-words">{{ entry.createTime }}　{{ entry.message }}</div>
+          </VListItem>
+        </VList>
+      </template>
+      <template v-if="task">
+        <VDivider />
+        <VSelect v-model="decision" label="审批操作" :items="options" hide-details="auto" />
+        <VSelect
+          v-if="decision === 'backProcess'"
+          v-model="target"
+          label="退回节点"
+          :items="nodes"
+          item-title="nodeName"
+          item-value="nodeCode"
+          hide-details="auto"
+        />
+        <VTextarea v-model="opinion" label="审批意见" rows="3" hide-details="auto" />
+      </template>
+    </div>
+    <template v-if="!task" #footer><VBtn color="primary" @click="confirm">关闭</VBtn></template>
+  </AppDialog>
+</template>
