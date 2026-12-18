@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import type { Locator, Page } from 'playwright-core';
 import type { Leave, WorkItem } from '../../src/service/api/workflow-runtime';
-import { requireLocalSite, withBrowser, withSession, type Session } from './session';
+import { type BrowserCheck, withSession, type Session } from './session';
 import { provision } from './workflow-fixtures';
 
 const tag = 'qa' + randomBytes(6).toString('hex');
@@ -134,9 +134,8 @@ async function checkWorkflow(
   report.pass('二级审批、抄送隔离及窄屏只读历史');
 }
 
-requireLocalSite();
 console.log('工作流真实回归', tag);
-await withBrowser('workflow', (browser, report) =>
+export const run: BrowserCheck = (browser, report) =>
   withSession(browser, report, async admin => {
     await withCleanup(async defer => {
       const fixture = await provision(admin.api, tag, defer);
@@ -154,5 +153,4 @@ await withBrowser('workflow', (browser, report) =>
       );
     });
     report.pass('测试数据清理 ' + tag);
-  })
-);
+  });

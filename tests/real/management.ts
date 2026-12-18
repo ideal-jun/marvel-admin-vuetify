@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright-core';
-import { withBrowser, withSession } from './session';
+import { type BrowserCheck, withSession } from './session';
 
 const pages = [
   ['user', 'system/user'],
@@ -45,7 +45,7 @@ async function checkPage(page: Page, [path, api]: (typeof pages)[number]) {
   }
 }
 
-await withBrowser('management', (browser, report) =>
+export const run: BrowserCheck = (browser, report) =>
   withSession(browser, report, async ({ page }) => {
     const errors: string[] = [];
     // 登录后只允许读取数据，误触保存也不能修改测试环境。
@@ -60,5 +60,4 @@ await withBrowser('management', (browser, report) =>
       report.pass(item[0]);
     }
     assert.deepEqual(errors, []);
-  })
-);
+  });

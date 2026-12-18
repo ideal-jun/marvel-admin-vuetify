@@ -1,4 +1,4 @@
-import { RunReport } from './report';
+import type { RunReport } from './report';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -64,23 +64,14 @@ async function login(page: Page, account?: Credentials) {
   await page.waitForURL('**/home', { timeout: 120000 });
 }
 
-export function requireLocalSite() {
-  assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(baseURL).hostname), '写入回归仅支持本地测试站点');
-}
+export type BrowserCheck = (browser: Browser, report: RunReport) => Promise<void>;
 
-export async function withBrowser(suite: string, run: (browser: Browser, report: RunReport) => Promise<void>) {
-  const report = new RunReport(suite);
-  let passed = false;
+export async function withBrowser(report: RunReport, run: BrowserCheck) {
+  const browser = await chromium.launch({ channel: 'chrome', headless });
   try {
-    const browser = await chromium.launch({ channel: 'chrome', headless });
-    try {
-      await run(browser, report);
-    } finally {
-      await browser.close();
-    }
-    passed = true;
+    await run(browser, report);
   } finally {
-    report.finish(passed);
+    await browser.close();
   }
 }
 

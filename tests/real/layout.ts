@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright-core';
-import { withBrowser, withSession } from './session';
+import { type BrowserCheck, withSession } from './session';
 
 const baseline = 'test-results/baseline';
 const update = process.argv.includes('--update');
@@ -76,8 +76,7 @@ async function snapshot(page: Page) {
   throw Error('页面仍在变化，无法获取稳定截图');
 }
 
-if (!update) assert.ok(existsSync(baseline), '请先运行 pnpm test:real:layout --update 建立本地基准');
-await withBrowser('layout', (browser, report) =>
+export const run: BrowserCheck = (browser, report) =>
   withSession(browser, report, async ({ page }) => {
     const failures: string[] = [];
     const files: string[] = [];
@@ -124,5 +123,4 @@ await withBrowser('layout', (browser, report) =>
       mkdirSync(baseline, { recursive: true });
       for (const file of files) copyFileSync(join(report.folder, file), join(baseline, file));
     }
-  })
-);
+  });

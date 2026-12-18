@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import type { Locator } from 'playwright-core';
 import { withCleanup } from './cleanup';
-import { requireLocalSite, withBrowser, withSession, type Session } from './session';
+import { type BrowserCheck, withSession, type Session } from './session';
 
 const cases = [
   {
@@ -108,14 +108,12 @@ async function exercise({ page, api }: Session, spec: (typeof cases)[number], ta
   });
 }
 
-requireLocalSite();
 const tag = 'qa' + randomBytes(6).toString('hex');
 console.log('系统管理写入回归', tag);
-await withBrowser('crud', (browser, report) =>
+export const run: BrowserCheck = (browser, report) =>
   withSession(browser, report, async session => {
     for (const spec of cases) {
       await exercise(session, spec, tag);
       report.pass(spec.title + ' 新增、查询、编辑、取消删除、确认删除及清理');
     }
-  })
-);
+  });

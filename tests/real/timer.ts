@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import type { Category } from '../../src/service/api/workflow';
 import type { TimerRecord } from '../../src/service/api/workflow-timer';
-import { requireLocalSite, withBrowser, withSession } from './session';
+import { type BrowserCheck, withSession } from './session';
 import { withCleanup } from './cleanup';
 import { instanceLookup, makeDefinition, publish } from './workflow-fixtures';
 
@@ -50,9 +50,8 @@ function expire(timer: TimerRecord, definitionId: string, instanceId: string) {
   assert.equal(count.trim(), '1', '未定位到唯一的本次测试等待记录');
 }
 
-requireLocalSite();
 console.log('定时任务回归', code);
-await withBrowser('timer', (browser, report) =>
+export const run: BrowserCheck = (browser, report) =>
   withSession(browser, report, async ({ page, api }) => {
     const timers = () => api<TimerRecord[]>('workflow/eventWait/list', { params: { flowCode: code } });
     await withCleanup(async defer => {
@@ -148,5 +147,4 @@ await withBrowser('timer', (browser, report) =>
     });
     assert.equal((await timers()).length, 0, '存在未清理的等待记录');
     report.pass('定时任务清理 ' + code);
-  })
-);
+  });

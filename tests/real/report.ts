@@ -7,9 +7,12 @@ export class RunReport {
   private readonly started = Date.now();
   private readonly checks: string[] = [];
   private readonly images: string[] = [];
-  constructor(private readonly suite: string) {
-    mkdirSync('test-results', { recursive: true, mode: 0o700 });
-    this.folder = mkdtempSync(join('test-results', suite + '-' + this.started + '-'));
+  constructor(
+    private readonly suite: string,
+    root = 'test-results'
+  ) {
+    mkdirSync(root, { recursive: true, mode: 0o700 });
+    this.folder = mkdtempSync(join(root, suite + '-' + this.started + '-'));
     console.log('回归报告', this.folder);
   }
   pass(check: string) {
@@ -37,5 +40,6 @@ export class RunReport {
       images: this.images
     };
     writeFileSync(join(this.folder, 'report.json'), JSON.stringify(result, null, 2) + '\n', { mode: 0o600 });
+    return result;
   }
 }
