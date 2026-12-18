@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useEventListener } from '@vueuse/core';
 import { defineStore } from 'pinia';
 import type { RouteKey } from '@/router/routes/constant';
@@ -8,16 +8,14 @@ import { useRouterPush } from '@/hooks/common/router';
 import { localStg } from '@/utils/storage';
 import { SetupStoreId } from '@/enum';
 import { useThemeStore } from '../theme';
+import { addOrUpdateTab, getTabIdByRoute, restoreTabs } from './routes';
 import {
-  extractTabsByAllRoutes,
   filterTabsByIds,
   findTabByRouteName,
   getAllTabs,
   getDefaultHomeTab,
   getFixedTabIds,
   getTabByRoute,
-  getTabIdByRoute,
-  isTabInTabs,
   reorderFixedTabs,
   updateTabByI18nKey,
   updateTabsByI18nKey
@@ -30,6 +28,13 @@ export const useTabStore = defineStore(SetupStoreId.Tab, () => {
 
   /** Tabs */
   const tabs = ref<App.Global.Tab[]>([]);
+  let initialized = false;
+  watch(
+    () => themeStore.tab.cache,
+    enabled => {
+      if (!enabled) localStg.remove('globalTabs');
+    }
+  );
 
   /** Get active tab */
   const homeTab = ref<App.Global.Tab>();
@@ -60,12 +65,12 @@ export const useTabStore = defineStore(SetupStoreId.Tab, () => {
    * @param currentRoute Current route
    */
   function initTabStore(currentRoute: App.Global.TabRoute) {
-    const storageTabs = localStg.get('globalTabs');
-
-    if (themeStore.tab.cache && storageTabs) {
-      const extractedTabs = extractTabsByAllRoutes(router, storageTabs);
-      tabs.value = updateTabsByI18nKey(extractedTabs);
+    // 标签栏隐藏再显示时沿用当前会话，避免旧缓存覆盖新打开的标签。
+    if (!initialized && themeStore.tab.cache) {
+      const stored = localStg.get('globalTabs');
+      if (stored) tabs.value = restoreTabs(router, stored, getTabByRoute);
     }
+    initialized = true;
 
     addTab(currentRoute);
   }
@@ -81,9 +86,7 @@ export const useTabStore = defineStore(SetupStoreId.Tab, () => {
 
     const isHomeTab = tab.id === homeTab.value?.id;
 
-    if (!isHomeTab && !isTabInTabs(tab.id, tabs.value)) {
-      tabs.value.push(tab);
-    }
+    if (!isHomeTab) addOrUpdateTab(tabs.value, tab);
 
     if (active) {
       setActiveTabId(tab.id);
@@ -346,6 +349,7 @@ export const useTabStore = defineStore(SetupStoreId.Tab, () => {
   }
 
   function resetTabs() {
+    initialized = false;
     tabs.value = [];
     activeTabId.value = '';
     homeTab.value = undefined;

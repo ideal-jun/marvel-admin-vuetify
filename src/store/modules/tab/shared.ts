@@ -1,6 +1,7 @@
 import type { Router } from 'vue-router';
 import type { RouteKey } from '@/router/routes/constant';
 import { $t } from '@/locales';
+import { getTabIdByRoute } from './routes';
 
 /**
  * Get all tabs
@@ -31,26 +32,6 @@ export function getAllTabs(tabs: App.Global.Tab[], homeTab?: App.Global.Tab) {
  */
 function isFixedTab(tab: App.Global.Tab) {
   return tab.fixedIndex !== undefined && tab.fixedIndex !== null;
-}
-
-/**
- * Get tab id by route
- *
- * @param route
- */
-export function getTabIdByRoute(route: App.Global.TabRoute) {
-  const { path, query = {}, meta } = route;
-
-  let id = path;
-
-  if (meta.multiTab) {
-    const queryKeys = Object.keys(query).sort();
-    const qs = queryKeys.map(key => `${key}=${query[key]}`).join('&');
-
-    id = `${path}?${qs}`;
-  }
-
-  return id;
 }
 
 /**
@@ -117,26 +98,6 @@ export function getDefaultHomeTab(router: Router, homeRouteName: 'home') {
 }
 
 /**
- * Is tab in tabs
- *
- * @param tab
- * @param tabs
- */
-export function isTabInTabs(tabId: string, tabs: App.Global.Tab[]) {
-  return tabs.some(tab => tab.id === tabId);
-}
-
-/**
- * Filter tabs by id
- *
- * @param tabId
- * @param tabs
- */
-export function filterTabsById(tabId: string, tabs: App.Global.Tab[]) {
-  return tabs.filter(tab => tab.id !== tabId);
-}
-
-/**
  * Filter tabs by ids
  *
  * @param tabIds
@@ -144,20 +105,6 @@ export function filterTabsById(tabId: string, tabs: App.Global.Tab[]) {
  */
 export function filterTabsByIds(tabIds: string[], tabs: App.Global.Tab[]) {
   return tabs.filter(tab => !tabIds.includes(tab.id));
-}
-
-/**
- * extract tabs by all routes
- *
- * @param router
- * @param tabs
- */
-export function extractTabsByAllRoutes(router: Router, tabs: App.Global.Tab[]) {
-  const routes = router.getRoutes();
-
-  const routeNames = routes.map(route => route.name);
-
-  return tabs.filter(tab => routeNames.includes(tab.routeKey));
 }
 
 /**
