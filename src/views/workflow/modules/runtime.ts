@@ -3,6 +3,12 @@ import type { Leave, LeaveInput, Queue, WorkItem } from '@/service/api/workflow-
 import type { Definition } from '@/service/api/workflow';
 
 const statuses: Record<string, string> = {
+  transfer: '转办',
+  delegate: '委派',
+  add_signer: '加签',
+  remove_signer: '减签',
+  take_back: '拿回',
+  auto_pass: '自动审批',
   pending: '待审批',
   pass: '已通过',
   reject: '已驳回',

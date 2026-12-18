@@ -26,6 +26,7 @@ export interface WorkItem {
   nodeName: string;
   createByName?: string;
   createTime: string;
+  updateTime?: string | null;
   activityStatus?: number;
   assigneeNames?: string;
   approverName?: string;
@@ -33,6 +34,7 @@ export interface WorkItem {
   targetNodeName?: string;
   buttonList?: { code: string; show: boolean }[];
   applyNode?: boolean;
+  nodeRatio?: string;
 }
 export const lists = {
   running: 'instance/pageByRunning',

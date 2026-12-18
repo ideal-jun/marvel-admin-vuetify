@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { useAuthStore } from '@/store/modules/auth';
+import { fetchHandlers, operateTask, type TaskOperation } from '@/service/api/workflow-actions';
+import { candidates, isOperation, taskOptions, userTitle } from './operations';
 import { useAuth } from '@/hooks/business/auth';
 import { fetchLeaderOptions, type UserOption } from '@/service/api/system/department';
 import { message } from '@/utils/ui';
@@ -30,7 +33,16 @@ const allowCopy = computed(
   () => hasAuth('system:user:query') && task.value?.buttonList?.some(button => button.show && button.code === 'copy')
 );
 const nodes = ref<{ nodeCode: string; nodeName: string }[]>([]);
-const decision = ref<Decision>('completeTask');
+const auth = useAuthStore();
+const handlers = ref<UserOption[]>([]);
+const chosen = ref<string[]>([]);
+const single = ref<string>();
+const actions = computed(() => (task.value ? taskOptions(task.value, hasAuth('system:user:query')) : []));
+const decision = ref<Decision | TaskOperation>('completeTask');
+const choices = computed(() =>
+  isOperation(decision.value) ? candidates(decision.value, recipients.value, handlers.value, auth.userInfo.userId) : []
+);
+const multiple = computed(() => decision.value === 'addSignature' || decision.value === 'reductionSignature');
 const target = ref('');
 const opinion = ref('');
 const options = computed(() => {
@@ -38,7 +50,8 @@ const options = computed(() => {
   return [
     { title: task.value?.applyNode ? '重新提交' : '同意', value: 'completeTask' },
     ...(buttons.includes('back') && nodes.value.length ? [{ title: '退回', value: 'backProcess' }] : []),
-    ...(buttons.includes('termination') ? [{ title: '终止', value: 'terminationTask' }] : [])
+    ...(buttons.includes('termination') ? [{ title: '终止', value: 'terminationTask' }] : []),
+    ...actions.value
   ];
 });
 function open(item?: WorkItem, source?: Queue, application?: Leave) {
@@ -48,6 +61,9 @@ function open(item?: WorkItem, source?: Queue, application?: Leave) {
     leave.value = application;
     task.value = undefined;
     selected.value = [];
+    chosen.value = [];
+    single.value = undefined;
+    handlers.value = [];
     recipients.value = [];
     history.value = [];
     nodes.value = [];
@@ -58,7 +74,11 @@ function open(item?: WorkItem, source?: Queue, application?: Leave) {
       const detail = await fetchTask(item.id);
       if (detail.error || !detail.data) return false;
       task.value = detail.data;
-      if (allowCopy.value) {
+      if (actions.value.length) {
+        const result = await fetchHandlers(item.id);
+        if (!result.error) handlers.value = result.data ?? [];
+      }
+      if (allowCopy.value || actions.value.some(a => a.value !== 'reductionSignature')) {
         const users = await fetchLeaderOptions();
         if (!users.error) recipients.value = users.data ?? [];
       }
@@ -92,6 +112,27 @@ function confirm() {
   const id = task.value.id;
   const action = decision.value;
   const text = opinion.value.trim();
+  if (isOperation(action)) {
+    const operation = actions.value.find(o => o.value === action);
+    const targets = multiple.value ? chosen.value : single.value ? [single.value] : [];
+    if (!operation || !targets.length || targets.some(userId => !choices.value.some(u => u.userId === userId))) {
+      message.warning('请选择办理人');
+      return;
+    }
+    if (action === 'reductionSignature' && targets.length >= handlers.value.length) {
+      message.warning('至少保留一名办理人');
+      return;
+    }
+    const names = choices.value
+      .filter(u => targets.includes(u.userId))
+      .map(userTitle)
+      .join('、');
+    submit(async () => {
+      if (!(await confirmAction('确认' + operation.title + '？目标人员：' + names))) return { error: true };
+      return operateTask(action, id, targets, text);
+    });
+    return;
+  }
   if (action !== 'completeTask' && !text) {
     message.warning('请填写审批意见');
     return;
@@ -149,13 +190,47 @@ defineExpose({ open });
                 .join(' · ')
             "
           >
-            <div class="text-body-2 break-words">{{ entry.createTime }}　{{ entry.message }}</div>
+            <div class="text-body-2 break-words">{{ entry.updateTime ?? entry.createTime }}　{{ entry.message }}</div>
           </VListItem>
         </VList>
       </template>
       <template v-if="task">
         <VDivider />
-        <VSelect v-model="decision" label="审批操作" :items="options" hide-details="auto" />
+        <VSelect
+          v-model="decision"
+          label="审批操作"
+          :items="options"
+          hide-details="auto"
+          @update:model-value="
+            chosen = [];
+            single = undefined;
+          "
+        />
+        <template v-if="isOperation(decision)">
+          <VAutocomplete
+            v-if="multiple"
+            v-model="chosen"
+            :items="choices"
+            :item-title="userTitle"
+            item-value="userId"
+            :label="decision === 'addSignature' ? '加签人员' : '减签人员'"
+            multiple
+            chips
+            closable-chips
+            hide-details="auto"
+            no-data-text="暂无可选办理人"
+          />
+          <VAutocomplete
+            v-else
+            v-model="single"
+            :items="choices"
+            :item-title="userTitle"
+            item-value="userId"
+            :label="decision === 'transferTask' ? '转办给' : '委派给'"
+            hide-details="auto"
+            no-data-text="暂无可选办理人"
+          />
+        </template>
         <VSelect
           v-if="decision === 'backProcess'"
           v-model="target"

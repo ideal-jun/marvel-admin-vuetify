@@ -16,6 +16,8 @@ import { cleanFilters } from '@/views/system/modules/filters';
 import { confirmAction } from '@/views/system/modules/actions';
 import { message } from '@/utils/ui';
 import { statusLabel } from './runtime';
+import Variables from './variables.vue';
+import TaskAdmin from './task-admin.vue';
 import WorkDialog from './work-dialog.vue';
 
 const props = defineProps<{ source: Queue; title: string }>();
@@ -27,6 +29,12 @@ const monitor = instances || props.source === 'all';
 const secondary = instances ? 'finished' : 'allDone';
 const running = computed(() => source.value === 'running');
 const dialog = ref<InstanceType<typeof WorkDialog>>();
+const variables = ref<InstanceType<typeof Variables>>();
+const admin = ref<InstanceType<typeof TaskAdmin>>();
+const manageTask = computed(() => source.value === 'all' && hasAuth('workflow:task:edit'));
+const showMore = computed(
+  () => manageTask.value || (instances && can('variableQuery')) || (running.value && (can('active') || can('invalid')))
+);
 const filters = ref<{ flowName?: string; flowCode?: string; nodeName?: string }>({});
 const applied = ref<typeof filters.value>({});
 const { columns, columnChecks, resetColumns } = useProColumns<WorkItem, 'index' | 'operate'>(
@@ -171,9 +179,16 @@ async function invalidate() {
           >
             撤销
           </VBtn>
-          <template v-if="running && (can('active') || can('invalid'))" #more>
+          <template v-if="showMore" #more>
+            <VListItem v-if="manageTask" title="催办" @click="admin?.open(row, 'remind')" />
             <VListItem
-              v-if="can('active')"
+              v-if="manageTask && hasAuth('system:user:query')"
+              title="修改办理人"
+              @click="admin?.open(row, 'assign')"
+            />
+            <VListItem v-if="instances && can('variableQuery')" title="流程变量" @click="variables?.open(row)" />
+            <VListItem
+              v-if="running && can('active')"
               :title="row.activityStatus === 1 ? '挂起' : '激活'"
               @click="
                 change(row.activityStatus === 1 ? '确认挂起该流程？' : '确认激活该流程？', () =>
@@ -182,7 +197,7 @@ async function invalidate() {
               "
             />
             <VListItem
-              v-if="can('invalid')"
+              v-if="running && can('invalid')"
               title="作废"
               @click="
                 comment = '';
@@ -194,6 +209,8 @@ async function invalidate() {
       </template>
     </ProTable>
     <template #overlay>
+      <Variables v-if="instances" ref="variables" />
+      <TaskAdmin v-if="props.source === 'all'" ref="admin" @saved="getData" />
       <WorkDialog ref="dialog" @saved="getData" />
       <AppDialog
         :model-value="!!invalid"
