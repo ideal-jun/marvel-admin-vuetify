@@ -99,11 +99,10 @@ defineExpose({ open, openPassword });
     "
     @submit="save"
   >
-    <VTextField
+    <VPasswordInput
       v-if="passwordUser"
       v-model="password"
       :label="$t('page.manage.user.newPassword')"
-      type="password"
       autocomplete="new-password"
       :rules="[value => Boolean(String(value ?? '').trim()) || $t('common.required')]"
     />
@@ -113,7 +112,7 @@ defineExpose({ open, openPassword });
       </VCol>
       <VCol cols="12" sm="6"><VTextField v-model="form.nickName" v-bind="field('nickName')" autocomplete="off" /></VCol>
       <VCol v-if="!form.userId" cols="12" sm="6">
-        <VTextField v-model="form.password" v-bind="field('password')" type="password" autocomplete="new-password" />
+        <VPasswordInput v-model="form.password" v-bind="field('password')" autocomplete="new-password" />
       </VCol>
       <VCol cols="12" sm="6">
         <DeptSelect

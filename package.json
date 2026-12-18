@@ -59,6 +59,7 @@
     "@fontsource/roboto-mono": "5.3.1",
     "@mdi/font": "7.4.47",
     "@sa/axios": "workspace:*",
+    "@sa/color": "workspace:*",
     "@sa/hooks": "workspace:*",
     "@sa/materials": "workspace:*",
     "@sa/utils": "workspace:*",

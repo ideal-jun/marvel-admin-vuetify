@@ -25,34 +25,23 @@ mysql -u "$DB_USER" -p --database=ry-cloud < script/sql/ry-cloud.sql
 mysql -u "$DB_USER" -p --database=ry-workflow < script/sql/ry-workflow.sql
 ```
 
-### 选择配置来源
+### 配置中心
 
 **仓库默认方式**。检查后端 `pom.xml` 中 dev 环境的 Nacos 地址和认证设置，默认地址为 `127.0.0.1:8848`。在 `public` 命名空间、`DEFAULT_GROUP` 分组发布 `script/config/nacos/` 下的配置，以完整文件名作为 Data ID。
 
-| 配置                                                                            | 需要核对的内容                                                      |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `application-common.yml`                                                        | Redis、服务间通信、认证与接口加密配置                               |
-| `datasource.yml`                                                                | 系统和代码生成连接 ry-cloud，工作流连接 ry-workflow，核对账号与权限 |
-| `ruoyi-gateway.yml`、`ruoyi-auth.yml`                                           | 网关路由、验证码和登录配置                                          |
-| `ruoyi-system.yml`、`ruoyi-resource.yml`、`ruoyi-gen.yml`、`ruoyi-workflow.yml` | 按各服务的配置导入项发布，检查依赖地址和存储配置                    |
+| 配置                                                           | 需要核对的内容                                                      |
+| -------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `application-common.yml`                                       | Redis、服务间通信、认证与接口加密配置                               |
+| `datasource.yml`                                               | 系统和资源服务连接 ry-cloud，工作流连接 ry-workflow，核对账号与权限 |
+| `ruoyi-gateway.yml`、`ruoyi-auth.yml`                          | 网关路由、验证码和登录配置                                          |
+| `ruoyi-system.yml`、`ruoyi-resource.yml`、`ruoyi-workflow.yml` | 按各服务的配置导入项发布，检查依赖地址和存储配置                    |
 
-**当前联调环境使用外部文件**。可在启动参数里看到 `spring.config.location`。它替换默认配置位置，服务可以继续向 Nacos 注册。排查配置时先确认进程的启动参数，修改 Nacos 配置中心未必会影响本机进程。
-
-以下以已准备好外部配置的系统服务为例，打包后执行。将公共配置、数据源和服务配置放在同一目录，最后加载的 `local.properties` 提供本机覆盖值，包括注册发现地址、认证信息和依赖地址。该目录由部署者维护，限制读取权限，勿提交到仓库。
-
-```sh
-cfg="$HOME/.local/share/marvel-ruoyi/config"
-java -jar ruoyi-modules/ruoyi-system/target/ruoyi-system.jar \
-  --spring.application.name=ruoyi-system --spring.profiles.active=dev --server.port=9201 \
-  --spring.config.location="file:$cfg/application-common.yml,file:$cfg/datasource.yml,file:$cfg/ruoyi-system.yml,file:$cfg/local.properties"
-```
-
-其他服务替换 jar、应用名、端口和对应的服务配置。网关与认证服务省略 `datasource.yml`。同一服务只启动一个配置版本。
+本地联调使用 Nacos 管理配置，各服务保留原生的 spring.config.import。使用环境变量 SPRING_CLOUD_NACOS_PASSWORD 传入本机密码。每个服务只启动一个实例。
 
 ### 打包与验证
 
 ```sh
-sh mvnw -Pdev -DskipTests -pl ruoyi-gateway,ruoyi-auth,ruoyi-modules/ruoyi-system,ruoyi-modules/ruoyi-resource,ruoyi-modules/ruoyi-gen,ruoyi-modules/ruoyi-workflow -am clean package
+sh mvnw -Pdev -DskipTests -pl ruoyi-gateway,ruoyi-auth,ruoyi-modules/ruoyi-system,ruoyi-modules/ruoyi-resource,ruoyi-modules/ruoyi-workflow -am clean package
 ```
 
 下表为默认配置方式的启动命令，每条在独立终端执行。先确认系统与认证服务已注册，再通过网关验证登录。
@@ -62,7 +51,6 @@ sh mvnw -Pdev -DskipTests -pl ruoyi-gateway,ruoyi-auth,ruoyi-modules/ruoyi-syste
 | 9201     | `java -jar ruoyi-modules/ruoyi-system/target/ruoyi-system.jar`     | `/system/`、`/monitor/` |
 | 9210     | `java -jar ruoyi-auth/target/ruoyi-auth.jar`                       | `/auth/`                |
 | 9204     | `java -jar ruoyi-modules/ruoyi-resource/target/ruoyi-resource.jar` | `/resource/`            |
-| 9202     | `java -jar ruoyi-modules/ruoyi-gen/target/ruoyi-gen.jar`           | `/tool/`                |
 | 9205     | `java -jar ruoyi-modules/ruoyi-workflow/target/ruoyi-workflow.jar` | `/workflow/`            |
 | 8080     | `java -jar ruoyi-gateway/target/ruoyi-gateway.jar`                 | 统一入口                |
 
@@ -142,6 +130,6 @@ location / {
 | 升级后白屏或动态模块加载失败  | 查看失败的 JS 地址与响应类型，检查旧资源是否仍可读取、HTML 缓存和 CDN 版本。                        |
 | 上传 413、预览失败            | 检查各层请求体限制、资源服务日志、对象存储地址及浏览器访问权限。                                    |
 | 消息延迟或断流                | 在网络面板检查消息流连接，核对代理缓冲、空闲超时和登录状态。                                        |
-| 代码生成或流程页面单独报错    | 检查 gen、workflow 实例与对应数据源，核对网关路由和增量 SQL。                                       |
+| 流程页面单独报错              | 检查 workflow 实例与对应数据源，核对网关路由和增量 SQL。                                            |
 
 记录故障时间、版本、页面路径、脱敏请求参数、响应业务码和对应服务日志。分享前移除 Cookie、令牌、验证码与个人信息。

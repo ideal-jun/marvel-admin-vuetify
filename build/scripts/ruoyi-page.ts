@@ -1,6 +1,6 @@
 import { format } from 'oxfmt';
-import { generatePage } from '../../src/views/tool/gen/modules/generate';
-export { readGenTable } from '../../src/views/tool/gen/modules/generate';
+import { generatePage } from './ruoyi-table';
+export { readGenTable } from './ruoyi-table';
 
 export async function renderGenPage(input: unknown) {
   const { path, source } = generatePage(input);

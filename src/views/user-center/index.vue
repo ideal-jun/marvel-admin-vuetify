@@ -194,27 +194,27 @@ async function handlePwdSubmit() {
                 <VForm ref="pwdFormRef" @submit.prevent="handlePwdSubmit">
                   <VRow density="compact">
                     <VCol cols="12">
-                      <VTextField
+                      <VPasswordInput
                         v-model="oldPassword"
-                        type="password"
+                        autocomplete="current-password"
                         :hide-details="false"
                         :label="$t('page.userCenter.password.oldPassword')"
                         :rules="oldPasswordRules"
                       />
                     </VCol>
                     <VCol cols="12">
-                      <VTextField
+                      <VPasswordInput
                         v-model="newPassword"
-                        type="password"
+                        autocomplete="new-password"
                         :hide-details="false"
                         :label="$t('page.userCenter.password.newPassword')"
                         :rules="newPasswordRules"
                       />
                     </VCol>
                     <VCol cols="12">
-                      <VTextField
+                      <VPasswordInput
                         v-model="confirmPassword"
-                        type="password"
+                        autocomplete="new-password"
                         :hide-details="false"
                         :label="$t('page.userCenter.password.confirmPassword')"
                         :rules="confirmPasswordRules"

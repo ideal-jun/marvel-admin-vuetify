@@ -9,6 +9,7 @@ const editField = { hideDetails: false } as const;
 export const editDefaults = {
   VRow: { density: 'compact' },
   VTextField: editField,
+  VPasswordInput: editField,
   VTextarea: editField,
   VSelect: editField,
   VAutocomplete: editField,

@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [Operations](docs/operations.md) · [Component guide](docs/components.md) · [Page generator](examples/management/README.md)
 
-A Vue 3, Vuetify 4 and TypeScript frontend for [RuoYi-Cloud-Plus 6.1.0](https://gitee.com/dromara/RuoYi-Cloud-Plus/tree/8bb23fa703bf53eb023a3e520ffe860d5e44cde3). The app uses the gateway for authentication, menus, system administration, monitoring, workflow approvals and code generation. It requires a running backend.
+A Vue 3, Vuetify 4 and TypeScript frontend for [RuoYi-Cloud-Plus 6.1.0](https://gitee.com/dromara/RuoYi-Cloud-Plus/tree/8bb23fa703bf53eb023a3e520ffe860d5e44cde3). The app uses the gateway for authentication, menus, system administration, monitoring and workflow approvals. It requires a running backend.
 
 ## Run locally
 

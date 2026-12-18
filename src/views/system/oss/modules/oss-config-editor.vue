@@ -67,7 +67,7 @@ defineExpose({ open });
         <VTextField v-model="form.accessKey" v-bind="field('accessKey')" autocomplete="off" />
       </VCol>
       <VCol cols="12" sm="6">
-        <VTextField v-model="form.secretKey" v-bind="field('secretKey')" type="password" autocomplete="new-password" />
+        <VPasswordInput v-model="form.secretKey" v-bind="field('secretKey')" autocomplete="new-password" hide-toggle />
       </VCol>
       <VCol cols="12" sm="6"><VTextField v-model="form.prefix" v-bind="field('prefix')" autocomplete="off" /></VCol>
       <VCol cols="12" sm="6">
