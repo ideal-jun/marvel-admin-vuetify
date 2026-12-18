@@ -1,9 +1,11 @@
+import { userPage, menuTree, pagination } from './interactions';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright-core';
 import { type BrowserCheck, withSession } from './session';
 
 const pages = [
   ['user', 'system/user'],
+  ['dict', 'system/dict/type'],
   ['role', 'system/role'],
   ['menu', 'system/menu'],
   ['notice', 'system/notice'],
@@ -32,17 +34,9 @@ async function checkPage(page: Page, [path, api]: (typeof pages)[number]) {
     await dialog.locator('.app-dialog__header').getByRole('button', { name: '关闭', exact: true }).click();
     await dialog.waitFor({ state: 'hidden' });
   }
-  if (path === 'user') {
-    const search = list();
-    await page.locator('.search-form button[type=submit]').click();
-    const result = await search;
-    assert.equal(new URL(result.url()).searchParams.get('pageNum'), '1');
-    assert.equal((await result.json()).code, 200);
-    await page.setViewportSize({ width: 632, height: 850 });
-    await page.locator('.department-panel.compact').waitFor();
-    await table.locator('.pro-table__pagination').waitFor();
-    await page.setViewportSize({ width: 1280, height: 720 });
-  }
+  if (path === 'user') await userPage(page);
+  if (path === 'dict') await pagination(page);
+  if (path === 'menu') await menuTree(page);
 }
 
 export const run: BrowserCheck = (browser, report) =>
