@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { computed, ref } from 'vue';
 import { onReactivated } from '@/hooks/common/on-reactivated';
 import { useAuth } from '@/hooks/business/auth';
@@ -16,7 +17,7 @@ import {
 import { cleanFilters } from '@/views/system/modules/filters';
 import { confirmAction } from '@/views/system/modules/actions';
 import { message } from '@/utils/ui';
-import { statusLabel } from './runtime';
+import { flowStatusLabel } from './runtime';
 import Variables from './variables.vue';
 import TaskAdmin from './task-admin.vue';
 import WorkDialog from './work-dialog.vue';
@@ -40,17 +41,17 @@ const filters = ref<{ flowName?: string; flowCode?: string; nodeName?: string }>
 const applied = ref<typeof filters.value>({});
 const { columns, columnChecks, resetColumns } = useProColumns<WorkItem, 'index' | 'operate'>(
   () => [
-    { field: 'index', title: '序号', type: 'seq', width: 72, align: 'center' },
-    { field: 'flowName', title: '流程名称', minWidth: 175, slots: { default: 'flowName' } },
-    { field: 'nodeName', title: '流程节点', minWidth: 135 },
-    { field: 'createByName', title: '发起人', minWidth: 118 },
-    { field: 'flowStatus', title: '流程状态', minWidth: 116, slots: { default: 'flowStatus' } },
-    { field: 'createTime', title: '创建时间', minWidth: 178 },
-    { field: 'flowCode', title: '流程编码', minWidth: 160 },
-    { field: 'businessId', title: '业务编号', minWidth: 188 },
+    { field: 'index', title: $t('common.index'), type: 'seq', width: 72, align: 'center' },
+    { field: 'flowName', title: $t('page.flowDefinition.name'), minWidth: 175, slots: { default: 'flowName' } },
+    { field: 'nodeName', title: $t('page.workflow.node'), minWidth: 135 },
+    { field: 'createByName', title: $t('page.workflow.initiator'), minWidth: 118 },
+    { field: 'flowStatus', title: $t('page.workflow.status'), minWidth: 116, slots: { default: 'flowStatus' } },
+    { field: 'createTime', title: $t('page.manage.system.created'), minWidth: 178 },
+    { field: 'flowCode', title: $t('page.flowDefinition.code'), minWidth: 160 },
+    { field: 'businessId', title: $t('page.workflow.businessId'), minWidth: 188 },
     {
       field: 'operate',
-      title: '操作',
+      title: $t('common.operate'),
       fixed: 'right',
       align: 'center',
       width: instances ? 190 : 150,
@@ -78,7 +79,7 @@ async function change(question: string, send: () => Promise<{ error: unknown; da
   try {
     const result = await send();
     if (!result.error && result.data !== false) {
-      message.success('操作成功');
+      message.success($t('common.done'));
       getData();
     }
   } finally {
@@ -87,7 +88,7 @@ async function change(question: string, send: () => Promise<{ error: unknown; da
 }
 function remove(row: WorkItem) {
   const finished = source.value === 'finished';
-  change('确认删除《' + row.flowName + '》的流程实例和审批记录？', () => deleteInstance(row.id, finished));
+  change($t('page.workflow.removeInstance', { name: row.flowName }), () => deleteInstance(row.id, finished));
 }
 const invalid = ref<WorkItem>();
 const comment = ref('');
@@ -99,7 +100,7 @@ async function invalidate() {
     if (!result.error && result.data !== false) {
       invalid.value = undefined;
       getData();
-      message.success('流程已作废');
+      message.success($t('page.workflow.voided'));
     }
   } finally {
     sending.value = false;
@@ -116,9 +117,27 @@ async function invalidate() {
         @search="search"
         @reset="search"
       >
-        <VCol><VTextField v-model="filters.flowName" label="流程名称" placeholder="请输入流程名称" /></VCol>
-        <VCol><VTextField v-model="filters.flowCode" label="流程编码" placeholder="请输入流程编码" /></VCol>
-        <VCol><VTextField v-model="filters.nodeName" label="流程节点" placeholder="请输入流程节点" /></VCol>
+        <VCol>
+          <VTextField
+            v-model="filters.flowName"
+            :label="$t('page.flowDefinition.name')"
+            :placeholder="$t('page.flowDefinition.nameHint')"
+          />
+        </VCol>
+        <VCol>
+          <VTextField
+            v-model="filters.flowCode"
+            :label="$t('page.flowDefinition.code')"
+            :placeholder="$t('page.flowDefinition.codeHint')"
+          />
+        </VCol>
+        <VCol>
+          <VTextField
+            v-model="filters.nodeName"
+            :label="$t('page.workflow.node')"
+            :placeholder="$t('page.workflow.nodeHint')"
+          />
+        </VCol>
       </ProSearchPanel>
     </template>
     <ProTable
@@ -145,8 +164,8 @@ async function invalidate() {
           color="primary"
           @update:model-value="changeQueue"
         >
-          <VBtn :value="props.source">{{ instances ? '运行中' : '待办' }}</VBtn>
-          <VBtn :value="secondary">{{ instances ? '已结束' : '已办' }}</VBtn>
+          <VBtn :value="props.source">{{ instances ? $t('page.workflow.running') : $t('page.workflow.pending') }}</VBtn>
+          <VBtn :value="secondary">{{ instances ? $t('page.workflow.finished') : $t('page.workflow.completed') }}</VBtn>
         </VBtnToggle>
       </template>
       <template #flowName="{ row }">
@@ -154,43 +173,48 @@ async function invalidate() {
       </template>
       <template #flowStatus="{ row }">
         <ProTableStatus :active="row.flowStatus === 'finish' || row.flowStatus === 'waiting'">
-          {{ running && row.activityStatus === 0 ? '已挂起' : row.flowStatusName || statusLabel(row.flowStatus) }}
+          {{ running && row.activityStatus === 0 ? $t('page.workflow.suspended') : flowStatusLabel(row) }}
         </ProTableStatus>
       </template>
       <template #operate="{ row }">
         <ProTableActions :on-delete="instances && can('remove') ? () => remove(row) : undefined">
           <VBtn variant="text" size="small" slim @click="dialog?.open(row, source)">
-            {{ source === 'waiting' ? '审批' : '详情' }}
+            {{ source === 'waiting' ? $t('page.workflow.approve') : $t('common.details') }}
           </VBtn>
           <VBtn
             v-if="source === 'mine' && row.flowStatus === 'waiting' && can('cancel')"
             variant="text"
             size="small"
             slim
-            @click="change('确认撤销这份申请？', () => cancelApplication(row.businessId))"
+            @click="change($t('page.workflow.cancelQuestion'), () => cancelApplication(row.businessId))"
           >
-            撤销
+            {{ $t('page.workflow.cancel') }}
           </VBtn>
           <template v-if="showMore" #more>
-            <VListItem v-if="manageTask" title="催办" @click="admin?.open(row, 'remind')" />
+            <VListItem v-if="manageTask" :title="$t('page.workflow.remind')" @click="admin?.open(row, 'remind')" />
             <VListItem
               v-if="manageTask && hasAuth('system:user:query')"
-              title="修改办理人"
+              :title="$t('page.workflow.assign')"
               @click="admin?.open(row, 'assign')"
             />
-            <VListItem v-if="instances && can('variableQuery')" title="流程变量" @click="variables?.open(row)" />
+            <VListItem
+              v-if="instances && can('variableQuery')"
+              :title="$t('page.workflow.variables')"
+              @click="variables?.open(row)"
+            />
             <VListItem
               v-if="running && can('active')"
-              :title="row.activityStatus === 1 ? '挂起' : '激活'"
+              :title="row.activityStatus === 1 ? $t('page.flowDefinition.suspend') : $t('page.flowDefinition.activate')"
               @click="
-                change(row.activityStatus === 1 ? '确认挂起该流程？' : '确认激活该流程？', () =>
-                  toggleInstance(row.id, row.activityStatus !== 1)
+                change(
+                  row.activityStatus === 1 ? $t('page.workflow.suspendQuestion') : $t('page.workflow.activateQuestion'),
+                  () => toggleInstance(row.id, row.activityStatus !== 1)
                 )
               "
             />
             <VListItem
               v-if="running && can('invalid')"
-              title="作废"
+              :title="$t('page.workflow.invalidate')"
               @click="
                 comment = '';
                 invalid = row;
@@ -206,14 +230,14 @@ async function invalidate() {
       <WorkDialog ref="dialog" @saved="getData" />
       <AppDialog
         :model-value="!!invalid"
-        title="作废流程"
+        :title="$t('page.workflow.invalidateTitle')"
         :loading="sending"
         :confirm-disabled="!comment.trim()"
-        confirm-text="确认作废"
+        :confirm-text="$t('page.workflow.invalidateConfirm')"
         @update:model-value="invalid = undefined"
         @confirm="invalidate"
       >
-        <VTextarea v-model="comment" label="作废原因" rows="3" />
+        <VTextarea v-model="comment" :label="$t('page.workflow.reason')" rows="3" />
       </AppDialog>
     </template>
   </ListPageLayout>

@@ -1,3 +1,6 @@
+import { leaveTypes, leaveInput, leaveTypeLabel, flowStatusLabel } from '../src/views/workflow/modules/runtime';
+import { taskOptions } from '../src/views/workflow/modules/operations';
+import { statuses, events, timerParams } from '../src/views/workflow/timer/modules/options';
 import { defineListPage } from '../src/views/system/modules/list-page';
 import { definition, formatCell } from '../src/views/system/modules/resources';
 import assert from 'node:assert/strict';
@@ -16,7 +19,7 @@ test('中英文词条完整，插值参数保持一致', () => {
       if (typeof value === 'string') {
         assert.ok(typeof translated === 'string' && translated.trim(), name);
         const params = (text: string) => text.match(/\{\w+\}/g)?.sort() ?? [];
-        assert.deepEqual(params(translated), params(value), name);
+        for (const variant of translated.split(' | ')) assert.deepEqual(params(variant), params(value), name);
       } else check(value, translated, name + '.');
     }
   }
@@ -88,4 +91,31 @@ test('切换语言时自定义管理页同步更新标题、列、筛选项与�
   assert.equal(page.title, 'Workflow expression');
   assert.equal(page.display[0].label, 'Status');
   assert.equal(formatCell(page.filters[0], { status: '0' }), 'Active');
+});
+
+test('工作流切换语言保留请假类型、审批操作和定时任务筛选值', t => {
+  const previous = getLocale();
+  t.after(() => setLocale(previous));
+  setLocale('zh-CN');
+  const options = taskOptions({ buttonList: [{ code: 'transfer', show: true }] }, true);
+  const leave = leaveTypes.value.find(item => item.title === '事假')!;
+  const timer = () => timerParams({ statuses: [statuses.value[0].value], eventTypes: [events.value[0].value] });
+  const query = timer();
+  assert.equal(options[0].title, '转办');
+  assert.equal(statuses.value[0].title, '待触发');
+  assert.equal(flowStatusLabel({ flowStatus: 'waiting', flowStatusName: '审批中' }), '审批中');
+  setLocale('en-US');
+  assert.equal(options[0].title, 'Transfer');
+  assert.equal(options[0].value, 'transferTask');
+  assert.deepEqual(timer(), query);
+  assert.equal(statuses.value[0].title, 'Waiting');
+  assert.equal(events.value[0].title, 'Timer start');
+  assert.equal(flowStatusLabel({ flowStatus: 'custom', flowStatusName: '自定义状态' }), '自定义状态');
+  const selected = leaveTypes.value.find(item => item.title === 'Personal leave')!;
+  assert.equal(selected.value, leave.value);
+  const payload = leaveInput({ start: '2026-01-01', end: '2026-01-01', leaveType: selected.value, remark: '' });
+  assert.equal(payload?.leaveType, '事假');
+  assert.equal(leaveTypeLabel('其他假期'), '其他假期');
+  assert.equal($t('page.leave.summary', { type: selected.title, count: 1 }), 'Personal leave · 1 day');
+  assert.equal($t('page.leave.summary', { type: selected.title, count: 2 }), 'Personal leave · 2 days');
 });

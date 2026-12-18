@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { ref } from 'vue';
 import { onReactivated } from '@/hooks/common/on-reactivated';
 import { useAuth } from '@/hooks/business/auth';
@@ -8,7 +9,7 @@ import { fetchLeaves, deleteLeave, type Leave } from '@/service/api/workflow-run
 import { message } from '@/utils/ui';
 import { cleanFilters } from '@/views/system/modules/filters';
 import { confirmAction, download } from '@/views/system/modules/actions';
-import { statusLabel, canRevise, leaveTypes } from '../modules/runtime';
+import { statusLabel, canRevise, leaveTypes, leaveTypeLabel } from '../modules/runtime';
 import Editor from './modules/editor.vue';
 import WorkDialog from '../modules/work-dialog.vue';
 const { hasAuth } = useAuth();
@@ -20,15 +21,22 @@ const query = ref<{ leaveType?: string; startLeaveDays?: number; endLeaveDays?: 
 const applied = ref<typeof query.value>({});
 const { columns, columnChecks, resetColumns } = useProColumns<Leave, 'index' | 'operate'>(
   () => [
-    { field: 'index', title: '序号', type: 'seq', width: 72, align: 'center' },
-    { field: 'applyCode', title: '申请编号', minWidth: 166, slots: { default: 'applyCode' } },
-    { field: 'leaveType', title: '请假类型', minWidth: 110 },
-    { field: 'startDate', title: '开始日期', minWidth: 124, slots: { default: 'startDate' } },
-    { field: 'endDate', title: '结束日期', minWidth: 124, slots: { default: 'endDate' } },
-    { field: 'leaveDays', title: '天数', width: 78, align: 'center' },
-    { field: 'status', title: '状态', minWidth: 108, slots: { default: 'status' } },
-    { field: 'remark', title: '请假原因', minWidth: 180 },
-    { field: 'operate', title: '操作', width: 220, fixed: 'right', align: 'center', slots: { default: 'operate' } }
+    { field: 'index', title: $t('common.index'), type: 'seq', width: 72, align: 'center' },
+    { field: 'applyCode', title: $t('page.leave.code'), minWidth: 166, slots: { default: 'applyCode' } },
+    { field: 'leaveType', title: $t('page.leave.type'), minWidth: 110, slots: { default: 'leaveType' } },
+    { field: 'startDate', title: $t('page.leave.start'), minWidth: 124, slots: { default: 'startDate' } },
+    { field: 'endDate', title: $t('page.leave.end'), minWidth: 124, slots: { default: 'endDate' } },
+    { field: 'leaveDays', title: $t('page.leave.days'), width: 78, align: 'center' },
+    { field: 'status', title: $t('page.manage.system.status'), minWidth: 108, slots: { default: 'status' } },
+    { field: 'remark', title: $t('page.leave.reason'), minWidth: 180 },
+    {
+      field: 'operate',
+      title: $t('common.operate'),
+      width: 220,
+      fixed: 'right',
+      align: 'center',
+      slots: { default: 'operate' }
+    }
   ],
   useColumnStorage('workflow.leave')
 );
@@ -43,17 +51,17 @@ function search() {
     values.endLeaveDays != null &&
     Number(values.startLeaveDays) > Number(values.endLeaveDays)
   ) {
-    message.warning('最少天数不能大于最多天数');
+    message.warning($t('page.leave.rangeError'));
     return;
   }
   applied.value = values;
   getDataByPage();
 }
 async function remove(row: Leave) {
-  if (!(await confirmAction('确认删除请假申请 ' + row.applyCode + '？'))) return;
+  if (!(await confirmAction($t('page.leave.confirmDelete', { code: row.applyCode })))) return;
   const { error } = await deleteLeave(row.id);
   if (!error) {
-    message.success('删除成功');
+    message.success($t('common.deleteSuccess'));
     getData();
   }
 }
@@ -69,15 +77,20 @@ async function remove(row: Leave) {
         @reset="search"
       >
         <VCol>
-          <VSelect v-model="query.leaveType" label="请假类型" :items="leaveTypes" placeholder="请选择请假类型" />
+          <VSelect
+            v-model="query.leaveType"
+            :label="$t('page.leave.type')"
+            :items="leaveTypes"
+            :placeholder="$t('page.leave.typeHint')"
+          />
         </VCol>
         <VCol>
           <VTextField
             v-model.number="query.startLeaveDays"
             type="number"
             min="1"
-            label="最少天数"
-            placeholder="请输入最少天数"
+            :label="$t('page.leave.minimum')"
+            :placeholder="$t('page.leave.minimumHint')"
           />
         </VCol>
         <VCol>
@@ -85,8 +98,8 @@ async function remove(row: Leave) {
             v-model.number="query.endLeaveDays"
             type="number"
             min="1"
-            label="最多天数"
-            placeholder="请输入最多天数"
+            :label="$t('page.leave.maximum')"
+            :placeholder="$t('page.leave.maximumHint')"
           />
         </VCol>
       </ProSearchPanel>
@@ -95,7 +108,11 @@ async function remove(row: Leave) {
       v-model:column-checks="columnChecks"
       v-model:page="page"
       v-model:page-size="pageSize"
-      :toolbar="{ title: '请假申请', addLabel: can('add') ? '新增请假申请' : undefined, refresh: true }"
+      :toolbar="{
+        title: $t('page.leave.title'),
+        addLabel: can('add') ? $t('page.leave.add') : undefined,
+        refresh: true
+      }"
       :columns="columns"
       :data="data"
       :loading="loading"
@@ -110,14 +127,15 @@ async function remove(row: Leave) {
         <VBtn
           v-if="can('export')"
           prepend-icon="mdi-export"
-          @click="download('/workflow/leave/export', '请假申请.xlsx', applied)"
+          @click="download('/workflow/leave/export', $t('page.leave.title') + '.xlsx', applied)"
         >
-          导出
+          {{ $t('page.manage.system.exportData') }}
         </VBtn>
       </template>
       <template #applyCode="{ row }">
         <ProTableCell tone="strong">{{ row.applyCode }}</ProTableCell>
       </template>
+      <template #leaveType="{ row }">{{ leaveTypeLabel(row.leaveType) }}</template>
       <template #startDate="{ row }">{{ row.startDate.slice(0, 10) }}</template>
       <template #endDate="{ row }">{{ row.endDate.slice(0, 10) }}</template>
       <template #status="{ row }">
@@ -131,7 +149,7 @@ async function remove(row: Leave) {
           :on-delete="can('remove') && canRevise(row.status) ? () => remove(row) : undefined"
         >
           <VBtn v-if="can('query')" size="small" variant="text" slim @click="detail?.open(undefined, undefined, row)">
-            详情
+            {{ $t('common.details') }}
           </VBtn>
           <VBtn
             v-if="edit && can('add') && canRevise(row.status)"
@@ -140,7 +158,7 @@ async function remove(row: Leave) {
             slim
             @click="editor?.open(row.id, true)"
           >
-            提交
+            {{ $t('page.leave.submit') }}
           </VBtn>
         </ProTableActions>
       </template>

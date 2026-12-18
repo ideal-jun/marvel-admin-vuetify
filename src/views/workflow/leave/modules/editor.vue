@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { computed, ref } from 'vue';
 import { useAuth } from '@/hooks/business/auth';
 import { fetchLeave, saveLeave, type Leave } from '@/service/api/workflow-runtime';
@@ -41,7 +42,7 @@ function open(id?: string, start = false) {
       const { data, error } = await fetchLeave(id);
       if (error || !data) return false;
       if (!canRevise(data.status)) {
-        message.warning('当前申请状态已变化，请刷新列表');
+        message.warning($t('page.leave.changed'));
         return false;
       }
       item = data;
@@ -62,11 +63,11 @@ function open(id?: string, start = false) {
 function save() {
   const input = values.value;
   if (!input) {
-    message.warning('请选择完整的请假日期');
+    message.warning($t('page.leave.needDates'));
     return;
   }
   if (startFlow.value && !input.flowCode) {
-    message.warning('请选择已发布的请假流程');
+    message.warning($t('page.leave.needPublished'));
     return;
   }
   return submit(() => saveLeave(input, startFlow.value));
@@ -77,7 +78,7 @@ defineExpose({ open });
 <template>
   <EditorDialog
     v-model="visible"
-    :title="startFlow ? '提交请假申请' : current ? '编辑请假申请' : '新增请假申请'"
+    :title="startFlow ? $t('page.leave.submitTitle') : current ? $t('page.leave.edit') : $t('page.leave.add')"
     :loading="busy"
     @submit="save"
   >
@@ -86,27 +87,29 @@ defineExpose({ open });
         <VSelect
           v-model="form.leaveType"
           :items="leaveTypes"
-          label="请假类型"
-          :rules="[v => !!v || '请选择请假类型']"
+          :label="$t('page.leave.type')"
+          :rules="[v => !!v || $t('page.leave.typeHint')]"
         />
       </VCol>
       <VCol cols="12" sm="6">
         <DateRange
           v-model:start="form.start"
           v-model:end="form.end"
-          label="请假日期"
-          :rules="[() => (!!form.start && !!form.end) || '请选择请假日期']"
+          :label="$t('page.leave.dates')"
+          :rules="[() => (!!form.start && !!form.end) || $t('page.leave.datesHint')]"
         />
       </VCol>
-      <VCol cols="12" sm="6"><VTextField :model-value="values?.leaveDays" label="请假天数" readonly /></VCol>
+      <VCol cols="12" sm="6">
+        <VTextField :model-value="values?.leaveDays" :label="$t('page.leave.duration')" readonly />
+      </VCol>
       <VCol v-if="canStart" cols="12" sm="6">
         <VSelect
           v-model="startFlow"
           :items="[
-            { title: '仅保存', value: false },
-            { title: '提交审批', value: true }
+            { title: $t('page.leave.saveOnly'), value: false },
+            { title: $t('page.workflow.submitReview'), value: true }
           ]"
-          label="保存方式"
+          :label="$t('page.leave.mode')"
         />
       </VCol>
       <VCol v-if="startFlow" cols="12">
@@ -116,20 +119,22 @@ defineExpose({ open });
           :items="flows"
           item-title="flowName"
           item-value="flowCode"
-          label="请假流程"
+          :label="$t('page.leave.workflow')"
           :readonly="!!current?.flowCode"
-          no-data-text="暂无已发布且激活的请假流程"
-          :rules="[v => !!v || '请选择请假流程']"
+          :no-data-text="$t('page.leave.noWorkflow')"
+          :rules="[v => !!v || $t('page.leave.flowHint')]"
         />
         <VTextField
           v-else
           v-model.trim="form.flowCode"
-          label="请假流程编码"
+          :label="$t('page.leave.flowCode')"
           :readonly="!!current?.flowCode"
-          :rules="[v => !!v || '请输入请假流程编码']"
+          :rules="[v => !!v || $t('page.leave.codeHint')]"
         />
       </VCol>
-      <VCol cols="12"><VTextarea v-model="form.remark" rows="3" maxlength="255" label="请假原因" /></VCol>
+      <VCol cols="12">
+        <VTextarea v-model="form.remark" rows="3" maxlength="255" :label="$t('page.leave.reason')" />
+      </VCol>
     </VRow>
   </EditorDialog>
 </template>

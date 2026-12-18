@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { ref } from 'vue';
 import { fetchLeaderOptions, type UserOption } from '@/service/api/system/department';
 import { fetchHandlers, remindTask, reassignTask } from '@/service/api/workflow-actions';
@@ -29,7 +30,7 @@ async function open(row: WorkItem, action: 'remind' | 'assign') {
       if (result.error) return;
       users.value = result.data ?? [];
     } else if (!handlers.value.length) {
-      message.warning('当前任务没有可催办的办理人');
+      message.warning($t('page.workflow.noAssignees'));
       return;
     }
     mode.value = action;
@@ -50,8 +51,8 @@ async function submit() {
     const user = assigning ? users.value.find(item => item.userId === target.value) : undefined;
     if (assigning && !user) return;
     const question = user
-      ? '确认将当前全部办理人替换为 ' + userTitle(user) + '？'
-      : '确认向当前办理人发送站内催办提醒？';
+      ? $t('page.workflow.assignConfirm', { name: userTitle(user) })
+      : $t('page.workflow.remindConfirm');
     if (!(await confirmAction(question))) return;
     const latest = await fetchHandlers(id);
     if (latest.error) return;
@@ -62,13 +63,13 @@ async function submit() {
       current.some(person => !handlers.value.some(previous => previous.userId === person.userId))
     ) {
       visible.value = false;
-      message.warning('任务或办理人已变化，请刷新后重试');
+      message.warning($t('page.workflow.changed'));
       emit('saved');
       return;
     }
     const result = user ? await reassignTask(id, user.userId) : await remindTask(id, content.value.trim());
     if (result.error) return;
-    message.success(user ? '办理人已修改' : '催办已提交');
+    message.success(user ? $t('page.workflow.assigned') : $t('page.workflow.reminded'));
     visible.value = false;
     emit('saved');
   } finally {
@@ -82,26 +83,34 @@ defineExpose({ open });
   <EditorDialog
     v-model="visible"
     :loading="busy"
-    :title="mode === 'assign' ? '修改办理人' : '催办任务'"
+    :title="mode === 'assign' ? $t('page.workflow.assign') : $t('page.workflow.reminder')"
     @submit="submit"
   >
     <VRow>
       <VCol cols="12" class="break-words">
         <strong>{{ task?.flowName }}</strong>
         · {{ task?.nodeName }}
-        <div class="text-body-2">当前办理人　{{ handlers.map(userTitle).join('、') || '—' }}</div>
+        <div class="text-body-2">
+          {{ $t('page.workflow.handlers') }}　{{ handlers.map(userTitle).join('、') || '—' }}
+        </div>
       </VCol>
       <VCol cols="12">
         <VAutocomplete
           v-if="mode === 'assign'"
           v-model="target"
-          label="新办理人"
+          :label="$t('page.workflow.handler')"
           :items="users"
           item-value="userId"
           :item-title="userTitle"
-          :rules="[v => !!v || '请选择办理人']"
+          :rules="[v => !!v || $t('page.workflow.chooseHandler')]"
         />
-        <VTextarea v-else v-model="content" label="催办内容" rows="3" :rules="[v => !!v?.trim() || '请填写催办内容']" />
+        <VTextarea
+          v-else
+          v-model="content"
+          :label="$t('page.workflow.content')"
+          rows="3"
+          :rules="[v => !!v?.trim() || $t('page.workflow.needContent')]"
+        />
       </VCol>
     </VRow>
   </EditorDialog>

@@ -1,12 +1,37 @@
+import { $t } from '@/locales/core';
 import type { WorkItem, Decision } from '@/service/api/workflow-runtime';
 import type { TaskOperation, Variable } from '@/service/api/workflow-actions';
 import type { UserOption } from '@/service/api/system/department';
 
 export const operations = [
-  { code: 'transfer', value: 'transferTask', title: '转办' },
-  { code: 'trust', value: 'delegateTask', title: '委派' },
-  { code: 'addSign', value: 'addSignature', title: '加签' },
-  { code: 'subSign', value: 'reductionSignature', title: '减签' }
+  {
+    code: 'transfer',
+    value: 'transferTask',
+    get title() {
+      return $t('page.workflow.transfer');
+    }
+  },
+  {
+    code: 'trust',
+    value: 'delegateTask',
+    get title() {
+      return $t('page.workflow.delegate');
+    }
+  },
+  {
+    code: 'addSign',
+    value: 'addSignature',
+    get title() {
+      return $t('page.workflow.addSign');
+    }
+  },
+  {
+    code: 'subSign',
+    value: 'reductionSignature',
+    get title() {
+      return $t('page.workflow.removeSign');
+    }
+  }
 ] as const;
 export function taskOptions(task: Pick<WorkItem, 'buttonList' | 'nodeRatio' | 'applyNode'>, canQuery: boolean) {
   if (task.applyNode) return [];

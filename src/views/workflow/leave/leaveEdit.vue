@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { ref, watch } from 'vue';
 import { usePageParams } from '@/hooks/common/navigation';
 import { useAuth } from '@/hooks/business/auth';
 import { fetchLeave, type Leave } from '@/service/api/workflow-runtime';
-import { statusLabel, canRevise } from '../modules/runtime';
+import { statusLabel, canRevise, leaveTypeLabel } from '../modules/runtime';
 import Editor from './modules/editor.vue';
 import WorkDialog from '../modules/work-dialog.vue';
 const { hasAuth } = useAuth();
@@ -31,31 +32,35 @@ watch(params, load, { immediate: true });
 </script>
 
 <template>
-  <VCard title="请假申请" :loading="loading">
+  <VCard :title="$t('page.leave.title')" :loading="loading">
     <VCardText v-if="record">
       <VRow>
-        <VCol cols="12" sm="6">申请编号　{{ record.applyCode }}</VCol>
-        <VCol cols="12" sm="6">状态　{{ statusLabel(record.status) }}</VCol>
-        <VCol cols="12" sm="6">请假类型　{{ record.leaveType }}</VCol>
-        <VCol cols="12" sm="6">请假天数　{{ record.leaveDays }}</VCol>
-        <VCol cols="12">请假日期　{{ record.startDate.slice(0, 10) }} 至 {{ record.endDate.slice(0, 10) }}</VCol>
-        <VCol cols="12" class="break-words">请假原因　{{ record.remark || '—' }}</VCol>
+        <VCol cols="12" sm="6">{{ $t('page.leave.code') }}　{{ record.applyCode }}</VCol>
+        <VCol cols="12" sm="6">{{ $t('page.manage.system.status') }}　{{ statusLabel(record.status) }}</VCol>
+        <VCol cols="12" sm="6">{{ $t('page.leave.type') }}　{{ leaveTypeLabel(record.leaveType) }}</VCol>
+        <VCol cols="12" sm="6">{{ $t('page.leave.duration') }}　{{ record.leaveDays }}</VCol>
+        <VCol cols="12">
+          {{ $t('page.leave.dates') }}　{{
+            $t('page.leave.dateRange', { start: record.startDate.slice(0, 10), end: record.endDate.slice(0, 10) })
+          }}
+        </VCol>
+        <VCol cols="12" class="break-words">{{ $t('page.leave.reason') }}　{{ record.remark || '—' }}</VCol>
       </VRow>
     </VCardText>
-    <VCardText v-else-if="!loading">未找到请假申请或无查询权限。</VCardText>
+    <VCardText v-else-if="!loading">{{ $t('page.leave.missing') }}</VCardText>
     <VCardActions v-if="record">
       <VBtn
         v-if="record.status !== 'draft' && hasAuth('workflow:instance:query')"
         @click="detail?.open(undefined, undefined, record)"
       >
-        审批记录
+        {{ $t('page.workflow.history') }}
       </VBtn>
       <VBtn
         v-if="canRevise(record.status) && hasAuth('workflow:leave:edit')"
         color="primary"
         @click="editor?.open(record.id)"
       >
-        编辑
+        {{ $t('common.edit') }}
       </VBtn>
     </VCardActions>
     <Editor ref="editor" @saved="load" />

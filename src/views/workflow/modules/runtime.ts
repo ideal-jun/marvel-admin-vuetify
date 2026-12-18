@@ -1,29 +1,54 @@
+import { computed } from 'vue';
+import { $t, getLocale } from '@/locales/core';
 import dayjs from 'dayjs';
 import type { Leave, LeaveInput, Queue, WorkItem } from '@/service/api/workflow-runtime';
 import type { Definition } from '@/service/api/workflow';
 
-const statuses: Record<string, string> = {
-  transfer: '转办',
-  delegate: '委派',
-  add_signer: '加签',
-  remove_signer: '减签',
-  take_back: '拿回',
-  auto_pass: '自动审批',
-  pending: '待审批',
-  pass: '已通过',
-  reject: '已驳回',
-  copy: '抄送',
-  draft: '草稿',
-  waiting: '待审核',
-  finish: '已完成',
-  cancel: '已撤销',
-  invalid: '已作废',
-  back: '已退回',
-  termination: '已终止'
+const statuses: Record<string, App.I18n.I18nKey> = {
+  transfer: 'page.workflow.transfer',
+  delegate: 'page.workflow.delegate',
+  add_signer: 'page.workflow.addSign',
+  remove_signer: 'page.workflow.removeSign',
+  take_back: 'page.workflow.takeBack',
+  auto_pass: 'page.workflow.auto',
+  pending: 'page.workflow.awaiting',
+  pass: 'page.workflow.approved',
+  reject: 'page.workflow.rejected',
+  copy: 'page.workflow.copied',
+  draft: 'page.workflow.draft',
+  waiting: 'page.workflow.inReview',
+  finish: 'page.workflow.complete',
+  cancel: 'page.workflow.withdrawn',
+  invalid: 'page.workflow.invalid',
+  back: 'page.workflow.returned',
+  termination: 'page.workflow.terminated'
 };
-export const statusLabel = (value: string) => statuses[value] || value || '—';
+export function statusLabel(value: string) {
+  return flowStatusLabel({ flowStatus: value });
+}
+export function flowStatusLabel({
+  flowStatus: value,
+  flowStatusName: fallback
+}: Pick<WorkItem, 'flowStatus' | 'flowStatusName'>) {
+  if (Object.hasOwn(statuses, value) && (!fallback || getLocale() === 'en-US')) return $t(statuses[value]);
+  return fallback || value || '—';
+}
 export const canRevise = (status: string) => ['draft', 'cancel', 'back'].includes(status);
-export const leaveTypes = ['事假', '病假', '年假', '调休', '婚假', '产假', '其他'];
+// 请假接口直接使用中文类型，切换语言只改变选项标题。
+const leaveLabels = new Map<string, App.I18n.I18nKey>([
+  ['事假', 'page.leave.personal'],
+  ['病假', 'page.leave.sick'],
+  ['年假', 'page.leave.annual'],
+  ['调休', 'page.leave.timeOff'],
+  ['婚假', 'page.leave.marriage'],
+  ['产假', 'page.leave.maternity'],
+  ['其他', 'page.manage.system.other']
+]);
+export const leaveTypes = computed(() => Array.from(leaveLabels, ([value, key]) => ({ value, title: $t(key) })));
+export function leaveTypeLabel(value: string) {
+  const key = leaveLabels.get(value);
+  return key ? $t(key) : value;
+}
 export function isLeave(row: Pick<WorkItem, 'flowCode' | 'formPath'>) {
   return row.formPath?.split('?')[0] === '/workflow/leaveEdit/index' || /^(demo_leave|leave)/.test(row.flowCode);
 }

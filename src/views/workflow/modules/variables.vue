@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { ref } from 'vue';
 import { fetchVariables, updateVariable, type Variable } from '@/service/api/workflow-actions';
 import type { WorkItem } from '@/service/api/workflow-runtime';
@@ -35,21 +36,21 @@ async function save() {
   if (!item || !entry || busy.value || !editableVariable(entry) || !hasAuth('workflow:instance:variable')) return;
   busy.value = true;
   try {
-    if (!(await confirmAction('确认修改流程变量 ' + entry.key + '？'))) return;
+    if (!(await confirmAction($t('page.workflow.variableConfirm', { key: entry.key })))) return;
     const latest = await fetchVariables(item.id);
     if (latest.error) return;
     rows.value = latest.data.variableList;
     const original = rows.value.find(v => v.key === entry.key);
     if (!original || original.value !== entry.value) {
       editing.value = undefined;
-      message.warning('变量已变化，请核对最新值后再修改');
+      message.warning($t('page.workflow.variableChanged'));
       return;
     }
     const result = await updateVariable(item.id, entry.key, value.value);
     if (result.error) return;
     original.value = value.value;
     editing.value = undefined;
-    message.success('流程变量已更新');
+    message.success($t('page.workflow.updated'));
   } finally {
     busy.value = false;
   }
@@ -60,10 +61,10 @@ defineExpose({ open });
 <template>
   <AppDialog
     v-model="visible"
-    title="流程变量"
+    :title="$t('page.workflow.variables')"
     :loading="busy"
     :confirm-disabled="value === editing?.value"
-    confirm-text="保存"
+    :confirm-text="$t('common.save')"
     @confirm="save"
   >
     <div class="flex flex-col gap-4">
@@ -72,7 +73,7 @@ defineExpose({ open });
         <VTextarea v-model="value" :label="editing.key" rows="4" hide-details="auto" />
       </template>
       <template v-else>
-        <div v-if="!rows.length">暂无流程变量</div>
+        <div v-if="!rows.length">{{ $t('page.workflow.empty') }}</div>
         <div v-for="entry in rows" :key="entry.key">
           <div class="flex items-center justify-between gap-2">
             <span class="text-medium-emphasis break-all">{{ entry.key }}</span>
@@ -85,7 +86,7 @@ defineExpose({ open });
                 value = String(entry.value);
               "
             >
-              编辑
+              {{ $t('common.edit') }}
             </VBtn>
           </div>
           <pre class="whitespace-pre-wrap break-all">{{ format(entry.value) }}</pre>
@@ -94,12 +95,12 @@ defineExpose({ open });
     </div>
     <template #footer>
       <template v-if="editing">
-        <VBtn :disabled="busy" @click="editing = undefined">取消</VBtn>
+        <VBtn :disabled="busy" @click="editing = undefined">{{ $t('common.cancel') }}</VBtn>
         <VBtn color="primary" variant="flat" :loading="busy" :disabled="value === editing.value" @click="save">
-          保存
+          {{ $t('common.save') }}
         </VBtn>
       </template>
-      <VBtn v-else @click="visible = false">关闭</VBtn>
+      <VBtn v-else @click="visible = false">{{ $t('common.close') }}</VBtn>
     </template>
   </AppDialog>
 </template>

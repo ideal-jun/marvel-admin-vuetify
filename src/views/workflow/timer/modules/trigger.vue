@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { ref } from 'vue';
 import { triggerTimer, type TimerRecord } from '@/service/api/workflow-timer';
 import { message } from '@/utils/ui';
@@ -21,7 +22,7 @@ function validate(value: string | null) {
     parseVariables(value ?? '');
     return true;
   } catch {
-    return '流程变量必须是有效的 JSON 对象';
+    return $t('page.timer.invalid');
   }
 }
 async function submit() {
@@ -35,7 +36,7 @@ async function submit() {
     );
     if (error) return;
     visible.value = false;
-    message.success('已补发，流程实例编号 ' + data);
+    message.success($t('page.timer.triggered', { id: data }));
     emit('saved');
   } finally {
     busy.value = false;
@@ -45,16 +46,22 @@ defineExpose({ open });
 </script>
 
 <template>
-  <EditorDialog v-model="visible" title="手动补发" :loading="busy" @submit="submit">
+  <EditorDialog v-model="visible" :title="$t('page.timer.trigger')" :loading="busy" @submit="submit">
     <VRow>
-      <VCol cols="12">确认立即为《{{ target?.flowName }}》创建一个新实例？原定触发时间保持不变。</VCol>
-      <VCol cols="12"><VTextField v-model="businessId" label="业务编号" placeholder="留空由系统生成" /></VCol>
+      <VCol cols="12">{{ $t('page.timer.question', { name: target?.flowName }) }}</VCol>
+      <VCol cols="12">
+        <VTextField
+          v-model="businessId"
+          :label="$t('page.workflow.businessId')"
+          :placeholder="$t('page.timer.idHint')"
+        />
+      </VCol>
       <VCol cols="12">
         <VTextarea
           v-model="variables"
-          label="流程变量"
+          :label="$t('page.workflow.variables')"
           rows="4"
-          placeholder="可选，填写 JSON 对象"
+          :placeholder="$t('page.timer.variablesHint')"
           :rules="[validate]"
         />
       </VCol>

@@ -1,18 +1,29 @@
+import { computed } from 'vue';
+import { $t, getLocale } from '@/locales/core';
 import type { TimerQuery, TimerRecord } from '@/service/api/workflow-timer';
 import { cleanFilters } from '../../../system/modules/filters';
-export const statuses = [
-  { value: 'WAITING', title: '待触发' },
-  { value: 'RUNNING', title: '执行中' },
-  { value: 'RETRY', title: '重试中' },
-  { value: 'SUCCESS', title: '成功' },
-  { value: 'DEAD', title: '已失效' },
-  { value: 'CANCELLED', title: '已取消' }
-];
-export const events = [
-  { value: 'TIMER_START', title: '定时启动' },
-  { value: 'TIMER_CATCH', title: '定时捕获' },
-  { value: 'TIMER_BOUNDARY', title: '定时边界' }
-];
+export const statuses = computed(() => [
+  { value: 'WAITING', title: $t('page.timer.waiting') },
+  { value: 'RUNNING', title: $t('page.timer.running') },
+  { value: 'RETRY', title: $t('page.timer.retry') },
+  { value: 'SUCCESS', title: $t('page.manage.system.success') },
+  { value: 'DEAD', title: $t('page.flowDefinition.expired') },
+  { value: 'CANCELLED', title: $t('page.timer.cancelled') }
+]);
+export const events = computed(() => [
+  { value: 'TIMER_START', title: $t('page.timer.start') },
+  { value: 'TIMER_CATCH', title: $t('page.timer.catchEvent') },
+  { value: 'TIMER_BOUNDARY', title: $t('page.timer.boundary') }
+]);
+export function timerLabel(row: TimerRecord, key: 'statusName' | 'eventTypeName') {
+  const status = key === 'statusName';
+  if (getLocale() === 'en-US') {
+    const options = status ? statuses.value : events.value;
+    const code = status ? row.status : row.eventType;
+    return options.find(item => item.value === code)?.title ?? row[key];
+  }
+  return row[key];
+}
 export interface Filters {
   flowCode?: string;
   businessId?: string;
@@ -40,6 +51,6 @@ export function timerAction(row: Pick<TimerRecord, 'eventType' | 'status'>) {
 export function parseVariables(text: string): Record<string, unknown> | undefined {
   if (!text.trim()) return undefined;
   const parsed: unknown = JSON.parse(text);
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('请输入 JSON 对象');
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error($t('page.timer.json'));
   return parsed as Record<string, unknown>;
 }

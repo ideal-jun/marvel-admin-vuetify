@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { computed, ref } from 'vue';
 import { useAuthStore } from '@/store/modules/auth';
 import { fetchHandlers, operateTask, type TaskOperation } from '@/service/api/workflow-actions';
@@ -19,7 +20,7 @@ import {
   type Queue,
   type WorkItem
 } from '@/service/api/workflow-runtime';
-import { historyInstanceId, isLeave, statusLabel } from './runtime';
+import { historyInstanceId, isLeave, flowStatusLabel, statusLabel, leaveTypeLabel } from './runtime';
 const emit = defineEmits<{ saved: [] }>();
 const { hasAuth } = useAuth();
 const { visible, busy, open: prepare, submit } = useEditor(() => emit('saved'));
@@ -48,9 +49,11 @@ const opinion = ref('');
 const options = computed(() => {
   const buttons = task.value?.buttonList?.filter(b => b.show).map(b => b.code) ?? [];
   return [
-    { title: task.value?.applyNode ? '重新提交' : '同意', value: 'completeTask' },
-    ...(buttons.includes('back') && nodes.value.length ? [{ title: '退回', value: 'backProcess' }] : []),
-    ...(buttons.includes('termination') ? [{ title: '终止', value: 'terminationTask' }] : []),
+    { title: task.value?.applyNode ? $t('page.workflow.resubmit') : $t('page.workflow.agree'), value: 'completeTask' },
+    ...(buttons.includes('back') && nodes.value.length
+      ? [{ title: $t('page.workflow.returnTask'), value: 'backProcess' }]
+      : []),
+    ...(buttons.includes('termination') ? [{ title: $t('page.workflow.terminate'), value: 'terminationTask' }] : []),
     ...actions.value
   ];
 });
@@ -116,11 +119,11 @@ function confirm() {
     const operation = actions.value.find(o => o.value === action);
     const targets = multiple.value ? chosen.value : single.value ? [single.value] : [];
     if (!operation || !targets.length || targets.some(userId => !choices.value.some(u => u.userId === userId))) {
-      message.warning('请选择办理人');
+      message.warning($t('page.workflow.chooseHandler'));
       return;
     }
     if (action === 'reductionSignature' && targets.length >= handlers.value.length) {
-      message.warning('至少保留一名办理人');
+      message.warning($t('page.workflow.keepOne'));
       return;
     }
     const names = choices.value
@@ -128,21 +131,23 @@ function confirm() {
       .map(userTitle)
       .join('、');
     submit(async () => {
-      if (!(await confirmAction('确认' + operation.title + '？目标人员：' + names))) return { error: true };
+      if (!(await confirmAction($t('page.workflow.operationConfirm', { action: operation.title, names }))))
+        return { error: true };
       return operateTask(action, id, targets, text);
     });
     return;
   }
   if (action !== 'completeTask' && !text) {
-    message.warning('请填写审批意见');
+    message.warning($t('page.workflow.needOpinion'));
     return;
   }
   if (action === 'backProcess' && !target.value) {
-    message.warning('请选择退回节点');
+    message.warning($t('page.workflow.chooseStep'));
     return;
   }
   submit(async () => {
-    if (action === 'terminationTask' && !(await confirmAction('确认终止该流程？'))) return { error: true };
+    if (action === 'terminationTask' && !(await confirmAction($t('page.workflow.terminateConfirm'))))
+      return { error: true };
     const copies =
       allowCopy.value && action === 'completeTask' && selected.value.length
         ? recipients.value
@@ -159,36 +164,39 @@ defineExpose({ open });
 <template>
   <AppDialog
     v-model="visible"
-    :title="task ? '任务审批' : leave ? '请假详情' : '流程详情'"
+    :title="task ? $t('page.workflow.review') : leave ? $t('page.leave.details') : $t('page.workflow.details')"
     :loading="busy"
-    :confirm-text="task ? '提交审批' : '关闭'"
+    :confirm-text="task ? $t('page.workflow.submitDecision') : $t('common.close')"
     @confirm="confirm"
   >
     <div class="flex flex-col gap-4">
       <div v-if="row">
         <strong>{{ row.flowName }}</strong>
-        · {{ row.nodeName }} · {{ row.flowStatusName || statusLabel(row.flowStatus) }}
-        <div class="text-body-2">发起人 {{ row.createByName || '—' }}　业务编号 {{ row.businessId }}</div>
+        · {{ row.nodeName }} · {{ flowStatusLabel(row) }}
+        <div class="text-body-2">
+          {{ $t('page.workflow.initiator') }} {{ row.createByName || '—' }}　{{ $t('page.workflow.businessId') }}
+          {{ row.businessId }}
+        </div>
       </div>
       <div v-if="leave">
-        <strong>{{ leave.leaveType }} · {{ leave.leaveDays }} 天</strong>
+        <strong>
+          {{ $t('page.leave.summary', { type: leaveTypeLabel(leave.leaveType), count: leave.leaveDays }) }}
+        </strong>
         <div>
-          {{ leave.startDate.slice(0, 10) }} 至 {{ leave.endDate.slice(0, 10) }}　{{ statusLabel(leave.status) }}
+          {{ $t('page.leave.dateRange', { start: leave.startDate.slice(0, 10), end: leave.endDate.slice(0, 10) }) }}　{{
+            statusLabel(leave.status)
+          }}
         </div>
-        <div class="break-words">{{ leave.remark || '无备注' }}</div>
+        <div class="break-words">{{ leave.remark || $t('page.workflow.noNotes') }}</div>
       </div>
       <template v-if="history.length">
         <VDivider />
-        <strong>审批记录</strong>
+        <strong>{{ $t('page.workflow.history') }}</strong>
         <VList density="compact">
           <VListItem
             v-for="entry in history"
             :key="entry.id"
-            :title="
-              [entry.nodeName, entry.approverName, entry.flowStatusName || statusLabel(entry.flowStatus)]
-                .filter(Boolean)
-                .join(' · ')
-            "
+            :title="[entry.nodeName, entry.approverName, flowStatusLabel(entry)].filter(Boolean).join(' · ')"
           >
             <div class="text-body-2 break-words">{{ entry.updateTime ?? entry.createTime }}　{{ entry.message }}</div>
           </VListItem>
@@ -198,7 +206,7 @@ defineExpose({ open });
         <VDivider />
         <VSelect
           v-model="decision"
-          label="审批操作"
+          :label="$t('page.workflow.action')"
           :items="options"
           hide-details="auto"
           @update:model-value="
@@ -213,12 +221,12 @@ defineExpose({ open });
             :items="choices"
             :item-title="userTitle"
             item-value="userId"
-            :label="decision === 'addSignature' ? '加签人员' : '减签人员'"
+            :label="decision === 'addSignature' ? $t('page.workflow.addUsers') : $t('page.workflow.removeUsers')"
             multiple
             chips
             closable-chips
             hide-details="auto"
-            no-data-text="暂无可选办理人"
+            :no-data-text="$t('page.workflow.noUsers')"
           />
           <VAutocomplete
             v-else
@@ -226,15 +234,15 @@ defineExpose({ open });
             :items="choices"
             :item-title="userTitle"
             item-value="userId"
-            :label="decision === 'transferTask' ? '转办给' : '委派给'"
+            :label="decision === 'transferTask' ? $t('page.workflow.transferTo') : $t('page.workflow.delegateTo')"
             hide-details="auto"
-            no-data-text="暂无可选办理人"
+            :no-data-text="$t('page.workflow.noUsers')"
           />
         </template>
         <VSelect
           v-if="decision === 'backProcess'"
           v-model="target"
-          label="退回节点"
+          :label="$t('page.workflow.returnStep')"
           :items="nodes"
           item-title="nodeName"
           item-value="nodeCode"
@@ -243,8 +251,8 @@ defineExpose({ open });
         <VAutocomplete
           v-if="allowCopy && decision === 'completeTask'"
           v-model="selected"
-          label="抄送人"
-          placeholder="可选，按昵称或账号搜索"
+          :label="$t('page.workflow.cc')"
+          :placeholder="$t('page.workflow.ccHint')"
           multiple
           chips
           closable-chips
@@ -254,9 +262,11 @@ defineExpose({ open });
           item-value="userId"
           :item-title="user => (user.userName ? user.nickName + '（' + user.userName + '）' : user.nickName)"
         />
-        <VTextarea v-model="opinion" label="审批意见" rows="3" hide-details="auto" />
+        <VTextarea v-model="opinion" :label="$t('page.workflow.opinion')" rows="3" hide-details="auto" />
       </template>
     </div>
-    <template v-if="!task" #footer><VBtn color="primary" @click="confirm">关闭</VBtn></template>
+    <template v-if="!task" #footer>
+      <VBtn color="primary" @click="confirm">{{ $t('common.close') }}</VBtn>
+    </template>
   </AppDialog>
 </template>

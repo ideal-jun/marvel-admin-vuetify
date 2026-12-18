@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { computed, ref } from 'vue';
 import { onReactivated } from '@/hooks/common/on-reactivated';
 import { useAuth } from '@/hooks/business/auth';
@@ -15,7 +16,7 @@ import {
 } from '@/service/api/workflow-timer';
 import { confirmAction } from '@/views/system/modules/actions';
 import { message } from '@/utils/ui';
-import { events, statuses, timerAction, timerParams, type Filters } from './modules/options';
+import { events, statuses, timerLabel, timerAction, timerParams, type Filters } from './modules/options';
 import Trigger from './modules/trigger.vue';
 
 const { hasAuth } = useAuth();
@@ -30,18 +31,18 @@ const trigger = ref<InstanceType<typeof Trigger>>();
 const busy = ref(false);
 const { columns, columnChecks, resetColumns } = useProColumns<TimerRecord, 'index' | 'operate'>(
   () => [
-    { field: 'index', title: '序号', type: 'seq', align: 'center', width: 72 },
-    { field: 'flowName', title: '流程名称', minWidth: 180, slots: { default: 'flowName' } },
-    { field: 'eventTypeName', title: '事件类型', minWidth: 118 },
-    { field: 'nodeCode', title: '节点编码', minWidth: 135 },
-    { field: 'statusName', title: '状态', minWidth: 110, slots: { default: 'statusName' } },
-    { field: 'nextTriggerAt', title: '下次触发时间', minWidth: 180 },
-    { field: 'retryCount', title: '重试次数', width: 102, align: 'center' },
-    { field: 'businessId', title: '业务编号', minWidth: 185 },
-    { field: 'createTime', title: '创建时间', minWidth: 180 },
+    { field: 'index', title: $t('common.index'), type: 'seq', align: 'center', width: 72 },
+    { field: 'flowName', title: $t('page.flowDefinition.name'), minWidth: 180, slots: { default: 'flowName' } },
+    { field: 'eventTypeName', title: $t('page.timer.event'), minWidth: 118, slots: { default: 'eventTypeName' } },
+    { field: 'nodeCode', title: $t('page.timer.node'), minWidth: 135 },
+    { field: 'statusName', title: $t('page.manage.system.status'), minWidth: 110, slots: { default: 'statusName' } },
+    { field: 'nextTriggerAt', title: $t('page.timer.next'), minWidth: 180 },
+    { field: 'retryCount', title: $t('page.timer.retries'), width: 102, align: 'center' },
+    { field: 'businessId', title: $t('page.workflow.businessId'), minWidth: 185 },
+    { field: 'createTime', title: $t('page.manage.system.created'), minWidth: 180 },
     {
       field: 'operate',
-      title: '操作',
+      title: $t('common.operate'),
       width: 155,
       align: 'center',
       fixed: 'right',
@@ -73,61 +74,85 @@ async function inspect(row: TimerRecord) {
   if (!result.error) detail.value = result.data;
 }
 async function revive(row: TimerRecord) {
-  if (
-    busy.value ||
-    !(await confirmAction(
-      '确认恢复《' + row.flowName + '》节点 ' + row.nodeCode + ' 的定时任务？系统将重新计算触发时间。'
-    ))
-  )
-    return;
+  if (busy.value || !(await confirmAction($t('page.timer.revive', { name: row.flowName, node: row.nodeCode })))) return;
   busy.value = true;
   try {
     const { error } = await reviveTimer(row.id);
     if (!error) {
-      message.success('任务已恢复');
+      message.success($t('page.timer.restored'));
       getData();
     }
   } finally {
     busy.value = false;
   }
 }
-const fields: [keyof TimerRecord, string][] = [
-  ['flowName', '流程名称'],
-  ['eventTypeName', '事件类型'],
-  ['id', '任务编号'],
-  ['definitionId', '流程定义编号'],
-  ['instanceId', '流程实例编号'],
-  ['businessId', '业务编号'],
-  ['nodeCode', '节点编码'],
-  ['statusName', '状态'],
-  ['triggerType', '触发方式'],
-  ['triggerInterval', '触发间隔'],
-  ['timezone', '时区'],
-  ['nextTriggerAt', '下次触发时间'],
-  ['repeatCount', '重复次数'],
-  ['maxRepeatCount', '最大重复次数'],
-  ['retryCount', '重试次数'],
-  ['maxRetryCount', '最大重试次数'],
-  ['retryAt', '重试时间'],
-  ['updateTime', '更新时间']
-];
+const fields = computed<[keyof TimerRecord, string][]>(() => [
+  ['flowName', $t('page.flowDefinition.name')],
+  ['eventTypeName', $t('page.timer.event')],
+  ['id', $t('page.timer.id')],
+  ['definitionId', $t('page.timer.definition')],
+  ['instanceId', $t('page.timer.instance')],
+  ['businessId', $t('page.workflow.businessId')],
+  ['nodeCode', $t('page.timer.node')],
+  ['statusName', $t('page.manage.system.status')],
+  ['triggerType', $t('page.timer.triggerType')],
+  ['triggerInterval', $t('page.timer.interval')],
+  ['timezone', $t('page.timer.timezone')],
+  ['nextTriggerAt', $t('page.timer.next')],
+  ['repeatCount', $t('page.timer.repeat')],
+  ['maxRepeatCount', $t('page.timer.maxRepeat')],
+  ['retryCount', $t('page.timer.retries')],
+  ['maxRetryCount', $t('page.timer.maxRetry')],
+  ['retryAt', $t('page.timer.retryAt')],
+  ['updateTime', $t('page.generator.updated')]
+]);
 </script>
 
 <template>
   <ListPageLayout>
     <template #search>
       <ProSearchPanel v-model:model="query" :active-count="count" @search="search" @reset="search">
-        <VCol><VTextField v-model="query.flowCode" label="流程编码" placeholder="请输入流程编码" /></VCol>
-        <VCol><VTextField v-model="query.businessId" label="业务编号" placeholder="请输入业务编号" /></VCol>
-        <VCol><VTextField v-model="query.nodeCode" label="节点编码" placeholder="请输入节点编码" /></VCol>
         <VCol>
-          <VSelect v-model="query.statuses" label="状态" placeholder="请选择状态" multiple :items="statuses" />
+          <VTextField
+            v-model="query.flowCode"
+            :label="$t('page.flowDefinition.code')"
+            :placeholder="$t('page.flowDefinition.codeHint')"
+          />
         </VCol>
         <VCol>
-          <VSelect v-model="query.eventTypes" label="事件类型" placeholder="请选择事件类型" multiple :items="events" />
+          <VTextField
+            v-model="query.businessId"
+            :label="$t('page.workflow.businessId')"
+            :placeholder="$t('page.timer.businessHint')"
+          />
+        </VCol>
+        <VCol>
+          <VTextField
+            v-model="query.nodeCode"
+            :label="$t('page.timer.node')"
+            :placeholder="$t('page.timer.nodeHint')"
+          />
+        </VCol>
+        <VCol>
+          <VSelect
+            v-model="query.statuses"
+            :label="$t('page.manage.system.status')"
+            :placeholder="$t('page.timer.statusHint')"
+            multiple
+            :items="statuses"
+          />
+        </VCol>
+        <VCol>
+          <VSelect
+            v-model="query.eventTypes"
+            :label="$t('page.timer.event')"
+            :placeholder="$t('page.timer.eventHint')"
+            multiple
+            :items="events"
+          />
         </VCol>
         <VCol class="search-range">
-          <DateRange v-model:start="query.start" v-model:end="query.end" label="下次触发时间" />
+          <DateRange v-model:start="query.start" v-model:end="query.end" :label="$t('page.timer.next')" />
         </VCol>
       </ProSearchPanel>
     </template>
@@ -135,7 +160,7 @@ const fields: [keyof TimerRecord, string][] = [
       v-model:column-checks="columnChecks"
       v-model:page="page"
       v-model:page-size="pageSize"
-      :toolbar="{ title: '定时任务', refresh: true }"
+      :toolbar="{ title: $t('page.timer.title'), refresh: true }"
       :columns="columns"
       :data="data"
       :loading="loading || busy"
@@ -147,49 +172,60 @@ const fields: [keyof TimerRecord, string][] = [
     >
       <template #toolbarInfo>
         <div v-if="summary" class="flex flex-wrap gap-3 text-body-2 text-medium-emphasis">
-          <span>待触发 {{ summary.waiting }}</span>
-          <span>执行中 {{ summary.running }}</span>
-          <span>重试中 {{ summary.retry }}</span>
-          <span>已失效 {{ summary.dead }}</span>
-          <span>已取消 {{ summary.cancelled }}</span>
+          <span>{{ $t('page.timer.waiting') }} {{ summary.waiting }}</span>
+          <span>{{ $t('page.timer.running') }} {{ summary.running }}</span>
+          <span>{{ $t('page.timer.retry') }} {{ summary.retry }}</span>
+          <span>{{ $t('page.flowDefinition.expired') }} {{ summary.dead }}</span>
+          <span>{{ $t('page.timer.cancelled') }} {{ summary.cancelled }}</span>
         </div>
       </template>
       <template #flowName="{ row }">
         <ProTableCell tone="strong">{{ row.flowName }}</ProTableCell>
       </template>
+      <template #eventTypeName="{ row }">{{ timerLabel(row, 'eventTypeName') }}</template>
       <template #statusName="{ row }">
         <ProTableStatus :active="['WAITING', 'RUNNING', 'SUCCESS'].includes(row.status)">
-          {{ row.status === 'DEAD' ? '已失效' : row.statusName }}
+          {{ row.status === 'DEAD' ? $t('page.flowDefinition.expired') : timerLabel(row, 'statusName') }}
         </ProTableStatus>
       </template>
       <template #operate="{ row }">
         <ProTableActions>
-          <VBtn v-if="canQuery" size="small" variant="text" slim @click="inspect(row)">详情</VBtn>
+          <VBtn v-if="canQuery" size="small" variant="text" slim @click="inspect(row)">{{ $t('common.details') }}</VBtn>
           <template v-if="canTrigger && timerAction(row)" #more>
-            <VListItem v-if="timerAction(row) === 'trigger'" title="手动补发" @click="trigger?.open(row)" />
-            <VListItem v-else title="恢复任务" @click="revive(row)" />
+            <VListItem
+              v-if="timerAction(row) === 'trigger'"
+              :title="$t('page.timer.trigger')"
+              @click="trigger?.open(row)"
+            />
+            <VListItem v-else :title="$t('page.timer.restore')" @click="revive(row)" />
           </template>
         </ProTableActions>
       </template>
     </ProTable>
     <template #overlay>
       <Trigger ref="trigger" @saved="getData" />
-      <AppDialog :model-value="!!detail" title="定时任务详情" @update:model-value="detail = undefined">
+      <AppDialog :model-value="!!detail" :title="$t('page.timer.details')" @update:model-value="detail = undefined">
         <VRow v-if="detail">
           <VCol v-if="!detail.timerEnabled" cols="12">
-            <VAlert type="warning" variant="tonal">定时引擎未启用</VAlert>
+            <VAlert type="warning" variant="tonal">{{ $t('page.timer.off') }}</VAlert>
           </VCol>
           <VCol v-for="[key, label] in fields" :key="key" cols="12" sm="6">
             <div class="text-body-2 text-medium-emphasis">{{ label }}</div>
-            <div class="break-words">{{ detail[key] ?? '—' }}</div>
+            <div class="break-words">
+              {{ key === 'eventTypeName' || key === 'statusName' ? timerLabel(detail, key) : (detail[key] ?? '—') }}
+            </div>
           </VCol>
-          <VCol v-if="detail.lastError" cols="12" class="break-words text-error">最近错误　{{ detail.lastError }}</VCol>
+          <VCol v-if="detail.lastError" cols="12" class="break-words text-error">
+            {{ $t('page.timer.error') }}　{{ detail.lastError }}
+          </VCol>
           <VCol v-if="detail.payload" cols="12">
-            <div class="text-body-2 text-medium-emphasis">事件数据</div>
+            <div class="text-body-2 text-medium-emphasis">{{ $t('page.timer.payload') }}</div>
             <pre class="whitespace-pre-wrap break-all">{{ detail.payload }}</pre>
           </VCol>
         </VRow>
-        <template #footer><VBtn color="primary" @click="detail = undefined">关闭</VBtn></template>
+        <template #footer>
+          <VBtn color="primary" @click="detail = undefined">{{ $t('common.close') }}</VBtn>
+        </template>
       </AppDialog>
     </template>
   </ListPageLayout>
