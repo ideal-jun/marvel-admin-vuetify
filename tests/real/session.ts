@@ -1,3 +1,4 @@
+import { RunReport } from './report';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -63,16 +64,32 @@ async function login(page: Page, account?: Credentials) {
   await page.waitForURL('**/home', { timeout: 120000 });
 }
 
-export async function withBrowser(run: (browser: Browser) => Promise<void>) {
-  const browser = await chromium.launch({ channel: 'chrome', headless });
+export function requireLocalSite() {
+  assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(baseURL).hostname), '写入回归仅支持本地测试站点');
+}
+
+export async function withBrowser(suite: string, run: (browser: Browser, report: RunReport) => Promise<void>) {
+  const report = new RunReport(suite);
+  let passed = false;
   try {
-    await run(browser);
+    const browser = await chromium.launch({ channel: 'chrome', headless });
+    try {
+      await run(browser, report);
+    } finally {
+      await browser.close();
+    }
+    passed = true;
   } finally {
-    await browser.close();
+    report.finish(passed);
   }
 }
 
-export async function withSession(browser: Browser, run: (session: Session) => Promise<void>, account?: Credentials) {
+export async function withSession(
+  browser: Browser,
+  report: RunReport,
+  run: (session: Session) => Promise<void>,
+  account?: Credentials
+) {
   const page = await browser.newPage({ baseURL, viewport: { width: 1280, height: 720 } });
   page.setDefaultTimeout(30000);
   const errors: string[] = [];
@@ -99,8 +116,13 @@ export async function withSession(browser: Browser, run: (session: Session) => P
   try {
     await login(page, account);
     assert.ok(api, '未捕获同源若依登录会话');
-    await run({ page, api });
-    assert.deepEqual(errors, []);
+    try {
+      await run({ page, api });
+      assert.deepEqual(errors, []);
+    } catch (error) {
+      await report.capture(page);
+      throw error;
+    }
   } finally {
     try {
       await api?.('auth/logout', { method: 'POST' });

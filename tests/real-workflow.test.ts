@@ -1,6 +1,7 @@
+import { withCleanup } from './real/cleanup';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { makeDefinition, withCleanup } from './real/workflow-fixtures';
+import { makeDefinition } from './real/workflow-fixtures';
 
 test('回归断言失败时逆序清理，单项清理失败不跳过后续资源', async () => {
   const order: string[] = [];

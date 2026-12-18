@@ -1,3 +1,4 @@
+import type { Cleanup } from './cleanup';
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import type { Category, Definition } from '../../src/service/api/workflow';
@@ -5,27 +6,6 @@ import type { Leave, WorkItem } from '../../src/service/api/workflow-runtime';
 import type { Api } from './session';
 
 type Menu = { menuId: string; parentId: string; component: string; perms: string };
-type Cleanup = () => Promise<void>;
-
-// 注册顺序与创建顺序一致，逆序回收。某项失败仍继续清理其他资源。
-export async function withCleanup(run: (defer: (fn: Cleanup) => void) => Promise<void>) {
-  const stack: Cleanup[] = [];
-  const failures: unknown[] = [];
-  try {
-    await run(fn => stack.push(fn));
-  } catch (error) {
-    failures.push(error);
-  }
-  for (const fn of stack.reverse()) {
-    try {
-      await fn();
-    } catch (error) {
-      failures.push(error);
-    }
-  }
-  if (failures.length) throw new AggregateError(failures, '回归或清理失败，请按运行标识核对测试数据');
-}
-
 export function makeDefinition(code: string, category: string, approverId: string) {
   const ids = Array.from({ length: 5 }, () => randomUUID());
   const nodes = ['开始', '申请人', '组长', '部门主管', '结束'];
@@ -139,37 +119,8 @@ export async function provision(api: Api, tag: string, defer: (fn: Cleanup) => v
   const recipient = await createUser(tag + 'b');
   const code = 'leave' + tag;
   const definition = makeDefinition(code, category.id, approver.id);
-  const findDefinition = async (published: boolean) =>
-    (
-      await api<Definition[]>('workflow/definition/' + (published ? 'list' : 'unPublishList'), {
-        params: { flowCode: code }
-      })
-    ).find(x => x.flowCode === code);
-  assert.ok(!(await findDefinition(true)) && !(await findDefinition(false)));
-  defer(async () => {
-    const active = await findDefinition(true);
-    if (active) await api('workflow/definition/unPublish/' + active.id, { method: 'PUT' });
-    const draft = await findDefinition(false);
-    if (draft) await api('workflow/definition/' + draft.id, { method: 'DELETE' });
-    assert.ok(!(await findDefinition(true)) && !(await findDefinition(false)), '流程定义未清理');
-  });
-  await api('workflow/definition/importDef', {
-    method: 'POST',
-    multipart: {
-      category: String(category.id),
-      file: { name: 'leave.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(definition)) }
-    }
-  });
-  const draft = await findDefinition(false);
-  assert.ok(draft);
-  await api('workflow/definition/publish/' + draft.id, { method: 'PUT' });
-
-  const instance = async (running: boolean) =>
-    (
-      await api<WorkItem[]>('workflow/instance/' + (running ? 'pageByRunning' : 'pageByFinish'), {
-        params: { flowCode: code }
-      })
-    ).find(x => x.flowCode === code);
+  await publish(api, definition, defer);
+  const instance = instanceLookup(api, code);
   let leaveId: string | undefined;
   const findLeave = async () =>
     (await api<Leave[]>('workflow/leave/list', { params: { pageNum: 1, pageSize: 100 } })).find(
@@ -203,4 +154,43 @@ export async function provision(api: Api, tag: string, defer: (fn: Cleanup) => v
   leaveId = leave.id;
   assert.ok(leave.id && leave.status === 'draft', '草稿创建失败');
   return { approver, recipient, leave, code };
+}
+
+export async function publish(api: Api, definition: ReturnType<typeof makeDefinition>, defer: (fn: Cleanup) => void) {
+  const code = definition.flowCode;
+  const findDefinition = async (published: boolean) =>
+    (
+      await api<Definition[]>('workflow/definition/' + (published ? 'list' : 'unPublishList'), {
+        params: { flowCode: code }
+      })
+    ).find(x => x.flowCode === code);
+  assert.ok(!(await findDefinition(true)) && !(await findDefinition(false)));
+  defer(async () => {
+    const active = await findDefinition(true);
+    if (active) await api('workflow/definition/unPublish/' + active.id, { method: 'PUT' });
+    const draft = await findDefinition(false);
+    if (draft) await api('workflow/definition/' + draft.id, { method: 'DELETE' });
+    assert.ok(!(await findDefinition(true)) && !(await findDefinition(false)), '流程定义未清理');
+  });
+  await api('workflow/definition/importDef', {
+    method: 'POST',
+    multipart: {
+      category: String(definition.category),
+      file: { name: 'flow.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(definition)) }
+    }
+  });
+  const draft = await findDefinition(false);
+  assert.ok(draft);
+  await api('workflow/definition/publish/' + draft.id, { method: 'PUT' });
+
+  return draft.id;
+}
+export function instanceLookup(api: Api, code: string) {
+  const instance = async (running: boolean) =>
+    (
+      await api<WorkItem[]>('workflow/instance/' + (running ? 'pageByRunning' : 'pageByFinish'), {
+        params: { flowCode: code }
+      })
+    ).find(x => x.flowCode === code);
+  return instance;
 }

@@ -34,3 +34,6 @@ yarn.lock
 
 .VSCodeCounter
 src-tauri/target
+
+# Local real-backend regression artifacts
+/test-results/

@@ -43,11 +43,10 @@ async function checkPage(page: Page, [path, api]: (typeof pages)[number]) {
     await table.locator('.pro-table__pagination').waitFor();
     await page.setViewportSize({ width: 1280, height: 720 });
   }
-  console.log('通过', path);
 }
 
-await withBrowser(browser =>
-  withSession(browser, async ({ page }) => {
+await withBrowser('management', (browser, report) =>
+  withSession(browser, report, async ({ page }) => {
     const errors: string[] = [];
     // 登录后只允许读取数据，误触保存也不能修改测试环境。
     await page.route('**/*', route => {
@@ -56,7 +55,10 @@ await withBrowser(browser =>
       errors.push('检测到意外的 ' + method + ' 请求');
       return route.abort();
     });
-    for (const item of pages) await checkPage(page, item);
+    for (const item of pages) {
+      await checkPage(page, item);
+      report.pass(item[0]);
+    }
     assert.deepEqual(errors, []);
   })
 );

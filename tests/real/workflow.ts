@@ -1,9 +1,10 @@
+import { withCleanup } from './cleanup';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import type { Locator, Page } from 'playwright-core';
 import type { Leave, WorkItem } from '../../src/service/api/workflow-runtime';
-import { baseURL, withBrowser, withSession, type Session } from './session';
-import { provision, withCleanup } from './workflow-fixtures';
+import { requireLocalSite, withBrowser, withSession, type Session } from './session';
+import { provision } from './workflow-fixtures';
 
 const tag = 'qa' + randomBytes(6).toString('hex');
 const dialog = (page: Page) => page.locator('.v-dialog:visible').last();
@@ -56,6 +57,7 @@ async function english(page: Page) {
 }
 
 async function checkWorkflow(
+  report: import('./report').RunReport,
   admin: Session,
   approver: Session,
   recipient: Session,
@@ -82,7 +84,7 @@ async function checkWorkflow(
   assert.ok(first, '指定审批人缺少待办');
   assert.equal(find(await waiting(recipient)), undefined, '抄送人意外获得待办');
   assert.equal(find(await copies(recipient)), undefined);
-  console.log('通过 请假提交及跨账号待办隔离');
+  report.pass('请假提交及跨账号待办隔离');
 
   const reviewer = approver.page;
   await english(reviewer);
@@ -99,7 +101,7 @@ async function checkWorkflow(
   const done = find(await show(reviewer, 'task/taskFinish', 'task/pageByTaskFinish'));
   assert.ok(done, '审批完成后没有已办记录');
   await button(row(reviewer, done.id), 'Details').last().waitFor();
-  console.log('通过 英文审批、受限角色及已办流转');
+  report.pass('英文审批、受限角色及已办流转');
 
   const second = find(await show(page, 'task/taskWaiting', 'task/pageByTaskWait', code));
   assert.ok(second && second.id !== first.id, '未流转至第二个审批节点');
@@ -129,22 +131,28 @@ async function checkWorkflow(
   assert.equal(await history.locator('textarea').count(), 0);
   assert.equal(await button(history, 'Submit review').count(), 0);
   await history.locator('.app-dialog__footer').getByText('Close').click();
-  console.log('通过 二级审批、抄送隔离及窄屏只读历史');
+  report.pass('二级审批、抄送隔离及窄屏只读历史');
 }
 
-assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(new URL(baseURL).hostname), '工作流写入测试仅支持本地测试站点');
+requireLocalSite();
 console.log('工作流真实回归', tag);
-await withBrowser(browser =>
-  withSession(browser, async admin => {
+await withBrowser('workflow', (browser, report) =>
+  withSession(browser, report, async admin => {
     await withCleanup(async defer => {
       const fixture = await provision(admin.api, tag, defer);
       await withSession(
         browser,
+        report,
         approver =>
-          withSession(browser, recipient => checkWorkflow(admin, approver, recipient, fixture), fixture.recipient),
+          withSession(
+            browser,
+            report,
+            recipient => checkWorkflow(report, admin, approver, recipient, fixture),
+            fixture.recipient
+          ),
         fixture.approver
       );
     });
-    console.log('通过 测试数据清理', tag);
+    report.pass('测试数据清理 ' + tag);
   })
 );
