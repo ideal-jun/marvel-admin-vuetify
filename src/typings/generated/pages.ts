@@ -34,5 +34,6 @@ export const pages = {
   "workflow/task/taskCopyList": () => import("@/views/workflow/task/taskCopyList.vue"),
   "workflow/task/taskFinish": () => import("@/views/workflow/task/taskFinish.vue"),
   "workflow/task/taskWaiting": () => import("@/views/workflow/task/taskWaiting.vue"),
+  "workflow/timer/index": () => import("@/views/workflow/timer/index.vue"),
 } as const;
 export type PageKey = keyof typeof pages;

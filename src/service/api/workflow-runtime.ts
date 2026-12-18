@@ -62,11 +62,17 @@ export function fetchBackNodes(id: string, code: string) {
   });
 }
 export type Decision = 'completeTask' | 'backProcess' | 'terminationTask';
-export function decide(taskId: string, action: Decision, message: string, nodeCode?: string) {
+export function decide(
+  taskId: string,
+  action: Decision,
+  message: string,
+  nodeCode?: string,
+  flowCopyList?: { userId: string; nickName: string }[]
+) {
   const data =
     action === 'terminationTask'
       ? { taskId, comment: message }
-      : { taskId, message, variables: {}, nodeCode: action === 'backProcess' ? nodeCode : undefined };
+      : { taskId, message, variables: {}, ...(action === 'backProcess' ? { nodeCode } : { flowCopyList }) };
   return request<boolean | void>({ url: root + 'task/' + action, method: 'post', data });
 }
 export function cancelApplication(businessId: string) {

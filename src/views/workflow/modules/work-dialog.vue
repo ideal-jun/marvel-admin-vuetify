@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useAuth } from '@/hooks/business/auth';
+import { fetchLeaderOptions, type UserOption } from '@/service/api/system/department';
 import { message } from '@/utils/ui';
 import { confirmAction } from '@/views/system/modules/actions';
 import { useEditor } from '@/views/system/modules/use-editor';
@@ -23,6 +24,11 @@ const row = ref<WorkItem>();
 const leave = ref<Leave>();
 const history = ref<WorkItem[]>([]);
 const task = ref<WorkItem>();
+const recipients = ref<UserOption[]>([]);
+const selected = ref<string[]>([]);
+const allowCopy = computed(
+  () => hasAuth('system:user:query') && task.value?.buttonList?.some(button => button.show && button.code === 'copy')
+);
 const nodes = ref<{ nodeCode: string; nodeName: string }[]>([]);
 const decision = ref<Decision>('completeTask');
 const target = ref('');
@@ -41,6 +47,8 @@ function open(item?: WorkItem, source?: Queue, application?: Leave) {
     row.value = item;
     leave.value = application;
     task.value = undefined;
+    selected.value = [];
+    recipients.value = [];
     history.value = [];
     nodes.value = [];
     target.value = '';
@@ -50,6 +58,10 @@ function open(item?: WorkItem, source?: Queue, application?: Leave) {
       const detail = await fetchTask(item.id);
       if (detail.error || !detail.data) return false;
       task.value = detail.data;
+      if (allowCopy.value) {
+        const users = await fetchLeaderOptions();
+        if (!users.error) recipients.value = users.data ?? [];
+      }
       if (detail.data.buttonList?.some(b => b.code === 'back' && b.show)) {
         const result = await fetchBackNodes(item.id, detail.data.nodeCode);
         if (result.error) return false;
@@ -90,7 +102,13 @@ function confirm() {
   }
   submit(async () => {
     if (action === 'terminationTask' && !(await confirmAction('确认终止该流程？'))) return { error: true };
-    const { error, data } = await decide(id, action, text, target.value);
+    const copies =
+      allowCopy.value && action === 'completeTask' && selected.value.length
+        ? recipients.value
+            .filter(user => selected.value.includes(user.userId))
+            .map(({ userId, nickName }) => ({ userId, nickName }))
+        : undefined;
+    const { error, data } = await decide(id, action, text, target.value, copies);
     return { error: error || data === false };
   });
 }
@@ -146,6 +164,20 @@ defineExpose({ open });
           item-title="nodeName"
           item-value="nodeCode"
           hide-details="auto"
+        />
+        <VAutocomplete
+          v-if="allowCopy && decision === 'completeTask'"
+          v-model="selected"
+          label="抄送人"
+          placeholder="可选，按昵称或账号搜索"
+          multiple
+          chips
+          closable-chips
+          clearable
+          hide-details="auto"
+          :items="recipients"
+          item-value="userId"
+          :item-title="user => (user.userName ? user.nickName + '（' + user.userName + '）' : user.nickName)"
         />
         <VTextarea v-model="opinion" label="审批意见" rows="3" hide-details="auto" />
       </template>
