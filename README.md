@@ -284,7 +284,7 @@ pnpm build
 
 ## 菜单与页面类型
 
-运行 `pnpm test:real` 验证真实后端。参见[管理页回归、权限检查与菜单诊断](./docs/management-checks.md)。
+运行 `pnpm test:real` 只读验证系统管理页面。三账号审批与抄送回归使用 `pnpm test:real:workflow`，会创建并清理临时业务数据，仅用于隔离的本地测试环境。详见[真实后端回归与权限检查](./docs/management-checks.md)。
 
 若依表配置可在[系统工具的代码生成页](./examples/management/README.md#在管理系统中生成)预览并下载 Vuetify 页面。普通列表可以用 `pnpm gen:page sales/order 订单 --dry-run` 预览。参见[管理页示例与生成步骤](./examples/management/README.md)。
 

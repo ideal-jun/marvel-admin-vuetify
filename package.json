@@ -41,6 +41,7 @@
     "preview": "vite preview",
     "release": "sa release",
     "test:real": "tsx tests/real/management.ts",
+    "test:real:workflow": "tsx tests/real/workflow.ts",
     "typecheck": "pnpm gen:types && vue-tsc --noEmit --skipLibCheck",
     "update-pkg": "sa update-pkg"
   },
