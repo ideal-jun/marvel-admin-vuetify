@@ -1,3 +1,4 @@
+import { $t } from '@/locales/core';
 import type { Field, ManagementKey } from './resources';
 
 // 与若依各模块 BO 的校验长度保持一致。
@@ -15,24 +16,24 @@ const limits: Partial<Record<ManagementKey, Record<string, number>>> = {
 
 export function validateField(resource: ManagementKey, field: Field, value: unknown) {
   const { key, label } = field;
-  if (Array.isArray(value)) return !field.required || value.length > 0 || '请选择' + label;
+  if (Array.isArray(value)) return !field.required || value.length > 0 || $t('validation.select', { label });
   const text = String(value ?? '');
-  if (!text.trim()) return !field.required || '请填写' + label;
+  if (!text.trim()) return !field.required || $t('validation.fill', { label });
   if (resource === 'custom') return true;
   const limit = limits[resource]?.[key];
-  if (limit && text.length > limit) return label + '不能超过' + limit + '个字符';
-  if (key === 'userName' && text.length < 2) return '用户账号至少需要2个字符';
-  if (key === 'phoneNumber' && !/^1[3-9]\d{9}$/.test(text)) return '请输入正确的手机号';
-  if (key === 'email' && !/^[^\s@]+@[^\s@]+$/.test(text)) return '请输入正确的邮箱地址';
-  if (key === 'dictType' && !/^[a-z][a-z0-9_]*$/.test(text)) return '以小写字母开头，只能使用小写字母、数字和下划线';
+  if (limit && text.length > limit) return $t('validation.maxLength', { label, limit });
+  if (key === 'userName' && text.length < 2) return $t('validation.accountLength');
+  if (key === 'phoneNumber' && !/^1[3-9]\d{9}$/.test(text)) return $t('validation.phone');
+  if (key === 'email' && !/^[^\s@]+@[^\s@]+$/.test(text)) return $t('validation.email');
+  if (key === 'dictType' && !/^[a-z][a-z0-9_]*$/.test(text)) return $t('validation.dictType');
   if (key === 'perms' && !/^[a-zA-Z0-9_]+:[a-zA-Z0-9_*]+:[a-zA-Z0-9_*]+$/.test(text))
-    return '权限标识格式应为 system:user:list';
+    return $t('validation.permission');
   if (key === 'queryParam') {
     try {
       const parsed = JSON.parse(text);
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return '路由参数应为 JSON 对象';
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return $t('validation.query');
     } catch {
-      return '路由参数应为 JSON 对象';
+      return $t('validation.query');
     }
   }
   return true;

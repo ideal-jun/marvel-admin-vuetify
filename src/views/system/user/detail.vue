@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales';
 import { ref, watch } from 'vue';
 import { usePageParams, useNavigation } from '@/hooks/common/navigation';
 import { useAuth } from '@/hooks/business/auth';
@@ -32,13 +33,15 @@ watch(
 <template>
   <ExceptionBase v-if="!params" type="404" />
   <ExceptionBase v-else-if="!hasAuth('system:user:query')" type="403" />
-  <VCard v-else title="用户详情" :loading="loading" class="shadow-sm overflow-y-auto">
+  <VCard v-else :title="$t('page.manage.user.detail')" :loading="loading" class="shadow-sm overflow-y-auto">
     <template #append>
-      <VBtn variant="text" prepend-icon="mdi-arrow-left" @click="push('system/user/index')">返回用户列表</VBtn>
+      <VBtn variant="text" prepend-icon="mdi-arrow-left" @click="push('system/user/index')">
+        {{ $t('page.manage.user.backToList') }}
+      </VBtn>
     </template>
     <VCardText>
       <UserInfo v-if="user" :user="user" />
-      <span v-else-if="!loading">无法获取用户信息</span>
+      <span v-else-if="!loading">{{ $t('page.manage.user.missing') }}</span>
     </VCardText>
   </VCard>
 </template>

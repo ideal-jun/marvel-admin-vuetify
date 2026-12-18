@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales';
 import { ref } from 'vue';
 import { uploadFile, type UploadedFile } from '@/service/api/files';
 import { message } from '@/utils/ui';
@@ -16,7 +17,7 @@ async function send() {
   try {
     const { data, error } = await uploadFile(file);
     if (error) return;
-    message.success('文件已上传');
+    message.success($t('common.uploaded'));
     emit('uploaded', data);
   } finally {
     sending.value = false;
@@ -27,6 +28,6 @@ async function send() {
 <template>
   <input ref="input" type="file" hidden :accept="accept" :disabled="disabled || sending" @change="send" />
   <VBtn prepend-icon="mdi-upload" color="primary" :loading="sending" :disabled="disabled" @click="input?.click()">
-    {{ label ?? '上传文件' }}
+    {{ label ?? $t('common.uploadFile') }}
   </VBtn>
 </template>

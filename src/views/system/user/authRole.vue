@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales';
 import { message } from '@/utils/ui';
 import { useColumnStorage } from '@/hooks/common/column-storage';
 import { useProColumns } from '@/hooks/common/pro-table';
@@ -23,9 +24,9 @@ const roles = ref<Row[]>([]),
   user = ref<User>();
 const { columns, columnChecks, resetColumns } = useProColumns<Row>(
   () => [
-    { field: 'roleName', title: '角色名称', minWidth: 160 },
-    { field: 'roleKey', title: '权限字符', minWidth: 140 },
-    { field: 'remark', title: '备注', minWidth: 160 }
+    { field: 'roleName', title: $t('page.manage.role.roleName'), minWidth: 160 },
+    { field: 'roleKey', title: $t('page.manage.user.permissionKey'), minWidth: 140 },
+    { field: 'remark', title: $t('common.remark'), minWidth: 160 }
   ],
   useColumnStorage('system.user.authRole')
 );
@@ -58,13 +59,13 @@ async function save() {
   }
   if (!assigned.size) {
     busy.value = false;
-    message.warning('请至少选择一个角色');
+    message.warning($t('page.manage.user.roleRequired'));
     return;
   }
   const { error } = await assignUserRoles(params.value.userId, [...assigned]);
   busy.value = false;
   if (!error) {
-    message.success('已分配角色');
+    message.success($t('page.manage.user.assigned'));
     push('system/user/index');
   }
 }
@@ -75,7 +76,9 @@ async function save() {
     <ProTable
       v-model="selected"
       v-model:column-checks="columnChecks"
-      :toolbar="{ title: '分配角色 · ' + (user?.nickName ?? '') + ' ' + (user?.userName ?? '') }"
+      :toolbar="{
+        title: $t('page.manage.user.assignRoles') + ' · ' + (user?.nickName ?? '') + ' ' + (user?.userName ?? '')
+      }"
       :columns="columns"
       :data="roles"
       row-key="roleId"
@@ -87,7 +90,7 @@ async function save() {
       @reset-columns="resetColumns"
     >
       <template #toolbarActions>
-        <VBtn variant="text" @click="push('system/user/index')">返回</VBtn>
+        <VBtn variant="text" @click="push('system/user/index')">{{ $t('common.back') }}</VBtn>
         <VBtn
           v-if="canSave"
           color="primary"
@@ -95,7 +98,7 @@ async function save() {
           :disabled="!user || params?.userId === '1761100000000000001'"
           @click="save"
         >
-          保存
+          {{ $t('common.save') }}
         </VBtn>
       </template>
     </ProTable>

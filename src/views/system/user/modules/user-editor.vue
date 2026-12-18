@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales';
 import { useAuth } from '@/hooks/business/auth';
 import { ref } from 'vue';
 import { fetchUserEditor, saveUser, resetUserPassword, type UserForm, type Role } from '@/service/api/system/user';
@@ -9,7 +10,19 @@ import { useEditor, editorFields } from '../../modules/use-editor';
 defineProps<{ persistent?: boolean }>();
 const emit = defineEmits<{ saved: [] }>();
 const { visible, busy, open: prepare, submit } = useEditor(() => emit('saved'));
-const { field, choices } = editorFields<UserForm>('user');
+const { field, choices } = editorFields<UserForm>('user', {
+  userName: 'page.manage.user.account',
+  nickName: 'page.manage.user.nicknameLabel',
+  password: 'page.manage.user.passwordLabel',
+  deptId: 'page.manage.user.deptLabel',
+  phoneNumber: 'page.manage.user.phoneLabel',
+  email: 'page.manage.user.userEmail',
+  gender: 'page.manage.user.userGender',
+  roleIds: 'page.manage.user.rolesLabel',
+  postIds: 'page.manage.user.post',
+  status: 'page.manage.user.statusLabel',
+  remark: 'common.remark'
+});
 const form = ref<UserForm>();
 const passwordUser = ref('');
 const password = ref('');
@@ -77,16 +90,22 @@ defineExpose({ open, openPassword });
     :loading="busy"
     :persistent="persistent"
     :max-width="passwordUser ? 520 : 740"
-    :title="passwordUser ? '重置密码' : form?.userId ? '编辑用户' : '新增用户'"
+    :title="
+      passwordUser
+        ? $t('page.manage.user.resetPassword')
+        : form?.userId
+          ? $t('page.manage.user.editUser')
+          : $t('page.manage.user.addUser')
+    "
     @submit="save"
   >
     <VTextField
       v-if="passwordUser"
       v-model="password"
-      label="新密码"
+      :label="$t('page.manage.user.newPassword')"
       type="password"
       autocomplete="new-password"
-      :rules="[value => Boolean(String(value ?? '').trim()) || '此项必填']"
+      :rules="[value => Boolean(String(value ?? '').trim()) || $t('common.required')]"
     />
     <VRow v-else-if="form">
       <VCol cols="12" sm="6">

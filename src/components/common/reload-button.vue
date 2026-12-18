@@ -32,7 +32,7 @@ withDefaults(defineProps<Props>(), {
       <template v-if="icon">
         <SvgIcon icon="mdi-reload" :class="{ 'animate-spin animate-duration-750': loading }" />
       </template>
-      <template v-else>刷新</template>
+      <template v-else>{{ $t('common.refresh') }}</template>
     </template>
     <template v-if="!icon" #append>
       <SvgIcon icon="mdi-reload" :class="{ 'animate-spin animate-duration-750': loading }" />

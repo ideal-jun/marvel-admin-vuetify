@@ -12,11 +12,11 @@ const entries = computed<[string, string | null | undefined][]>(() => {
     [$t('page.manage.user.userGender'), user.userGender ? $t(userGenderRecord[user.userGender]) : null],
     [$t('page.manage.user.userPhone'), user.userPhone],
     [$t('page.manage.user.userEmail'), user.userEmail],
-    [$t('page.manage.user.userRole'), user.userRoles.join('、')],
-    ['岗位', user.postNames?.join('、')],
+    [$t('page.manage.user.userRole'), user.userRoles.join($t('page.manage.user.separator'))],
+    [$t('page.manage.user.post'), user.postNames?.join($t('page.manage.user.separator'))],
     [$t('page.manage.user.created'), user.createTime],
-    ['最后登录', user.loginDate],
-    ['备注', user.remark]
+    [$t('page.manage.user.lastLogin'), user.loginDate],
+    [$t('common.remark'), user.remark]
   ];
 });
 </script>

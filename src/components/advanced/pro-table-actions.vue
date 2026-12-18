@@ -19,7 +19,13 @@ defineProps<{
     </VBtn>
     <VMenu v-if="$slots.more">
       <template #activator="{ props }">
-        <VBtn v-bind="props" variant="text" size="small" icon="mdi-dots-horizontal" aria-label="更多操作" />
+        <VBtn
+          v-bind="props"
+          variant="text"
+          size="small"
+          icon="mdi-dots-horizontal"
+          :aria-label="$t('common.moreActions')"
+        />
       </template>
       <VList density="compact"><slot name="more" /></VList>
     </VMenu>

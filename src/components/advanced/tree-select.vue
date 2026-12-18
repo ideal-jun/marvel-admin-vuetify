@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales';
 import { computed, ref, watch } from 'vue';
 import { treeOptions, type TreeNode } from './tree-options';
 
@@ -44,7 +45,9 @@ function toggle(id: string) {
             <VBtn
               v-if="item.branch && !filtering"
               :icon="collapsed.has(item.value) ? 'mdi-chevron-right' : 'mdi-chevron-down'"
-              :aria-label="(collapsed.has(item.value) ? '展开' : '收起') + item.label"
+              :aria-label="
+                $t(collapsed.has(item.value) ? 'common.expandNode' : 'common.collapseNode', { label: item.label })
+              "
               :aria-expanded="!collapsed.has(item.value)"
               size="x-small"
               variant="text"

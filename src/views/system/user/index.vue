@@ -52,10 +52,11 @@ watch(data, () => {
 });
 
 async function remove(ids: (string | number)[]) {
-  if (ids.some(cannotRemove) || !(await confirmAction('确认删除选中的 ' + ids.length + ' 名用户？'))) return;
+  if (ids.some(cannotRemove) || !(await confirmAction($t('page.manage.user.deleteQuestion', { count: ids.length }))))
+    return;
   const { error } = await removeUsers(ids);
   if (!error) {
-    message.success('删除成功');
+    message.success($t('common.deleteSuccess'));
     getData();
   }
 }
@@ -63,18 +64,25 @@ async function change(row: Row, unlock = false) {
   const status = row.status === '1' ? '1' : '0';
   if (
     !(await confirmAction(
-      '确认' + (unlock ? '解锁' : status === '1' ? '停用' : '启用') + '用户 ' + row.userName + '？'
+      $t(
+        unlock
+          ? 'page.manage.user.unlockQuestion'
+          : status === '1'
+            ? 'page.manage.user.disableQuestion'
+            : 'page.manage.user.enableQuestion',
+        { name: row.userName }
+      )
     ))
   )
     return;
   const { error } = await (unlock ? unlockUser(row.id) : changeUserStatus(row.id, status));
   if (!error) {
-    message.success('操作成功');
+    message.success($t('common.done'));
     getData();
   }
 }
 function exportUsers() {
-  download('/system/user/export', '用户列表.xlsx', userFilters(applied.value));
+  download('/system/user/export', $t('page.manage.user.title') + '.xlsx', userFilters(applied.value));
 }
 function search() {
   applied.value = cleanFilters({ ...filters.value, deptId: applied.value.deptId });
@@ -194,7 +202,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
             <template #activator="{ props: trigger }">
               <VBtn
                 v-bind="trigger"
-                aria-label="更多列表操作"
+                :aria-label="$t('common.moreListActions')"
                 icon="mdi-dots-horizontal"
                 size="small"
                 variant="text"
@@ -203,12 +211,22 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
             </template>
             <VList density="compact">
               <VListItem
-                :title="collapsed ? '显示部门树' : '收起部门树'"
+                :title="collapsed ? $t('page.manage.user.showTree') : $t('page.manage.user.hideTree')"
                 prepend-icon="mdi-file-tree-outline"
                 @click="collapsed = !collapsed"
               />
-              <VListItem v-if="can('import')" title="导入用户" prepend-icon="mdi-import" @click="importing = true" />
-              <VListItem v-if="can('export')" title="导出用户" prepend-icon="mdi-export" @click="exportUsers" />
+              <VListItem
+                v-if="can('import')"
+                :title="$t('page.manage.user.importUsers')"
+                prepend-icon="mdi-import"
+                @click="importing = true"
+              />
+              <VListItem
+                v-if="can('export')"
+                :title="$t('page.manage.user.exportUsers')"
+                prepend-icon="mdi-export"
+                @click="exportUsers"
+              />
             </VList>
           </VMenu>
         </template>
@@ -234,18 +252,24 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
             <template v-if="!protectedId(row.id) && (can('edit') || can('resetPwd'))" #more>
               <VListItem
                 v-if="access.edit && hasPage('system/user/authRole')"
-                title="分配角色"
+                :title="$t('page.manage.user.assignRoles')"
                 @click="push('system/user/authRole', { userId: String(row.id) })"
               />
-              <VListItem v-if="can('resetPwd')" title="重置密码" @click="editor?.openPassword(String(row.id))" />
-              <VListItem v-if="can('edit')" title="解锁账户" @click="change(row, true)" />
+              <VListItem
+                v-if="can('resetPwd')"
+                :title="$t('page.manage.user.resetPassword')"
+                @click="editor?.openPassword(String(row.id))"
+              />
+              <VListItem v-if="can('edit')" :title="$t('page.manage.user.unlock')" @click="change(row, true)" />
               <VListItem
                 v-if="can('edit') && !cannotRemove(row.id)"
-                :title="row.status === '1' ? '停用' : '启用'"
+                :title="row.status === '1' ? $t('page.manage.user.disable') : $t('page.manage.user.enable')"
                 @click="change(row)"
               />
             </template>
-            <template v-else #after><VBtn variant="text" size="small" @click="showDetails(row)">详情</VBtn></template>
+            <template v-else #after>
+              <VBtn variant="text" size="small" @click="showDetails(row)">{{ $t('common.details') }}</VBtn>
+            </template>
           </ProTableActions>
         </template>
       </ProTable>
@@ -253,11 +277,11 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
         <UserEditor ref="editor" @saved="getData" />
         <ImportDialog
           v-model="importing"
-          title="导入用户"
-          hint="部门名称请按模板填写完整路径，例如「总公司/市场部」。"
+          :title="$t('page.manage.user.importUsers')"
+          :hint="$t('page.manage.user.importHint')"
           :submit="importUsers"
-          update-label="更新已存在的用户"
-          @template="download('/system/user/importTemplate', '用户导入模板.xlsx', {})"
+          :update-label="$t('page.manage.user.updateExisting')"
+          @template="download('/system/user/importTemplate', $t('page.manage.user.templateName') + '.xlsx', {})"
           @imported="getDataByPage"
         />
         <UserOperateDrawer v-if="selected" v-model:visible="visible" :row-data="selected" />

@@ -1,3 +1,4 @@
+import { $t } from '@/locales/core';
 import { ref } from 'vue';
 import { message } from '@/utils/ui';
 import { resources, type Resource } from './resources';
@@ -22,7 +23,7 @@ export function useEditor(saved: () => void) {
       const { error } = await send();
       if (error) return;
       visible.value = false;
-      message.success('保存成功');
+      message.success($t('common.saved'));
       saved();
     } finally {
       busy.value = false;
@@ -32,7 +33,7 @@ export function useEditor(saved: () => void) {
 }
 
 /** 独立表单只共享字段文案和校验，布局及联动保留在业务模板中。 */
-export function editorFields<T>(resource: Resource) {
+export function editorFields<T>(resource: Resource, labels: Partial<Record<keyof T, App.I18n.I18nKey>> = {}) {
   const fields = resources[resource].fields;
   const choices = (key: keyof T & string) => fields.find(item => item.key === key)?.choices;
   const options = (key: keyof T & string) =>
@@ -40,7 +41,9 @@ export function editorFields<T>(resource: Resource) {
   const field = (key: keyof T & string) => {
     const config = fields.find(item => item.key === key);
     if (!config) throw new Error(`未定义表单项 ${resource}.${key}`);
-    return { label: config.label, rules: [(value: unknown) => validateField(resource, config, value)] };
+    const labelKey = labels[key];
+    const label = labelKey ? $t(labelKey) : config.label;
+    return { label, rules: [(value: unknown) => validateField(resource, { ...config, label }, value)] };
   };
   return { field, choices, options };
 }

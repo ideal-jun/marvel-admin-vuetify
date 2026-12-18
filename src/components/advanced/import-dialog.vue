@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales';
 import { ref, watch } from 'vue';
 import { message } from '@/utils/ui';
 
@@ -25,7 +26,7 @@ async function submitFile() {
   try {
     const { error } = await props.submit(file.value, updating.value);
     if (error) return;
-    message.success('导入完成');
+    message.success($t('common.imported'));
     visible.value = false;
     emit('imported');
   } finally {
@@ -39,14 +40,16 @@ async function submitFile() {
     <VCard :title="title">
       <VCardText>
         <p v-if="hint" class="mb-4 text-body-2 text-medium-emphasis">{{ hint }}</p>
-        <VFileInput v-model="file" :disabled="sending" accept=".xls,.xlsx" label="选择 Excel 文件" />
+        <VFileInput v-model="file" :disabled="sending" accept=".xls,.xlsx" :label="$t('common.chooseExcel')" />
         <VCheckbox v-if="updateLabel" v-model="updating" :disabled="sending" :label="updateLabel" hide-details />
-        <VBtn variant="text" color="primary" @click="emit('template')">下载导入模板</VBtn>
+        <VBtn variant="text" color="primary" @click="emit('template')">{{ $t('common.templateDownload') }}</VBtn>
       </VCardText>
       <VCardActions>
         <VSpacer />
-        <VBtn :disabled="sending" @click="visible = false">取消</VBtn>
-        <VBtn color="primary" :disabled="!file" :loading="sending" @click="submitFile">确认导入</VBtn>
+        <VBtn :disabled="sending" @click="visible = false">{{ $t('common.cancel') }}</VBtn>
+        <VBtn color="primary" :disabled="!file" :loading="sending" @click="submitFile">
+          {{ $t('common.confirmImport') }}
+        </VBtn>
       </VCardActions>
     </VCard>
   </VDialog>
