@@ -10,8 +10,6 @@ import { getThemeColors, initialThemeSettings } from './shared';
 
 /** Theme store */
 export const useThemeStore = defineStore(SetupStoreId.Theme, () => {
-  const authStore = useAuthStore();
-
   /** Theme settings */
   const settings: Ref<App.Theme.ThemeSetting> = ref(structuredClone(initialThemeSettings));
 
@@ -40,8 +38,10 @@ export const useThemeStore = defineStore(SetupStoreId.Theme, () => {
   const watermarkContent = computed(() => {
     const { watermark } = settings.value;
 
-    if (watermark.enableUserName && authStore.userInfo.userName) {
-      return authStore.userInfo.userName;
+    // 按需读取用户名，避免冷启动时主题、认证和标签三个 store 循环初始化。
+    if (watermark.enableUserName) {
+      const { userName } = useAuthStore().userInfo;
+      if (userName) return userName;
     }
 
     if (watermark.enableTime) {
