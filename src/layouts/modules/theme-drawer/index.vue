@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, defineAsyncComponent, ref } from 'vue';
 import { useAppStore } from '@/store/modules/app';
 import { $t } from '@/locales';
-import AppearanceSettings from './modules/appearance/index.vue';
-import LayoutSettings from './modules/layout/index.vue';
-import GeneralSettings from './modules/general/index.vue';
-import ConfigOperation from './modules/config-operation.vue';
-import PresetSettings from './modules/preset/index.vue';
+
+const AppearanceSettings = defineAsyncComponent(() => import('./modules/appearance/index.vue'));
+const LayoutSettings = defineAsyncComponent(() => import('./modules/layout/index.vue'));
+const GeneralSettings = defineAsyncComponent(() => import('./modules/general/index.vue'));
+const ConfigOperation = defineAsyncComponent(() => import('./modules/config-operation.vue'));
+const PresetSettings = defineAsyncComponent(() => import('./modules/preset/index.vue'));
 
 defineOptions({
   name: 'ThemeDrawer'
@@ -14,6 +15,8 @@ defineOptions({
 
 const appStore = useAppStore();
 const activeTab = ref('appearance');
+// 首次打开后保留设置组件及其编辑状态，抽屉本身始终挂载以保留进出动画。
+const initialized = computed<boolean>(previous => previous || appStore.themeDrawerVisible);
 
 const drawerWidth = computed(() => (appStore.isMobile ? '90vw' : 400));
 </script>
@@ -34,7 +37,7 @@ const drawerWidth = computed(() => (appStore.isMobile ? '90vw' : 400));
       </VTabs>
     </template>
 
-    <VWindow v-model="activeTab" :transition-duration="200" class="px-4">
+    <VWindow v-if="initialized" v-model="activeTab" :transition-duration="200" class="px-4">
       <VWindowItem value="appearance">
         <AppearanceSettings />
       </VWindowItem>
@@ -52,7 +55,7 @@ const drawerWidth = computed(() => (appStore.isMobile ? '90vw' : 400));
     <template #append>
       <VDivider />
       <div class="p-4">
-        <ConfigOperation />
+        <ConfigOperation v-if="initialized" />
       </div>
     </template>
   </VNavigationDrawer>

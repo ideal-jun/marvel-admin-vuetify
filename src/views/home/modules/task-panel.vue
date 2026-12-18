@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { fetchWorkItems } from '@/service/api/workflow-runtime';
+import { computed, nextTick, onDeactivated, ref, shallowRef } from 'vue';
+import { fetchWorkItems, type WorkItem } from '@/service/api/workflow-runtime';
 import { useNavigation } from '@/hooks/common/navigation';
 import { $t } from '@/locales';
-import WorkDialog from '@/views/workflow/modules/work-dialog.vue';
+import { message } from '@/utils/ui';
+import type WorkDialog from '@/views/workflow/modules/work-dialog.vue';
 import { statusLabel } from '@/views/workflow/modules/runtime';
 import type { visibleQueues, PersonalQueue } from './dashboard';
 import { useDashboard } from './use-dashboard';
 
 const props = defineProps<{ queues: ReturnType<typeof visibleQueues> }>();
 const { push } = useNavigation();
-const dialog = ref<InstanceType<typeof WorkDialog>>();
+const dialogComponent = shallowRef<typeof WorkDialog>();
+const dialog = shallowRef<InstanceType<typeof WorkDialog>>();
 const active = ref<PersonalQueue>(props.queues[0].key);
 const current = computed(() => props.queues.find(q => q.key === active.value));
 const { data, loading, failed, refresh } = useDashboard(async () => {
@@ -23,6 +25,31 @@ const { data, loading, failed, refresh } = useDashboard(async () => {
   return Object.fromEntries(entries);
 });
 const list = computed(() => data.value?.[active.value]);
+
+// 首次点击才加载审批表单。离开首页或切换任务标签后忽略尚未完成的打开请求。
+let pending: WorkItem | undefined;
+onDeactivated(() => {
+  pending = undefined;
+});
+
+async function openTask(item: WorkItem) {
+  const queue = active.value;
+  if (!dialogComponent.value) {
+    pending = item;
+    try {
+      const module = await import('@/views/workflow/modules/work-dialog.vue');
+      if (pending !== item || active.value !== queue) return;
+      dialogComponent.value = module.default;
+      await nextTick();
+    } catch {
+      if (pending === item) message.error($t('page.home.retry'));
+      return;
+    } finally {
+      if (pending === item) pending = undefined;
+    }
+  }
+  await dialog.value?.open(item, queue);
+}
 
 defineExpose({ refresh });
 </script>
@@ -63,7 +90,7 @@ defineExpose({ refresh });
             .filter(Boolean)
             .join(' · ')
         "
-        @click="dialog?.open(item, active)"
+        @click="openTask(item)"
       >
         <template #append>
           <span class="text-body-2 text-medium-emphasis">
@@ -77,6 +104,6 @@ defineExpose({ refresh });
       <VIcon icon="mdi-clipboard-check-outline" size="32" />
       {{ $t('page.home.noTasks') }}
     </VCardText>
-    <WorkDialog ref="dialog" @saved="refresh" />
+    <component :is="dialogComponent" v-if="dialogComponent" ref="dialog" @saved="refresh" />
   </VCard>
 </template>

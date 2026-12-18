@@ -60,9 +60,5 @@ watch(
 </script>
 
 <template>
-  <VCard class="h-full shadow-sm" :title="$t('page.home.distribution')">
-    <VCardText>
-      <div ref="domRef" class="h-360px overflow-hidden"></div>
-    </VCardText>
-  </VCard>
+  <div ref="domRef" class="h-full overflow-hidden"></div>
 </template>

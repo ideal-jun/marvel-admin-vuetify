@@ -1,16 +1,17 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
+import { computed, defineAsyncComponent, useTemplateRef } from 'vue';
 import { useRouteStore } from '@/store/modules/route';
 import { $t } from '@/locales';
 import { useLiveDashboard } from './modules/use-live-dashboard';
 import HeaderBanner from './modules/header-banner.vue';
-import PieChart from './modules/pie-chart.vue';
 import { useAuth } from '@/hooks/business/auth';
 import { useAuthStore } from '@/store/modules/auth';
 import { useNavigation } from '@/hooks/common/navigation';
 import { visibleQueues } from './modules/dashboard';
 import TaskPanel from './modules/task-panel.vue';
 import MessagePanel from './modules/message-panel.vue';
+
+const PieChart = defineAsyncComponent(() => import('./modules/pie-chart.vue'));
 
 const auth = useAuthStore();
 const tasks = useTemplateRef('tasks');
@@ -62,7 +63,13 @@ const links = computed(() => routeStore.searchMenus.filter(menu => menu.routeKey
         </VCard>
       </VCol>
       <VCol cols="12" md="5">
-        <PieChart />
+        <VCard class="h-full shadow-sm" :title="$t('page.home.distribution')">
+          <VCardText>
+            <VLazy height="360" :transition="false" :options="{ rootMargin: '160px' }">
+              <PieChart />
+            </VLazy>
+          </VCardText>
+        </VCard>
       </VCol>
     </VRow>
   </div>
