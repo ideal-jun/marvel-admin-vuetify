@@ -1,3 +1,4 @@
+import { definition, formatCell } from '../src/views/system/modules/resources';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import en from '../src/locales/langs/en-us';
@@ -32,4 +33,25 @@ test('同一用户表单切换语言后使用对应的字段名、校验及确�
   assert.equal(field('userName').rules[0](''), 'Username is required');
   assert.equal(field('userName').rules[0]('a'.repeat(31)), 'Username must be at most 30 characters');
   assert.equal($t('page.manage.user.disableQuestion', { name: 'test' }), 'Disable user test?');
+});
+
+test('切换语言后同一资源的标题、列、选项和校验同步更新，保留业务值', t => {
+  const previous = getLocale();
+  t.after(() => setLocale(previous));
+  const menu = definition('menu');
+  const type = menu.filters.find(f => f.key === 'menuType')!;
+  const name = menu.display[0];
+  const { field } = editorFields<{ menuName: string }>('menu');
+  const row = { menuType: 'M', menuName: '系统管理' };
+  setLocale('zh-CN');
+  assert.equal(menu.title, '菜单');
+  assert.equal(name.label, '菜单名称');
+  assert.equal(formatCell(type, row), '目录');
+  assert.equal(field('menuName').rules[0](''), '请填写菜单名称');
+  setLocale('en-US');
+  assert.equal(menu.title, 'Menu');
+  assert.equal(name.label, 'Menu name');
+  assert.equal(formatCell(type, row), 'Folder');
+  assert.equal(formatCell(name, row), '系统管理');
+  assert.equal(field('menuName').rules[0](''), 'Menu name is required');
 });

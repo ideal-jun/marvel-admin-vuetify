@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { ref } from 'vue';
 import { fetchOssConfig, saveOssConfig, type OssConfigForm } from '@/service/api/system/oss-config';
 import EditorDialog from '../../modules/editor-dialog.vue';
@@ -47,7 +48,11 @@ defineExpose({ open });
     v-model="visible"
     :loading="busy"
     :persistent="persistent"
-    :title="form?.ossConfigId ? '编辑存储配置' : '新增存储配置'"
+    :title="
+      $t(form?.ossConfigId ? 'page.manage.system.edit' : 'page.manage.system.add', {
+        name: $t('page.manage.system.storage')
+      })
+    "
     @submit="save"
   >
     <VRow v-if="form">

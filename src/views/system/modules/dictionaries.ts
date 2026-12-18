@@ -32,6 +32,9 @@ export function useDefinition(resource: Resource | ListPage) {
     sources.set(dict, source);
     return {
       ...f,
+      get label() {
+        return f.label;
+      },
       dict,
       get choices() {
         return source.items.value.length ? source.labels.value : f.choices;
@@ -40,6 +43,9 @@ export function useDefinition(resource: Resource | ListPage) {
   }
   return {
     ...spec,
+    get title() {
+      return spec.title;
+    },
     fields: spec.fields.map(bind),
     filters: spec.filters.map(bind),
     display: spec.display.map(bind)

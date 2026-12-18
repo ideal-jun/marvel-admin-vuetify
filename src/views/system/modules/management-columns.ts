@@ -19,12 +19,12 @@ export function useManagementColumns(key: ManagementKey, spec: ReturnType<typeof
     return fallback;
   }
   function filterLabel(field: string, fallback: string) {
-    if (key === 'menu' && field === 'visible') return '显示状态';
-    if (key === 'notice' && field === 'createByName') return '创建人账号';
-    if (key === 'oss' && field === 'fileName') return '存储文件名';
-    if (key === 'oss' && field === 'originalName') return '原始文件名';
-    if (key === 'logininfo' && field === 'status') return '登录结果';
-    if (key === 'operlog' && field === 'status') return '操作结果';
+    if (key === 'menu' && field === 'visible') return $t('page.manage.system.visibility');
+    if (key === 'notice' && field === 'createByName') return $t('page.manage.system.creatorAccount');
+    if (key === 'oss' && field === 'fileName') return $t('page.manage.system.storedName');
+    if (key === 'oss' && field === 'originalName') return $t('page.manage.system.originalFile');
+    if (key === 'logininfo' && field === 'status') return $t('page.manage.system.loginResult');
+    if (key === 'operlog' && field === 'status') return $t('page.manage.system.operationResult');
     return label(field, fallback);
   }
   const { columns, columnChecks, resetColumns } = useProColumns<Row>(

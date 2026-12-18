@@ -37,7 +37,8 @@ const { columns, columnChecks, resetColumns, filterLabel } = useManagementColumn
 const editor = ref<{ open: (id?: string, defaults?: Row) => void; openScope?: (id: string) => void }>();
 const query = ref<SearchValues>({});
 const applied = ref<SearchValues>({});
-const dateLabel = custom?.dateLabel ?? dateLabels[key];
+const dateKey = dateLabels[key];
+const dateLabel = computed(() => custom?.dateLabel ?? (dateKey && $t(dateKey)));
 const activeCount = computed(
   () => Object.keys(applied.value).filter(name => name !== 'endTime' && !name.startsWith('end:')).length
 );
@@ -61,8 +62,8 @@ const toolbar = computed(() => ({
         ? $t('page.manage.menu.title')
         : props.dictType
           ? spec.title + ' · ' + props.dictType
-          : spec.title + '列表',
-  addLabel: editable && access.add ? '新增' + spec.title : undefined,
+          : $t('page.manage.system.list', { name: spec.title }),
+  addLabel: editable && access.add ? $t('page.manage.system.add', { name: spec.title }) : undefined,
   batchDelete: batch,
   refresh: true,
   expandLabel: spec.tree ? $t('page.manage.menu.expandAll') : undefined,
@@ -132,9 +133,13 @@ async function change(question: string, send: () => Promise<{ error: unknown }>)
   if (!(await confirmAction(question))) return;
   const res = await send();
   if (!res.error) {
-    message.success('操作成功');
+    message.success($t('common.done'));
     afterMutation();
   }
+}
+function deleteRow(row: Row) {
+  const name = String(row[spec.columns[0]]);
+  return change($t('page.manage.system.deleteOne', { name }), () => removeRecords(spec.url, [id(row)]));
 }
 function batchDelete() {
   if (!selected.value.length || rows.value.some(row => locked(row) && selected.value.includes(id(row)))) return;
@@ -143,15 +148,22 @@ function batchDelete() {
     key === 'menu' &&
     rows.value.some(row => selected.value.includes(String(row.parentId)) && !selected.value.includes(id(row)))
   ) {
-    message.warning('存在未选中的下级菜单或按钮，请先检查选择范围');
+    message.warning($t('page.manage.system.incomplete'));
     return;
   }
-  change('确认删除选中的 ' + ids.length + ' 条记录？', () => removeRecords(spec.url, ids, key === 'menu'));
+  change($t('page.manage.system.deleteBatch', { count: ids.length }), () =>
+    removeRecords(spec.url, ids, key === 'menu')
+  );
 }
 function changeStatus(row: Row) {
   const status = key === 'ossConfig' ? 'Y' : row.status === '0' ? '1' : '0';
-  const action = status === 'Y' ? '设为默认' : status === '1' ? '停用' : '启用';
-  change('确认将 ' + row[spec.columns[0]] + ' ' + action + '？', () =>
+  const prompt =
+    status === 'Y'
+      ? 'page.manage.system.confirmDefault'
+      : status === '1'
+        ? 'page.manage.system.confirmDisable'
+        : 'page.manage.system.confirmEnable';
+  change($t(prompt, { name: String(row[spec.columns[0]]) }), () =>
     updateRecordStatus(spec.url, {
       [spec.id]: id(row),
       status,
@@ -200,7 +212,7 @@ async function show(row: Row) {
             source="post"
             show-path
             :label="filterLabel(f.key, f.label)"
-            :placeholder="'请选择' + filterLabel(f.key, f.label)"
+            :placeholder="$t('page.manage.system.select', { label: filterLabel(f.key, f.label) })"
           />
           <DictSelect
             v-else-if="f.dict"
@@ -208,7 +220,7 @@ async function show(row: Row) {
             :type="f.dict"
             :fallback="f.choices"
             :label="filterLabel(f.key, f.label)"
-            :placeholder="'请选择' + filterLabel(f.key, f.label)"
+            :placeholder="$t('page.manage.system.select', { label: filterLabel(f.key, f.label) })"
             @update:model-value="query[f.key] = $event"
           />
           <VSelect
@@ -216,13 +228,13 @@ async function show(row: Row) {
             v-model="query[f.key]"
             :items="Object.entries(f.choices).map(([value, title]) => ({ value, title }))"
             :label="filterLabel(f.key, f.label)"
-            :placeholder="'请选择' + filterLabel(f.key, f.label)"
+            :placeholder="$t('page.manage.system.select', { label: filterLabel(f.key, f.label) })"
           />
           <VTextField
             v-else
             v-model="query[f.key]"
             :label="filterLabel(f.key, f.label)"
-            :placeholder="'请输入' + filterLabel(f.key, f.label)"
+            :placeholder="$t('page.manage.system.enter', { label: filterLabel(f.key, f.label) })"
           />
         </VCol>
         <VCol v-if="dateLabel" class="search-range">
@@ -266,24 +278,26 @@ async function show(row: Row) {
           prepend-icon="mdi-export"
           @click="download(spec.url + '/export', spec.title + '.xlsx', filters)"
         >
-          导出
+          {{ $t('page.manage.system.exportData') }}
         </VBtn>
 
         <VBtn
           v-if="['dict', 'config'].includes(key) && can('remove')"
           prepend-icon="mdi-cached"
-          @click="change('确认刷新' + spec.title + '缓存？', () => refreshResourceCache(spec.url))"
+          @click="
+            change($t('page.manage.system.refreshQuestion', { name: spec.title }), () => refreshResourceCache(spec.url))
+          "
         >
-          刷新缓存
+          {{ $t('page.manage.system.refreshCache') }}
         </VBtn>
         <VBtn
           v-if="spec.log && can('remove')"
           prepend-icon="mdi-delete-sweep-outline"
           color="error"
           variant="outlined"
-          @click="change('将永久清空全部' + spec.title + '，包括未筛选的记录。确认继续？', () => clearLogs(spec.url))"
+          @click="change($t('page.manage.system.clearQuestion', { name: spec.title }), () => clearLogs(spec.url))"
         >
-          清空日志
+          {{ $t('page.manage.system.clearLog') }}
         </VBtn>
         <template v-if="resource === 'oss'">
           <FileUpload v-if="can('upload')" @uploaded="load" />
@@ -292,7 +306,7 @@ async function show(row: Row) {
             prepend-icon="mdi-cog-outline"
             @click="push('system/oss/config')"
           >
-            存储配置
+            {{ $t('page.manage.system.storage') }}
           </VBtn>
         </template>
       </template>
@@ -322,7 +336,7 @@ async function show(row: Row) {
           tone="muted"
           :icon="row.visible === '1' ? 'mdi-eye-off-outline' : undefined"
         >
-          {{ row.visible === '1' ? '是' : '否' }}
+          {{ row.visible === '1' ? $t('page.manage.system.yes') : $t('page.manage.system.no') }}
         </ProTableCell>
         <DictTag
           v-else-if="f.dict && !Array.isArray(row[f.key])"
@@ -339,50 +353,60 @@ async function show(row: Row) {
             spec.tree && access.add && row.menuType !== 'F'
               ? resource === 'menu'
                 ? row.menuType === 'C'
-                  ? '新增按钮'
+                  ? $t('page.manage.system.addButton')
                   : $t('page.manage.menu.addChildMenu')
-                : '新增下级'
+                : $t('page.manage.system.addChild')
               : undefined
           "
           :on-extra="() => addChild(row)"
           :on-edit="
             editable && access.edit && !(resource === 'role' && locked(row)) ? () => editor?.open(id(row)) : undefined
           "
-          :on-delete="
-            !locked(row) && can('remove')
-              ? () => change('确认删除 ' + row[spec.columns[0]] + '？', () => removeRecords(spec.url, [id(row)]))
-              : undefined
-          "
+          :on-delete="!locked(row) && can('remove') ? () => deleteRow(row) : undefined"
         >
           <VBtn v-if="resource === 'dict'" size="small" variant="text" slim @click="dictionary = String(row.dictType)">
-            字典数据
+            {{ $t('page.manage.system.data') }}
           </VBtn>
           <template v-if="hasActions(row)" #more>
-            <VListItem v-if="canView" title="详情" @click="show(row)" />
+            <VListItem v-if="canView" :title="$t('common.details')" @click="show(row)" />
             <template v-if="!locked(row) && can('edit')">
               <template v-if="resource === 'role'">
-                <VListItem v-if="access.scope" title="分配权限" @click="editor?.openScope?.(id(row))" />
+                <VListItem
+                  v-if="access.scope"
+                  :title="$t('page.manage.system.assignScope')"
+                  @click="editor?.openScope?.(id(row))"
+                />
                 <VListItem
                   v-if="access.assignUsers && hasPage('system/role/authUser')"
-                  title="分配用户"
+                  :title="$t('page.manage.system.assignUsers')"
                   @click="push('system/role/authUser', { roleId: id(row) })"
                 />
               </template>
               <VListItem
                 v-if="['role', 'client', 'ossConfig'].includes(key)"
-                :title="resource === 'ossConfig' ? '设为默认' : row.status === '0' ? '停用' : '启用'"
+                :title="
+                  resource === 'ossConfig'
+                    ? $t('page.manage.system.makeDefault')
+                    : row.status === '0'
+                      ? $t('page.manage.system.disable')
+                      : $t('page.manage.system.enable')
+                "
                 @click="changeStatus(row)"
               />
             </template>
             <VListItem
               v-if="resource === 'oss' && can('download')"
-              title="下载"
+              :title="$t('page.manage.system.download')"
               @click="download(spec.url + '/download/' + id(row), String(row.originalName))"
             />
             <VListItem
               v-if="resource === 'logininfo' && can('unlock')"
-              title="解锁账户"
-              @click="change('确认解锁 ' + row.userName + '？', () => unlockLogin(String(row.userName)))"
+              :title="$t('page.manage.system.unlock')"
+              @click="
+                change($t('page.manage.system.unlockQuestion', { name: String(row.userName) }), () =>
+                  unlockLogin(String(row.userName))
+                )
+              "
             />
           </template>
         </ProTableActions>
@@ -399,12 +423,12 @@ async function show(row: Row) {
         @saved="afterMutation"
       />
       <VDialog :model-value="!!detail" max-width="720" scrollable @update:model-value="detail = undefined">
-        <VCard v-if="detail" :title="spec.title + '详情'">
+        <VCard v-if="detail" :title="$t('page.manage.system.detail', { name: spec.title })">
           <VCardText>
             <img
               v-if="preview"
               :src="preview"
-              alt="图片预览"
+              :alt="$t('page.manage.system.preview')"
               style="max-width: 100%; max-height: 320px; object-fit: contain"
             />
             <AppDescriptions rows>
@@ -419,13 +443,15 @@ async function show(row: Row) {
           </VCardText>
           <VCardActions>
             <VSpacer />
-            <VBtn @click="detail = undefined">关闭</VBtn>
+            <VBtn @click="detail = undefined">{{ $t('common.close') }}</VBtn>
           </VCardActions>
         </VCard>
       </VDialog>
       <VDialog :model-value="!!dictionary" max-width="1180" @update:model-value="dictionary = undefined">
         <VCard v-if="dictionary" class="pa-3">
-          <div class="text-end"><VBtn variant="text" @click="dictionary = undefined">关闭</VBtn></div>
+          <div class="text-end">
+            <VBtn variant="text" @click="dictionary = undefined">{{ $t('common.close') }}</VBtn>
+          </div>
           <Management resource="data" :dict-type="dictionary" />
         </VCard>
       </VDialog>

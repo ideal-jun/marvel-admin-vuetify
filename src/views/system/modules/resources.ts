@@ -1,4 +1,10 @@
+import { computed } from 'vue';
 import type { ManagementRow as Row } from '@/service/api/system/management';
+import { $t } from '@/locales/core';
+type Label = keyof App.I18n.Schema['page']['manage']['system'];
+type Options = Record<string, Label>;
+const translate = (key: Label) => $t(`page.manage.system.${key}`);
+
 export type { Row };
 export type Choices = Record<string, string>;
 export interface Field {
@@ -13,28 +19,44 @@ export interface Field {
 }
 function field(
   key: string,
-  label: string,
+  label: Label,
   required = false,
   kind?: Field['kind'],
   initial?: string | number,
-  choices?: Choices
+  choices?: Options
 ): Field {
-  return { key, label, required, kind, initial, choices };
+  const options =
+    choices &&
+    computed(() => Object.fromEntries(Object.entries(choices).map(([value, text]) => [value, translate(text)])));
+  return {
+    key,
+    required,
+    kind,
+    initial,
+    get label() {
+      return translate(label);
+    },
+    get choices() {
+      return options?.value;
+    }
+  };
 }
-const required = (key: string, label: string) => field(key, label, true);
-const select = (key: string, label: string, options: Choices = {}, initial?: string) =>
+const required = (key: string, label: Label) => field(key, label, true);
+const select = (key: string, label: Label, options: Options = {}, initial?: string) =>
   field(key, label, true, 'select', initial, options);
-const sort = (key = 'orderNum') => field(key, '排序', true, 'number', 0);
-const yes = { Y: '是', N: '否' };
-const status = select('status', '状态', { '0': '正常', '1': '停用' }, '0');
-const remark = field('remark', '备注', false, 'area');
-const dept = select('deptId', '所属部门');
-const parent = select('parentId', '上级', {}, '0');
-const result = select('status', '结果', { '0': '成功', '1': '失败' });
-const device = select('deviceType', '设备类型', { pc: '电脑', android: '安卓', ios: 'iOS', xcx: '小程序' }, 'pc');
-const created = field('createTime', '创建时间');
-const base = (title: string, id: string, fields: Field[], search: string[], columns: string[]) => ({
-  title,
+const sort = (key = 'orderNum') => field(key, 'order', true, 'number', 0);
+const yes: Options = { Y: 'yes', N: 'no' };
+const status = select('status', 'status', { '0': 'normal', '1': 'disabled' }, '0');
+const remark = field('remark', 'remark', false, 'area');
+const dept = select('deptId', 'deptId');
+const parent = select('parentId', 'parent', {}, '0');
+const result = select('status', 'result', { '0': 'success', '1': 'failure' });
+const device = select('deviceType', 'deviceType', { pc: 'pc', android: 'android', ios: 'ios', xcx: 'mini' }, 'pc');
+const created = field('createTime', 'created');
+const base = (title: Label, id: string, fields: Field[], search: string[], columns: string[]) => ({
+  get title() {
+    return translate(title);
+  },
   id,
   fields,
   search,
@@ -42,18 +64,18 @@ const base = (title: string, id: string, fields: Field[], search: string[], colu
 });
 export const resources = {
   user: base(
-    '用户',
+    'user',
     'userId',
     [
-      required('userName', '用户账号'),
-      required('nickName', '用户昵称'),
-      field('password', '登录密码', true, 'secret'),
+      required('userName', 'account'),
+      required('nickName', 'nickname'),
+      field('password', 'loginPassword', true, 'secret'),
       dept,
-      field('phoneNumber', '手机号码'),
-      field('email', '邮箱'),
-      select('gender', '性别', { '0': '男', '1': '女', '2': '未知' }, '2'),
-      field('roleIds', '角色', true, 'multi'),
-      field('postIds', '岗位', false, 'multi'),
+      field('phoneNumber', 'phoneNumber'),
+      field('email', 'email'),
+      select('gender', 'gender', { '0': 'male', '1': 'female', '2': 'unknown' }, '2'),
+      field('roleIds', 'role', true, 'multi'),
+      field('postIds', 'post', false, 'multi'),
       status,
       remark
     ],
@@ -61,60 +83,60 @@ export const resources = {
     []
   ),
   role: base(
-    '角色',
+    'role',
     'roleId',
-    [required('roleName', '角色名称'), required('roleKey', '权限字符'), sort('roleSort'), status, remark],
+    [required('roleName', 'roleName'), required('roleKey', 'roleKey'), sort('roleSort'), status, remark],
     ['roleName', 'roleKey', 'status'],
     ['roleName', 'roleKey', 'remark', 'status', 'roleSort', 'createTime']
   ),
   menu: base(
-    '菜单',
+    'menu',
     'menuId',
     [
       parent,
-      select('menuType', '菜单类型', { M: '目录', C: '菜单', F: '按钮' }, 'C'),
-      required('menuName', '菜单名称'),
+      select('menuType', 'menuType', { M: 'folder', C: 'menu', F: 'button' }, 'C'),
+      required('menuName', 'menuName'),
       sort(),
-      required('path', '路由地址'),
-      field('component', '组件路径'),
-      field('perms', '权限标识'),
-      field('icon', '图标'),
-      field('queryParam', '路由参数'),
-      field('activeMenu', '高亮菜单'),
-      select('isFrame', '外链', yes, 'N'),
-      select('isCache', '缓存', yes, 'Y'),
-      select('visible', '显示状态', { '0': '显示', '1': '隐藏' }, '0'),
+      required('path', 'path'),
+      field('component', 'component'),
+      field('perms', 'perms'),
+      field('icon', 'icon'),
+      field('queryParam', 'query'),
+      field('activeMenu', 'activeMenu'),
+      select('isFrame', 'external', yes, 'N'),
+      select('isCache', 'cache', yes, 'Y'),
+      select('visible', 'visibility', { '0': 'visible', '1': 'hidden' }, '0'),
       status,
-      field('ext', '扩展参数'),
+      field('ext', 'extra'),
       remark
     ],
     ['menuName', 'menuType', 'visible', 'status'],
     ['menuName', 'icon', 'menuType', 'component', 'path', 'status', 'visible', 'orderNum', 'perms']
   ),
   dept: base(
-    '部门',
+    'dept',
     'deptId',
     [
       parent,
-      required('deptName', '部门名称'),
-      field('deptCategory', '部门类别'),
+      required('deptName', 'deptName'),
+      field('deptCategory', 'deptCategory'),
       sort(),
-      field('leader', '负责人', false, 'select'),
-      field('phone', '电话'),
-      field('email', '邮箱'),
+      field('leader', 'leader', false, 'select'),
+      field('phone', 'phone'),
+      field('email', 'email'),
       status
     ],
     ['deptName', 'deptCategory', 'status'],
     ['deptName', 'deptCategory', 'orderNum', 'status', 'createTime']
   ),
   post: base(
-    '岗位',
+    'post',
     'postId',
     [
       dept,
-      required('postName', '岗位名称'),
-      required('postCode', '岗位编码'),
-      field('postCategory', '岗位类别'),
+      required('postName', 'postName'),
+      required('postCode', 'postCode'),
+      field('postCategory', 'postCategory'),
       sort('postSort'),
       status,
       remark
@@ -123,159 +145,166 @@ export const resources = {
     ['postCode', 'postName', 'deptName', 'postSort', 'status', 'createTime']
   ),
   dict: base(
-    '字典类型',
+    'dictType',
     'dictId',
-    [required('dictName', '字典名称'), required('dictType', '字典类型'), remark],
+    [required('dictName', 'dictName'), required('dictType', 'dictType'), remark],
     ['dictName', 'dictType'],
     ['dictName', 'dictType', 'remark', 'createTime']
   ),
   data: base(
-    '字典数据',
+    'data',
     'dictCode',
     [
-      required('dictType', '字典类型'),
-      required('dictLabel', '字典标签'),
-      required('dictValue', '字典键值'),
+      required('dictType', 'dictType'),
+      required('dictLabel', 'dictLabel'),
+      required('dictValue', 'dictValue'),
       sort('dictSort'),
-      field('cssClass', '样式类名'),
+      field('cssClass', 'cssClass'),
       select(
         'listClass',
-        '回显样式',
-        { default: '默认', primary: '主要', success: '成功', info: '信息', warning: '警告', danger: '危险' },
+        'listClass',
+        {
+          default: 'defaultStyle',
+          primary: 'primary',
+          success: 'success',
+          info: 'info',
+          warning: 'warning',
+          danger: 'danger'
+        },
         'default'
       ),
-      select('isDefault', '默认值', yes, 'N'),
+      select('isDefault', 'isDefault', yes, 'N'),
       remark
     ],
     ['dictLabel'],
     ['dictLabel', 'dictValue', 'dictSort', 'listClass', 'isDefault', 'remark']
   ),
   config: base(
-    '参数配置',
+    'config',
     'configId',
     [
-      required('configName', '参数名称'),
-      required('configKey', '参数键名'),
-      field('configValue', '参数键值', true, 'area'),
-      select('configType', '系统内置', yes, 'N'),
+      required('configName', 'configName'),
+      required('configKey', 'configKey'),
+      field('configValue', 'configValue', true, 'area'),
+      select('configType', 'builtIn', yes, 'N'),
       remark
     ],
     ['configName', 'configKey', 'configType'],
     ['configName', 'configKey', 'configValue', 'configType', 'remark', 'createTime']
   ),
   notice: base(
-    '通知公告',
+    'notice',
     'noticeId',
     [
-      required('noticeTitle', '公告标题'),
-      select('noticeType', '公告类型', { '1': '通知', '2': '公告' }, '1'),
-      select('status', '状态', { '0': '正常', '1': '关闭' }, '0'),
-      field('noticeContent', '公告内容', true, 'area'),
+      required('noticeTitle', 'noticeTitle'),
+      select('noticeType', 'noticeType', { '1': 'notification', '2': 'announcement' }, '1'),
+      select('status', 'status', { '0': 'normal', '1': 'closed' }, '0'),
+      field('noticeContent', 'content', true, 'area'),
       remark
     ],
     ['noticeTitle', 'createByName', 'noticeType'],
     ['noticeTitle', 'noticeType', 'status', 'createByName', 'createTime']
   ),
   client: base(
-    '客户端',
+    'client',
     'id',
     [
-      required('clientKey', '客户端标识'),
-      field('clientSecret', '客户端密钥', true, 'secret'),
-      field('grantTypeList', '授权类型', true, 'multi', undefined, {
-        password: '密码',
-        sms: '短信',
-        email: '邮件',
-        xcx: '小程序',
-        social: '第三方'
+      required('clientKey', 'clientKey'),
+      field('clientSecret', 'clientSecret', true, 'secret'),
+      field('grantTypeList', 'grantType', true, 'multi', undefined, {
+        password: 'password',
+        sms: 'sms',
+        email: 'mail',
+        xcx: 'mini',
+        social: 'social'
       }),
       device,
-      field('accessPathList', '访问路径', false, 'tags'),
-      field('ipWhitelistList', 'IP 白名单', false, 'tags'),
-      field('activeTimeout', '活跃超时（秒）', true, 'number', 1800),
-      field('timeout', '令牌有效期（秒）', true, 'number', 604800),
+      field('accessPathList', 'accessPaths', false, 'tags'),
+      field('ipWhitelistList', 'allowlist', false, 'tags'),
+      field('activeTimeout', 'activeTimeout', true, 'number', 1800),
+      field('timeout', 'timeout', true, 'number', 604800),
       status
     ],
     ['clientId', 'clientKey', 'status'],
     ['clientId', 'clientKey', 'deviceType', 'grantTypeList', 'activeTimeout', 'timeout', 'status']
   ),
   oss: base(
-    '文件',
+    'file',
     'ossId',
     [
-      field('fileName', '文件名'),
-      field('originalName', '原始名称'),
-      field('fileSuffix', '文件后缀'),
-      field('service', '服务商')
+      field('fileName', 'fileName'),
+      field('originalName', 'originalName'),
+      field('fileSuffix', 'suffix'),
+      field('service', 'service')
     ],
     ['originalName', 'fileSuffix', 'service', 'fileName'],
     ['originalName', 'fileName', 'fileSuffix', 'service', 'createTime']
   ),
   ossConfig: base(
-    '存储配置',
+    'storage',
     'ossConfigId',
     [
-      required('configKey', '配置标识'),
-      required('endpoint', '访问站点'),
-      required('bucketName', '存储桶'),
-      required('accessKey', '访问密钥 ID'),
-      field('secretKey', '访问密钥', true, 'secret'),
-      field('prefix', '前缀'),
-      field('domainUrl', '自定义域名'),
-      field('region', '区域'),
-      select('isHttps', 'HTTPS', yes, 'N'),
-      select('accessPolicy', '访问策略', { '0': '私有', '1': '公开', '2': '自定义' }, '1'),
+      required('configKey', 'storageKey'),
+      required('endpoint', 'endpoint'),
+      required('bucketName', 'bucket'),
+      required('accessKey', 'accessKey'),
+      field('secretKey', 'secret', true, 'secret'),
+      field('prefix', 'prefix'),
+      field('domainUrl', 'domain'),
+      field('region', 'region'),
+      select('isHttps', 'https', yes, 'N'),
+      select('accessPolicy', 'policy', { '0': 'private', '1': 'public', '2': 'custom' }, '1'),
       remark
     ],
     ['configKey', 'bucketName', 'status'],
     ['configKey', 'endpoint', 'bucketName', 'region', 'isHttps', 'accessPolicy', 'status']
   ),
   logininfo: base(
-    '登录日志',
+    'loginLog',
     'infoId',
     [
-      field('userName', '用户名'),
-      field('ipaddr', '登录 IP'),
-      field('loginLocation', '登录地点'),
-      field('browser', '浏览器'),
-      field('os', '操作系统'),
+      field('userName', 'username'),
+      field('ipaddr', 'loginIp'),
+      field('loginLocation', 'location'),
+      field('browser', 'browser'),
+      field('os', 'os'),
       result,
-      field('msg', '提示信息'),
-      field('loginTime', '登录时间'),
+      field('msg', 'message'),
+      field('loginTime', 'loginTime'),
       device
     ],
     ['userName', 'ipaddr', 'status'],
     ['userName', 'ipaddr', 'loginLocation', 'browser', 'os', 'status', 'msg', 'loginTime']
   ),
   operlog: base(
-    '操作日志',
+    'operationLog',
     'operId',
     [
-      field('title', '系统模块'),
-      field('operName', '操作人员'),
-      field('operIp', '操作 IP'),
-      field('operLocation', '操作地点'),
-      select('businessType', '业务类型', {
-        '0': '其他',
-        '1': '新增',
-        '2': '修改',
-        '3': '删除',
-        '4': '授权',
-        '5': '导出',
-        '6': '导入',
-        '7': '强退',
-        '8': '生成代码',
-        '9': '清空数据'
+      field('title', 'module'),
+      field('operName', 'operator'),
+      field('operIp', 'operationIp'),
+      field('operLocation', 'operationLocation'),
+      select('businessType', 'business', {
+        '0': 'other',
+        '1': 'create',
+        '2': 'update',
+        '3': 'remove',
+        '4': 'grant',
+        '5': 'exportData',
+        '6': 'importData',
+        '7': 'forceLogout',
+        '8': 'generate',
+        '9': 'clear'
       }),
-      field('requestMethod', '请求方式'),
+      field('requestMethod', 'requestMethod'),
       result,
-      field('operTime', '操作时间'),
-      field('costTime', '耗时（毫秒）'),
-      field('operUrl', '请求地址'),
-      field('method', '方法'),
-      field('operParam', '请求参数'),
-      field('jsonResult', '返回结果'),
-      field('errorMsg', '错误信息')
+      field('operTime', 'operationTime'),
+      field('costTime', 'cost'),
+      field('operUrl', 'url'),
+      field('method', 'method'),
+      field('operParam', 'params'),
+      field('jsonResult', 'response'),
+      field('errorMsg', 'error')
     ],
     ['title', 'operName', 'status', 'businessType', 'operIp'],
     ['title', 'businessType', 'requestMethod', 'operName', 'operIp', 'status', 'operTime', 'costTime']
@@ -297,14 +326,17 @@ export function definition(key: Resource) {
   };
   const extra = [
     created,
-    field('deptName', '部门名称'),
-    field('createByName', '创建人'),
-    field('clientId', '客户端 ID'),
-    select('status', '默认配置', yes)
+    field('deptName', 'deptName'),
+    field('createByName', 'creator'),
+    field('clientId', 'clientId'),
+    select('status', 'defaultConfig', yes)
   ];
-  const lookup = (name: string) => [...item.fields, ...extra].find(f => f.key === name) ?? field(name, name);
+  const lookup = (name: string) => [...item.fields, ...extra].find(f => f.key === name) ?? { key: name, label: name };
   return {
     ...item,
+    get title() {
+      return item.title;
+    },
     log,
     tree,
     url: urls[key] ?? '/system/' + key,

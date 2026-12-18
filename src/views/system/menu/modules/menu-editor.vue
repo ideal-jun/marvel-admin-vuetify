@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { ref } from 'vue';
 import { fetchMenu, saveMenu, fetchMenuParents } from '@/service/api/system/menu';
 import EditorDialog from '../../modules/editor-dialog.vue';
@@ -63,7 +64,7 @@ defineExpose({ open });
     :loading="busy"
     :persistent="persistent"
     :max-width="800"
-    :title="form?.menuId ? '编辑菜单' : '新增菜单'"
+    :title="$t(form?.menuId ? 'page.manage.menu.editMenu' : 'page.manage.menu.addMenu')"
     @submit="save"
   >
     <VRow v-if="form">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { ref } from 'vue';
 import { fetchNotice, saveNotice, type NoticeForm } from '@/service/api/system/notice';
 import EditorDialog from '../../modules/editor-dialog.vue';
@@ -33,7 +34,11 @@ defineExpose({ open });
     v-model="visible"
     :loading="busy"
     :persistent="persistent"
-    :title="form?.noticeId ? '编辑通知公告' : '新增通知公告'"
+    :title="
+      $t(form?.noticeId ? 'page.manage.system.edit' : 'page.manage.system.add', {
+        name: $t('page.manage.system.notice')
+      })
+    "
     @submit="save"
   >
     <VRow v-if="form">

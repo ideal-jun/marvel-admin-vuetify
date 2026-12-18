@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { useAuth } from '@/hooks/business/auth';
 import { computed, ref } from 'vue';
 import { fetchDepartments, fetchLeaderOptions, type UserOption } from '@/service/api/system/department';
@@ -104,7 +105,7 @@ defineExpose({ open });
 <template>
   <EditorDialog
     v-model="visible"
-    :title="(editing ? '编辑' : '新增') + spec.title"
+    :title="$t(editing ? 'page.manage.system.edit' : 'page.manage.system.add', { name: spec.title })"
     :loading="busy"
     :persistent="persistent"
     @submit="save"

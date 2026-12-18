@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { message } from '@/utils/ui';
 import { useColumnStorage } from '@/hooks/common/column-storage';
 import { useProColumns, useProPagination } from '@/hooks/common/pro-table';
@@ -29,10 +30,10 @@ const applied = ref<Partial<typeof query.value>>({});
 
 const { columns, columnChecks, resetColumns } = useProColumns<Row>(
   () => [
-    { field: 'userName', title: '用户名', minWidth: 140 },
-    { field: 'nickName', title: '昵称', minWidth: 140 },
-    { field: 'phoneNumber', title: '手机号', minWidth: 140 },
-    { field: 'deptName', title: '部门', minWidth: 130 }
+    { field: 'userName', title: $t('page.manage.system.username'), minWidth: 140 },
+    { field: 'nickName', title: $t('page.manage.system.nick'), minWidth: 140 },
+    { field: 'phoneNumber', title: $t('page.manage.system.mobile'), minWidth: 140 },
+    { field: 'deptName', title: $t('page.manage.system.dept'), minWidth: 130 }
   ],
   useColumnStorage('system.role.authUser')
 );
@@ -74,14 +75,18 @@ async function submit() {
     selected.value.some(id => !canAssignUser(id, auth.userInfo.userId)) ||
     roleId === '1761300000000000001' ||
     !roleId ||
-    !(await confirmAction('确认' + (cancel ? '取消授权' : '授权') + '选中的 ' + selected.value.length + ' 名用户？'))
+    !(await confirmAction(
+      $t(cancel ? 'page.manage.system.revokeQuestion' : 'page.manage.system.grantQuestion', {
+        count: selected.value.length
+      })
+    ))
   )
     return;
   busy.value = true;
   const { error } = await changeRoleUsers(roleId, ids, cancel);
   busy.value = false;
   if (!error) {
-    message.success('授权已更新');
+    message.success($t('page.manage.system.updated'));
     await load();
   }
 }
@@ -97,10 +102,18 @@ async function submit() {
         @reset="search"
       >
         <VCol>
-          <VTextField v-model="query.userName" label="用户名" placeholder="请输入用户名" />
+          <VTextField
+            v-model="query.userName"
+            :label="$t('page.manage.system.username')"
+            :placeholder="$t('page.manage.system.enter', { label: $t('page.manage.system.username') })"
+          />
         </VCol>
         <VCol>
-          <VTextField v-model="query.phoneNumber" label="手机号" placeholder="请输入手机号" />
+          <VTextField
+            v-model="query.phoneNumber"
+            :label="$t('page.manage.system.mobile')"
+            :placeholder="$t('page.manage.system.enter', { label: $t('page.manage.system.mobile') })"
+          />
         </VCol>
       </ProSearchPanel>
     </template>
@@ -109,7 +122,7 @@ async function submit() {
       v-model:page="page"
       v-model:page-size="pageSize"
       v-model:column-checks="columnChecks"
-      :toolbar="{ title: '分配用户', refresh: true }"
+      :toolbar="{ title: $t('page.manage.system.assignUsers'), refresh: true }"
       :columns="columns"
       :data="rows"
       :total="total"
@@ -124,8 +137,8 @@ async function submit() {
     >
       <template #toolbarInfo>
         <VTabs v-model="allocated" color="primary">
-          <VTab :value="true">已授权</VTab>
-          <VTab :value="false">未授权</VTab>
+          <VTab :value="true">{{ $t('page.manage.system.assigned') }}</VTab>
+          <VTab :value="false">{{ $t('page.manage.system.unassigned') }}</VTab>
         </VTabs>
       </template>
       <template #toolbarActions>
@@ -136,9 +149,11 @@ async function submit() {
           color="primary"
           @click="submit"
         >
-          {{ allocated ? '取消授权' : '确认授权' }}
+          {{ allocated ? $t('page.manage.system.revoke') : $t('page.manage.system.confirmGrant') }}
         </VBtn>
-        <VBtn prepend-icon="mdi-arrow-left" @click="push('system/role/index')">返回角色列表</VBtn>
+        <VBtn prepend-icon="mdi-arrow-left" @click="push('system/role/index')">
+          {{ $t('page.manage.system.backRoles') }}
+        </VBtn>
       </template>
     </ProTable>
   </ListPageLayout>

@@ -8,15 +8,15 @@ export type SearchValues = Row &
   };
 
 // 文件管理和日志的日期字段由各自的查询接口定义。
-export const dateLabels: Partial<Record<ManagementKey, string>> = {
-  role: '创建时间',
-  dept: '创建时间',
-  post: '创建时间',
-  dict: '创建时间',
-  config: '创建时间',
-  oss: '上传时间',
-  logininfo: '登录时间',
-  operlog: '操作时间'
+export const dateLabels: Partial<Record<ManagementKey, App.I18n.I18nKey>> = {
+  role: 'page.manage.system.created',
+  dept: 'page.manage.system.created',
+  post: 'page.manage.system.created',
+  dict: 'page.manage.system.created',
+  config: 'page.manage.system.created',
+  oss: 'page.manage.system.uploaded',
+  logininfo: 'page.manage.system.loginTime',
+  operlog: 'page.manage.system.operationTime'
 };
 
 export function cleanFilters<T extends object>(values: T) {

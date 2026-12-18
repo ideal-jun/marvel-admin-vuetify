@@ -1,3 +1,4 @@
+import { $t } from '@/locales/core';
 import type { ListPage } from './list-page';
 import type { Row } from './resources';
 import type { TreeNode } from '@/components/advanced/tree-options';
@@ -27,7 +28,7 @@ export function parentTree(
       return [{ id, label: String(row[fields.label]), children: children(id) }];
     });
   }
-  return [{ id: root, label: '顶级', children: children(root) }];
+  return [{ id: root, label: $t('page.manage.system.root'), children: children(root) }];
 }
 
 /** 要求真实父节点时，只允许已有顶级记录保留虚拟根。 */
@@ -41,7 +42,7 @@ export function parentOptions(
   const tree = parentTree(rows, { id, label, parent }, editingId, root);
   if (!requireParent) return tree;
   if (editingId && rows.some(row => String(row[id]) === editingId && String(row[parent]) === root)) {
-    return [{ id: root, label: '顶级', children: [] }];
+    return [{ id: root, label: $t('page.manage.system.root'), children: [] }];
   }
   return tree[0].children ?? [];
 }

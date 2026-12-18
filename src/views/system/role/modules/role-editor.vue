@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { $t } from '@/locales/core';
+import { computed, ref } from 'vue';
 import {
   fetchRole,
   fetchRoleMenus,
@@ -26,10 +27,19 @@ const tree = ref<Node[]>([]),
   departments = ref<Node[]>([]);
 const checked = ref<string[]>([]),
   deptIds = ref<string[]>([]);
-const scopes = ['全部数据', '自定义部门', '本部门', '本部门及以下', '仅本人', '本部门及以下或本人'].map((title, i) => ({
-  title,
-  value: String(i + 1)
-}));
+const scopes = computed(() =>
+  [
+    $t('page.manage.system.all'),
+    $t('page.manage.system.selectedDepts'),
+    $t('page.manage.system.ownDept'),
+    $t('page.manage.system.subDepts'),
+    $t('page.manage.system.self'),
+    $t('page.manage.system.subDeptsSelf')
+  ].map((title, i) => ({
+    title,
+    value: String(i + 1)
+  }))
+);
 function open(id?: string, permissions = false) {
   return prepare(async () => {
     scope.value = permissions;
@@ -88,10 +98,14 @@ defineExpose({ open: (id?: string) => open(id), openScope: (id: string) => open(
     v-model="visible"
     :loading="busy"
     :persistent="persistent"
-    :title="scope ? '分配权限 · ' + form?.roleName : form?.roleId ? '编辑角色' : '新增角色'"
+    :title="
+      scope
+        ? $t('page.manage.system.assignScope') + ' · ' + form?.roleName
+        : $t(form?.roleId ? 'page.manage.role.editRole' : 'page.manage.role.addRole')
+    "
     @submit="save"
   >
-    <VSelect v-if="scope" v-model="dataScope" label="数据范围" :items="scopes" />
+    <VSelect v-if="scope" v-model="dataScope" :label="$t('page.manage.system.scope')" :items="scopes" />
     <VRow v-else-if="form">
       <VCol cols="12" sm="6"><VTextField v-model="form.roleName" v-bind="field('roleName')" autocomplete="off" /></VCol>
       <VCol cols="12" sm="6"><VTextField v-model="form.roleKey" v-bind="field('roleKey')" autocomplete="off" /></VCol>
@@ -111,7 +125,7 @@ defineExpose({ open: (id?: string) => open(id), openScope: (id: string) => open(
     </VRow>
     <div v-if="!form?.roleId || scope">
       <template v-if="scope && dataScope === '2'">
-        <VCheckbox v-model="deptLinked" label="部门权限 · 父子联动" />
+        <VCheckbox v-model="deptLinked" :label="$t('page.manage.system.linkDept')" />
         <VTreeview
           :key="'dept' + deptLinked"
           v-model:selected="deptIds"
@@ -123,7 +137,7 @@ defineExpose({ open: (id?: string) => open(id), openScope: (id: string) => open(
           density="compact"
         />
       </template>
-      <VCheckbox v-model="menuLinked" label="菜单和按钮权限 · 父子联动" />
+      <VCheckbox v-model="menuLinked" :label="$t('page.manage.system.linkMenu')" />
       <VTreeview
         :key="String(menuLinked)"
         v-model:selected="checked"
