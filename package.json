@@ -1,11 +1,12 @@
 {
   "name": "marvel-admin-vuetify",
   "version": "2.2.0",
-  "description": "A fresh and elegant admin template, based on Vue3、Vite7、TypeScript、Vuetify and UnoCSS. 一个基于Vue3、Vite7、TypeScript、Vuetify and UnoCSS的清新优雅的中后台模版。",
+  "description": "面向 RuoYi-Cloud-Plus 的 Vue 3、Vuetify 4 和 TypeScript 后台管理前端。",
   "keywords": [
+    "RuoYi-Cloud-Plus",
     "TypeScript",
     "UnoCSS",
-    "Vite7",
+    "Vite",
     "Vue3 admin ",
     "vue-admin-template",
     "vuetify",

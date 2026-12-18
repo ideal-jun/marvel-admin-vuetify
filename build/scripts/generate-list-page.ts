@@ -1,22 +1,16 @@
 import { generatePages } from '../plugins/router';
 import { readFileSync } from 'node:fs';
 import { renderGenPage } from './ruoyi-page';
-import { scaffoldPage, writePage } from './list-page';
+import { parsePageArgs, scaffoldPage, writePage } from './list-page';
 
-const [target, title, option, ...extra] = process.argv.slice(2);
 try {
-  if (!target || !title || (option && option !== '--dry-run') || extra.length) {
-    throw new Error(
-      '用法：pnpm gen:page catalog/product 商品 [--dry-run] 或 pnpm gen:page --from table.json [--dry-run]'
-    );
-  }
+  const { target, title, dryRun, template } = parsePageArgs(process.argv.slice(2));
   const generated = target === '--from' ? await renderGenPage(JSON.parse(readFileSync(title, 'utf8'))) : undefined;
   const path = generated?.path ?? target;
-  const dryRun = option === '--dry-run';
   const source = generated
     ? writePage('src/views', path, generated.source, dryRun)
-    : scaffoldPage('src/views', path, title, dryRun);
-  if (option) {
+    : scaffoldPage('src/views', path, title, dryRun, template);
+  if (dryRun) {
     console.log(source);
   } else {
     generatePages();

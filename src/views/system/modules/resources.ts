@@ -10,7 +10,7 @@ export type Choices = Record<string, string>;
 export interface Field {
   key: string;
   label: string;
-  kind?: 'number' | 'secret' | 'area' | 'multi' | 'select' | 'tags';
+  kind?: 'department' | 'number' | 'secret' | 'area' | 'multi' | 'select' | 'tags';
   choices?: Choices;
   dict?: string;
   initial?: string | number;

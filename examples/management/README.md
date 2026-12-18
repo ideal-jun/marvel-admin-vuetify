@@ -1,30 +1,53 @@
-# 管理页示例
+# 管理页示例与代码生成
 
-| 页面需求               | 可直接参考的实现                                                                                               |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------- |
-| 普通增删改查           | [商品列表模板](product.vue)，含字典、日期范围、分页和编辑弹窗                                                  |
-| 树表和新增下级         | [菜单管理](../../src/views/system/menu/index.vue) 和 [列表实现](../../src/views/system/modules/management.vue) |
-| 左侧部门树、右侧列表   | [用户管理](../../src/views/system/user/index.vue)                                                              |
-| 表单联动和独立校验     | [角色编辑](../../src/views/system/role/modules/role-editor.vue)                                                |
-| 独立编辑器配合通用列表 | [通知公告](../../src/views/system/notice/index.vue)                                                            |
+## 选择模板
 
-## 生成普通列表
+| 需求                       | 可复制的源码                                                      | 现有业务参考                                            |
+| -------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------- |
+| 增删改查、分页、字典和日期 | [商品列表](product.vue)                                           | [通知公告](../../src/views/system/notice/index.vue)     |
+| 层级、上级选择和新增下级   | [分类树表](tree.vue)                                              | [流程分类](../../src/views/workflow/category/index.vue) |
+| 左侧部门树与右侧分页       | [部门资产](split.vue)                                             | [用户管理](../../src/views/system/user/index.vue)       |
+| 表单联动与权限校验         | [角色编辑器](../../src/views/system/role/modules/role-editor.vue) | [角色管理](../../src/views/system/role/index.vue)       |
 
-在项目根目录运行以下命令。先预览源码，确认后去掉 `--dry-run`。模块名和资源名使用小驼峰。
+示例是参与类型检查的 Vue 源码，放在 `examples/` 下，不注册到业务菜单。可以先运行开发服务器，打开 [ProTable 演示](http://127.0.0.1:9527/examples/pro-table/) 和 [VXE 树表演示](http://127.0.0.1:9527/examples/vxe/) 查看表格交互。生成的管理页面连接实际服务，仓库没有预置商品、分类或资产接口。
+
+## 从模板生成
+
+在前端根目录执行。先预览，确定路径和字段后去掉 `--dry-run`。普通列表可省略 `--template crud`。
 
 ```sh
 pnpm gen:page sales/order 订单 --dry-run
-pnpm gen:page sales/order 订单
+pnpm gen:page catalog/category 分类 --template tree --dry-run
+pnpm gen:page inventory/asset 资产 --template split --dry-run
 ```
 
-命令以 [product.vue](product.vue) 为模板创建 `src/views/sales/order/index.vue` 并更新页面类型。已有页面和目录不会被覆盖。模板本身只参与类型检查，不进入管理菜单。命令只写前端代码，不创建后端接口和菜单。
+模块名和资源名使用小驼峰。生成器只创建 `src/views/<模块>/<资源>/index.vue` 并刷新路由注册表，不覆盖已有页面或目录。要修改生成后的页面，直接编辑该文件。若依表结构已配置时可直接用下文的 `--from`，两种输入互斥。
 
-1. 对照若依接口调整 `url`、字符串主键 `id` 和权限前缀 `permission`。示例请求 `GET /sales/order/list`（pageNum、pageSize），详情和删除使用 `/sales/order/{id}`，新增和编辑向 `/sales/order` 发 POST 和 PUT。批量删除用逗号分隔 ID。
-2. 在 `fields` 声明字段，按编辑顺序排列。主键和 `readonly: true` 的字段不会提交。字典用 `dict` 指定，`choices` 用作后备选项。按接口修改默认的 orderName、status、remark 和 createTime。复杂表单用独立编辑器。
-3. 从字段名选择 `search` 和 `columns`，第一列用于删除确认。接口不支持 `params[beginTime]`、`params[endTime]` 时移除 `dateLabel`。需要禁止勾选和删除时可设置 `protectedRow: row => row.builtIn === 'Y'`。
-4. 在若依配置菜单组件路径 `sales/order/index`，分配对应的 list、query、add、edit、remove 权限，刷新后按[布局验收清单](../../docs/pro-table.md#布局验收清单)检查。
+### 普通增删改查
 
-树形、左右分栏页面请参考上表中的业务实现。它们保留各自的联动和权限规则。
+以订单为例，生成结果使用 `orderId`、`orderName`、`status`、`remark` 和 `createTime`。按接口字段调整 `fields`、`search`、`columns`。第一列用于删除确认，主键和 `readonly` 字段不参与编辑提交。
+
+| 操作     | 接口                                                  | 权限                                      |
+| -------- | ----------------------------------------------------- | ----------------------------------------- |
+| 分页查询 | GET `/sales/order/list`，参数 `pageNum`、`pageSize`   | `sales:order:list`                        |
+| 详情     | GET `/sales/order/{id}`                               | `sales:order:query`                       |
+| 新增     | POST `/sales/order`                                   | `sales:order:add`                         |
+| 编辑     | PUT `/sales/order`，包含主键                          | `sales:order:query` 和 `sales:order:edit` |
+| 删除     | DELETE `/sales/order/{ids}`，多个字符串 ID 用逗号分隔 | `sales:order:remove`                      |
+
+日期默认发送 `params[beginTime]` 和 `params[endTime]`。如接口要求 `beginCreateTime` 和 `endCreateTime`，同时设置 `dateField: 'createTime'`。不支持日期筛选时移除 `dateLabel`。有内置记录时可设置 `protectedRow: row => row.builtIn === 'Y'`，后端也要保护这些记录。
+
+### 树形表格
+
+分类示例从 `/catalog/category/list` 加载完整列表。每行返回字符串 `categoryId` 和 `parentId`，虚拟根为 `'0'`。第一列 `categoryName` 承载展开按钮。`hierarchy` 同时控制上级选项和新增下级的默认值，编辑时排除自身及子树。只允许选择实际父节点时设置 `requireParent: true`。模板默认关闭批量删除，启用前确认后端的子节点处理策略。
+
+### 左右分栏
+
+资产示例通过 `/system/user/deptTree` 获取部门，测试角色还需具备访问部门树的权限。列表请求为 `/inventory/asset/list`。选中部门后附带字符串 `deptId` 并回到第一页。搜索保留选择，重置同时清除树关键词和部门条件。新增时预填当前部门，编辑时从详情读取。字段用 `kind: 'department'`，展示用的 `deptName` 保持只读。桌面端可折叠左栏，宽度不超过 900px 时切换为上下布局。
+
+### 接入菜单
+
+为订单页配置组件路径 `sales/order/index`，分配菜单与按钮权限，再重新登录。按[布局验收清单](../../docs/pro-table.md#布局验收清单)核对。手工复制文件后执行 `pnpm gen:types` 和 `pnpm typecheck`，检查注册表差异并随页面提交。
 
 ## 在管理系统中生成
 
@@ -38,7 +61,7 @@ pnpm gen:page sales/order 订单
 
 ## 根据若依表配置生成
 
-将若依代码生成服务 `GET /gen/{tableId}` 返回的 JSON 保存到本地。可以用完整响应，也可以只保存 `data` 下的 `info` 和 `rows`。仓库提供[订单配置示例](order.json)，只包含生成页面需要的字段。
+将若依代码生成服务 `GET /tool/gen/{tableId}` 返回的 JSON 保存到本地。可以用完整响应，也可以只保存 `data` 下的 `info` 和 `rows`。仓库提供[订单配置示例](order.json)，只包含生成页面需要的字段。
 
 ```sh
 pnpm gen:page --from examples/management/order.json --dry-run

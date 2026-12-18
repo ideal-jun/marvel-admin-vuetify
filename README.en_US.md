@@ -1,253 +1,42 @@
-<div align="center">
-	<img src="./public/favicon.svg" width="160" />
-	<h1>SoybeanAdmin</h1>
-  <span><a href="./README.md">中文</a> | English</span>
-</div>
+# Marvel Admin Vuetify
 
----
+[简体中文](README.md) · [Operations](docs/operations.md) · [Component guide](docs/components.md) · [Page generator](examples/management/README.md)
 
-[![license](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
-[![github stars](https://img.shields.io/github/stars/honghuangdc/soybean-admin)](https://github.com/soybeanjs/soybean-admin)
-[![github forks](https://img.shields.io/github/forks/honghuangdc/soybean-admin)](https://github.com/soybeanjs/soybean-admin)
-[![gitee stars](https://gitee.com/honghuangdc/soybean-admin/badge/star.svg)](https://gitee.com/honghuangdc/soybean-admin)
-[![gitcode star](https://gitcode.com/soybeanjs/soybean-admin/star/badge.svg)](https://gitcode.com/soybeanjs/soybean-admin)
+A Vue 3, Vuetify 4 and TypeScript frontend for [RuoYi-Cloud-Plus 6.1.0](https://gitee.com/dromara/RuoYi-Cloud-Plus/tree/8bb23fa703bf53eb023a3e520ffe860d5e44cde3). The app uses the gateway for authentication, menus, system administration, monitoring, workflow approvals and code generation. It requires a running backend.
 
-<div style="display: flex; gap: 12px; align-items: center;">
-  <a href="https://trendshift.io/repositories/7963" target="_blank"><img src="https://trendshift.io/api/badge/repositories/7963" alt="soybeanjs%2Fsoybean-admin | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
-  <a href="https://hellogithub.com/repository/1298f27d5fe54959a16cf9686516ddb3" target="_blank"><img src="https://abroad.hellogithub.com/v1/widgets/recommend.svg?rid=1298f27d5fe54959a16cf9686516ddb3&claim_uid=IiDXWmP4TEntjbV" alt="Featured｜HelloGitHub" style="width: 250px; height: 54px;" width="250" height="54" /></a>
-</div>
+## Run locally
 
-> [!NOTE]
-> If you think `SoybeanAdmin` is helpful to you, or you like our project, please give us a ⭐️ on GitHub. Your support is the driving force for us to continue to improve and add new features! Thank you for your support!
+Use Node.js 24 and pnpm 11.28.5 to match CI. Start the [backend services](docs/operations.md#启动后端) first. Run these commands in the frontend repository.
 
-> [!NOTE]
-> The `SoybeanAdmin` quick start series videos have been uploaded to [Bilibili](https://www.bilibili.com/video/BV1YKdRYXELC) Go online [click here](https://www.bilibili.com/video/BV1YKdRYXELC) Go check it out
-
-<div align="center">
-  <table width="100%">
-    <tr>
-      <td align="left">
-        <table>
-          <tr>
-            <td>
-              <a href="https://ui.soybeanjs.cn">
-                <img alt="SoybeanUI" src="./public/favicon.svg" width="52" />
-              </a>
-            </td>
-            <td>
-              <a href="https://ui.soybeanjs.cn">
-                <img
-                  alt="SoybeanUI"
-                  src="https://img.shields.io/badge/SoybeanUI-Headless%20%2B%20UI-6366f1?style=for-the-badge&labelColor=312e81"
-                />
-              </a>
-            </td>
-          </tr>
-        </table>
-        <strong>A powerful and elegant component system for Vue 3, delivering headless interaction capabilities and ready-to-use style encapsulation.</strong><br />
-        <sub>Built on a two-layer Headless + UI architecture to reuse interaction capabilities and unify interface expression.</sub>
-        <br /><br />
-        <img alt="Vue 3" src="https://img.shields.io/badge/Vue%203-Component%20Library-6366f1?style=flat-square&labelColor=4338ca" />
-        <img alt="Headless" src="https://img.shields.io/badge/Headless-Logic%20%26%20State-818cf8?style=flat-square&labelColor=3730a3" />
-        <img alt="Admin" src="https://img.shields.io/badge/Admin-Professional%20UI-a5b4fc?style=flat-square&labelColor=4f46e5" />
-      </td>
-      <td align="right">
-        <a href="https://ui.soybeanjs.cn">
-          <img
-            alt="Visit SoybeanUI"
-            src="https://img.shields.io/badge/Visit-ui.soybeanjs.cn-6366f1?style=for-the-badge&labelColor=312e81&logo=vercel&logoColor=white"
-          />
-        </a>
-      </td>
-    </tr>
-  </table>
-</div>
-
-## Introduction
-
-Marvel Admin uses Vue, Vuetify and TypeScript with RuoYi-Cloud-Plus.
-
-## Features
-
-- **Cutting-edge technology application**: using the latest popular technology stack such as Vue3, Vite7, TypeScript, Pinia and UnoCSS.
-- **Clear project architecture**: using pnpm monorepo architecture, clear structure, elegant and easy to understand.
-- **Strict code specifications**: follow the [SoybeanJS specification](https://docs.soybeanjs.cn/standard), integrate eslint, prettier and simple-git-hooks to ensure the code is standardized.
-- **TypeScript**: support strict type checking to improve code maintainability.
-- **Rich theme configuration**: built-in a variety of theme configurations, perfectly integrated with UnoCSS.
-- **Built-in internationalization solution**: easily realize multi-language support.
-- Page types are generated by `pnpm gen:types` and updated during development.
-- **Rich page components**: built-in a variety of pages and components, including 403, 404, 500 pages, as well as layout components, tag components, theme configuration components, etc.
-- **Command line tool**: built-in efficient command line tool, git commit, delete file, release, etc.
-- **Mobile adaptation**: perfectly support mobile terminal to realize adaptive layout.
-
-## Version
-
-- **Vuetify Version:** (this repo: UI migrated from NaiveUI to Vuetify 4)
-  - Preview: run `pnpm dev` locally
-  - [Github Repository](https://github.com/soybeanjs/soybean-admin)
-  - [Gitee Repository](https://gitee.com/honghuangdc/soybean-admin)
-  - [Gitcode Repository](https://gitcode.com/soybeanjs/soybean-admin)
-
-- **AntDesignVue Version:**
-  - [Preview Link](https://antd.soybeanjs.cn/)
-  - [Github Repository](https://github.com/soybeanjs/soybean-admin-antd)
-  - [Gitee Repository](https://gitee.com/honghuangdc/soybean-admin-antd)
-  - [Gitcode Repository](https://gitcode.com/soybeanjs/soybean-admin-antd)
-
-- **ElementPlus Version:**
-  - [Preview Link](https://elp.soybeanjs.cn/)
-  - [Github Repository](https://github.com/soybeanjs/soybean-admin-element-plus)
-  - [Gitee Repository](https://gitee.com/honghuangdc/soybean-admin-element-plus)
-  - [Gitcode Repository](https://gitcode.com/soybeanjs/soybean-admin-element-plus)
-
-- **Legacy Version:**
-  - [Preview Link](https://legacy.soybeanjs.cn/)
-  - [Github Repository](https://github.com/soybeanjs/soybean-admin/tree/legacy)
-  - [Gitee Repository](https://gitee.com/honghuangdc/soybean-admin/tree/legacy)
-  - [Gitcode Repository](https://gitcode.com/soybeanjs/soybean-admin/tree/legacy)
-
-## Documentation
-
-- [Link](https://docs.soybeanjs.cn)
-- [Legacy Docs](https://legacy-docs.soybeanjs.cn)
-
-## Example Images
-
-![](https://soybeanjs-1300612522.cos.ap-guangzhou.myqcloud.com/uPic/soybean-admin-v1-01.png)
-![](https://soybeanjs-1300612522.cos.ap-guangzhou.myqcloud.com/uPic/soybean-admin-v1-02.png)
-![](https://soybeanjs-1300612522.cos.ap-guangzhou.myqcloud.com/uPic/soybean-admin-v1-03.png)
-![](https://soybeanjs-1300612522.cos.ap-guangzhou.myqcloud.com/uPic/soybean-admin-v1-04.png)
-![](https://soybeanjs-1300612522.cos.ap-guangzhou.myqcloud.com/uPic/soybean-admin-v1-05.png)
-![](https://soybeanjs-1300612522.cos.ap-guangzhou.myqcloud.com/uPic/soybean-admin-v1-06.png)
-![](https://soybeanjs-1300612522.cos.ap-guangzhou.myqcloud.com/uPic/soybean-admin-v1-07.png)
-![](https://soybeanjs-1300612522.cos.ap-guangzhou.myqcloud.com/uPic/soybean-admin-v1-08.png)
-![](https://soybeanjs-1300612522.cos.ap-guangzhou.myqcloud.com/uPic/soybean-admin-v1-09.png)
-![](https://soybeanjs-1300612522.cos.ap-guangzhou.myqcloud.com/uPic/soybean-admin-v1-10.png)
-![](https://soybeanjs-1300612522.cos.ap-guangzhou.myqcloud.com/uPic/soybean-admin-v1-mobile.png)
-
-## Usage
-
-**Environment Preparation**
-
-Make sure your environment meets the following requirements:
-
-- **git**: you need git to clone and manage project versions.
-- **NodeJS**: >=20.19.0, recommended 20.19.0 or higher.
-- **pnpm**: >= 10.5.0, recommended 10.5.0 or higher.
-
-**Clone Project**
-
-```bash
-# github
-git clone https://github.com/soybeanjs/soybean-admin.git
-# gitee
-git clone https://gitee.com/honghuangdc/soybean-admin.git
-# gitcode
-git clone https://gitcode.com/soybeanjs/soybean-admin.git
-```
-
-**Install Dependencies**
-
-```bash
-pnpm i
-```
-
-> Since this project uses the pnpm monorepo management method, please do not use npm or yarn to install dependencies.
-
-**Start Project**
-
-```bash
+```sh
+pnpm install --frozen-lockfile
+curl -fsS http://127.0.0.1:8080/auth/code
 pnpm dev
 ```
 
-**Build Project**
+Check for business code 200 and open [the development site](http://127.0.0.1:9527). Sign in with a test account. Override `VITE_SERVICE_BASE_URL` in `.env.test.local` to use another gateway. Restart Vite after changing the environment.
 
-```bash
+## Add a page
+
+```sh
+pnpm gen:page sales/order Order --dry-run
+pnpm gen:page catalog/category Category --template tree --dry-run
+pnpm gen:page inventory/asset Asset --template split --dry-run
+pnpm gen:page --from examples/management/order.json --dry-run
+```
+
+Remove `--dry-run` to write the Vue file and refresh the registry. Match fields, endpoints and permissions to your service. Register the component path, for example `sales/order/index`, in the backend menu. Commit the page and [generated registry](src/typings/generated/pages.ts) together. The [examples](examples/management/README.md) use Chinese field labels.
+
+## Check and deploy
+
+```sh
+pnpm typecheck
+pnpm exec tsx --test tests/*.test.ts
+pnpm exec oxlint
+pnpm exec eslint . --max-warnings 0
 pnpm build
 ```
 
-**Code Synchronization**
+Serve `dist/` with a history fallback and proxy `/api/` to the gateway, stripping the prefix. Follow the [deployment and rollback guide](docs/operations.md) and [real-backend test guide](docs/management-checks.md). Run write tests only in isolated environments.
 
-Refer to the [Code Synchronization](https://docs.soybeanjs.cn/guide/sync) document.
-
-## Ecosystem
-
-- [skyroc-admin](https://github.com/Ohh-889/skyroc-admin): SoybeanAdmin's React version implementation.
-- [T-Shell](https://github.com/TheBlindM/T-Shell): A terminal emulator and SSH client with configurable command prompts.
-- [pea](https://github.com/haitang1894/pea) : Adopting SpringBoot3.2 + JDK21, MyBatis-Plus, SpringSecurity security framework, etc., suitable for the simple permission system developed by [soybean-admin](https://gitee.com/honghuangdc/soybean-admin).
-- [MalusAdmin](https://github.com/pridejoy/MalusAdmin): A backend management framework developed based on Vue3/TypeScript/NaiveUI and NET7 & Sqlsugar. It is implemented in the most original and simplest way, with a fresh and elegant front-end, a clear and elegant backend structure, and powerful functions.
-- [PanisAdmin](https://github.com/paynezhuang/panis-admin): Adopting SpringBoot 3, SaToken, MySQL and other frameworks to develop and modify [soybean-admin](https://github.com/soybeanjs/soybean-admin) for the second time, adapting dynamic menu/button-level authorization. Retaining the original flavor, fresh and elegant, high-value back-end management system scaffold.
-- [snail-job](https://github.com/aizuda/snail-job): A distributed task retry and task scheduling platform with "high performance, high value and high activity".
-- [SuperApi](https://github.com/TmmTop/SuperApi): Quickly turn your idea into an online stable product! Entity-less library and table building, add, delete, change and check entity-less library table, support 15 kinds of condition query, as well as paging, list, unlimited tree list and other functions of the API deployment! With interface documentation, Auth authorisation, interface flow restriction, access to the client's real IP, advanced server caching components, dynamic APIs and other features, we look forward to your experience!
-- [FastSoyAdmin](https://github.com/sleep1223/fast-soy-admin): A modern Management Platform based on FastAPI+Vue3+Naive UI.
-- [ba](https://github.com/xiatianYa/Ba-Server): Backend service docking with soybean admin based on goFrame framework, adapted to dynamic routing, and interface authentication permissions.
-- [soybean-admin-go](https://github.com/WgoW/soybean-admin-go):A Go backend service developed based on the Gin and GORM frameworks, integrated with the example branch of Soybean Admin. It supports dynamic routing and API permission authentication.
-
-More ecosystem please refer to [Ecosystem](https://docs.soybeanjs.cn/awesome) document.
-
-## How to Contribute
-
-We warmly welcome and appreciate all forms of contributions. If you have any ideas or suggestions, please feel free to share them by submitting [pull requests](https://github.com/soybeanjs/soybean-admin/pulls) or creating GitHub [issue](https://github.com/soybeanjs/soybean-admin/issues/new).
-
-## Git Commit Guidelines
-
-This project has built-in `commit` command, you can execute `pnpm commit` to generate commit information that conforms to [Conventional Commits](https://www.conventionalcommits.org/) specification. When submitting PR, please be sure to use `commit` command to create commit information to ensure the standardization of information.
-
-## Browser Support
-
-It is recommended to use the latest version of Chrome in development for a better experience.
-
-| [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/archive/internet-explorer_9-11/internet-explorer_9-11_48x48.png" alt="IE" width="24px" height="24px"  />](http://godban.github.io/browsers-support-badges/) | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/edge/edge_48x48.png" alt=" Edge" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/) | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/firefox/firefox_48x48.png" alt="Firefox" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/) | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/chrome/chrome_48x48.png" alt="Chrome" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/) | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/safari/safari_48x48.png" alt="Safari" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/) |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| not support                                                                                                                                                                                                                             | last 2 versions                                                                                                                                                                               | last 2 versions                                                                                                                                                                                       | last 2 versions                                                                                                                                                                                    | last 2 versions                                                                                                                                                                                    |
-
-## OpenSource Author
-
-[Soybean](https://github.com/honghuangdc)
-
-## Contributors
-
-Thanks the following people for their contributions. If you want to contribute to this project, please refer to [How to Contribute](#how-to-contribute).
-
-<a href="https://github.com/soybeanjs/soybean-admin/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=soybeanjs/soybean-admin" />
-</a>
-
----
-
-Here are the most active contributors from the past year. Thank you all for your support, which has enabled the project's continued development.
-
-<a href="https://openomy.com/soybeanjs/soybean-admin" target="_blank" style="display: block; width: 100%;" align="center">
-  <img src="https://www.openomy.com/svg?repo=soybeanjs/soybean-admin&chart=list&latestMonth=12" target="_blank" alt="Contribution Leaderboard" style="display: block; width: 100%;" />
-</a>
-
-## Communication
-
-`SoybeanAdmin` is a completely open source and free project, helping developers to develop medium and large-scale management systems more conveniently. It also provides WeChat and QQ communication groups. If you have any questions, please feel free to ask in the group.
-
-  <div>
-  	<p>QQ Group</p>
-    <img src="https://soybeanjs-1300612522.cos.ap-guangzhou.myqcloud.com/uPic/qq-soybean-admin-5.jpg" style="width:200px" />
-  </div>
-	<!-- <div>
-		<p>WeChat Group</p>
-		<img src="https://soybeanjs-1300612522.cos.ap-guangzhou.myqcloud.com/picgo/soybean-admin-wechat-0620.jpg" style="width:200px" />
-	</div> -->
-	<div>
-		<p>Add the following WeChat to invite to the WeChat group</p>
-		<img src="https://soybeanjs-1300612522.cos.ap-guangzhou.myqcloud.com/uPic/wechat-soybeanjs.jpg" style="width:200px" />
-	</div>
-
-## Star Trend
-
-[![Star History Chart](https://api.star-history.com/svg?repos=soybeanjs/soybean-admin&type=Date)](https://star-history.com/#soybeanjs/soybean-admin&Date)
-
-## License
-
-This project is based on the [MIT © 2021 Soybean](./LICENSE) protocol, for learning purposes only, please retain the author's copyright information for commercial use, the author does not guarantee and is not responsible for the software.
-
-## RuoYi-Cloud-Plus
-
-Start the gateway, auth service and system service with their dependencies. Run `pnpm install` and `pnpm dev`. The development proxy targets `http://127.0.0.1:8080`. Override `VITE_SERVICE_BASE_URL` in `.env.test.local`. For production, set the PC client ID and request encryption public key for your deployment, then run `pnpm build`. Proxy `/api` to the gateway with the prefix stripped.
-
-The server supplies the authorized menu tree through `/system/menu/getRouters`. A component path such as `system/user/index` maps to `src/views/system/user/index.vue`. Run `pnpm gen:types` to regenerate the lazy page registry. Declare page parameters in a module-local `route.d.ts` and use `useNavigation().push` for typed navigation.
+Derived from SoybeanAdmin. Retain the [MIT license](LICENSE) and [third-party notices](public/vxe-notices.txt) when distributing the application.

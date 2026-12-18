@@ -3,7 +3,8 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { scaffoldPage } from '../build/scripts/list-page';
+import { parse, compileScript } from 'vue/compiler-sfc';
+import { parsePageArgs, scaffoldPage } from '../build/scripts/list-page';
 import { listParams } from '../src/views/system/modules/filters';
 import { parentOptions } from '../src/views/system/modules/parent-tree';
 import { defineListPage } from '../src/views/system/modules/list-page';
@@ -87,4 +88,42 @@ test('树形列表可单独关闭批量删除并开启导出，保留受保护�
   assert.equal(page.exportable, true);
   assert.equal(page.protectedRow?.({ categoryId: '100' }), true);
   assert.equal(page.protectedRow?.({ categoryId: '1762300000000000100' }), false);
+});
+
+test('三种命令行模板都能编译，文件与预览一致且路径和字段按实体生成', t => {
+  const views = mkdtempSync(join(tmpdir(), 'marvel-templates-'));
+  t.after(() => rmSync(views, { recursive: true, force: true }));
+  for (const kind of ['crud', 'tree', 'split'] as const) {
+    const path = kind + '/orderItem';
+    const { template, dryRun } = parsePageArgs([path, '明细', '--dry-run', '--template', kind]);
+    assert.equal(template, kind);
+    const source = scaffoldPage(views, path, '明细', dryRun, template);
+    assert.ok(!readdirSync(views).includes(kind));
+    assert.ok(source.includes("permission: '" + kind + ":orderItem'"));
+    assert.match(source, /orderItemId/);
+    assert.match(source, /orderItemName/);
+    assert.match(source, /明细名称/);
+    assert.equal(source.includes('hierarchy:'), kind === 'tree');
+    assert.equal(source.includes('v-model:department-id'), kind === 'split');
+    const { descriptor, errors } = parse(source);
+    assert.deepEqual(errors, []);
+    compileScript(descriptor, { id: kind, inlineTemplate: true });
+    scaffoldPage(views, path, '明细', false, kind);
+    assert.equal(readFileSync(join(views, path, 'index.vue'), 'utf8'), source);
+  }
+});
+
+test('禁止混用配置和模板，拒绝错误的参数及主键冲突', () => {
+  for (const args of [
+    ['--template', 'cards'],
+    ['--template'],
+    ['--dry-run', '--dry-run'],
+    ['--template', 'tree', '--template', 'split']
+  ]) {
+    assert.throws(() => parsePageArgs(['example/order', '订单', ...args]));
+  }
+  assert.throws(() => parsePageArgs(['--from', 'order.json', '--template', 'tree']));
+  assert.throws(() => scaffoldPage('views', 'system/dept', '部门', true, 'split'), /冲突/);
+  assert.throws(() => scaffoldPage('views', 'catalog/parent', '分类', true, 'tree'), /冲突/);
+  assert.equal(parsePageArgs(['--from', 'order.json', '--dry-run']).dryRun, true);
 });

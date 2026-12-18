@@ -127,6 +127,13 @@ defineExpose({ open });
           v-bind="selectProps(f)"
         />
         <DeptSelect
+          v-else-if="f.kind === 'department'"
+          :model-value="form[f.key] == null ? null : String(form[f.key])"
+          source="user"
+          v-bind="selectProps(f)"
+          @update:model-value="form[f.key] = $event"
+        />
+        <DeptSelect
           v-else-if="resource !== 'custom' && f.key === 'deptId'"
           v-model="form.deptId"
           source="post"

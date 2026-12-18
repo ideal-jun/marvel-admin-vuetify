@@ -26,6 +26,8 @@ import { cleanFilters, dateLabels, listParams, type SearchValues } from './filte
 import Editor from './editor.vue';
 
 const props = defineProps<{ resource: Resource | ListPage; dictType?: string; editorComponent?: Component }>();
+const departmentId = defineModel<string | null>('departmentId');
+const emit = defineEmits<{ reset: [] }>();
 const custom = typeof props.resource === 'string' ? undefined : props.resource;
 const key = typeof props.resource === 'string' ? props.resource : 'custom';
 const spec = useDefinition(props.resource);
@@ -86,6 +88,7 @@ function addChild(row: Row) {
 }
 const filters = computed(() => {
   const params = listParams(key, applied.value, custom?.dateField, custom?.ranges);
+  if (departmentId.value) params.deptId = departmentId.value;
   if (props.dictType) params.dictType = props.dictType;
   return params;
 });
@@ -117,10 +120,7 @@ const {
 watch(rows, () => {
   selected.value = [];
 });
-watch(
-  () => props.dictType,
-  () => getDataByPage()
-);
+watch([() => props.dictType, departmentId], () => getDataByPage());
 function afterMutation() {
   if (key === 'data' || key === 'dict') dictStore.refresh(props.dictType);
   load();
@@ -128,6 +128,13 @@ function afterMutation() {
 function search() {
   applied.value = cleanFilters(query.value);
   getDataByPage();
+}
+function reset() {
+  emit('reset');
+  if (!departmentId.value) return search();
+  // 清空部门后由同一个监听器回到第一页，避免重复请求。
+  applied.value = {};
+  departmentId.value = null;
 }
 async function change(question: string, send: () => Promise<{ error: unknown }>) {
   if (!(await confirmAction(question))) return;
@@ -203,7 +210,7 @@ async function show(row: Row) {
         :active-count="activeCount"
         :collapsed="key === 'menu'"
         @search="search"
-        @reset="search"
+        @reset="reset"
       >
         <VCol v-for="f in spec.filters" :key="f.key">
           <DeptSelect
@@ -268,7 +275,7 @@ async function show(row: Row) {
       style="min-height: 260px"
       :aria-label="spec.title"
       @reset-columns="resetColumns"
-      @add="editor?.open(undefined, dictType ? { dictType } : {})"
+      @add="editor?.open(undefined, dictType ? { dictType } : departmentId ? { deptId: departmentId } : {})"
       @batch-delete="batchDelete"
       @refresh="load"
     >

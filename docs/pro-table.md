@@ -2,6 +2,8 @@
 
 [ProTable](../src/components/advanced/pro-table.vue) 使用 VXE Table 4 的 VxeGrid。列定义、插槽、排序、固定列、列宽拖拽和树形行为使用 VXE API。菜单管理使用树形表格，用户管理与角色管理使用服务端分页。
 
+新建页面可从[三种管理页模板](../examples/management/README.md)开始，组件参数与用法见[公共组件指南](components.md)。
+
 ## 管理页布局
 
 [ListPageLayout](../src/components/advanced/list-page-layout.vue) 提供可选的筛选区、默认表格卡片和独立的弹层插槽。父容器应有可用高度，表格设置 height="100%" 后将填满剩余空间。没有筛选区时可直接省略 #search。

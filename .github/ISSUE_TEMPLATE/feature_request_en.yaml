@@ -1,6 +1,6 @@
 ---
 name: 🚀 Feature Request
-description: Suggest an idea to help us improve W&B
+description: Suggest a feature for Marvel Admin
 title: '[Feature]: '
 labels:
   - 'feature_request'
@@ -9,10 +9,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Thanks :heart: for taking the time to fill out this feature request report!**
-        We kindly ask that you search to see if an issue [already exists](https://github.com/soybeanjs/soybean-admin/issues?q=is%3Aissue+sort%3Acreated-desc+) for your feature.
-
-        We are also happy to accept contributions from our users. For more details see [here](https://github.com/soybeanjs/soybean-admin/blob/main/README.md#how-to-contribute).
+        Please [search existing issues](https://github.com/ideal-jun/marvel-admin-vuetify/issues) and describe the page, role and use case.
 
   - type: textarea
     attributes:
