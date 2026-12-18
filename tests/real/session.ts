@@ -33,6 +33,10 @@ async function captcha(page: Page, name: string) {
 
 async function login(page: Page, account?: Credentials) {
   await page.goto('/login', { waitUntil: 'domcontentloaded' });
+  await submitLogin(page, account);
+}
+
+export async function submitLogin(page: Page, account?: Credentials, destination = '**/home') {
   if (headless || account) {
     const name = account?.name ?? process.env.MARVEL_USERNAME;
     const password = account?.password ?? process.env.MARVEL_PASSWORD;
@@ -61,7 +65,7 @@ async function login(page: Page, account?: Credentials) {
       );
     }
   } else console.log('请在 Chrome 中登录测试账号');
-  await page.waitForURL('**/home', { timeout: 120000 });
+  await page.waitForURL(destination, { timeout: 120000 });
 }
 
 export type BrowserCheck = (browser: Browser, report: RunReport) => Promise<void>;
@@ -88,7 +92,7 @@ export async function withSession(
   let api: Api | undefined;
   page.on('request', request => {
     const url = new URL(request.url());
-    if (api || url.origin !== new URL(baseURL).origin || !url.pathname.endsWith('/system/user/getInfo')) return;
+    if (url.origin !== new URL(baseURL).origin || !url.pathname.endsWith('/system/user/getInfo')) return;
     const { authorization, clientid } = request.headers();
     if (!authorization) return;
     const prefix = url.pathname.slice(0, -'system/user/getInfo'.length);
@@ -101,6 +105,7 @@ export async function withSession(
       assert.ok(response.ok(), path + ' HTTP ' + response.status());
       const body = await response.json();
       assert.equal(body.code, 200, path + ' ' + body.msg);
+      if (path === 'auth/logout') api = undefined;
       return body.rows ?? body.data?.rows ?? body.data;
     };
   });

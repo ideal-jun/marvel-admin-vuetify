@@ -1,6 +1,7 @@
+import { temporaryRole } from './accounts';
 import type { Cleanup } from './cleanup';
 import assert from 'node:assert/strict';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import type { Category, Definition } from '../../src/service/api/workflow';
 import type { Leave, WorkItem } from '../../src/service/api/workflow-runtime';
 import type { Api } from './session';
@@ -56,65 +57,11 @@ export async function provision(api: Api, tag: string, defer: (fn: Cleanup) => v
     '缺少任务菜单'
   );
   const menuIds = [...new Set(permitted.flatMap(m => [m.menuId, m.parentId]))];
-  const { user } = await api<{ user: { deptId: string } }>('system/user/getInfo');
   const tree = await api<Category[]>('workflow/category/categoryTree');
   let category = tree[0];
   while (category?.children?.length) category = category.children[0];
   assert.ok(category?.id, '需要可用流程分类');
-  const role = async () =>
-    (await api<{ roleId: string; roleKey: string }[]>('system/role/list', { params: { roleKey: tag } })).find(
-      x => x.roleKey === tag
-    )?.roleId;
-  assert.equal(await role(), undefined);
-  defer(async () => {
-    const id = await role();
-    if (id) await api('system/role/' + id, { method: 'DELETE' });
-    assert.equal(await role(), undefined, '测试角色未清理');
-  });
-  await api('system/role', {
-    method: 'POST',
-    data: {
-      roleName: tag,
-      roleKey: tag,
-      status: '0',
-      roleSort: 2,
-      menuIds,
-      menuCheckStrictly: true,
-      deptCheckStrictly: true,
-      dataScope: '5'
-    }
-  });
-  const roleId = await role();
-  assert.ok(roleId);
-  async function createUser(name: string) {
-    const find = async () =>
-      (await api<{ userId: string; userName: string }[]>('system/user/list', { params: { userName: name } })).find(
-        x => x.userName === name
-      )?.userId;
-    assert.equal(await find(), undefined);
-    defer(async () => {
-      const id = await find();
-      if (id) await api('system/user/' + id, { method: 'DELETE' });
-      assert.equal(await find(), undefined, '测试用户未清理');
-    });
-    const password = randomBytes(10).toString('hex') + 'Ab7';
-    await api('system/user', {
-      method: 'POST',
-      data: {
-        userName: name,
-        nickName: name,
-        deptId: user.deptId,
-        password,
-        status: '0',
-        roleIds: [roleId],
-        postIds: [],
-        sex: '2'
-      }
-    });
-    const id = await find();
-    assert.ok(id);
-    return { name, password, id };
-  }
+  const createUser = await temporaryRole(api, tag, menuIds, defer);
   const approver = await createUser(tag + 'a');
   const recipient = await createUser(tag + 'b');
   const code = 'leave' + tag;

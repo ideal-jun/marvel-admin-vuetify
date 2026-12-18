@@ -44,6 +44,7 @@
     "test:real:batch": "tsx tests/real/cli.ts batch",
     "test:real:crud": "tsx tests/real/cli.ts crud",
     "test:real:layout": "tsx tests/real/cli.ts layout",
+    "test:real:permissions": "tsx tests/real/cli.ts permissions",
     "test:real:timer": "tsx tests/real/cli.ts timer",
     "test:real:workflow": "tsx tests/real/cli.ts workflow",
     "typecheck": "pnpm gen:types && vue-tsc --noEmit --skipLibCheck",
