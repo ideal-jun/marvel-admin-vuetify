@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { useRouteStore } from '@/store/modules/route';
 import { $t } from '@/locales';
+import { useLiveDashboard } from './modules/use-live-dashboard';
 import HeaderBanner from './modules/header-banner.vue';
 import PieChart from './modules/pie-chart.vue';
 import { useAuth } from '@/hooks/business/auth';
@@ -12,6 +13,15 @@ import TaskPanel from './modules/task-panel.vue';
 import MessagePanel from './modules/message-panel.vue';
 
 const auth = useAuthStore();
+const tasks = useTemplateRef('tasks');
+const inbox = useTemplateRef('inbox');
+useLiveDashboard(
+  () => auth.token,
+  () => {
+    tasks.value?.refresh();
+    inbox.value?.refresh();
+  }
+);
 const { hasAuth } = useAuth();
 const { hasPage } = useNavigation();
 const queues = computed(() => visibleQueues(hasPage, hasAuth('workflow:instance:currentList')));
@@ -24,10 +34,10 @@ const links = computed(() => routeStore.searchMenus.filter(menu => menu.routeKey
     <HeaderBanner />
     <VRow :key="auth.userInfo.userId">
       <VCol v-if="queues.length" cols="12" md="7">
-        <TaskPanel :queues="queues" />
+        <TaskPanel ref="tasks" :queues="queues" />
       </VCol>
       <VCol cols="12" :md="queues.length ? 5 : 12">
-        <MessagePanel :queues="queues" />
+        <MessagePanel ref="inbox" :queues="queues" />
       </VCol>
     </VRow>
     <VRow>

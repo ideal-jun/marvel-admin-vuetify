@@ -23,6 +23,8 @@ const { data, loading, failed, refresh } = useDashboard(async () => {
   return Object.fromEntries(entries);
 });
 const list = computed(() => data.value?.[active.value]);
+
+defineExpose({ refresh });
 </script>
 
 <template>

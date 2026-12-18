@@ -22,6 +22,8 @@ function navigate() {
   push(destination.value);
   selected.value = undefined;
 }
+
+defineExpose({ refresh });
 </script>
 
 <template>

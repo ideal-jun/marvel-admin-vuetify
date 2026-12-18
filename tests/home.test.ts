@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readMessageStream } from '../src/service/api/message-stream';
 import { messageContent, messagePage, messageTitle, visibleQueues } from '../src/views/home/modules/dashboard';
 
 test('首页只加载有菜单且具有查询权限的个人任务', () => {
@@ -31,4 +32,29 @@ test('公告优先展示公告标题与正文，普通消息回退到消息文�
   assert.equal(messageTitle(notice), '公告标题');
   assert.equal(messageContent(notice), '正文');
   assert.equal(messageContent(item), item.message);
+});
+
+function streamOf(text: string) {
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (const byte of new TextEncoder().encode(text)) controller.enqueue(Uint8Array.of(byte));
+      controller.close();
+    }
+  });
+}
+
+test('消息流分片和多行正文只触发一次刷新，忽略心跳和未完成的事件', async () => {
+  let calls = 0;
+  const stream = streamOf(
+    ':connected\n\n:heartbeat\r\n\r\nevent:message\r\ndata:消息\r\ndata:第二行\r\n\r\ndata:unfinished'
+  );
+  assert.equal(await readMessageStream(stream, () => calls++), 'closed');
+  assert.equal(calls, 1);
+});
+
+test('若依将连接转交给其他窗口时停止监听', async () => {
+  let calls = 0;
+  const stream = streamOf('event:message\ndata:1\n\nevent:message\ndata: kicked\n\ndata:2\n\n');
+  assert.equal(await readMessageStream(stream, () => calls++), 'kicked');
+  assert.equal(calls, 1);
 });

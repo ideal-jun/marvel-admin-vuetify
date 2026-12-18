@@ -8,9 +8,11 @@ import { message } from '@/utils/ui';
 
 const proxy = import.meta.env.DEV && import.meta.env.VITE_HTTP_PROXY === 'Y';
 
+export const serviceBaseURL = proxy ? proxyPattern : import.meta.env.VITE_SERVICE_BASE_URL;
+
 export const request = createFlatRequest(
   {
-    baseURL: proxy ? proxyPattern : import.meta.env.VITE_SERVICE_BASE_URL,
+    baseURL: serviceBaseURL,
     headers: { clientid: clientId }
   },
   {
