@@ -22,5 +22,9 @@ export const pages = {
   "tool/gen/editTable": () => import("@/views/tool/gen/editTable.vue"),
   "tool/gen/index": () => import("@/views/tool/gen/index.vue"),
   "user-center/index": () => import("@/views/user-center/index.vue"),
+  "workflow/category/index": () => import("@/views/workflow/category/index.vue"),
+  "workflow/processDefinition/design": () => import("@/views/workflow/processDefinition/design.vue"),
+  "workflow/processDefinition/index": () => import("@/views/workflow/processDefinition/index.vue"),
+  "workflow/spel/index": () => import("@/views/workflow/spel/index.vue"),
 } as const;
 export type PageKey = keyof typeof pages;

@@ -1,3 +1,4 @@
+import type { ListPage } from './list-page';
 import type { Row } from './resources';
 import type { TreeNode } from '@/components/advanced/tree-options';
 
@@ -27,4 +28,20 @@ export function parentTree(
     });
   }
   return [{ id: root, label: '顶级', children: children(root) }];
+}
+
+/** 要求真实父节点时，只允许已有顶级记录保留虚拟根。 */
+export function parentOptions(
+  rows: Row[],
+  id: string,
+  hierarchy: NonNullable<ListPage['hierarchy']>,
+  editingId?: string
+) {
+  const { parent, label, root, requireParent } = hierarchy;
+  const tree = parentTree(rows, { id, label, parent }, editingId, root);
+  if (!requireParent) return tree;
+  if (editingId && rows.some(row => String(row[id]) === editingId && String(row[parent]) === root)) {
+    return [{ id: root, label: '顶级', children: [] }];
+  }
+  return tree[0].children ?? [];
 }

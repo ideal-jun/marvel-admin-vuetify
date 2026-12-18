@@ -8,15 +8,19 @@ export interface ListOptions<K extends string> {
   fields: Record<K, Omit<Field, 'key'> & { readonly?: boolean }>;
   search: NoInfer<K>[];
   columns: [NoInfer<K>, ...NoInfer<K>[]];
-  hierarchy?: { parent: NoInfer<K>; label: NoInfer<K>; root: string };
+  hierarchy?: { parent: NoInfer<K>; label: NoInfer<K>; root: string; requireParent?: boolean };
   extraDates?: NoInfer<K>[];
   dateLabel?: string;
   dateField?: NoInfer<K>;
+  batchDelete?: boolean;
+  exportable?: boolean;
   protectedRow?: (row: Row) => boolean;
 }
 
 export type ListPage = ReturnType<typeof definition> &
-  Pick<ListOptions<string>, 'hierarchy' | 'dateLabel' | 'dateField' | 'protectedRow'> & { ranges: Field[] };
+  Pick<ListOptions<string>, 'hierarchy' | 'dateLabel' | 'dateField' | 'protectedRow' | 'batchDelete' | 'exportable'> & {
+    ranges: Field[];
+  };
 
 /** 用字段名约束筛选项和表格列。只读字段不进编辑表单及提交参数。 */
 export function defineListPage<K extends string>(options: ListOptions<K>): ListPage {

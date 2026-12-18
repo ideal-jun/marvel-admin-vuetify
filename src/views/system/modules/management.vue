@@ -51,8 +51,8 @@ const id = (row: Row) => String(row[spec.id]);
 const locked = (row: Row) => custom?.protectedRow?.(row) ?? protectedRow(key, row);
 const editable = !spec.log && key !== 'oss';
 
-const exportable = spec.log || ['role', 'post', 'dict', 'data', 'config', 'client'].includes(key);
-const batch = key !== 'dept' && can('remove');
+const exportable = custom?.exportable || spec.log || ['role', 'post', 'dict', 'data', 'config', 'client'].includes(key);
+const batch = custom?.batchDelete !== false && key !== 'dept' && can('remove');
 const toolbar = computed(() => ({
   title:
     key === 'role'

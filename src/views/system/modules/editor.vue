@@ -4,7 +4,7 @@ import { computed, ref } from 'vue';
 import { fetchDepartments, fetchLeaderOptions, type UserOption } from '@/service/api/system/department';
 import { fetchManagementDetail, fetchParentOptions, saveManagementRecord } from '@/service/api/system/management';
 import type { ListPage } from './list-page';
-import { parentTree } from './parent-tree';
+import { parentOptions, parentTree } from './parent-tree';
 import { validateField } from './validation';
 import type { useDefinition } from './dictionaries';
 import type { ManagementKey, Row, Choices, Field } from './resources';
@@ -61,10 +61,13 @@ function open(id?: string, defaults: Row = {}) {
       Object.assign(values, data, { [spec.id]: id });
     }
     if (props.hierarchy) {
-      const { parent, label, root } = props.hierarchy;
+      const { parent, root, requireParent } = props.hierarchy;
       const result = await fetchParentOptions(spec.url);
       if (result.error) return false;
-      parents.value = parentTree(result.data, { id: spec.id, label, parent }, id, root);
+      parents.value = parentOptions(result.data, spec.id, props.hierarchy, id);
+      if (requireParent && !id && String(values[parent] ?? root) === root) {
+        values[parent] = parents.value.length === 1 ? parents.value[0].id : '';
+      }
       values[parent] = String(values[parent] ?? root);
     }
     if (props.resource === 'dept') {
