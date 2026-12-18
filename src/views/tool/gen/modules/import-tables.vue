@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { ref, watch } from 'vue';
 import { fetchDbTables, importTables, type DbTable } from '@/service/api/gen';
 import { useProColumns, useProPagination } from '@/hooks/common/pro-table';
@@ -14,9 +15,9 @@ const selected = ref<(string | number)[]>([]);
 const busy = ref(false);
 const { columns, columnChecks, resetColumns } = useProColumns<DbTable>(
   () => [
-    { field: 'tableName', title: '表名称', minWidth: 200 },
-    { field: 'tableComment', title: '表描述', minWidth: 180 },
-    { field: 'createTime', title: '创建时间', minWidth: 178 }
+    { field: 'tableName', title: $t('page.generator.table'), minWidth: 200 },
+    { field: 'tableComment', title: $t('page.generator.description'), minWidth: 180 },
+    { field: 'createTime', title: $t('page.manage.system.created'), minWidth: 178 }
   ],
   useColumnStorage('tool.gen.import')
 );
@@ -44,7 +45,7 @@ async function submit() {
   try {
     const { error } = await importTables(applied.value.dataName, selected.value.map(String));
     if (!error) {
-      message.success('导入成功');
+      message.success($t('page.generator.imported'));
       visible.value = false;
       emit('saved');
     }
@@ -57,9 +58,9 @@ async function submit() {
 <template>
   <AppDialog
     v-model="visible"
-    title="导入数据库表"
+    :title="$t('page.generator.importTitle')"
     :max-width="1024"
-    confirm-text="导入"
+    :confirm-text="$t('page.manage.system.importData')"
     :loading="busy"
     :confirm-disabled="loading || !selected.length || query.dataName !== applied.dataName"
     @confirm="submit"
@@ -72,13 +73,25 @@ async function submit() {
               <VSelect
                 v-model="query.dataName"
                 :clearable="false"
-                label="数据源"
+                :label="$t('page.generator.source')"
                 :items="sources"
                 @update:model-value="search"
               />
             </VCol>
-            <VCol><VTextField v-model="query.tableName" label="表名称" placeholder="请输入表名称" /></VCol>
-            <VCol><VTextField v-model="query.tableComment" label="表描述" placeholder="请输入表描述" /></VCol>
+            <VCol>
+              <VTextField
+                v-model="query.tableName"
+                :label="$t('page.generator.table')"
+                :placeholder="$t('page.generator.tableHint')"
+              />
+            </VCol>
+            <VCol>
+              <VTextField
+                v-model="query.tableComment"
+                :label="$t('page.generator.description')"
+                :placeholder="$t('page.generator.descriptionHint')"
+              />
+            </VCol>
           </ProSearchPanel>
         </template>
         <ProTable
@@ -86,7 +99,7 @@ async function submit() {
           v-model:column-checks="columnChecks"
           v-model:page="page"
           v-model:page-size="pageSize"
-          :toolbar="{ title: '可导入表', refresh: true }"
+          :toolbar="{ title: $t('page.generator.available'), refresh: true }"
           :data="rows"
           :columns="columns"
           :loading="loading"

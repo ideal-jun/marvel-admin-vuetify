@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { computed, ref } from 'vue';
 import { onReactivated } from '@/hooks/common/on-reactivated';
 import { useAuth } from '@/hooks/business/auth';
@@ -40,15 +41,27 @@ const { columns, columnChecks, resetColumns } = useProColumns<
   'index' | 'operate'
 >(
   () => [
-    { field: 'index', type: 'seq', title: '序号', width: 72, align: 'center' },
-    { field: 'flowName', title: '流程名称', minWidth: 175, slots: { default: 'flowName' } },
-    { field: 'flowCode', title: '流程编码', minWidth: 155 },
-    { field: 'categoryName', title: '流程分类', minWidth: 130 },
-    { field: 'version', title: '版本', width: 82, align: 'center' },
-    { field: 'isPublish', title: '发布状态', width: 110, slots: { default: 'isPublish' } },
-    { field: 'activityStatus', title: '激活状态', width: 110, slots: { default: 'activityStatus' } },
-    { field: 'createTime', title: '创建时间', minWidth: 178 },
-    { field: 'operate', title: '操作', width: 215, align: 'center', fixed: 'right', slots: { default: 'operate' } }
+    { field: 'index', type: 'seq', title: $t('common.index'), width: 72, align: 'center' },
+    { field: 'flowName', title: $t('page.flowDefinition.name'), minWidth: 175, slots: { default: 'flowName' } },
+    { field: 'flowCode', title: $t('page.flowDefinition.code'), minWidth: 155 },
+    { field: 'categoryName', title: $t('page.flowDefinition.category'), minWidth: 130 },
+    { field: 'version', title: $t('page.flowDefinition.version'), width: 82, align: 'center' },
+    { field: 'isPublish', title: $t('page.flowDefinition.release'), width: 110, slots: { default: 'isPublish' } },
+    {
+      field: 'activityStatus',
+      title: $t('page.flowDefinition.activity'),
+      width: 110,
+      slots: { default: 'activityStatus' }
+    },
+    { field: 'createTime', title: $t('page.manage.system.created'), minWidth: 178 },
+    {
+      field: 'operate',
+      title: $t('common.operate'),
+      width: 215,
+      align: 'center',
+      fixed: 'right',
+      slots: { default: 'operate' }
+    }
   ],
   useColumnStorage('workflow.definition')
 );
@@ -71,19 +84,21 @@ function hasMore(actions: ReturnType<typeof definitionActions>) {
   return actions.publish || actions.unPublish || actions.active || actions.copy || actions.export;
 }
 const rows = computed(() => data.value.map(row => ({ ...row, actions: definitionActions(row, can) })));
-const labels = {
-  publish: '发布',
-  unPublish: '取消发布',
-  active: '激活',
-  suspend: '挂起',
-  remove: '删除',
-  copy: '复制'
-};
+const labels = computed(() => ({
+  publish: $t('page.flowDefinition.publish'),
+  unPublish: $t('page.flowDefinition.unpublish'),
+  active: $t('page.flowDefinition.activate'),
+  suspend: $t('page.flowDefinition.suspend'),
+  remove: $t('common.delete'),
+  copy: $t('page.flowDefinition.copy')
+}));
 const sending = ref(false);
 async function change(row: Definition, action: DefinitionAction) {
   if (
     sending.value ||
-    !(await confirmAction('确认' + labels[action] + '《' + row.flowName + '》版本 ' + row.version + '？'))
+    !(await confirmAction(
+      $t('page.flowDefinition.confirm', { action: labels.value[action], name: row.flowName, version: row.version })
+    ))
   )
     return;
   sending.value = true;
@@ -91,10 +106,10 @@ async function change(row: Definition, action: DefinitionAction) {
     const result = await changeDefinition(action, row.id);
     if (result.error) return;
     if (result.data === false) {
-      message.error(labels[action] + '失败');
+      message.error($t('page.flowDefinition.failed', { action: labels.value[action] }));
       return;
     }
-    message.success(labels[action] + '成功');
+    message.success($t('page.flowDefinition.success', { action: labels.value[action] }));
     if (action === 'copy') switchList(false);
     else getData();
   } finally {
@@ -112,10 +127,27 @@ async function change(row: Definition, action: DefinitionAction) {
         @search="search"
         @reset="search"
       >
-        <VCol><VTextField v-model="query.flowName" label="流程名称" placeholder="请输入流程名称" /></VCol>
-        <VCol><VTextField v-model="query.flowCode" label="流程编码" placeholder="请输入流程编码" /></VCol>
         <VCol>
-          <TreeSelect v-model="query.category" :items="categories" label="流程分类" placeholder="请选择流程分类" />
+          <VTextField
+            v-model="query.flowName"
+            :label="$t('page.flowDefinition.name')"
+            :placeholder="$t('page.flowDefinition.nameHint')"
+          />
+        </VCol>
+        <VCol>
+          <VTextField
+            v-model="query.flowCode"
+            :label="$t('page.flowDefinition.code')"
+            :placeholder="$t('page.flowDefinition.codeHint')"
+          />
+        </VCol>
+        <VCol>
+          <TreeSelect
+            v-model="query.category"
+            :items="categories"
+            :label="$t('page.flowDefinition.category')"
+            :placeholder="$t('page.flowDefinition.categoryHint')"
+          />
         </VCol>
       </ProSearchPanel>
     </template>
@@ -123,7 +155,11 @@ async function change(row: Definition, action: DefinitionAction) {
       v-model:column-checks="columnChecks"
       v-model:page="page"
       v-model:page-size="pageSize"
-      :toolbar="{ title: '流程定义', addLabel: !published && can('add') ? '新增流程定义' : undefined, refresh: true }"
+      :toolbar="{
+        title: $t('page.flowDefinition.title'),
+        addLabel: !published && can('add') ? $t('page.flowDefinition.add') : undefined,
+        refresh: true
+      }"
       :columns="columns"
       :data="rows"
       :loading="loading || sending"
@@ -144,8 +180,8 @@ async function change(row: Definition, action: DefinitionAction) {
           color="primary"
           @update:model-value="switchList"
         >
-          <VBtn :value="false">未发布及失效</VBtn>
-          <VBtn :value="true">已发布</VBtn>
+          <VBtn :value="false">{{ $t('page.flowDefinition.unpublished') }}</VBtn>
+          <VBtn :value="true">{{ $t('page.flowDefinition.published') }}</VBtn>
         </VBtnToggle>
       </template>
       <template #toolbarActions>
@@ -154,7 +190,7 @@ async function change(row: Definition, action: DefinitionAction) {
           prepend-icon="mdi-import"
           @click="editor?.open(undefined, applied.category, true)"
         >
-          导入
+          {{ $t('page.manage.system.importData') }}
         </VBtn>
       </template>
       <template #flowName="{ row }">
@@ -162,12 +198,18 @@ async function change(row: Definition, action: DefinitionAction) {
       </template>
       <template #isPublish="{ row }">
         <ProTableStatus :active="row.isPublish === 1">
-          {{ row.isPublish === 1 ? '已发布' : row.isPublish === 9 ? '已失效' : '未发布' }}
+          {{
+            row.isPublish === 1
+              ? $t('page.flowDefinition.published')
+              : row.isPublish === 9
+                ? $t('page.flowDefinition.expired')
+                : $t('page.flowDefinition.draft')
+          }}
         </ProTableStatus>
       </template>
       <template #activityStatus="{ row }">
         <ProTableStatus :active="row.activityStatus === 1">
-          {{ row.activityStatus === 1 ? '激活' : '挂起' }}
+          {{ row.activityStatus === 1 ? $t('page.flowDefinition.active') : $t('page.flowDefinition.suspended') }}
         </ProTableStatus>
       </template>
       <template #operate="{ row }">
@@ -182,20 +224,28 @@ async function change(row: Definition, action: DefinitionAction) {
             slim
             @click="push(design, { id: row.id })"
           >
-            {{ row.actions.edit ? '设计' : '查看' }}
+            {{ row.actions.edit ? $t('page.flowDefinition.design') : $t('page.flowDefinition.view') }}
           </VBtn>
           <template v-if="hasMore(row.actions)" #more>
-            <VListItem v-if="row.actions.publish" title="发布" @click="change(row, 'publish')" />
-            <VListItem v-if="row.actions.unPublish" title="取消发布" @click="change(row, 'unPublish')" />
+            <VListItem
+              v-if="row.actions.publish"
+              :title="$t('page.flowDefinition.publish')"
+              @click="change(row, 'publish')"
+            />
+            <VListItem
+              v-if="row.actions.unPublish"
+              :title="$t('page.flowDefinition.unpublish')"
+              @click="change(row, 'unPublish')"
+            />
             <VListItem
               v-if="row.actions.active"
-              :title="row.activityStatus === 1 ? '挂起' : '激活'"
+              :title="row.activityStatus === 1 ? $t('page.flowDefinition.suspend') : $t('page.flowDefinition.activate')"
               @click="change(row, row.activityStatus === 1 ? 'suspend' : 'active')"
             />
-            <VListItem v-if="row.actions.copy" title="复制" @click="change(row, 'copy')" />
+            <VListItem v-if="row.actions.copy" :title="$t('page.flowDefinition.copy')" @click="change(row, 'copy')" />
             <VListItem
               v-if="row.actions.export"
-              title="导出"
+              :title="$t('page.manage.system.exportData')"
               @click="
                 download('/workflow/definition/exportDef/' + row.id, row.flowCode + '-v' + row.version + '.json', {})
               "

@@ -1,3 +1,5 @@
+import { getLocale, setLocale, $t } from '../src/locales/core';
+import { controls, flags, required } from '../src/views/tool/gen/modules/config';
 import { pageFiles } from '../src/views/tool/gen/modules/page-files';
 import { parentTree } from '../src/views/system/modules/parent-tree';
 import { buildPayload, tableOptions } from '../src/views/tool/gen/modules/config';
@@ -153,4 +155,20 @@ test('保存配置保留长整型 ID 和已存在的扩展选项，排除派生�
   assert.ok(!('query' in payload.columns[0]));
   assert.throws(() => buildPayload(table, [column, column], {}), /重复/);
   assert.throws(() => buildPayload(table, [column], { enableUnique: true }), /唯一字段/);
+});
+
+test('切换语言只改变生成器提示，生成文件及业务字段保持不变', t => {
+  const previous = getLocale();
+  t.after(() => setLocale(previous));
+  setLocale('zh-CN');
+  const files = pageFiles(example, true);
+  assert.equal($t(flags.isRequired), '必填');
+  assert.equal($t(controls.input), '文本框');
+  assert.equal(required(''), '不能为空');
+  setLocale('en-US');
+  assert.equal($t(flags.isRequired), 'Required');
+  assert.equal($t(controls.input), 'Text');
+  assert.equal(required(''), 'Required');
+  assert.throws(() => readGenTable(null), /Invalid RuoYi table configuration/);
+  assert.deepEqual(pageFiles(example, true), files);
 });

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { ref, watch, onActivated, onDeactivated, onBeforeUnmount } from 'vue';
 import { useEventListener } from '@vueuse/core';
 import { usePageParams } from '@/hooks/common/navigation';
@@ -84,11 +85,11 @@ useEventListener(window, 'message', event => {
       ref="frame"
       :src="src"
       class="block size-full border-0"
-      title="流程设计"
+      :title="$t('page.flowDefinition.designer')"
       referrerpolicy="no-referrer"
     />
     <VAlert v-else-if="!loading" type="warning" variant="tonal">
-      无法打开设计器，请检查流程编号、查询权限和同源网关配置。
+      {{ $t('page.flowDefinition.unavailable') }}
     </VAlert>
   </VCard>
 </template>

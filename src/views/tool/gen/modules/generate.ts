@@ -1,3 +1,4 @@
+import { $t } from '@/locales/core';
 import type { Field } from '../../../system/modules/resources';
 
 type Data = Record<string, unknown>;
@@ -25,13 +26,12 @@ const reserved = new Set([
 ]);
 
 function object(value: unknown): Data {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('若依表配置格式错误');
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error($t('page.generator.badTable'));
   return value as Data;
 }
 
 function name(value: unknown) {
-  if (typeof value !== 'string' || !/^[a-z][a-zA-Z0-9]*$/.test(value))
-    throw new Error('模块、业务和字段名必须使用小驼峰');
+  if (typeof value !== 'string' || !/^[a-z][a-zA-Z0-9]*$/.test(value)) throw new Error($t('page.generator.camelCase'));
   return value;
 }
 
@@ -46,12 +46,12 @@ export function readGenTable(input: unknown) {
   const data = object(response.data ?? response);
   const info = object(data.info);
   const rows = data.rows ?? info.columns;
-  if (!['crud', 'tree'].includes(String(info.tplCategory))) throw new Error('仅支持若依单表和树表模板');
-  if (!Array.isArray(rows) || !rows.length) throw new Error('单表或树表缺少业务字段');
+  if (!['crud', 'tree'].includes(String(info.tplCategory))) throw new Error($t('page.generator.unsupported'));
+  if (!Array.isArray(rows) || !rows.length) throw new Error($t('page.generator.noFields'));
   const moduleName = name(info.moduleName);
   const businessName = name(info.businessName);
   const title = info.functionName;
-  if (typeof title !== 'string' || !title.trim()) throw new Error('缺少功能名称');
+  if (typeof title !== 'string' || !title.trim()) throw new Error($t('page.generator.noName'));
   const fields: Record<string, Omit<Field, 'key'> & { readonly?: boolean }> = {};
   const search: string[] = [];
   const columns: string[] = [];
@@ -62,13 +62,13 @@ export function readGenTable(input: unknown) {
   for (const raw of rows) {
     const row = object(raw);
     const key = name(row.javaField);
-    if (seen.has(key) || reserved.has(key)) throw new Error('重复或保留字段名 ' + key);
+    if (seen.has(key) || reserved.has(key)) throw new Error($t('page.generator.reserved', { key }));
     seen.add(key);
     keys.set(key, key);
     if (typeof row.columnName === 'string') keys.set(row.columnName, key);
     const pk = flag(row, 'pk');
     if (pk) {
-      if (id) throw new Error('不支持复合主键');
+      if (id) throw new Error($t('page.generator.compound'));
       id = key;
     }
     const create = !pk && !audit.has(key) && flag(row, 'insert');
@@ -85,11 +85,12 @@ export function readGenTable(input: unknown) {
     if (flag(row, 'required')) field.required = true;
     const range = query && row.queryType === 'BETWEEN';
     if (range) {
-      if (row.htmlType !== 'datetime') throw new Error('仅支持日期范围，检查字段 ' + key);
+      if (row.htmlType !== 'datetime') throw new Error($t('page.generator.dateRange', { key }));
       ranges.push(key);
     } else if (query) search.push(key);
     if (row.dictType) {
-      if (typeof row.dictType !== 'string' || !/^[\w-]+$/.test(row.dictType)) throw new Error('无效字典类型 ' + key);
+      if (typeof row.dictType !== 'string' || !/^[\w-]+$/.test(row.dictType))
+        throw new Error($t('page.generator.badDict', { key }));
       field.dict = row.dictType;
     }
     if (!create && !edit && (!query || range)) continue;
@@ -105,18 +106,18 @@ export function readGenTable(input: unknown) {
       case 'radio':
       case 'select':
       case 'switch':
-        if (!field.dict) throw new Error('请指定字典类型 ' + key);
+        if (!field.dict) throw new Error($t('page.generator.needDict', { key }));
         break;
       default:
-        throw new Error('请为字段编写独立控件 ' + key);
+        throw new Error($t('page.generator.custom', { key }));
     }
   }
-  if (!id || !columns.length) throw new Error('需要主键和至少一个列表字段');
+  if (!id || !columns.length) throw new Error($t('page.generator.noId'));
   if (
     !Object.values(fields).some(f => !f.readonly && f.writeOn !== 'edit') ||
     !Object.values(fields).some(f => !f.readonly && f.writeOn !== 'create')
   )
-    throw new Error('新增和编辑都需要可写字段');
+    throw new Error($t('page.generator.noWrite'));
   const [dateField, ...extraDates] = ranges;
   let hierarchy;
   if (info.tplCategory === 'tree') {
@@ -135,7 +136,7 @@ export function readGenTable(input: unknown) {
       !label ||
       !columns.includes(label)
     )
-      throw new Error('树编码须为主键，父编码须可写，树名称须为列表字段');
+      throw new Error($t('page.generator.treeInvalid'));
     const root = String(info.treeRootValue ?? opts.treeRootValue ?? '0') || '0';
     hierarchy = { parent, label, root };
     fields[parent].initial = root;

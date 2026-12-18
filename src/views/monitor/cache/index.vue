@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { computed, onMounted, ref } from 'vue';
 import dayjs from 'dayjs';
 import { useColumnStorage } from '@/hooks/common/column-storage';
@@ -13,20 +14,20 @@ const rows = computed(() => commandRows(snapshot.value?.commandStats ?? []));
 const info = computed(() => snapshot.value?.info ?? {});
 const metrics = computed(() => [
   {
-    label: '数据库键数',
+    label: $t('page.monitor.keys'),
     value: snapshot.value?.dbSize == null ? '—' : Number(snapshot.value.dbSize).toLocaleString(),
     icon: 'mdi-key-outline'
   },
-  { label: '已用内存', value: info.value.used_memory_human, icon: 'mdi-memory' },
-  { label: '连接数', value: info.value.connected_clients, icon: 'mdi-lan-connect' },
-  { label: '每秒操作数', value: info.value.instantaneous_ops_per_sec, icon: 'mdi-pulse' },
-  { label: '缓存命中率', value: hitRate(info.value), icon: 'mdi-target' }
+  { label: $t('page.monitor.memory'), value: info.value.used_memory_human, icon: 'mdi-memory' },
+  { label: $t('page.monitor.connections'), value: info.value.connected_clients, icon: 'mdi-lan-connect' },
+  { label: $t('page.monitor.ops'), value: info.value.instantaneous_ops_per_sec, icon: 'mdi-pulse' },
+  { label: $t('page.monitor.hitRate'), value: hitRate(info.value), icon: 'mdi-target' }
 ]);
 const { columns, columnChecks, resetColumns } = useProColumns<ReturnType<typeof commandRows>[number]>(
   () => [
-    { field: 'name', title: '命令', minWidth: 150, slots: { default: 'name' } },
-    { field: 'calls', title: '累计调用次数', minWidth: 138, align: 'right', slots: { default: 'calls' } },
-    { field: 'percent', title: '调用占比', minWidth: 190, slots: { default: 'percent' } }
+    { field: 'name', title: $t('page.monitor.command'), minWidth: 150, slots: { default: 'name' } },
+    { field: 'calls', title: $t('page.monitor.calls'), minWidth: 138, align: 'right', slots: { default: 'calls' } },
+    { field: 'percent', title: $t('page.monitor.share'), minWidth: 190, slots: { default: 'percent' } }
   ],
   useColumnStorage('monitor.cache')
 );
@@ -54,7 +55,9 @@ onMounted(load);
           <span class="text-h6">Redis {{ info.redis_version }}</span>
           <span class="text-caption text-medium-emphasis">{{ info.redis_mode }}</span>
           <VSpacer />
-          <span v-if="updated" class="text-caption text-medium-emphasis">上次更新 {{ updated }}</span>
+          <span v-if="updated" class="text-caption text-medium-emphasis">
+            {{ $t('page.monitor.updated', { time: updated }) }}
+          </span>
         </div>
         <div class="metrics">
           <div v-for="item in metrics" :key="item.label">
@@ -74,7 +77,7 @@ onMounted(load);
       :loading="loading"
       height="100%"
       row-key="name"
-      :toolbar="{ title: '命令统计', refresh: true }"
+      :toolbar="{ title: $t('page.monitor.stats'), refresh: true }"
       @reset-columns="resetColumns"
       @refresh="load"
     >

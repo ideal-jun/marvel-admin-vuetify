@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { ref } from 'vue';
 import type { TreeNode } from '@/components/advanced/tree-options';
 import { fetchDefinition, saveDefinition, importDefinition, type DefinitionForm } from '@/service/api/workflow';
@@ -35,18 +36,24 @@ function save() {
     const { data, error } = importing.value
       ? await importDefinition(file.value!, form.value.category)
       : await saveDefinition(form.value, editing.value);
-    if (!error && data === false) message.error('流程定义保存失败');
+    if (!error && data === false) message.error($t('page.flowDefinition.saveError'));
     return { error: error || data === false };
   });
 }
-const required = (value: unknown) => Boolean(String(value ?? '').trim()) || '此项必填';
+const required = (value: unknown) => Boolean(String(value ?? '').trim()) || $t('common.required');
 defineExpose({ open });
 </script>
 
 <template>
   <EditorDialog
     v-model="visible"
-    :title="importing ? '导入流程定义' : editing ? '编辑流程定义' : '新增流程定义'"
+    :title="
+      importing
+        ? $t('page.flowDefinition.importFlow')
+        : editing
+          ? $t('page.flowDefinition.edit')
+          : $t('page.flowDefinition.add')
+    "
     :loading="busy"
     @submit="save"
   >
@@ -55,23 +62,35 @@ defineExpose({ open });
         <VCol cols="12" sm="6">
           <VTextField
             v-model.trim="form.flowCode"
-            label="流程编码"
+            :label="$t('page.flowDefinition.code')"
             :readonly="!!editing"
             maxlength="40"
             :rules="[required]"
           />
         </VCol>
         <VCol cols="12" sm="6">
-          <VTextField v-model.trim="form.flowName" label="流程名称" maxlength="100" :rules="[required]" />
+          <VTextField
+            v-model.trim="form.flowName"
+            :label="$t('page.flowDefinition.name')"
+            maxlength="100"
+            :rules="[required]"
+          />
         </VCol>
       </template>
       <VCol cols="12" sm="6">
-        <TreeSelect v-model="form.category" :items="categories" label="流程分类" :rules="[required]" />
+        <TreeSelect
+          v-model="form.category"
+          :items="categories"
+          :label="$t('page.flowDefinition.category')"
+          :rules="[required]"
+        />
       </VCol>
       <VCol v-if="importing" cols="12" sm="6">
-        <VFileInput v-model="file" label="流程文件" accept=".json" :rules="[required]" />
+        <VFileInput v-model="file" :label="$t('page.flowDefinition.file')" accept=".json" :rules="[required]" />
       </VCol>
-      <VCol v-else cols="12" sm="6"><VTextField v-model.trim="form.formPath" label="表单路径" maxlength="100" /></VCol>
+      <VCol v-else cols="12" sm="6">
+        <VTextField v-model.trim="form.formPath" :label="$t('page.flowDefinition.path')" maxlength="100" />
+      </VCol>
     </VRow>
   </EditorDialog>
 </template>

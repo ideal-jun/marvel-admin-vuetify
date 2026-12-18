@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { message } from '@/utils/ui';
 import { computed, onMounted, ref } from 'vue';
 
@@ -22,20 +23,20 @@ const pageSize = ref(10);
 const canLogout = computed(() => hasAuth('monitor:online:forceLogout'));
 const { columns, columnChecks, resetColumns } = useProColumns<Session, 'operate'>(() => {
   const list: ProColumn<Session, 'operate'>[] = [
-    { field: 'userName', title: '用户名', minWidth: 145, slots: { default: 'userName' } },
-    { field: 'deptName', title: '所属部门', minWidth: 130 },
-    { field: 'ipaddr', title: '登录 IP', minWidth: 150 },
-    { field: 'loginLocation', title: '登录地点', minWidth: 130 },
-    { field: 'browser', title: '浏览器', minWidth: 125 },
-    { field: 'os', title: '操作系统', minWidth: 130 },
-    { field: 'loginTime', title: '登录时间', minWidth: 180, slots: { default: 'loginTime' } },
-    { field: 'deviceType', title: '设备类型', minWidth: 110 },
-    { field: 'clientKey', title: '客户端', minWidth: 130 }
+    { field: 'userName', title: $t('page.manage.system.username'), minWidth: 145, slots: { default: 'userName' } },
+    { field: 'deptName', title: $t('page.manage.system.deptId'), minWidth: 130 },
+    { field: 'ipaddr', title: $t('page.manage.system.loginIp'), minWidth: 150 },
+    { field: 'loginLocation', title: $t('page.manage.system.location'), minWidth: 130 },
+    { field: 'browser', title: $t('page.manage.system.browser'), minWidth: 125 },
+    { field: 'os', title: $t('page.manage.system.os'), minWidth: 130 },
+    { field: 'loginTime', title: $t('page.manage.system.loginTime'), minWidth: 180, slots: { default: 'loginTime' } },
+    { field: 'deviceType', title: $t('page.manage.system.deviceType'), minWidth: 110 },
+    { field: 'clientKey', title: $t('page.manage.system.client'), minWidth: 130 }
   ];
   if (canLogout.value)
     list.push({
       field: 'operate',
-      title: '操作',
+      title: $t('common.operate'),
       width: 105,
       align: 'center',
       fixed: 'right',
@@ -67,12 +68,12 @@ function changeSize(size: number) {
 }
 async function logout(row: Session) {
   if (!canLogout.value || busy.value || !row.tokenId || auth.token === row.tokenId) return;
-  if (!(await confirmAction('确认强制下线 ' + row.userName + ' 在 ' + row.ipaddr + ' 上的会话？'))) return;
+  if (!(await confirmAction($t('page.monitor.force', { name: row.userName, ip: row.ipaddr })))) return;
   busy.value = true;
   try {
     const { error } = await logoutSession(row.tokenId, 'admin');
     if (!error) {
-      message.success('会话已下线');
+      message.success($t('page.monitor.ended'));
       await load();
     }
   } finally {
@@ -91,8 +92,20 @@ onMounted(load);
         @search="search"
         @reset="search"
       >
-        <VCol><VTextField v-model="query.userName" label="用户名" placeholder="请输入完整用户名" /></VCol>
-        <VCol><VTextField v-model="query.ipaddr" label="登录 IP" placeholder="请输入完整 IP 地址" /></VCol>
+        <VCol>
+          <VTextField
+            v-model="query.userName"
+            :label="$t('page.manage.system.username')"
+            :placeholder="$t('page.monitor.nameHint')"
+          />
+        </VCol>
+        <VCol>
+          <VTextField
+            v-model="query.ipaddr"
+            :label="$t('page.manage.system.loginIp')"
+            :placeholder="$t('page.monitor.ipHint')"
+          />
+        </VCol>
       </ProSearchPanel>
     </template>
     <ProTable
@@ -104,14 +117,14 @@ onMounted(load);
       :loading="loading"
       :total="rows.length"
       height="100%"
-      :toolbar="{ title: '在线用户', refresh: true }"
+      :toolbar="{ title: $t('page.monitor.online'), refresh: true }"
       @reset-columns="resetColumns"
       @update:page-size="changeSize"
       @refresh="load"
     >
       <template #userName="{ row }">
         <ProTableCell>{{ row.userName }}</ProTableCell>
-        <VChip v-if="row.tokenId === auth.token" size="x-small" color="primary">当前</VChip>
+        <VChip v-if="row.tokenId === auth.token" size="x-small" color="primary">{{ $t('page.monitor.current') }}</VChip>
       </template>
       <template #loginTime="{ row }">
         {{ loginTime(row.loginTime) }}
@@ -127,7 +140,7 @@ onMounted(load);
             :disabled="busy || loading || !row.tokenId"
             @click="logout(row)"
           >
-            强退
+            {{ $t('page.monitor.logout') }}
           </VBtn>
           <span v-else>—</span>
         </ProTableActions>

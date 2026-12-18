@@ -1,28 +1,28 @@
+import { $t } from '@/locales/core';
 import type { GenColumn, GenTable } from '@/service/api/gen';
 
 export const flags = {
-  isRequired: '必填',
-  isInsert: '新增',
-  isEdit: '编辑',
-  isList: '列表',
-  isQuery: '查询'
+  isRequired: 'page.generator.required',
+  isInsert: 'page.generator.insert',
+  isEdit: 'common.edit',
+  isList: 'page.generator.list',
+  isQuery: 'page.generator.search'
 } as const;
 export const controls = {
-  input: '文本框',
-  inputNumber: '数字框',
-  textarea: '文本域',
-  select: '下拉框',
-  radio: '单选框',
-  checkbox: '复选框',
-  datetime: '日期时间',
-  switch: '开关',
-  imageUpload: '图片上传',
-  fileUpload: '文件上传',
-  editor: '富文本'
-};
-export const required = (v: unknown) => !!String(v ?? '').trim() || '不能为空';
-export const identifier = (v: string) =>
-  /^[a-zA-Z][a-zA-Z0-9_]*$/.test(v || '') || '请以字母开头，仅使用字母、数字和下划线';
+  input: 'page.generator.input',
+  inputNumber: 'page.generator.number',
+  textarea: 'page.generator.textarea',
+  select: 'page.generator.select',
+  radio: 'page.generator.radio',
+  checkbox: 'page.generator.checkbox',
+  datetime: 'page.generator.datetime',
+  switch: 'page.generator.switch',
+  imageUpload: 'page.generator.image',
+  fileUpload: 'page.generator.fileUpload',
+  editor: 'page.generator.rich'
+} as const;
+export const required = (v: unknown) => !!String(v ?? '').trim() || $t('page.generator.empty');
+export const identifier = (v: string) => /^[a-zA-Z][a-zA-Z0-9_]*$/.test(v || '') || $t('page.generator.identifier');
 
 export interface Options extends Record<string, unknown> {
   parentMenuId?: string;
@@ -40,7 +40,7 @@ export interface Options extends Record<string, unknown> {
 }
 export function tableOptions(info: GenTable): Options {
   const options = info.options ? JSON.parse(info.options) : {};
-  if (!options || Array.isArray(options) || typeof options !== 'object') throw new Error('无效的生成配置');
+  if (!options || Array.isArray(options) || typeof options !== 'object') throw new Error($t('page.generator.invalid'));
   return { enableExport: true, ...options, ...info.params };
 }
 
@@ -61,10 +61,10 @@ export function buildPayload(info: GenTable, rows: GenColumn[], params: Options)
     functionAuthor,
     remark
   } = info;
-  if (!rows.length || rows.some(row => row.tableId !== tableId)) throw new Error('字段与当前表不匹配，请重新加载');
-  if (params.enableUnique && !params.uniqueFields?.length) throw new Error('请选择唯一字段');
-  if (params.enableStatus && !params.statusField) throw new Error('请选择状态字段');
-  if (params.enableSort && !params.sortField) throw new Error('请选择排序字段');
+  if (!rows.length || rows.some(row => row.tableId !== tableId)) throw new Error($t('page.generator.mismatch'));
+  if (params.enableUnique && !params.uniqueFields?.length) throw new Error($t('page.generator.needUnique'));
+  if (params.enableStatus && !params.statusField) throw new Error($t('page.generator.needStatus'));
+  if (params.enableSort && !params.sortField) throw new Error($t('page.generator.needSort'));
   const columns = rows.map(
     ({
       columnId,
@@ -103,12 +103,12 @@ export function buildPayload(info: GenTable, rows: GenColumn[], params: Options)
       sort
     })
   );
-  if (new Set(columns.map(c => c.javaField)).size !== columns.length) throw new Error('Java 属性名不能重复');
+  if (new Set(columns.map(c => c.javaField)).size !== columns.length) throw new Error($t('page.generator.duplicate'));
   if (
     tplCategory === 'tree' &&
     (!params.treeCode || !params.treeParentCode || !params.treeName || params.treeCode === params.treeParentCode)
   )
-    throw new Error('请检查树编码、父编码和名称字段');
+    throw new Error($t('page.generator.checkTree'));
   return {
     tableId,
     dataName,

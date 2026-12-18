@@ -1,3 +1,4 @@
+import { defineListPage } from '../src/views/system/modules/list-page';
 import { definition, formatCell } from '../src/views/system/modules/resources';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -54,4 +55,37 @@ test('切换语言后同一资源的标题、列、选项和校验同步更新�
   assert.equal(formatCell(type, row), 'Folder');
   assert.equal(formatCell(name, row), '系统管理');
   assert.equal(field('menuName').rules[0](''), 'Menu name is required');
+});
+
+test('切换语言时自定义管理页同步更新标题、列、筛选项与状态', t => {
+  const previous = getLocale();
+  t.after(() => setLocale(previous));
+  setLocale('zh-CN');
+  const page = defineListPage({
+    get title() {
+      return $t('page.flowDefinition.spel');
+    },
+    url: '/workflow/spel',
+    permission: 'workflow:spel',
+    id: 'id',
+    fields: {
+      status: {
+        get label() {
+          return $t('page.manage.system.status');
+        },
+        get choices() {
+          return { '0': $t('page.manage.system.normal') };
+        }
+      }
+    },
+    columns: ['status'],
+    search: ['status']
+  });
+  assert.equal(page.title, '流程表达式');
+  assert.equal(page.display[0].label, '状态');
+  assert.equal(formatCell(page.filters[0], { status: '0' }), '正常');
+  setLocale('en-US');
+  assert.equal(page.title, 'Workflow expression');
+  assert.equal(page.display[0].label, 'Status');
+  assert.equal(formatCell(page.filters[0], { status: '0' }), 'Active');
 });

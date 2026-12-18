@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { ref, computed, shallowRef } from 'vue';
 import { useAuth } from '@/hooks/business/auth';
 import { fetchGenTable, previewGenTable, type GenTable } from '@/service/api/gen';
@@ -47,7 +48,7 @@ async function open(row: GenTable) {
         render(false);
         allowStandalone.value = detail.data.info.tplCategory === 'crud';
       } catch (e) {
-        warning.value = e instanceof Error ? e.message : '无法生成 Vuetify 页面';
+        warning.value = e instanceof Error ? e.message : $t('page.generator.error');
       }
     }
     selected.value = Object.keys(files.value)[0] ?? '';
@@ -69,24 +70,26 @@ defineExpose({ open });
 </script>
 
 <template>
-  <AppDialog v-model="visible" :title="'代码预览 · ' + title" :max-width="1120" :loading="loading">
+  <AppDialog v-model="visible" :title="$t('page.generator.code') + ' · ' + title" :max-width="1120" :loading="loading">
     <VProgressLinear v-if="loading" indeterminate />
     <div v-else class="flex flex-col gap-4">
-      <VAlert v-if="warning" type="warning" variant="tonal">Vuetify 页面生成失败，{{ warning }}</VAlert>
+      <VAlert v-if="warning" type="warning" variant="tonal">
+        {{ $t('page.generator.reason', { reason: warning }) }}
+      </VAlert>
       <VCheckbox
         v-if="allowStandalone"
-        label="生成独立编辑表单"
+        :label="$t('page.generator.standalone')"
         hide-details
         :model-value="standalone"
         @update:model-value="render(Boolean($event))"
       />
-      <VSelect v-model="selected" :items="Object.keys(files)" label="文件" hide-details />
+      <VSelect v-model="selected" :items="Object.keys(files)" :label="$t('page.manage.system.file')" hide-details />
       <pre
         class="bg-surface-variant/10 rounded-lg pa-4 overflow-auto max-h-55vh text-sm"
       ><code>{{ files[selected] }}</code></pre>
     </div>
     <template #footer="{ cancel }">
-      <VBtn variant="text" @click="cancel">关闭</VBtn>
+      <VBtn variant="text" @click="cancel">{{ $t('common.close') }}</VBtn>
       <VBtn
         v-if="Object.keys(generated).length && hasAuth('tool:gen:code')"
         color="primary"
@@ -94,7 +97,7 @@ defineExpose({ open });
         prepend-icon="mdi-download"
         @click="savePage"
       >
-        下载 Vuetify 页面
+        {{ $t('page.generator.download') }}
       </VBtn>
     </template>
   </AppDialog>

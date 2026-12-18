@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { ref, watch } from 'vue';
 import { onReactivated } from '@/hooks/common/on-reactivated';
 import { useAuth } from '@/hooks/business/auth';
@@ -34,16 +35,16 @@ const applied = ref<SearchValues>({});
 const selected = ref<(string | number)[]>([]);
 const { columns, columnChecks, resetColumns } = useProColumns<GenTable, 'index' | 'operate'>(
   () => [
-    { field: 'index', type: 'seq', title: '序号', width: 72, align: 'center' },
-    { field: 'tableName', title: '表名称', minWidth: 168, slots: { default: 'tableName' } },
-    { field: 'tableComment', title: '表描述', minWidth: 158 },
-    { field: 'className', title: '实体类', minWidth: 145 },
-    { field: 'dataName', title: '数据源', minWidth: 116 },
-    { field: 'createTime', title: '创建时间', minWidth: 178 },
-    { field: 'updateTime', title: '更新时间', minWidth: 178 },
+    { field: 'index', type: 'seq', title: $t('common.index'), width: 72, align: 'center' },
+    { field: 'tableName', title: $t('page.generator.table'), minWidth: 168, slots: { default: 'tableName' } },
+    { field: 'tableComment', title: $t('page.generator.description'), minWidth: 158 },
+    { field: 'className', title: $t('page.generator.entity'), minWidth: 145 },
+    { field: 'dataName', title: $t('page.generator.source'), minWidth: 116 },
+    { field: 'createTime', title: $t('page.manage.system.created'), minWidth: 178 },
+    { field: 'updateTime', title: $t('page.generator.updated'), minWidth: 178 },
     {
       field: 'operate',
-      title: '操作',
+      title: $t('common.operate'),
       width: 210,
       fixed: 'right',
       align: 'center',
@@ -77,18 +78,18 @@ function search() {
   getDataByPage();
 }
 async function remove(ids: string[]) {
-  if (!ids.length || !(await confirmAction('确认删除选中的 ' + ids.length + ' 条生成配置？数据库表将保留。'))) return;
+  if (!ids.length || !(await confirmAction($t('page.generator.remove', { count: ids.length })))) return;
   const { error } = await removeGenTables(ids);
   if (!error) {
-    message.success('生成配置已删除');
+    message.success($t('page.generator.removed'));
     getData();
   }
 }
 async function sync(row: GenTable) {
-  if (!(await confirmAction('确认同步 ' + row.tableName + ' 的数据库结构？已移除的字段配置也会被删除。'))) return;
+  if (!(await confirmAction($t('page.generator.syncConfirm', { name: row.tableName })))) return;
   const { error } = await syncGenTable(row.tableId);
   if (!error) {
-    message.success('同步成功');
+    message.success($t('page.generator.synced'));
     getData();
   }
 }
@@ -106,11 +107,34 @@ function generate(ids: string[]) {
         @search="search"
         @reset="search"
       >
-        <VCol><VSelect v-model="query.dataName" label="数据源" placeholder="请选择数据源" :items="sources" /></VCol>
-        <VCol><VTextField v-model="query.tableName" label="表名称" placeholder="请输入表名称" /></VCol>
-        <VCol><VTextField v-model="query.tableComment" label="表描述" placeholder="请输入表描述" /></VCol>
+        <VCol>
+          <VSelect
+            v-model="query.dataName"
+            :label="$t('page.generator.source')"
+            :placeholder="$t('page.generator.sourceHint')"
+            :items="sources"
+          />
+        </VCol>
+        <VCol>
+          <VTextField
+            v-model="query.tableName"
+            :label="$t('page.generator.table')"
+            :placeholder="$t('page.generator.tableHint')"
+          />
+        </VCol>
+        <VCol>
+          <VTextField
+            v-model="query.tableComment"
+            :label="$t('page.generator.description')"
+            :placeholder="$t('page.generator.descriptionHint')"
+          />
+        </VCol>
         <VCol class="search-range">
-          <DateRange v-model:start="query.beginTime" v-model:end="query.endTime" label="创建时间" />
+          <DateRange
+            v-model:start="query.beginTime"
+            v-model:end="query.endTime"
+            :label="$t('page.manage.system.created')"
+          />
         </VCol>
       </ProSearchPanel>
     </template>
@@ -120,8 +144,8 @@ function generate(ids: string[]) {
       v-model:page="page"
       v-model:page-size="pageSize"
       :toolbar="{
-        title: '代码生成',
-        addLabel: can('import') ? '导入表' : undefined,
+        title: $t('page.generator.title'),
+        addLabel: can('import') ? $t('page.generator.importTables') : undefined,
         batchDelete: can('remove'),
         refresh: true
       }"
@@ -144,7 +168,7 @@ function generate(ids: string[]) {
           :disabled="!selected.length"
           @click="generate(selected.map(String))"
         >
-          下载若依 ZIP
+          {{ $t('page.generator.zip') }}
         </VBtn>
       </template>
       <template #tableName="{ row }">
@@ -155,10 +179,12 @@ function generate(ids: string[]) {
           :on-edit="canEdit ? () => push('tool/gen/editTable', { tableId: row.tableId }) : undefined"
           :on-delete="can('remove') ? () => remove([row.tableId]) : undefined"
         >
-          <VBtn v-if="can('preview')" variant="text" slim size="small" @click="preview?.open(row)">预览</VBtn>
+          <VBtn v-if="can('preview')" variant="text" slim size="small" @click="preview?.open(row)">
+            {{ $t('page.generator.preview') }}
+          </VBtn>
           <template v-if="can('code') || can('edit')" #more>
-            <VListItem v-if="can('code')" title="下载若依 ZIP" @click="generate([row.tableId])" />
-            <VListItem v-if="can('edit')" title="同步数据库" @click="sync(row)" />
+            <VListItem v-if="can('code')" :title="$t('page.generator.zip')" @click="generate([row.tableId])" />
+            <VListItem v-if="can('edit')" :title="$t('page.generator.sync')" @click="sync(row)" />
           </template>
         </ProTableActions>
       </template>

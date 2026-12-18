@@ -1,3 +1,4 @@
+import { $t } from '@/locales/core';
 import { generatePage, readGenTable } from './generate';
 
 // 字段名在 readGenTable 中校验。业务文案仅从配置读取，不插入模板表达式。
@@ -19,6 +20,7 @@ function renderEditor(page: ReturnType<typeof readGenTable>['page']) {
       </VCol>`;
     });
   return `<script setup lang="ts">
+import { $t } from '@/locales/core';
 import { ref } from 'vue';
 import EditorDialog from '@/views/system/modules/editor-dialog.vue';
 import { useEditor } from '@/views/system/modules/use-editor';
@@ -31,7 +33,7 @@ const editing = ref(false);
 const form = ref<Record<string, string>>({});
 const field = (key: keyof typeof page.fields) => {
   const config = page.fields[key];
-  return { label: config.label, rules: config.required ? [(v: unknown) => !!String(v ?? '').trim() || '请填写' + config.label] : [] };
+  return { label: config.label, rules: config.required ? [(v: unknown) => !!String(v ?? '').trim() || $t('validation.fill', { label: config.label })] : [] };
 };
 
 function open(id?: string) {
@@ -56,7 +58,7 @@ defineExpose({ open });
 </script>
 
 <template>
-  <EditorDialog v-model="visible" :title="(editing ? '编辑' : '新增') + page.title" :loading="busy" @submit="save">
+  <EditorDialog v-model="visible" :title="$t(editing ? 'page.manage.system.edit' : 'page.manage.system.add', { name: page.title })" :loading="busy" @submit="save">
     <VRow>
 ${controls.join('\n')}
     </VRow>
@@ -71,7 +73,7 @@ export function pageFiles(input: unknown, standalone: boolean) {
   const files: Record<string, string> = { [base + 'index.vue']: source };
   if (standalone) {
     const { page } = readGenTable(input);
-    if (page.hierarchy) throw new Error('树表请使用内置的上级选择表单');
+    if (page.hierarchy) throw new Error($t('page.generator.treeEditor'));
     const config = JSON.stringify(page, null, 2);
     files[base + 'index.vue'] = `<script setup lang="ts">
 import Management from '@/views/system/modules/management.vue';

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { $t } from '@/locales/core';
 import { ref, watch, computed } from 'vue';
 import { useNavigation, usePageParams } from '@/hooks/common/navigation';
 import { useAuth } from '@/hooks/business/auth';
@@ -37,22 +38,29 @@ const names = computed(() =>
 );
 const { columns, columnChecks, resetColumns } = useProColumns<GenColumn, 'operate'>(
   () => [
-    { field: 'columnName', title: '字段名称', minWidth: 148 },
-    { field: 'columnComment', title: '字段描述', minWidth: 145 },
-    { field: 'columnType', title: '数据库类型', minWidth: 130 },
-    { field: 'javaType', title: 'Java 类型', minWidth: 115 },
-    { field: 'javaField', title: 'Java 属性', minWidth: 138 },
+    { field: 'columnName', title: $t('page.generator.column'), minWidth: 148 },
+    { field: 'columnComment', title: $t('page.generator.columnDesc'), minWidth: 145 },
+    { field: 'columnType', title: $t('page.generator.dbType'), minWidth: 130 },
+    { field: 'javaType', title: $t('page.generator.javaType'), minWidth: 115 },
+    { field: 'javaField', title: $t('page.generator.javaField'), minWidth: 138 },
     ...Object.entries(flags).map(([field, title]) => ({
       field: field as keyof typeof flags,
-      title,
+      title: $t(title),
       width: 72,
       align: 'center' as const,
       slots: { default: field }
     })),
-    { field: 'queryType', title: '查询方式', width: 110 },
-    { field: 'htmlType', title: '显示类型', minWidth: 122 },
-    { field: 'dictType', title: '字典类型', minWidth: 140 },
-    { field: 'operate', title: '操作', width: 98, align: 'center', fixed: 'right', slots: { default: 'operate' } }
+    { field: 'queryType', title: $t('page.generator.query'), width: 110 },
+    { field: 'htmlType', title: $t('page.generator.control'), minWidth: 122 },
+    { field: 'dictType', title: $t('page.manage.system.dictType'), minWidth: 140 },
+    {
+      field: 'operate',
+      title: $t('common.operate'),
+      width: 98,
+      align: 'center',
+      fixed: 'right',
+      slots: { default: 'operate' }
+    }
   ],
   useColumnStorage('tool.gen.columns')
 );
@@ -69,7 +77,7 @@ watch(
     try {
       options.value = tableOptions(data.info);
     } catch {
-      message.error('原有配置无法解析，未加载编辑表单');
+      message.error($t('page.generator.invalidConfig'));
       return;
     }
     info.value = data.info;
@@ -100,12 +108,12 @@ async function save() {
     const payload = buildPayload(info.value, fields.value, options.value);
     const { error } = await saveGenTable(payload);
     if (!error && params.value?.tableId === payload.tableId) {
-      message.success('保存成功');
+      message.success($t('common.saved'));
       back();
     }
   } catch (e) {
     tab.value = 'options';
-    message.error(e instanceof Error ? e.message : '保存失败');
+    message.error(e instanceof Error ? e.message : $t('page.generator.failed'));
   } finally {
     busy.value = false;
   }
@@ -117,109 +125,148 @@ async function save() {
     <VCard class="shrink-0">
       <div class="flex flex-wrap items-center gap-2 px-4 py-2">
         <VTabs v-model="tab" color="primary" class="min-w-0">
-          <VTab value="basic">基本信息</VTab>
-          <VTab value="fields">字段配置</VTab>
-          <VTab value="options">生成配置</VTab>
+          <VTab value="basic">{{ $t('page.generator.basic') }}</VTab>
+          <VTab value="fields">{{ $t('page.generator.fields') }}</VTab>
+          <VTab value="options">{{ $t('page.generator.options') }}</VTab>
         </VTabs>
         <VSpacer />
-        <VBtn variant="text" :disabled="busy" @click="back">返回</VBtn>
-        <VBtn v-if="editable && info" color="primary" :loading="busy" @click="save">保存</VBtn>
+        <VBtn variant="text" :disabled="busy" @click="back">{{ $t('common.back') }}</VBtn>
+        <VBtn v-if="editable && info" color="primary" :loading="busy" @click="save">{{ $t('common.save') }}</VBtn>
       </div>
     </VCard>
     <VProgressLinear v-if="loading" indeterminate />
-    <VAlert v-else-if="!info" type="warning" variant="tonal">无法读取生成配置，请检查表编号和查询权限。</VAlert>
+    <VAlert v-else-if="!info" type="warning" variant="tonal">{{ $t('page.generator.unavailable') }}</VAlert>
     <template v-else>
       <VCard v-show="tab !== 'fields'" class="min-h-0 overflow-y-auto">
         <VCardText>
           <VDefaultsProvider :defaults="editDefaults">
             <VForm ref="form" :readonly="!editable" @submit.prevent="save">
               <VRow v-show="tab === 'basic'">
-                <VCol cols="12" md="6"><VTextField v-model="info.tableName" label="表名称" readonly /></VCol>
                 <VCol cols="12" md="6">
-                  <VTextField v-model="info.tableComment" label="表描述" :rules="[required]" />
+                  <VTextField v-model="info.tableName" :label="$t('page.generator.table')" readonly />
                 </VCol>
                 <VCol cols="12" md="6">
-                  <VTextField v-model="info.className" label="实体类名称" :rules="[identifier]" />
+                  <VTextField
+                    v-model="info.tableComment"
+                    :label="$t('page.generator.description')"
+                    :rules="[required]"
+                  />
                 </VCol>
                 <VCol cols="12" md="6">
-                  <VTextField v-model="info.functionAuthor" label="作者" :rules="[required]" />
+                  <VTextField v-model="info.className" :label="$t('page.generator.className')" :rules="[identifier]" />
                 </VCol>
-                <VCol cols="12"><VTextarea v-model="info.remark" label="备注" :rows="3" /></VCol>
+                <VCol cols="12" md="6">
+                  <VTextField v-model="info.functionAuthor" :label="$t('page.generator.author')" :rules="[required]" />
+                </VCol>
+                <VCol cols="12"><VTextarea v-model="info.remark" :label="$t('common.remark')" :rows="3" /></VCol>
               </VRow>
               <VRow v-show="tab === 'options'" class="mt-0">
                 <VCol cols="12" md="6">
                   <VSelect
                     v-model="info.tplCategory"
-                    label="生成模板"
+                    :label="$t('page.generator.template')"
                     :items="[
-                      { title: '单表', value: 'crud' },
-                      { title: '树表', value: 'tree' }
+                      { title: $t('page.generator.single'), value: 'crud' },
+                      { title: $t('page.generator.tree'), value: 'tree' }
                     ]"
                   />
                 </VCol>
                 <VCol cols="12" md="6">
-                  <VSelect v-model="info.frontendType" label="若依 ZIP 前端模板" :items="['vue', 'react']" />
+                  <VSelect
+                    v-model="info.frontendType"
+                    :label="$t('page.generator.frontend')"
+                    :items="['vue', 'react']"
+                  />
                 </VCol>
                 <VCol cols="12" md="6">
-                  <VTextField v-model="info.packageName" label="生成包路径" :rules="[required]" />
+                  <VTextField
+                    v-model="info.packageName"
+                    :label="$t('page.generator.packageName')"
+                    :rules="[required]"
+                  />
                 </VCol>
                 <VCol cols="12" md="6">
-                  <VTextField v-model="info.moduleName" label="模块名" :rules="[identifier]" />
+                  <VTextField v-model="info.moduleName" :label="$t('page.generator.module')" :rules="[identifier]" />
                 </VCol>
                 <VCol cols="12" md="6">
-                  <VTextField v-model="info.businessName" label="业务名" :rules="[identifier]" />
+                  <VTextField
+                    v-model="info.businessName"
+                    :label="$t('page.generator.business')"
+                    :rules="[identifier]"
+                  />
                 </VCol>
                 <VCol cols="12" md="6">
-                  <VTextField v-model="info.functionName" label="功能名" :rules="[required]" />
+                  <VTextField v-model="info.functionName" :label="$t('page.generator.feature')" :rules="[required]" />
                 </VCol>
                 <VCol cols="12" md="6">
                   <TreeSelect
                     v-if="menus.length"
                     v-model="options.parentMenuId"
-                    label="上级菜单"
+                    :label="$t('page.generator.parent')"
                     :items="menus"
                     clearable
                     show-path
                   />
-                  <VTextField v-else v-model="options.parentMenuId" label="上级菜单 ID" placeholder="留空使用默认值" />
+                  <VTextField
+                    v-else
+                    v-model="options.parentMenuId"
+                    :label="$t('page.generator.parentId')"
+                    :placeholder="$t('page.generator.defaultHint')"
+                  />
                 </VCol>
-                <VCol cols="12" md="6"><VCheckbox v-model="options.enableExport" label="生成导出功能" /></VCol>
-                <VCol cols="12" md="6"><VCheckbox v-model="options.enableStatus" label="生成状态切换" /></VCol>
+                <VCol cols="12" md="6">
+                  <VCheckbox v-model="options.enableExport" :label="$t('page.generator.exportData')" />
+                </VCol>
+                <VCol cols="12" md="6">
+                  <VCheckbox v-model="options.enableStatus" :label="$t('page.generator.status')" />
+                </VCol>
                 <VCol cols="12" md="6">
                   <VSelect
                     v-model="options.statusField"
-                    label="状态字段"
+                    :label="$t('page.generator.statusField')"
                     :items="names"
                     :disabled="!options.enableStatus"
                   />
                 </VCol>
-                <VCol cols="12" md="6"><VCheckbox v-model="options.enableUnique" label="生成唯一性校验" /></VCol>
+                <VCol cols="12" md="6">
+                  <VCheckbox v-model="options.enableUnique" :label="$t('page.generator.unique')" />
+                </VCol>
                 <VCol cols="12" md="6">
                   <VSelect
                     v-model="options.uniqueFields"
-                    label="唯一字段"
+                    :label="$t('page.generator.uniqueField')"
                     multiple
                     :items="names"
                     :disabled="!options.enableUnique"
                   />
                 </VCol>
-                <VCol cols="12" md="6"><VCheckbox v-model="options.enableSort" label="生成排序功能" /></VCol>
+                <VCol cols="12" md="6">
+                  <VCheckbox v-model="options.enableSort" :label="$t('page.generator.sort')" />
+                </VCol>
                 <VCol cols="12" md="6">
                   <VSelect
                     v-model="options.sortField"
-                    label="排序字段"
+                    :label="$t('page.generator.sortField')"
                     :items="names"
                     :disabled="!options.enableSort"
                   />
                 </VCol>
                 <template v-if="info.tplCategory === 'tree'">
-                  <VCol cols="12" md="6"><VSelect v-model="options.treeCode" :items="names" label="树编码字段" /></VCol>
                   <VCol cols="12" md="6">
-                    <VSelect v-model="options.treeParentCode" :items="names" label="父编码字段" />
+                    <VSelect v-model="options.treeCode" :items="names" :label="$t('page.generator.treeCode')" />
                   </VCol>
-                  <VCol cols="12" md="6"><VSelect v-model="options.treeName" :items="names" label="树名称字段" /></VCol>
                   <VCol cols="12" md="6">
-                    <VTextField v-model="options.treeRootValue" label="根节点值" placeholder="0" />
+                    <VSelect v-model="options.treeParentCode" :items="names" :label="$t('page.generator.treeParent')" />
+                  </VCol>
+                  <VCol cols="12" md="6">
+                    <VSelect v-model="options.treeName" :items="names" :label="$t('page.generator.treeName')" />
+                  </VCol>
+                  <VCol cols="12" md="6">
+                    <VTextField
+                      v-model="options.treeRootValue"
+                      :label="$t('page.generator.treeRoot')"
+                      placeholder="0"
+                    />
                   </VCol>
                 </template>
               </VRow>
@@ -233,13 +280,13 @@ async function save() {
           :columns="columns"
           :data="fields"
           row-key="columnId"
-          :toolbar="{ title: info.tableName + ' · 字段配置' }"
+          :toolbar="{ title: info.tableName + ' · ' + $t('page.generator.fields') }"
           height="100%"
           @reset-columns="resetColumns"
         >
           <template v-for="(label, key) in flags" :key="key" #[key]="{ row }">
             <VCheckboxBtn
-              :aria-label="label"
+              :aria-label="$t(label)"
               :model-value="row[key] === '1'"
               :disabled="!editable"
               @update:model-value="v => apply({ ...row, [key]: v ? '1' : '0' })"
