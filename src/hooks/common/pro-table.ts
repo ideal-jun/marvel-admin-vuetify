@@ -1,4 +1,4 @@
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import type { TableColumnCheck } from '@sa/hooks';
 import type { VxeGridPropTypes, VxeTablePropTypes } from 'vxe-table';
 
@@ -158,36 +158,10 @@ export function useProPagination<T>(
   const total = ref(0);
   const data = shallowRef<T[]>([]);
   const loading = ref(false);
-  let requestId = 0;
+  const refresh = ref(0);
+  let pending: Promise<void>;
 
-  async function getData() {
-    const id = ++requestId;
-    loading.value = true;
-    try {
-      const result = await fetchPage({ current: page.value, size: pageSize.value });
-      if (id !== requestId) return;
-      if (!result.data) {
-        data.value = [];
-        return;
-      }
-      const { records, total: count } = result.data;
-      total.value = count;
-      const lastPage = Math.max(1, Math.ceil(count / pageSize.value));
-      if (page.value > lastPage) {
-        page.value = lastPage;
-        return;
-      }
-      data.value = records;
-    } finally {
-      if (id === requestId) loading.value = false;
-    }
-  }
-
-  function getDataByPage() {
-    if (page.value === 1) return getData();
-    page.value = 1;
-  }
-
+  // 页码、每页条数和手动刷新共享同一个侦听器，同一轮更新只请求最终条件。
   watch(
     pageSize,
     () => {
@@ -195,6 +169,52 @@ export function useProPagination<T>(
     },
     { flush: 'sync' }
   );
-  watch([page, pageSize], getData, { immediate: true });
+  watch(
+    [page, pageSize, refresh],
+    ([current, size, version], _, onCleanup) => {
+      let active = true;
+      onCleanup(() => {
+        active = false;
+      });
+      const isCurrent = () => active && current === page.value && size === pageSize.value && version === refresh.value;
+      loading.value = true;
+      async function load() {
+        try {
+          const result = await fetchPage({ current, size });
+          if (!isCurrent()) return;
+          if (!result.data) {
+            data.value = [];
+            total.value = 0;
+            return;
+          }
+          const { records, total: count } = result.data;
+          total.value = count;
+          const lastPage = Math.max(1, Math.ceil(count / size));
+          if (current > lastPage) {
+            page.value = lastPage;
+            return;
+          }
+          data.value = records;
+        } finally {
+          if (isCurrent()) loading.value = false;
+        }
+      }
+      pending = load();
+      return pending;
+    },
+    { immediate: true }
+  );
+
+  async function getData() {
+    refresh.value++;
+    await nextTick();
+    return pending;
+  }
+
+  function getDataByPage() {
+    page.value = 1;
+    return getData();
+  }
+
   return { data, loading, page, pageSize, total, getData, getDataByPage };
 }

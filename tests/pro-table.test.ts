@@ -239,3 +239,100 @@ test('损坏的列偏好和写入失败不影响当前页面', async t => {
   await nextTick();
   assert.equal(table.columns.value[0]?.visible, false);
 });
+
+test('同一轮分页、搜索与刷新只按最终条件加载一次，等待刷新会等待响应', async t => {
+  const scope = effectScope();
+  t.after(() => scope.stop());
+  const calls: number[][] = [];
+  const table = scope.run(() =>
+    useProPagination(async ({ current, size }) => {
+      calls.push([current, size]);
+      return { data: { current, size, total: 100, records: [size] } };
+    })
+  )!;
+  await nextTick();
+  table.page.value = 3;
+  await nextTick();
+  table.pageSize.value = 20;
+  const search = table.getDataByPage();
+  await Promise.all([search, table.getData()]);
+  assert.deepEqual(calls, [
+    [1, 10],
+    [3, 10],
+    [1, 20]
+  ]);
+  assert.deepEqual(table.data.value, [20]);
+  assert.equal(table.loading.value, false);
+});
+
+test('请求失败时清除过期总数，重试成功后恢复', async t => {
+  const scope = effectScope();
+  t.after(() => scope.stop());
+  let failed = false;
+  const table = scope.run(() =>
+    useProPagination(async params => ({
+      data: failed ? null : { ...params, total: 45, records: [1] }
+    }))
+  )!;
+  await nextTick();
+  failed = true;
+  await table.getDataByPage();
+  assert.equal(table.total.value, 0);
+  assert.deepEqual(table.data.value, []);
+  failed = false;
+  await table.getData();
+  assert.equal(table.total.value, 45);
+});
+
+test('离开页面后，迟到的响应不再写入列表', async () => {
+  const scope = effectScope();
+  let release!: () => void;
+  const slow = new Promise<void>(resolve => {
+    release = resolve;
+  });
+  const table = scope.run(() =>
+    useProPagination(async params => {
+      await slow;
+      return { data: { ...params, total: 50, records: [1] } };
+    })
+  )!;
+  scope.stop();
+  release();
+  await slow;
+  await nextTick();
+  assert.deepEqual(table.data.value, []);
+  assert.equal(table.total.value, 0);
+});
+
+test('末页删空后只回退一次，回退期间保持加载状态', async t => {
+  const scope = effectScope();
+  t.after(() => scope.stop());
+  const requests: number[] = [];
+  let total = 21;
+  let release!: () => void;
+  const slow = new Promise<void>(resolve => {
+    release = resolve;
+  });
+  const table = scope.run(() =>
+    useProPagination(async params => {
+      requests.push(params.current);
+      if (params.current === 2) await slow;
+      return { data: { ...params, total, records: [params.current] } };
+    })
+  )!;
+  await nextTick();
+  table.page.value = 3;
+  await nextTick();
+  total = 20;
+  const refresh = table.getData();
+  await nextTick();
+  await nextTick();
+  assert.equal(table.page.value, 2);
+  assert.equal(table.loading.value, true);
+  release();
+  await refresh;
+  await nextTick();
+  assert.deepEqual(requests, [1, 3, 3, 2]);
+  assert.deepEqual(table.data.value, [2]);
+  assert.equal(table.loading.value, false);
+});
