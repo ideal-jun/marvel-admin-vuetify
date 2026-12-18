@@ -1,4 +1,4 @@
-import { dialog, message } from '@/utils/ui';
+import { dialog } from '@/utils/ui';
 import { fetchFile } from '@/service/api/files';
 import type { Row } from './resources';
 export async function confirmAction(content: string) {
@@ -7,10 +7,6 @@ export async function confirmAction(content: string) {
 export async function download(url: string, name: string, params?: Row) {
   const { data, error } = await fetchFile(url, params);
   if (error) return;
-  if (data.type.includes('json')) {
-    message.error(JSON.parse(await data.text()).msg || '下载失败');
-    return;
-  }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(data);
   a.download = name;

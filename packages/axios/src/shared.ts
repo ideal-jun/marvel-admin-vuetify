@@ -1,5 +1,4 @@
 import type { AxiosHeaderValue, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
-import type { ResponseType } from './type';
 
 export function getContentType(config: InternalAxiosRequestConfig) {
   const contentType: AxiosHeaderValue = config.headers?.['Content-Type'] || 'application/json';
@@ -28,52 +27,20 @@ export function isResponseJson(response: AxiosResponse) {
   return responseType === 'json' || responseType === undefined;
 }
 
-export async function transformResponse(response: AxiosResponse) {
-  const responseType: ResponseType = (response.config?.responseType as ResponseType) || 'json';
-  if (responseType === 'json') return;
+export async function readBinaryJson(response: AxiosResponse) {
+  const type = response.config.responseType;
+  if (type !== 'blob' && type !== 'arraybuffer') return;
+  const contentType = String(response.headers['content-type'] || response.data?.type || '');
+  if (!/[/+]json(?:;|$)/i.test(contentType)) return;
+  if (isHttpSuccess(response.status) && /^attachment/i.test(String(response.headers['content-disposition']))) return;
 
-  const isJson = (response.headers['content-type'] as string)?.includes('application/json');
-  if (!isJson) return;
-
-  if (responseType === 'blob') {
-    await transformBlobToJson(response);
-  }
-
-  if (responseType === 'arrayBuffer') {
-    await transformArrayBufferToJson(response);
-  }
-}
-
-export async function transformBlobToJson(response: AxiosResponse) {
   try {
-    let data = response.data;
-
-    if (typeof data === 'string') {
-      data = JSON.parse(data);
-    }
-
-    if (Object.prototype.toString.call(data) === '[object Blob]') {
-      const json = await data.text();
-      data = JSON.parse(json);
-    }
-
-    response.data = data;
-  } catch {}
-}
-
-export async function transformArrayBufferToJson(response: AxiosResponse) {
-  try {
-    let data = response.data;
-
-    if (typeof data === 'string') {
-      data = JSON.parse(data);
-    }
-
-    if (Object.prototype.toString.call(data) === '[object ArrayBuffer]') {
-      const json = new TextDecoder().decode(data);
-      data = JSON.parse(json);
-    }
-
-    response.data = data;
-  } catch {}
+    const data = response.data;
+    if (typeof data === 'string') return JSON.parse(data);
+    if (data instanceof ArrayBuffer) return JSON.parse(new TextDecoder().decode(data));
+    if (typeof Blob !== 'undefined' && data instanceof Blob) return JSON.parse(await data.text());
+  } catch {
+    // 文件内容可能与服务端声明的 MIME 类型不一致，保留原始响应。
+    return;
+  }
 }

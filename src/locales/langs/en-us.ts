@@ -7,6 +7,15 @@ const local: App.I18n.Schema = {
     updateConfirm: 'Refresh immediately',
     updateCancel: 'Later'
   },
+  request: {
+    timeout: 'The request timed out. Please try again.',
+    network: 'Check your network connection and try again.',
+    unauthorized: 'Your session has expired. Please sign in again.',
+    forbidden: 'You do not have permission to perform this action.',
+    tooMany: 'Too many requests. Please try again later.',
+    unavailable: 'The service is temporarily unavailable. Please try again later.',
+    failed: 'The request failed. Please try again.'
+  },
   common: {
     action: 'Action',
     add: 'Add',

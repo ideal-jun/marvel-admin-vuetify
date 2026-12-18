@@ -7,6 +7,15 @@ const local: App.I18n.Schema = {
     updateConfirm: '立即刷新',
     updateCancel: '稍后再说'
   },
+  request: {
+    timeout: '请求超时，请重试',
+    network: '网络连接失败，请检查网络后重试',
+    unauthorized: '登录已失效，请重新登录',
+    forbidden: '没有权限执行此操作',
+    tooMany: '操作过于频繁，请稍后重试',
+    unavailable: '服务暂时不可用，请稍后重试',
+    failed: '请求失败，请重试'
+  },
   common: {
     action: '操作',
     add: '新增',

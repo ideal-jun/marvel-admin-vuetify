@@ -240,6 +240,15 @@ declare namespace App {
         updateConfirm: string;
         updateCancel: string;
       };
+      request: {
+        timeout: string;
+        network: string;
+        unauthorized: string;
+        forbidden: string;
+        tooMany: string;
+        unavailable: string;
+        failed: string;
+      };
       common: {
         action: string;
         add: string;

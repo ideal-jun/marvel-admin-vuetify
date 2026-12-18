@@ -1,10 +1,12 @@
 import type { AxiosResponse } from 'axios';
-import { createFlatRequest } from '@sa/axios';
+import { BACKEND_ERROR_CODE, createFlatRequest } from '@sa/axios';
 import { useAuthStore } from '@/store/modules/auth';
 import { proxyPattern } from '@/utils/service';
 import { clientId } from '../encryption';
 import { getAuthorization } from './shared';
 import { message } from '@/utils/ui';
+import { $t } from '@/locales';
+import { isServiceSuccess, requestErrorKey } from './errors';
 
 const proxy = import.meta.env.DEV && import.meta.env.VITE_HTTP_PROXY === 'Y';
 
@@ -25,19 +27,21 @@ export const request = createFlatRequest(
       return config;
     },
     isBackendSuccess(response) {
-      return Number(response.data?.code) === 200;
+      return isServiceSuccess(response.data, response.config.responseType === 'blob');
     },
     onError(error) {
-      const response = error.response;
-      const auth = getAuthorization();
-      if (
-        auth &&
-        response?.config.headers.get('Authorization') === auth &&
-        (response.status === 401 || Number(response.data?.code) === 401)
-      ) {
+      if (error.code === 'ERR_CANCELED') return;
+      const { response } = error;
+      const status = error.code === BACKEND_ERROR_CODE ? Number(response?.data?.code) : response?.status;
+      const sentAuth = response?.config.headers.get('Authorization');
+      if (status === 401 && sentAuth) {
+        // 旧会话的迟到响应不应打断新会话，或重复提示退出。
+        if (sentAuth !== getAuthorization()) return;
         useAuthStore().resetStore();
       }
-      message.error(response?.data?.msg || error.message, { deduplicate: true });
+      const msg = response?.data?.msg;
+      const text = typeof msg === 'string' && msg.trim() ? msg : $t(requestErrorKey(error.code, status));
+      message.error(text, { deduplicate: true });
     }
   }
 );
