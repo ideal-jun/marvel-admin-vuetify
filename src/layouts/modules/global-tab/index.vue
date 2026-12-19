@@ -2,7 +2,7 @@
 import { nextTick, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useElementBounding } from '@vueuse/core';
-import { PageTab } from '@sa/materials';
+import { PageTab } from '@marvel/materials';
 import { useAppStore } from '@/store/modules/app';
 import { useAppTheme } from '@/hooks/common/theme';
 import { useThemeStore } from '@/store/modules/theme';

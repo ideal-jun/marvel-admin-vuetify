@@ -1,7 +1,7 @@
 import { $t } from '@/locales/core';
 import type { Field, ManagementKey } from './resources';
 
-// 与若依各模块 BO 的校验长度保持一致。
+// 与后端各模块 BO 的校验长度保持一致。
 const limits: Partial<Record<ManagementKey, Record<string, number>>> = {
   user: { userName: 30, nickName: 30, email: 50 },
   dept: { deptName: 30, deptCategory: 100, phone: 11, email: 50 },

@@ -53,6 +53,11 @@ export const vuetify = createVuetify({
     VRow: { density: 'comfortable' },
     VColorInput: formFieldDefaults,
     VTextField: formFieldDefaults,
+    VPasswordInput: {
+      ...formFieldDefaults,
+      maskedIcon: 'mdi-eye-outline',
+      unmaskedIcon: 'mdi-eye-off-outline'
+    },
     VTextarea: formFieldDefaults,
     VNumberInput: formFieldDefaults,
     VSelect: formFieldDefaults,

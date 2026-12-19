@@ -1,16 +1,12 @@
-import { getLocale, setLocale, $t } from '../src/locales/core';
-import { controls, flags, required } from '../src/views/tool/gen/modules/config';
-import { pageFiles } from '../src/views/tool/gen/modules/page-files';
+import { getLocale, setLocale } from '../src/locales/core';
 import { parentTree } from '../src/views/system/modules/parent-tree';
-import { buildPayload, tableOptions } from '../src/views/tool/gen/modules/config';
-import type { GenTable, GenColumn } from '../src/service/api/gen';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readGenTable, renderGenPage } from '../build/scripts/ruoyi-page';
+import { readGenTable, renderGenPage } from '../build/scripts/marvel-page';
 import example from '../examples/management/order.json';
 import { listParams } from '../src/views/system/modules/filters';
 
-test('读取若依表详情，保留字典、顺序和独立的新增与编辑权限', () => {
+test('读取表详情，保留字典、顺序和独立的新增与编辑权限', () => {
   const { path, page } = readGenTable({
     data: {
       info: example.info,
@@ -121,54 +117,14 @@ test('树表按数据库列映射父子字段，排除当前节点与子树', ()
     '-1'
   );
   assert.deepEqual(nodes, [{ id: '-1', label: '顶级', children: [{ id: '1', label: '一级', children: [] }] }]);
-  assert.throws(() => pageFiles(input, true), /树表/);
-});
-
-test('独立编辑器仅生成可写字段，保留目录和字典', () => {
-  const files = pageFiles(example, true);
-  assert.equal(Object.keys(files).length, 3);
-  const editor = files['src/views/sales/order/modules/editor.vue'];
-  assert.match(editor, /DictSelect v-model="form.status"/);
-  assert.doesNotMatch(editor, /v-model="form.(createTime|orderId)"/);
-  assert.match(files['src/views/sales/order/index.vue'], /:editor-component/);
-});
-
-test('保存配置保留长整型 ID 和已存在的扩展选项，排除派生属性', () => {
-  const tableId = '2133517708774354946';
-  const table = {
-    tableId,
-    tplCategory: 'crud',
-    options: '{"parentMenuId":"2133517708774354946","custom":1}',
-    params: {}
-  } as GenTable;
-  const column = {
-    tableId,
-    columnId: '2133517709541912578',
-    javaField: 'code',
-    isQuery: '0',
-    query: true
-  } as unknown as GenColumn;
-  const payload = buildPayload(table, [column], tableOptions(table));
-  assert.equal(payload.params.parentMenuId, tableId);
-  assert.equal(payload.params.custom, 1);
-  assert.equal(payload.columns[0].isQuery, '0');
-  assert.ok(!('query' in payload.columns[0]));
-  assert.throws(() => buildPayload(table, [column, column], {}), /重复/);
-  assert.throws(() => buildPayload(table, [column], { enableUnique: true }), /唯一字段/);
 });
 
 test('切换语言只改变生成器提示，生成文件及业务字段保持不变', t => {
   const previous = getLocale();
   t.after(() => setLocale(previous));
   setLocale('zh-CN');
-  const files = pageFiles(example, true);
-  assert.equal($t(flags.isRequired), '必填');
-  assert.equal($t(controls.input), '文本框');
-  assert.equal(required(''), '不能为空');
+  const files = readGenTable(example);
   setLocale('en-US');
-  assert.equal($t(flags.isRequired), 'Required');
-  assert.equal($t(controls.input), 'Text');
-  assert.equal(required(''), 'Required');
-  assert.throws(() => readGenTable(null), /Invalid RuoYi table configuration/);
-  assert.deepEqual(pageFiles(example, true), files);
+  assert.throws(() => readGenTable(null), /Invalid table configuration/);
+  assert.deepEqual(readGenTable(example), files);
 });

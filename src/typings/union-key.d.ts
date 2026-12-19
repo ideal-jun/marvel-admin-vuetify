@@ -27,7 +27,7 @@ declare namespace UnionKey {
    * - chrome: chrome style
    * - button: button style
    */
-  type ThemeTabMode = import('@sa/materials').PageTabMode;
+  type ThemeTabMode = import('@marvel/materials').PageTabMode;
 
   /** Unocss animate key */
   type UnoCssAnimateKey =

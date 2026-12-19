@@ -54,6 +54,7 @@ function open(id?: string, defaults: Row = {}) {
       ...Object.fromEntries(
         fields.value.map(f => [f.key, f.initial ?? (['multi', 'tags'].includes(f.kind ?? '') ? [] : '')])
       ),
+      ...(props.resource === 'client' ? { grantTypeList: ['password'] } : {}),
       ...defaults
     };
     if (id) {
@@ -171,12 +172,20 @@ defineExpose({ open });
           :rows="2"
           :rules="[value => validateField(resource, f, value)]"
         />
+        <VPasswordInput
+          v-else-if="f.kind === 'secret'"
+          v-model="form[f.key]"
+          :label="f.label"
+          autocomplete="new-password"
+          hide-toggle
+          :rules="[value => validateField(resource, f, value)]"
+        />
         <VTextField
           v-else
           v-model="form[f.key]"
-          :type="f.kind === 'number' ? 'number' : f.kind === 'secret' ? 'password' : 'text'"
+          :type="f.kind === 'number' ? 'number' : 'text'"
           :label="f.label"
-          :autocomplete="f.kind === 'secret' ? 'new-password' : 'off'"
+          autocomplete="off"
           :readonly="
             (resource === 'data' && f.key === 'dictType') || (editing && resource !== 'custom' && f.key === 'clientKey')
           "

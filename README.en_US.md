@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [Operations](docs/operations.md) · [Component guide](docs/components.md) · [Page generator](examples/management/README.md)
 
-A Vue 3, Vuetify 4 and TypeScript frontend for [RuoYi-Cloud-Plus 6.1.0](https://gitee.com/dromara/RuoYi-Cloud-Plus/tree/8bb23fa703bf53eb023a3e520ffe860d5e44cde3). The app uses the gateway for authentication, menus, system administration, monitoring, workflow approvals and code generation. It requires a running backend.
+A Vue 3, Vuetify 4 and TypeScript frontend for Marvel-Plus. The app uses the backend for authentication, menus, system administration, monitoring and workflow approvals. It requires a running backend.
 
 ## Run locally
 
@@ -14,7 +14,7 @@ curl -fsS http://127.0.0.1:8080/auth/code
 pnpm dev
 ```
 
-Check for business code 200 and open [the development site](http://127.0.0.1:9527). Sign in with a test account. Override `VITE_SERVICE_BASE_URL` in `.env.test.local` to use another gateway. Restart Vite after changing the environment.
+Check for business code 200 and open [the development site](http://127.0.0.1:9527). Sign in with a test account. Override `VITE_SERVICE_BASE_URL` in `.env.test.local` to use another backend. Restart Vite after changing the environment.
 
 ## Add a page
 
@@ -37,6 +37,8 @@ pnpm exec eslint . --max-warnings 0
 pnpm build
 ```
 
-Serve `dist/` with a history fallback and proxy `/api/` to the gateway, stripping the prefix. Follow the [deployment and rollback guide](docs/operations.md) and [real-backend test guide](docs/management-checks.md). Run write tests only in isolated environments.
+Serve `dist/` with a history fallback and proxy `/api/` to the backend, stripping the prefix. Follow the [deployment and rollback guide](docs/operations.md) and [real-backend test guide](docs/management-checks.md). Run write tests only in isolated environments.
 
-Derived from SoybeanAdmin. Retain the [MIT license](LICENSE) and [third-party notices](public/vxe-notices.txt) when distributing the application.
+## License
+
+Marvel Admin Vuetify is distributed under the [MIT License](LICENSE). Retain all copyright notices and the [third-party notices for the table components](public/vxe-notices.txt) when distributing the application.

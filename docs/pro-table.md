@@ -102,7 +102,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Item, 'detail'>(
 
 - 管理列表通过 `useProColumns` 定义列，为每列指定唯一 field 和 title。叶列的 field 使用行类型中的字段，序号、操作等额外字段通过第二个泛型参数声明，如 `useProColumns<User, 'index' | 'operate'>`。
 - 通过第二个参数 `useColumnStorage(tableKey)` 按账号和表格在当前浏览器保存显隐、固定位置和顺序。tableKey 使用稳定的业务标识，不拼接查询条件或翻译后的标题。列标题和锁定状态始终来自当前定义。绑定 `@reset-columns="resetColumns"` 后列设置菜单提供重置操作。
-- row-key 默认 id，键值必须稳定且在所有层级唯一。v-model 保存勾选的主键。若依长整型 ID 保留字符串。通过 `selectable` 禁选受保护行。列表重新加载及删除后清理失效的选中项。
+- row-key 默认 id，键值必须稳定且在所有层级唯一。v-model 保存勾选的主键。后端长整型 ID 保留字符串。通过 `selectable` 禁选受保护行。列表重新加载及删除后清理失效的选中项。
 - height="100%" 需要父级具有确定高度。在 flex 容器中可使用 class="grow min-h-0"。宽度小于 640px 时解除业务列固定，保留选择列，方便横向滚动。
 - 通过组件实例的 grid 调用原生 VXE 方法。组件还暴露 expandAll() 和 collapseAll()。
 
@@ -110,7 +110,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Item, 'detail'>(
 
 给名称列设置 treeNode 为 true，并为 ProTable 传入 `:tree-config="{ childrenField: 'children' }"`。内置列设置自动锁定树形列，避免用户隐藏展开入口。
 
-[菜单管理](../src/views/system/menu/index.vue)和[部门管理](../src/views/system/dept/index.vue)通过[共用列表](../src/views/system/modules/management.vue)处理若依扁平数据。设置 `transform: true`，`rowField` 与 `row-key` 使用同一个业务主键，`parentField` 使用 `parentId`。用 `searching` 标记搜索状态，清空时恢复展开状态。父子独立勾选，折叠后不能把隐藏的子项带入批量删除。
+[菜单管理](../src/views/system/menu/index.vue)和[部门管理](../src/views/system/dept/index.vue)通过[共用列表](../src/views/system/modules/management.vue)处理后端扁平数据。设置 `transform: true`，`rowField` 与 `row-key` 使用同一个业务主键，`parentField` 使用 `parentId`。用 `searching` 标记搜索状态，清空时恢复展开状态。父子独立勾选，折叠后不能把隐藏的子项带入批量删除。
 
 ## 工具栏和单元格
 
@@ -131,7 +131,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Item, 'detail'>(
 
 使用 useProPagination(params => fetchGetUserList({ ...searchParams.value, ...params })) 获取当前页数据。params 提供 current 和 size。将 page、pageSize 分别绑定到 v-model:page、v-model:page-size，并传入 :total="total"。省略 total 时隐藏分页栏。每页条数可通过 page-sizes 配置。
 
-若依接口可直接返回带 `rows`、`total` 的分页响应，树表可直接返回节点数组。已有的 `records` 分页格式仍可用。页面负责传入已应用的筛选条件和 `pageNum`、`pageSize`，无需逐页转换响应。参考[请假申请](../src/views/workflow/leave/index.vue)。
+后端接口可直接返回带 `rows`、`total` 的分页响应，树表可直接返回节点数组。已有的 `records` 分页格式仍可用。页面负责传入已应用的筛选条件和 `pageNum`、`pageSize`，无需逐页转换响应。参考[请假申请](../src/views/workflow/leave/index.vue)。
 
 需要从缓存返回时刷新列表的页面使用 `onReactivated(getData)`。首次加载由 `useProPagination` 负责，避免首次激活时重复请求。
 

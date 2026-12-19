@@ -1,5 +1,5 @@
 import { computed, nextTick, ref, shallowRef, watch } from 'vue';
-import type { TableColumnCheck } from '@sa/hooks';
+import type { TableColumnCheck } from '@marvel/hooks';
 import type { VxeGridPropTypes, VxeTablePropTypes } from 'vxe-table';
 
 export type ProColumn<T, Extra extends string = never> = Omit<VxeGridPropTypes.Column<T>, 'children' | 'field'> & {

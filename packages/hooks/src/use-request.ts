@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 import type { Ref } from 'vue';
-import { createFlatRequest } from '@sa/axios';
+import { createFlatRequest } from '@marvel/axios';
 import type {
   AxiosError,
   CreateAxiosDefaults,
@@ -9,7 +9,7 @@ import type {
   RequestInstanceCommon,
   RequestOption,
   ResponseType
-} from '@sa/axios';
+} from '@marvel/axios';
 import useLoading from './use-loading';
 
 export type HookRequestInstanceResponseSuccessData<ApiData> = {

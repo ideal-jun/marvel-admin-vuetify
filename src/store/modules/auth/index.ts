@@ -2,7 +2,7 @@ import { notification } from '@/utils/ui';
 import { computed, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { defineStore } from 'pinia';
-import { useLoading } from '@sa/hooks';
+import { useLoading } from '@marvel/hooks';
 import { fetchGetUserInfo, fetchLogin, fetchLogout } from '@/service/api';
 import { useRouterPush } from '@/hooks/common/router';
 import { SetupStoreId } from '@/enum';

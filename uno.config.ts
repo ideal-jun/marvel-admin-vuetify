@@ -1,7 +1,7 @@
 import type { Preset } from 'unocss';
 import { defineConfig, transformerDirectives, transformerVariantGroup } from 'unocss';
 import { presetWind4 } from '@unocss/preset-wind4';
-import { presetSoybeanAdmin } from '@sa/uno-preset';
+import { presetMarvelAdmin } from '@marvel/uno-preset';
 import { elevations, rounded, typography } from './build/config/uno';
 import * as breakpoints from './src/theme/breakpoints';
 
@@ -57,7 +57,7 @@ export default defineConfig({
         light: '.v-theme--light'
       }
     }),
-    presetSoybeanAdmin()
+    presetMarvelAdmin()
   ] as Preset[],
   transformers: [transformerDirectives(), transformerVariantGroup()],
   theme: {

@@ -70,7 +70,7 @@ export function createThemes(colors: App.Theme.ThemeColor) {
         'on-surface': '#1f1f1f'
       },
       variables: {
-        'high-emphasis-opacity': 0.82
+        'high-emphasis-opacity': 0.87
       }
     },
     dark: {
@@ -83,7 +83,7 @@ export function createThemes(colors: App.Theme.ThemeColor) {
         'on-surface': '#e0e0e0'
       },
       variables: {
-        'high-emphasis-opacity': 0.82
+        'high-emphasis-opacity': 0.87
       }
     }
   } satisfies Record<string, ThemeDefinition>;

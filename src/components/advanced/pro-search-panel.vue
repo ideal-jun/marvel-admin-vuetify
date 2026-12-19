@@ -2,7 +2,7 @@
 import { searchDefaults } from '@/theme/form-defaults';
 import { ref, toRaw, watch } from 'vue';
 import { useDisplay } from 'vuetify';
-import { jsonClone } from '@sa/utils';
+import { jsonClone } from '@marvel/utils';
 import { $t } from '@/locales';
 
 const props = defineProps<{

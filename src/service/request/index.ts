@@ -1,5 +1,5 @@
 import type { AxiosResponse } from 'axios';
-import { BACKEND_ERROR_CODE, createFlatRequest } from '@sa/axios';
+import { BACKEND_ERROR_CODE, createFlatRequest } from '@marvel/axios';
 import { useAuthStore } from '@/store/modules/auth';
 import { proxyPattern } from '@/utils/service';
 import { clientId } from '../encryption';

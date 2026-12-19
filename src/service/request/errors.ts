@@ -1,4 +1,4 @@
-/** JSON 文件也可作为正常附件下载，只把若依结果对象当作业务响应。 */
+/** JSON 文件也可作为正常附件下载，只把后端结果对象当作业务响应。 */
 export function isServiceSuccess(body: unknown, download: boolean) {
   if (!body || typeof body !== 'object' || !('code' in body)) return download;
   if (download && !('msg' in body)) return true;

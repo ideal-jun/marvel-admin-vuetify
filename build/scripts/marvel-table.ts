@@ -1,5 +1,5 @@
 import { $t } from '@/locales/core';
-import type { Field } from '../../../system/modules/resources';
+import type { Field } from '../../src/views/system/modules/resources';
 
 type Data = Record<string, unknown>;
 const audit = new Set([

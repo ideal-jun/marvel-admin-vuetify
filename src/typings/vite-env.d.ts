@@ -10,9 +10,9 @@ declare namespace Env {
   /** Interface for import.meta */
   // eslint-disable-next-line @typescript-eslint/no-shadow
   interface ImportMeta extends ImportMetaEnv {
-    readonly VITE_RUOYI_CLIENT_ID: string;
-    readonly VITE_RUOYI_PUBLIC_KEY: string;
-    readonly VITE_RUOYI_ENCRYPT: 'Y' | 'N';
+    readonly VITE_MARVEL_CLIENT_ID: string;
+    readonly VITE_MARVEL_PUBLIC_KEY: string;
+    readonly VITE_MARVEL_ENCRYPT: 'Y' | 'N';
     /** The base url of the application */
     readonly VITE_BASE_URL: string;
     /** The title of the application */

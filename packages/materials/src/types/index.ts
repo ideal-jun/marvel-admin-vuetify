@@ -174,7 +174,7 @@ export interface AdminLayoutProps
    * @example
    *   use the default id by import
    *   ```ts
-   *   import { adminLayoutScrollElId } from '@sa/vue-materials';
+   *   import { adminLayoutScrollElId } from '@marvel/materials';
    *   ```
    *
    * @default
@@ -215,7 +215,7 @@ type KebabCase<S extends string> = S extends `${infer Start}${infer End}`
   ? `${Uncapitalize<Start>}${KebabCase<Kebab<End>>}`
   : S;
 
-type Prefix = '--soy-';
+type Prefix = '--marvel-';
 
 export type LayoutCssVarsProps = Pick<
   AdminLayoutProps,

@@ -112,7 +112,7 @@ export async function withSession(
   });
   try {
     await login(page, account);
-    assert.ok(api, '未捕获同源若依登录会话');
+    assert.ok(api, '未捕获同源后端登录会话');
     try {
       await run({ page, api });
       assert.deepEqual(errors, []);

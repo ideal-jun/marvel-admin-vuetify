@@ -1,5 +1,5 @@
 {
-  "name": "@sa/materials",
+  "name": "@marvel/materials",
   "version": "2.2.0",
   "typesVersions": {
     "*": {
@@ -12,7 +12,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@sa/utils": "workspace:*",
+    "@marvel/utils": "workspace:*",
     "simplebar-vue": "2.4.2"
   },
   "devDependencies": {

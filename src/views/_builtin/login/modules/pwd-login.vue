@@ -24,8 +24,6 @@ const model: FormModel = reactive({
   password: ''
 });
 
-const showPassword = ref(false);
-
 const rules = computed(() => {
   const { required } = useFormRules();
 
@@ -44,17 +42,19 @@ async function refreshCaptcha() {
   if (refreshing.value) return;
   refreshing.value = true;
   ready.value = false;
-  challenge.value = undefined;
-  code.value = '';
   try {
     const { data, error } = await fetchCaptcha();
     if (error) return;
-    if (data.captchaEnabled !== false) {
+    if (data.captchaEnabled === false) {
+      challenge.value = undefined;
+    } else {
       if (!data.uuid || !data.img) return;
       challenge.value = { uuid: data.uuid, img: data.img };
     }
     ready.value = true;
   } finally {
+    if (!ready.value) challenge.value = undefined;
+    code.value = '';
     refreshing.value = false;
   }
 }
@@ -79,19 +79,33 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <VForm ref="formRef" class="flex-col gap-4" @submit.prevent="handleSubmit">
-    <VTextField v-model="model.userName" :rules="rules.userName" :label="$t('page.login.common.userName')" />
+  <VForm ref="formRef" @submit.prevent="handleSubmit">
     <VTextField
+      v-model="model.userName"
+      name="username"
+      prepend-inner-icon="mdi-account-outline"
+      :rules="rules.userName"
+      :hide-details="false"
+      :label="$t('page.login.common.userName')"
+    />
+    <VPasswordInput
       v-model="model.password"
+      name="password"
+      prepend-inner-icon="mdi-lock-outline"
       :rules="rules.password"
-      :type="showPassword ? 'text' : 'password'"
       :label="$t('page.login.common.password')"
-      :append-inner-icon="showPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
-      @click:append-inner="showPassword = !showPassword"
+      :hide-details="false"
     />
 
     <div v-if="challenge || !ready" class="captcha-row">
-      <VTextField v-model="code" :label="$t('page.login.common.code')" autocomplete="off" :disabled="!ready" />
+      <VTextField
+        v-model="code"
+        prepend-inner-icon="mdi-shield-check-outline"
+        :label="$t('page.login.common.code')"
+        autocomplete="off"
+        :hide-details="false"
+        :disabled="!challenge"
+      />
       <button
         type="button"
         class="captcha-button"
@@ -100,12 +114,9 @@ async function handleSubmit() {
         :disabled="authStore.loginLoading || refreshing"
         @click="refreshCaptcha"
       >
-        <VProgressCircular v-if="refreshing" indeterminate color="primary" size="18" width="2" />
-        <template v-else>
-          <img v-if="challenge" :src="'data:image/png;base64,' + challenge.img" alt="" />
-          <span v-else>{{ $t('common.refresh') }}</span>
-          <VIcon icon="mdi-refresh" size="17" />
-        </template>
+        <img v-if="challenge" :src="'data:image/png;base64,' + challenge.img" alt="" />
+        <VProgressCircular v-else-if="refreshing" indeterminate color="primary" size="18" width="2" />
+        <span v-else>{{ $t('common.refresh') }}</span>
       </button>
     </div>
     <VBtn
@@ -123,9 +134,28 @@ async function handleSubmit() {
 </template>
 
 <style scoped>
+/* 浏览器强制设置自动填充底色，用内阴影覆盖并跟随当前主题。 */
+:deep(input:autofill) {
+  box-shadow: inset 0 0 0 100px rgb(var(--v-theme-surface));
+  -webkit-text-fill-color: rgb(var(--v-theme-on-surface));
+}
+
+/* Chrome 首次交互前已显示预填内容，但尚未触发 Vuetify 的 input 事件。 */
+:deep(.v-field:not(.v-field--active):has(input:autofill)) {
+  & .v-field-label {
+    visibility: hidden;
+  }
+  & .v-field-label--floating {
+    visibility: visible;
+  }
+  & .v-field__outline__notch::before {
+    opacity: 0;
+  }
+}
+
 .captcha-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 136px;
+  grid-template-columns: minmax(0, 1fr) 120px;
   align-items: start;
   gap: 12px;
 }
@@ -133,27 +163,25 @@ async function handleSubmit() {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
   padding: 0;
-  border: 0;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.24);
   border-radius: 6px;
   height: 40px;
   background: rgb(var(--v-theme-surface));
   color: rgb(var(--v-theme-primary));
-  box-shadow: inset 0 0 0 1px rgba(var(--v-theme-on-surface), 0.24);
   cursor: pointer;
   overflow: hidden;
 }
 .captcha-button img {
   display: block;
-  height: 38px;
-  width: 102px;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
   background: white;
 }
 .captcha-button:hover:not(:disabled),
 .captcha-button:focus-visible {
-  box-shadow: inset 0 0 0 1px currentColor;
+  border-color: currentColor;
 }
 .captcha-button:disabled {
   cursor: wait;

@@ -2,18 +2,18 @@
 
 [English](README.en_US.md) · [启动与运维](docs/operations.md) · [公共组件](docs/components.md) · [页面生成](examples/management/README.md) · [回归验收](docs/management-checks.md)
 
-Marvel Admin 是面向 RuoYi-Cloud-Plus 的后台管理前端，使用 Vue 3、Vuetify 4、TypeScript、Pinia、Vue Router、Vite 8 和 UnoCSS。菜单与按钮权限来自若依，列表通过 ProTable 使用 VXE Table。登录、业务查询和审批均需要真实后端。
+Marvel Admin 是面向 Marvel-Plus 的后台管理前端，使用 Vue 3、Vuetify 4、TypeScript、Pinia、Vue Router、Vite 8 和 UnoCSS。菜单与按钮权限来自后端，列表通过 ProTable 使用 VXE Table。登录、业务查询和审批均需要真实后端。
 
-| 业务         | 已接入的页面或功能                                                   |
-| ------------ | -------------------------------------------------------------------- |
-| 系统管理     | 用户与部门、岗位、角色授权、菜单、字典、公告、参数、客户端和文件存储 |
-| 系统监控     | 在线用户、登录日志、操作日志、缓存                                   |
-| 工作流       | 流程分类与定义、实例、审批与抄送、定时任务、请假                     |
-| 工作台与工具 | 首页消息、个人中心、若依表配置和 Vuetify 代码生成                    |
+| 业务     | 已接入的页面或功能                                                   |
+| -------- | -------------------------------------------------------------------- |
+| 系统管理 | 用户与部门、岗位、角色授权、菜单、字典、公告、参数、客户端和文件存储 |
+| 系统监控 | 在线用户、登录日志、操作日志、缓存                                   |
+| 工作流   | 流程分类与定义、实例、审批与抄送、定时任务                           |
+| 工作台   | 首页消息、个人中心                                                   |
 
 ## 快速启动
 
-建议与 CI 一致使用 Node.js 24 和 pnpm 11.28.5。后端对接基线为 [RuoYi-Cloud-Plus 6.1.0](https://gitee.com/dromara/RuoYi-Cloud-Plus/tree/8bb23fa703bf53eb023a3e520ffe860d5e44cde3)。没有现成网关时先按[后端启动步骤](docs/operations.md#启动后端)准备数据库、配置和服务。
+建议与 CI 一致使用 Node.js 24 和 pnpm 11.28.5。后端对接基线为 Marvel-Plus。没有现成后端时先按[后端启动步骤](docs/operations.md#启动后端)准备数据库、配置和服务。
 
 ```sh
 git clone https://github.com/ideal-jun/marvel-admin-vuetify.git
@@ -23,7 +23,7 @@ curl -fsS http://127.0.0.1:8080/auth/code
 pnpm dev
 ```
 
-验证码接口应返回业务码 200。打开 [本地管理系统](http://127.0.0.1:9527)，使用测试环境分配的账号登录。网关地址不同可在 `.env.test.local` 覆盖 `VITE_SERVICE_BASE_URL` 并重启 Vite。请勿提交凭证或私钥。
+验证码接口应返回业务码 200。打开 [本地管理系统](http://127.0.0.1:9527)，使用测试环境分配的账号登录。后端地址不同可在 `.env.test.local` 覆盖 `VITE_SERVICE_BASE_URL` 并重启 Vite。请勿提交凭证或私钥。
 
 ## 新增管理页
 
@@ -41,7 +41,7 @@ pnpm gen:page --from examples/management/order.json --dry-run
 ## 菜单与页面类型
 
 1. 登录或刷新时，应用通过 `/system/user/getInfo` 和 `/system/menu/getRouters` 获取用户、权限和菜单。首页、个人中心、登录和错误页由前端保留。
-2. 例如文件 `src/views/sales/order/index.vue` 对应若依菜单组件 `sales/order/index`。目录使用 `Layout` 或 `ParentView`。浏览器地址由菜单树决定。为测试角色分配菜单和按钮权限，重新登录验证。后端仍需校验每个接口。
+2. 例如文件 `src/views/sales/order/index.vue` 对应菜单组件 `sales/order/index`。目录使用 `Layout` 或 `ParentView`。浏览器地址由菜单树决定。为测试角色分配菜单和按钮权限，重新登录验证。后端仍需校验每个接口。
 3. Vite 监听页面增删。需要手动刷新时执行 `pnpm gen:types`，将[生成的注册表](src/typings/generated/pages.ts)与页面一起提交。`_builtin`、`components`、`modules`、`hooks`、`utils` 目录不会注册成业务页面。
 4. 带参数页面可参考 [route.d.ts](src/views/system/user/route.d.ts) 扩展 `App.PageParams`。通过 `useNavigation().push('system/user/detail', { id: '123' })` 导航，路径以外的参数进入查询字符串。使用 `usePageParams` 校验外部输入。多个菜单共用页面时用具体的 `routeKey` 消除歧义。
 
@@ -63,8 +63,8 @@ pnpm exec eslint . --max-warnings 0
 pnpm build
 ```
 
-生产产物在 `dist/`。默认同源接口前缀为 `/api`，静态服务器需要配置网关代理和 History 回退。真实后端回归单独执行，`pnpm test:real:batch` 需要本机截图基准。只有在隔离测试环境使用 `--write`。
+生产产物在 `dist/`。默认同源接口前缀为 `/api`，静态服务器需要配置后端代理和 History 回退。真实后端回归单独执行，`pnpm test:real:batch` 需要本机截图基准。只有在隔离测试环境使用 `--write`。
 
 ## 许可
 
-项目基于 SoybeanAdmin 演进，保留[原始 MIT 许可与版权声明](LICENSE)。分发时一并保留[表格相关第三方声明](public/vxe-notices.txt)。
+Marvel Admin Vuetify 采用 [MIT 许可](LICENSE)。分发时请保留许可证中的全部版权声明和[表格组件的第三方声明](public/vxe-notices.txt)。

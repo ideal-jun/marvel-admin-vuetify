@@ -5,8 +5,8 @@ import { createRequire } from 'node:module';
 import { isServiceSuccess, requestErrorKey } from '../src/service/request/errors';
 
 const { BACKEND_ERROR_CODE, createFlatRequest, createRequest } = createRequire(import.meta.url)(
-  '@sa/axios'
-) as typeof import('@sa/axios');
+  '@marvel/axios'
+) as typeof import('@marvel/axios');
 
 test('批量取消只中止仍在进行的请求，保留调用方的控制权', async () => {
   const signals = new Map<string, AbortSignal>();

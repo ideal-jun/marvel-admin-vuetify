@@ -51,7 +51,7 @@ const remark = field('remark', 'remark', false, 'area');
 const dept = select('deptId', 'deptId');
 const parent = select('parentId', 'parent', {}, '0');
 const result = select('status', 'result', { '0': 'success', '1': 'failure' });
-const device = select('deviceType', 'deviceType', { pc: 'pc', android: 'android', ios: 'ios', xcx: 'mini' }, 'pc');
+const device = select('deviceType', 'deviceType', { pc: 'pc', android: 'android', ios: 'ios' }, 'pc');
 const created = field('createTime', 'created');
 const base = (title: Label, id: string, fields: Field[], search: string[], columns: string[]) => ({
   get title() {
@@ -212,11 +212,7 @@ export const resources = {
       required('clientKey', 'clientKey'),
       field('clientSecret', 'clientSecret', true, 'secret'),
       field('grantTypeList', 'grantType', true, 'multi', undefined, {
-        password: 'password',
-        sms: 'sms',
-        email: 'mail',
-        xcx: 'mini',
-        social: 'social'
+        password: 'password'
       }),
       device,
       field('accessPathList', 'accessPaths', false, 'tags'),

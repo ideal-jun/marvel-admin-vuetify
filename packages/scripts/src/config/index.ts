@@ -13,7 +13,6 @@ const defaultOptions: CliOption = {
     '!node_modules/**'
   ],
   ncuCommandArgs: ['--deep', '-u'],
-  changelogOptions: {},
   gitCommitVerifyIgnores: [
     /^((Merge pull request)|(Merge (.*?) into (.*?)|(Merge branch (.*?)))(?:\r?\n)*$)/m,
     /^(Merge tag (.*?))(?:\r?\n)*$/m,
@@ -28,7 +27,7 @@ const defaultOptions: CliOption = {
 
 export async function loadCliOptions(overrides?: Partial<CliOption>, cwd = process.cwd()) {
   const { config } = await loadConfig<Partial<CliOption>>({
-    name: 'soybean',
+    name: 'marvel',
     defaults: defaultOptions,
     overrides,
     cwd,

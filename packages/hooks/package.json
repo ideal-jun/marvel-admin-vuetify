@@ -1,5 +1,5 @@
 {
-  "name": "@sa/hooks",
+  "name": "@marvel/hooks",
   "version": "2.2.0",
   "typesVersions": {
     "*": {
@@ -12,7 +12,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@sa/axios": "workspace:*",
-    "@sa/utils": "workspace:*"
+    "@marvel/axios": "workspace:*",
+    "@marvel/utils": "workspace:*"
   }
 }

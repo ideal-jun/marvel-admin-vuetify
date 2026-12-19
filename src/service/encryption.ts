@@ -1,12 +1,12 @@
-export const clientId = import.meta.env.VITE_RUOYI_CLIENT_ID;
+export const clientId = import.meta.env.VITE_MARVEL_CLIENT_ID;
 
 export async function encodePayload(payload: object) {
-  if (import.meta.env.VITE_RUOYI_ENCRYPT === 'N') return { data: payload };
+  if (import.meta.env.VITE_MARVEL_ENCRYPT === 'N') return { data: payload };
 
   const [{ default: CryptoJS }, { default: JSEncrypt }] = await Promise.all([import('crypto-js'), import('jsencrypt')]);
   const key = CryptoJS.lib.WordArray.random(16).toString();
   const rsa = new JSEncrypt();
-  rsa.setPublicKey(import.meta.env.VITE_RUOYI_PUBLIC_KEY);
+  rsa.setPublicKey(import.meta.env.VITE_MARVEL_PUBLIC_KEY);
   const encryptedKey = rsa.encrypt(btoa(key));
   if (!encryptedKey) throw new Error('请求加密公钥无效');
 

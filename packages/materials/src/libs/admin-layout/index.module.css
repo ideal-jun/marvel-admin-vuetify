@@ -2,62 +2,62 @@
 
 .layout-header,
 .layout-header-placement {
-  height: var(--soy-header-height);
+  height: var(--marvel-header-height);
 }
 
 .layout-header {
-  z-index: var(--soy-header-z-index);
+  z-index: var(--marvel-header-z-index);
 }
 
 .layout-tab {
-  top: var(--soy-header-height);
-  height: var(--soy-tab-height);
-  z-index: var(--soy-tab-z-index);
+  top: var(--marvel-header-height);
+  height: var(--marvel-tab-height);
+  z-index: var(--marvel-tab-z-index);
 }
 
 .layout-tab-placement {
-  height: var(--soy-tab-height);
+  height: var(--marvel-tab-height);
 }
 
 .layout-sider {
-  width: var(--soy-sider-width);
-  z-index: var(--soy-sider-z-index);
+  width: var(--marvel-sider-width);
+  z-index: var(--marvel-sider-z-index);
 }
 
 .layout-mobile-sider {
-  z-index: var(--soy-sider-z-index);
+  z-index: var(--marvel-sider-z-index);
 }
 
 .layout-mobile-sider-mask {
-  z-index: var(--soy-mobile-sider-z-index);
+  z-index: var(--marvel-mobile-sider-z-index);
 }
 
 .layout-sider_collapsed {
-  width: var(--soy-sider-collapsed-width);
-  z-index: var(--soy-sider-z-index);
+  width: var(--marvel-sider-collapsed-width);
+  z-index: var(--marvel-sider-z-index);
 }
 
 .layout-footer,
 .layout-footer-placement {
-  height: var(--soy-footer-height);
+  height: var(--marvel-footer-height);
 }
 
 .layout-footer {
-  z-index: var(--soy-footer-z-index);
+  z-index: var(--marvel-footer-z-index);
 }
 
 .left-gap {
-  padding-left: var(--soy-sider-width);
+  padding-left: var(--marvel-sider-width);
 }
 
 .left-gap_collapsed {
-  padding-left: var(--soy-sider-collapsed-width);
+  padding-left: var(--marvel-sider-collapsed-width);
 }
 
 .sider-padding-top {
-  padding-top: var(--soy-header-height);
+  padding-top: var(--marvel-header-height);
 }
 
 .sider-padding-bottom {
-  padding-bottom: var(--soy-footer-height);
+  padding-bottom: var(--marvel-footer-height);
 }

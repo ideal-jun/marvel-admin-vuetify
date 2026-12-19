@@ -9,7 +9,7 @@
 - 默认插槽直接放 `ProTable`，用 `useProColumns` 管理列，服务端分页用 `useProPagination`。不另写 `VTable`、分页条、筛选卡片或同功能的按钮栏。
 - 列表顶部使用 `ProTable.toolbar` 和 `v-model:column-checks`。额外信息、业务操作分别放入 `#toolbarInfo`、`#toolbarActions`。行内复用 `ProTableCell`、`ProTableStatus` 和 `ProTableActions`，保留可用的编辑、删除按钮，低频操作放入 `#more`。
 - 表格设置 `height="100%"`，父级提供可收缩的剩余高度。用户管理桌面端左侧默认展开部门树，右侧保留搜索栏和表格，左右独立滚动。窄屏切换为上下布局。禁止用固定表格高度或写死的视口减值来适配页面。
-- 直接使用若依接口和动态菜单，保留字符串 ID、权限判断、受保护行禁选和删除确认。页面类型由 `pnpm gen:types` 生成。详见 [菜单与页面类型](README.md#菜单与页面类型)。
+- 直接使用后端接口和动态菜单，保留字符串 ID、权限判断、受保护行禁选和删除确认。页面类型由 `pnpm gen:types` 生成。详见 [菜单与页面类型](README.md#菜单与页面类型)。
 
 ## 交付前
 

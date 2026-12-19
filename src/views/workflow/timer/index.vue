@@ -104,7 +104,7 @@ const fields = computed<[keyof TimerRecord, string][]>(() => [
   ['retryCount', $t('page.timer.retries')],
   ['maxRetryCount', $t('page.timer.maxRetry')],
   ['retryAt', $t('page.timer.retryAt')],
-  ['updateTime', $t('page.generator.updated')]
+  ['updateTime', $t('page.timer.updated')]
 ]);
 </script>
 
