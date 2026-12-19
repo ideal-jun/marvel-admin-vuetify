@@ -1,12 +1,10 @@
-import { temporaryRole } from './accounts';
 import type { Cleanup } from './cleanup';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import type { Category, Definition } from '../../src/service/api/workflow';
-import type { Leave, WorkItem } from '../../src/service/api/workflow-runtime';
+import type { Definition } from '../../src/service/api/workflow';
+import type { WorkItem } from '../../src/service/api/workflow-runtime';
 import type { Api } from './session';
 
-type Menu = { menuId: string; parentId: string; component: string; perms: string };
 export function makeDefinition(code: string, category: string, approverId: string) {
   const ids = Array.from({ length: 5 }, () => randomUUID());
   const nodes = ['开始', '申请人', '组长', '部门主管', '结束'];
@@ -17,7 +15,7 @@ export function makeDefinition(code: string, category: string, approverId: strin
     version: '1',
     modelValue: 'CLASSICS',
     formCustom: 'N',
-    formPath: '/workflow/leaveEdit/index',
+    formPath: '',
     nodeList: nodes.map((nodeName, i) => {
       const end = i === nodes.length - 1;
       const task = i > 0 && !end;
@@ -44,63 +42,6 @@ export function makeDefinition(code: string, category: string, approverId: strin
       };
     })
   };
-}
-
-export async function provision(api: Api, tag: string, defer: (fn: Cleanup) => void) {
-  const menu = await api<Menu[]>('system/menu/list');
-  const paths = ['workflow/task/taskWaiting', 'workflow/task/taskFinish', 'workflow/task/taskCopyList'];
-  const permitted = menu.filter(
-    m => paths.includes(m.component) || ['workflow:instance:query', 'workflow:leave:query'].includes(m.perms)
-  );
-  assert.ok(
-    paths.every(path => permitted.some(m => m.component === path)),
-    '缺少任务菜单'
-  );
-  const menuIds = [...new Set(permitted.flatMap(m => [m.menuId, m.parentId]))];
-  const tree = await api<Category[]>('workflow/category/categoryTree');
-  let category = tree[0];
-  while (category?.children?.length) category = category.children[0];
-  assert.ok(category?.id, '需要可用流程分类');
-  const createUser = await temporaryRole(api, tag, menuIds, defer);
-  const approver = await createUser(tag + 'a');
-  const recipient = await createUser(tag + 'b');
-  const code = 'leave' + tag;
-  const definition = makeDefinition(code, category.id, approver.id);
-  await publish(api, definition, defer);
-  const instance = instanceLookup(api, code);
-  let leaveId: string | undefined;
-  const findLeave = async () =>
-    (await api<Leave[]>('workflow/leave/list', { params: { pageNum: 1, pageSize: 100 } })).find(
-      x => x.remark === tag && (!leaveId || x.id === leaveId)
-    );
-  assert.equal(await findLeave(), undefined);
-  defer(async () => {
-    for (const running of [true, false]) {
-      const item = await instance(running);
-      if (item && leaveId) assert.equal(item.businessId, leaveId, '实例不属于本次申请');
-      if (item)
-        await api('workflow/instance/' + (running ? 'deleteByInstanceIds/' : 'deleteHisByInstanceIds/') + item.id, {
-          method: 'DELETE'
-        });
-    }
-    const record = await findLeave();
-    if (record) await api('workflow/leave/' + record.id, { method: 'DELETE' });
-    assert.ok(!(await findLeave()) && !(await instance(true)) && !(await instance(false)), '请假单或实例未清理');
-  });
-  const leave = await api<Leave>('workflow/leave', {
-    method: 'POST',
-    data: {
-      leaveType: '事假',
-      startDate: '2026-12-21 00:00:00',
-      endDate: '2026-12-22 00:00:00',
-      leaveDays: 2,
-      remark: tag,
-      flowCode: code
-    }
-  });
-  leaveId = leave.id;
-  assert.ok(leave.id && leave.status === 'draft', '草稿创建失败');
-  return { approver, recipient, leave, code };
 }
 
 export async function publish(api: Api, definition: ReturnType<typeof makeDefinition>, defer: (fn: Cleanup) => void) {

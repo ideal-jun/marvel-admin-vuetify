@@ -1,18 +1,5 @@
 import { request } from '@/service/request';
 
-export interface Leave {
-  id: string;
-  applyCode: string;
-  leaveType: string;
-  startDate: string;
-  endDate: string;
-  leaveDays: number;
-  remark: string;
-  status: string;
-  flowCode?: string;
-}
-export type LeaveInput = Pick<Leave, 'startDate' | 'endDate' | 'leaveType' | 'remark' | 'leaveDays' | 'flowCode'> &
-  Partial<Pick<Leave, 'id' | 'applyCode'>>;
 export interface WorkItem {
   id: string;
   instanceId?: string | null;
@@ -94,20 +81,4 @@ export function deleteInstance(id: string, finished: boolean) {
     url: root + 'instance/' + (finished ? 'deleteHisByInstanceIds/' : 'deleteByInstanceIds/') + id,
     method: 'delete'
   });
-}
-export function fetchLeaves(params: object) {
-  return request<Api.Common.TableDataInfo<Leave>>({ url: root + 'leave/list', params });
-}
-export function fetchLeave(id: string) {
-  return request<Leave>({ url: root + 'leave/' + id });
-}
-export function saveLeave(data: LeaveInput, start: boolean) {
-  return request<Leave>({
-    url: root + 'leave' + (start ? '/submitAndFlowStart' : ''),
-    method: data.id && !start ? 'put' : 'post',
-    data: start ? { ...data, params: { leaveDays: data.leaveDays, leaveType: data.leaveType } } : data
-  });
-}
-export function deleteLeave(id: string) {
-  return request({ url: root + 'leave/' + id, method: 'delete' });
 }

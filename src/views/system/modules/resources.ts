@@ -243,7 +243,7 @@ export const resources = {
       required('configKey', 'storageKey'),
       required('endpoint', 'endpoint'),
       required('bucketName', 'bucket'),
-      required('accessKey', 'accessKey'),
+      field('accessKey', 'accessKey', true, 'secret'),
       field('secretKey', 'secret', true, 'secret'),
       field('prefix', 'prefix'),
       field('domainUrl', 'domain'),

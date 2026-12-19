@@ -31,9 +31,17 @@ const departmentNodes = ref<Node[]>([]);
 const editing = ref(false);
 const fields = computed(() => {
   const mode = editing.value ? 'edit' : 'create';
-  return spec.fields.filter(f => !f.writeOn || f.writeOn === mode);
+  return spec.fields
+    .filter(f => !f.writeOn || f.writeOn === mode)
+    .map(f => (editing.value && isCredential(f.key) ? { ...f, required: false } : f));
 });
 
+function isCredential(key: string) {
+  return (
+    (props.resource === 'client' && key === 'clientSecret') ||
+    (props.resource === 'ossConfig' && ['accessKey', 'secretKey'].includes(key))
+  );
+}
 function options(items: Choices = {}) {
   return Object.entries(items).map(([value, title]) => ({ value, title }));
 }
@@ -93,7 +101,11 @@ function open(id?: string, defaults: Row = {}) {
 }
 function save() {
   const values = form.value;
-  const payload: Row = Object.fromEntries(fields.value.map(f => [f.key, values[f.key]]));
+  const payload: Row = Object.fromEntries(
+    fields.value
+      .filter(f => !editing.value || !isCredential(f.key) || String(values[f.key] ?? '').trim())
+      .map(f => [f.key, values[f.key]])
+  );
   if (editing.value) {
     payload[spec.id] = values[spec.id];
     if (props.resource === 'client') payload.clientId = values.clientId;
@@ -176,6 +188,7 @@ defineExpose({ open });
           v-else-if="f.kind === 'secret'"
           v-model="form[f.key]"
           :label="f.label"
+          :placeholder="editing && isCredential(f.key) ? $t('page.manage.system.keepCredential') : undefined"
           autocomplete="new-password"
           hide-toggle
           :rules="[value => validateField(resource, f, value)]"

@@ -77,7 +77,7 @@ test('树形列表可单独关闭批量删除并开启导出，保留受保护�
   const root = '1762300000000000100';
   const rows = [
     { categoryId: root, categoryName: '审批', parentId: '0' },
-    { categoryId: '101', categoryName: '请假', parentId: root },
+    { categoryId: '101', categoryName: '订单', parentId: root },
     { categoryId: '102', categoryName: '年假', parentId: '101' }
   ];
   assert.equal(parentOptions(rows, page.id, page.hierarchy)[0].id, root);

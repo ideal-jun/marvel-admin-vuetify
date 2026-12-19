@@ -29,7 +29,7 @@ test('联动选择包含半选父节点，不扩大到兄弟节点，保留长�
   assert.deepEqual(permissionIds(tree, [leaf], false), [leaf]);
   assert.deepEqual(permissionIds(tree, [], true), []);
 });
-test('系统管理的网关路径、权限前缀和字段定义保持一致', () => {
+test('系统管理的接口路径、权限前缀和字段定义保持一致', () => {
   assert.equal(definition('logininfo').url, '/monitor/loginInfo');
   assert.equal(definition('ossConfig').url, '/resource/oss/config');
   assert.equal(definition('data').permission, 'system:dict:');

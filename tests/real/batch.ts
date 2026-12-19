@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { RunReport } from './report';
 
-const readOnly = ['management', 'layout', 'recovery'] as const;
-const writes = ['crud', 'workflow', 'timer', 'permissions', 'files'] as const;
+const readOnly = ['management', 'layout', 'recovery', 'workflow'] as const;
+const writes = ['crud', 'timer', 'permissions', 'files'] as const;
 export type Suite = (typeof readOnly)[number] | (typeof writes)[number];
 
 export function plan(args: string[], url: string): Suite[] {

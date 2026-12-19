@@ -10,22 +10,19 @@ import { message } from '@/utils/ui';
 import { confirmAction } from '@/views/system/modules/actions';
 import { useEditor } from '@/views/system/modules/use-editor';
 import {
-  fetchLeave,
   fetchTask,
   fetchHistory,
   fetchBackNodes,
   decide,
   type Decision,
-  type Leave,
   type Queue,
   type WorkItem
 } from '@/service/api/workflow-runtime';
-import { historyInstanceId, isLeave, flowStatusLabel, statusLabel, leaveTypeLabel } from './runtime';
+import { historyInstanceId, flowStatusLabel } from './runtime';
 const emit = defineEmits<{ saved: [] }>();
 const { hasAuth } = useAuth();
 const { visible, busy, open: prepare, submit } = useEditor(() => emit('saved'));
 const row = ref<WorkItem>();
-const leave = ref<Leave>();
 const history = ref<WorkItem[]>([]);
 const task = ref<WorkItem>();
 const recipients = ref<UserOption[]>([]);
@@ -57,11 +54,10 @@ const options = computed(() => {
     ...actions.value
   ];
 });
-function open(item?: WorkItem, source?: Queue, application?: Leave) {
+function open(item: WorkItem, source: Queue) {
   const approve = source === 'waiting';
   return prepare(async () => {
     row.value = item;
-    leave.value = application;
     task.value = undefined;
     selected.value = [];
     chosen.value = [];
@@ -73,7 +69,7 @@ function open(item?: WorkItem, source?: Queue, application?: Leave) {
     target.value = '';
     decision.value = 'completeTask';
     opinion.value = '';
-    if (item && approve) {
+    if (approve) {
       const detail = await fetchTask(item.id);
       if (detail.error || !detail.data) return false;
       task.value = detail.data;
@@ -91,16 +87,8 @@ function open(item?: WorkItem, source?: Queue, application?: Leave) {
         nodes.value = result.data ?? [];
       }
     }
-    if (item && isLeave(item) && hasAuth('workflow:leave:query')) {
-      const result = await fetchLeave(item.businessId);
-      if (result.error || !result.data) return false;
-      leave.value = result.data;
-    }
-    if (hasAuth('workflow:instance:query') && application?.status !== 'draft') {
-      const result = await fetchHistory(
-        item && source ? historyInstanceId(source, item) : undefined,
-        item?.businessId ?? application?.id
-      );
+    if (hasAuth('workflow:instance:query')) {
+      const result = await fetchHistory(historyInstanceId(source, item), item.businessId);
       if (result.error && approve) return false;
       if (!result.error) history.value = result.data?.list ?? [];
     }
@@ -164,7 +152,7 @@ defineExpose({ open });
 <template>
   <AppDialog
     v-model="visible"
-    :title="task ? $t('page.workflow.review') : leave ? $t('page.leave.details') : $t('page.workflow.details')"
+    :title="task ? $t('page.workflow.review') : $t('page.workflow.details')"
     :loading="busy"
     :confirm-text="task ? $t('page.workflow.submitDecision') : $t('common.close')"
     @confirm="confirm"
@@ -177,17 +165,6 @@ defineExpose({ open });
           {{ $t('page.workflow.initiator') }} {{ row.createByName || '—' }}　{{ $t('page.workflow.businessId') }}
           {{ row.businessId }}
         </div>
-      </div>
-      <div v-if="leave">
-        <strong>
-          {{ $t('page.leave.summary', { type: leaveTypeLabel(leave.leaveType), count: leave.leaveDays }) }}
-        </strong>
-        <div>
-          {{ $t('page.leave.dateRange', { start: leave.startDate.slice(0, 10), end: leave.endDate.slice(0, 10) }) }}　{{
-            statusLabel(leave.status)
-          }}
-        </div>
-        <div class="break-words">{{ leave.remark || $t('page.workflow.noNotes') }}</div>
       </div>
       <template v-if="history.length">
         <VDivider />

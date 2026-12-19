@@ -32,7 +32,7 @@ test('回归断言失败时逆序清理，单项清理失败不跳过后续资�
 
 test('两级测试流程连接所有节点，使用指定的长 ID 初审，申请人终审', () => {
   const id = '2133825975429984258';
-  const { nodeList } = makeDefinition('leaveqa', '100', id);
+  const { nodeList } = makeDefinition('orderqa', '100', id);
   assert.deepEqual(
     nodeList.map(n => n.permissionFlag),
     [undefined, 'warmFlowInitiator', id, 'warmFlowInitiator', undefined]

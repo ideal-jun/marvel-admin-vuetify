@@ -27,7 +27,7 @@ pnpm dev
 
 打开 [开发站点](http://127.0.0.1:9527)，在另一个终端执行 `curl -fsS http://127.0.0.1:9527/proxy-default/auth/code`。若后端直连正常但这里失败，检查开发代理、端口和环境文件。修改环境变量后重启开发服务。
 
-- `VITE_MARVEL_CLIENT_ID` 对应启用密码登录的客户端。`VITE_MARVEL_PUBLIC_KEY` 使用与后端解密私钥配套的公钥。仅在后端关闭接口解密时设置 `VITE_MARVEL_ENCRYPT=N`。
+- `VITE_MARVEL_CLIENT_ID` 对应启用密码登录的客户端。`VITE_MARVEL_PUBLIC_KEY` 使用与后端解密私钥配套的公钥（必填，使用对应环境的 MARVEL_API_PUBLIC_KEY）。仅在后端关闭接口解密时设置 `VITE_MARVEL_ENCRYPT=N`。
 - 同源部署多套应用时为每套应用配置独立的 `VITE_STORAGE_PREFIX`。所有 `VITE_` 变量都会对浏览器可见，勿写入密码、令牌和私钥。
 
 ## 生产部署

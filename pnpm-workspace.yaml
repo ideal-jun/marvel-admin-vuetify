@@ -8,3 +8,8 @@ allowBuilds:
 shamefullyHoist: true
 ignoreWorkspaceRootCheck: true
 linkWorkspacePackages: true
+# 该版本的插件在构建时直接导入 fast-glob，但未声明此依赖。
+packageExtensions:
+  'vite-plugin-svg-icons@2.0.1':
+    dependencies:
+      fast-glob: 3.3.3

@@ -66,7 +66,7 @@ test('下载返回业务错误或 HTTP 错误时，统一传递服务端消息�
 });
 
 test('普通文件和合法 JSON 附件保持原始 Blob', async () => {
-  for (const file of [new Blob(['xlsx']), new Blob(['{"flowCode":"leave"}'], { type: 'application/json' })]) {
+  for (const file of [new Blob(['xlsx']), new Blob(['{"flowCode":"order"}'], { type: 'application/json' })]) {
     const request = createRequest(
       { adapter: downloadAdapter(file) },
       { isBackendSuccess: response => isServiceSuccess(response.data, true) }
@@ -78,7 +78,7 @@ test('普通文件和合法 JSON 附件保持原始 Blob', async () => {
 test('业务错误保留状态，网络异常和超时选择对应的翻译键', () => {
   assert.equal(isServiceSuccess({ code: '200', rows: [] }, false), true);
   assert.equal(isServiceSuccess({ code: '401', msg: '失效' }, true), false);
-  assert.equal(isServiceSuccess({ flowCode: 'leave' }, false), false);
+  assert.equal(isServiceSuccess({ flowCode: 'order' }, false), false);
   assert.equal(requestErrorKey('ERR_NETWORK'), 'request.network');
   assert.equal(requestErrorKey('ECONNABORTED'), 'request.timeout');
   assert.equal(requestErrorKey(undefined, 403), 'request.forbidden');
