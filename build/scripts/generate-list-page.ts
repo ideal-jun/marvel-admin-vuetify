@@ -1,6 +1,6 @@
 import { generatePages } from '../plugins/router';
 import { readFileSync } from 'node:fs';
-import { renderGenPage } from './ruoyi-page';
+import { renderGenPage } from './marvel-page';
 import { parsePageArgs, scaffoldPage, writePage } from './list-page';
 
 try {
@@ -14,7 +14,7 @@ try {
     console.log(source);
   } else {
     generatePages();
-    console.log('已生成 src/views/' + path + '/index.vue，若依菜单组件路径为 ' + path + '/index');
+    console.log('已生成 src/views/' + path + '/index.vue，菜单组件路径为 ' + path + '/index');
   }
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);

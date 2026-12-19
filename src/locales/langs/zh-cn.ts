@@ -297,9 +297,9 @@ const local: App.I18n.Schema = {
       logout: '强退'
     },
     generator: {
-      badTable: '若依表配置格式错误',
+      badTable: '表配置格式错误',
       camelCase: '模块、业务和字段名必须使用小驼峰',
-      unsupported: '仅支持若依单表和树表模板',
+      unsupported: '仅支持单表和树表模板',
       noFields: '单表或树表缺少业务字段',
       noName: '缺少功能名称',
       reserved: '重复或保留字段名 {key}',

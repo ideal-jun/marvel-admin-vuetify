@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import type { Page } from 'playwright-core';
 
-// 只处理若依生成的用户工作簿，保留模板原有样式、数据校验和隐藏工作表。
+// 只处理后端生成的用户工作簿，保留模板原有样式、数据校验和隐藏工作表。
 export async function userWorkbook(page: Page, file: Buffer, tag?: string) {
   const files = unzipSync(file);
   const path = 'xl/worksheets/sheet1.xml';

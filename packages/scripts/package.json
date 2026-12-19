@@ -1,8 +1,8 @@
 {
-  "name": "@sa/scripts",
+  "name": "@marvel/scripts",
   "version": "2.2.0",
   "bin": {
-    "sa": "./bin.ts"
+    "marvel": "./bin.ts"
   },
   "typesVersions": {
     "*": {

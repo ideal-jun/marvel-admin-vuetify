@@ -298,9 +298,9 @@ const local: App.I18n.Schema = {
       logout: 'Sign out'
     },
     generator: {
-      badTable: 'Invalid RuoYi table configuration',
+      badTable: 'Invalid table configuration',
       camelCase: 'Use lower camel case for module, business and field names',
-      unsupported: 'Only RuoYi single and tree tables are supported',
+      unsupported: 'Only single and tree tables are supported',
       noFields: 'The table has no business fields',
       noName: 'Missing feature name',
       reserved: 'Duplicate or reserved field name {key}',

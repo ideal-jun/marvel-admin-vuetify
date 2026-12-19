@@ -20,19 +20,19 @@ importers:
       '@mdi/font':
         specifier: 7.4.47
         version: 7.4.47
-      '@sa/axios':
+      '@marvel/axios':
         specifier: workspace:*
         version: link:packages/axios
-      '@sa/color':
+      '@marvel/color':
         specifier: workspace:*
         version: link:packages/color
-      '@sa/hooks':
+      '@marvel/hooks':
         specifier: workspace:*
         version: link:packages/hooks
-      '@sa/materials':
+      '@marvel/materials':
         specifier: workspace:*
         version: link:packages/materials
-      '@sa/utils':
+      '@marvel/utils':
         specifier: workspace:*
         version: link:packages/utils
       '@vueuse/core':
@@ -102,10 +102,10 @@ importers:
         specifier: 4.4.1
         version: 4.4.1
     devDependencies:
-      '@sa/scripts':
+      '@marvel/scripts':
         specifier: workspace:*
         version: link:packages/scripts
-      '@sa/uno-preset':
+      '@marvel/uno-preset':
         specifier: workspace:*
         version: link:packages/uno-preset
       '@soybeanjs/eslint-config-vue':
@@ -201,7 +201,7 @@ importers:
 
   packages/alova:
     dependencies:
-      '@sa/utils':
+      '@marvel/utils':
         specifier: workspace:*
         version: link:../utils
       alova:
@@ -210,7 +210,7 @@ importers:
 
   packages/axios:
     dependencies:
-      '@sa/utils':
+      '@marvel/utils':
         specifier: workspace:*
         version: link:../utils
       axios:
@@ -229,7 +229,7 @@ importers:
 
   packages/color:
     dependencies:
-      '@sa/utils':
+      '@marvel/utils':
         specifier: workspace:*
         version: link:../utils
       colord:
@@ -238,16 +238,16 @@ importers:
 
   packages/hooks:
     dependencies:
-      '@sa/axios':
+      '@marvel/axios':
         specifier: workspace:*
         version: link:../axios
-      '@sa/utils':
+      '@marvel/utils':
         specifier: workspace:*
         version: link:../utils
 
   packages/materials:
     dependencies:
-      '@sa/utils':
+      '@marvel/utils':
         specifier: workspace:*
         version: link:../utils
       simplebar-vue:

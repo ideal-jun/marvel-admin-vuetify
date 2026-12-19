@@ -44,7 +44,7 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
     if (session !== generation || error || !Array.isArray(data)) return;
     const tree = transformRoutes(data);
     if (import.meta.env.DEV && tree.diagnostics.length) {
-      console.groupCollapsed('若依菜单诊断', tree.diagnostics.length);
+      console.groupCollapsed('动态菜单诊断', tree.diagnostics.length);
       console.table(tree.diagnostics);
       console.groupEnd();
     }

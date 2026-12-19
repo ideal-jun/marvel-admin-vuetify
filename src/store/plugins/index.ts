@@ -1,5 +1,5 @@
 import type { PiniaPluginContext } from 'pinia';
-import { jsonClone } from '@sa/utils';
+import { jsonClone } from '@marvel/utils';
 import { SetupStoreId } from '@/enum';
 
 /**

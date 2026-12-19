@@ -54,7 +54,7 @@ export function candidates(action: TaskOperation, users: UserOption[], handlers:
 export const userTitle = (user: UserOption) =>
   user.userName ? user.nickName + '（' + user.userName + '）' : user.nickName;
 
-// 若依只支持更新已有字符串变量。引擎维护的身份和业务关联字段仅展示。
+// 后端只支持更新已有字符串变量。引擎维护的身份和业务关联字段仅展示。
 const reserved = new Set([
   'initiator',
   'initiatorDeptId',

@@ -2,11 +2,11 @@ import { getLocale, setLocale } from '../src/locales/core';
 import { parentTree } from '../src/views/system/modules/parent-tree';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readGenTable, renderGenPage } from '../build/scripts/ruoyi-page';
+import { readGenTable, renderGenPage } from '../build/scripts/marvel-page';
 import example from '../examples/management/order.json';
 import { listParams } from '../src/views/system/modules/filters';
 
-test('读取若依表详情，保留字典、顺序和独立的新增与编辑权限', () => {
+test('读取表详情，保留字典、顺序和独立的新增与编辑权限', () => {
   const { path, page } = readGenTable({
     data: {
       info: example.info,
@@ -125,6 +125,6 @@ test('切换语言只改变生成器提示，生成文件及业务字段保持�
   setLocale('zh-CN');
   const files = readGenTable(example);
   setLocale('en-US');
-  assert.throws(() => readGenTable(null), /Invalid RuoYi table configuration/);
+  assert.throws(() => readGenTable(null), /Invalid table configuration/);
   assert.deepEqual(readGenTable(example), files);
 });

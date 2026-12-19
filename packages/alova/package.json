@@ -1,5 +1,5 @@
 {
-  "name": "@sa/alova",
+  "name": "@marvel/alova",
   "version": "2.2.0",
   "typesVersions": {
     "*": {
@@ -14,7 +14,7 @@
     "./client": "./src/client.ts"
   },
   "dependencies": {
-    "@sa/utils": "workspace:*",
+    "@marvel/utils": "workspace:*",
     "alova": "3.5.1"
   }
 }

@@ -21,7 +21,7 @@ pnpm gen:page catalog/category 分类 --template tree --dry-run
 pnpm gen:page inventory/asset 资产 --template split --dry-run
 ```
 
-模块名和资源名使用小驼峰。生成器只创建 `src/views/<模块>/<资源>/index.vue` 并刷新路由注册表，不覆盖已有页面或目录。要修改生成后的页面，直接编辑该文件。若依表结构已配置时可直接用下文的 `--from`，两种输入互斥。
+模块名和资源名使用小驼峰。生成器只创建 `src/views/<模块>/<资源>/index.vue` 并刷新路由注册表，不覆盖已有页面或目录。要修改生成后的页面，直接编辑该文件。表结构已配置时可直接用下文的 `--from`，两种输入互斥。
 
 ### 普通增删改查
 
@@ -63,5 +63,5 @@ pnpm gen:page --from examples/management/order.json
 - 使用 `javaField` 作为字段名，按 `rows` 顺序读取 `isQuery`、`isList`、`isRequired`。主键保持字符串。主键和审计字段不进入提交数据。
 - `isInsert` 和 `isEdit` 分别决定新增、编辑时显示和提交的字段。仅在一种模式可写时生成 `writeOn`。
 - 支持文本、数字、文本域、字典选择。单选和开关使用已有的字典选择组件。请为 select、radio、switch 指定 `dictType`。
-- 支持多个只用于查询的 datetime 范围，每个范围使用一个日期控件。若依的 BETWEEN 条件按字段生成参数，例如 createTime 对应 `params[beginCreateTime]` 和 `params[endCreateTime]`。手写页面只设置 `dateLabel` 时仍使用 beginTime 和 endTime。
+- 支持多个只用于查询的 datetime 范围，每个范围使用一个日期控件。后端的 BETWEEN 条件按字段生成参数，例如 createTime 对应 `params[beginCreateTime]` 和 `params[endCreateTime]`。手写页面只设置 `dateLabel` 时仍使用 beginTime 和 endTime。
 - 单表和树表以外的模板、复合主键、富文本及文件上传等需要专用编辑控件的字段会提示错误。此时可使用普通列表模板并按业务接入独立编辑器。生成后请核对权限前缀、状态字典、保护行规则和接口路径。

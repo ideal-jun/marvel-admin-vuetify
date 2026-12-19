@@ -52,7 +52,7 @@ test('消息流分片和多行正文只触发一次刷新，忽略心跳和未�
   assert.equal(calls, 1);
 });
 
-test('若依将连接转交给其他窗口时停止监听', async () => {
+test('后端将连接转交给其他窗口时停止监听', async () => {
   let calls = 0;
   const stream = streamOf('event:message\ndata:1\n\nevent:message\ndata: kicked\n\ndata:2\n\n');
   assert.equal(await readMessageStream(stream, () => calls++), 'kicked');

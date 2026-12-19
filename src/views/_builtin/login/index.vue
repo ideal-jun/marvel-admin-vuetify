@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { getPaletteColorByNumber, mixColor } from '@sa/color';
+import { getPaletteColorByNumber, mixColor } from '@marvel/color';
 import { useAppTheme } from '@/hooks/common/theme';
 import { useAppStore } from '@/store/modules/app';
 import { useThemeStore } from '@/store/modules/theme';

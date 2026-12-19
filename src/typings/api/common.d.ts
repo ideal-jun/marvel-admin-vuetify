@@ -5,7 +5,7 @@
  */
 declare namespace Api {
   namespace Common {
-    /** 若依分页接口响应 */
+    /** 后端分页接口响应 */
     interface TableDataInfo<T> {
       rows: T[];
       total: number;

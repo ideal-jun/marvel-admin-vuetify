@@ -1,4 +1,4 @@
-// 若依以注释发送心跳，以独立的 message 事件通知连接被替换。
+// 后端以注释发送心跳，以独立的 message 事件通知连接被替换。
 export async function readMessageStream(stream: ReadableStream<Uint8Array>, notify: () => void) {
   const reader = stream.getReader();
   const decoder = new TextDecoder();

@@ -2,7 +2,7 @@ import { computed, effectScope, nextTick, onScopeDispose, watch } from 'vue';
 import { useEventListener, useTitle } from '@vueuse/core';
 import { useDisplay } from 'vuetify';
 import { defineStore } from 'pinia';
-import { useBoolean } from '@sa/hooks';
+import { useBoolean } from '@marvel/hooks';
 import { router } from '@/router';
 import { localStg } from '@/utils/storage';
 import { SetupStoreId } from '@/enum';

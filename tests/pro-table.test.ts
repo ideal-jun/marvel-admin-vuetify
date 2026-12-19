@@ -337,7 +337,7 @@ test('末页删空后只回退一次，回退期间保持加载状态', async t 
   assert.equal(table.loading.value, false);
 });
 
-test('若依分页直接读取 rows 和 total，异常总数不会触发错误翻页', async t => {
+test('后端分页直接读取 rows 和 total，异常总数不会触发错误翻页', async t => {
   const scope = effectScope();
   t.after(() => scope.stop());
   const row = { id: '1761400000000000001' };

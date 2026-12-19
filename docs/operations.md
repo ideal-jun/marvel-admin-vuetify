@@ -1,58 +1,57 @@
 # 启动、部署与升级
 
-已有可用网关时，先用 `curl -fsS http://127.0.0.1:8080/auth/code` 检查响应中的 `code` 是否为 200，再从[启动前端](#启动前端)开始。下文后端路径相对于 RuoYi-Cloud-Plus 仓库，前端路径相对于 Marvel Admin 仓库。
+已有可用网关时，先用 `curl -fsS http://127.0.0.1:8080/auth/code` 检查响应中的 `code` 是否为 200，再从[启动前端](#启动前端)开始。下文后端路径相对于 Marvel-Cloud 仓库，前端路径相对于 Marvel Admin 仓库。
 
 ## 启动后端
 
 ### 准备服务和数据库
 
-对接基线为 RuoYi-Cloud-Plus 6.1.0，使用 JDK 21 和仓库内的 Maven Wrapper。以下检出命令用于新工作目录。
+对接基线为 Marvel-Cloud，使用 JDK 21 和仓库内的 Maven Wrapper。以下检出命令用于新工作目录。
 
 ```sh
-git clone https://gitee.com/dromara/RuoYi-Cloud-Plus.git
-cd RuoYi-Cloud-Plus
-git switch --detach 8bb23fa703bf53eb023a3e520ffe860d5e44cde3
+git clone https://github.com/ideal-jun/Marvel-Cloud.git
+cd Marvel-Cloud
 java -version
 sh mvnw -v
 ```
 
-先启动 MySQL 8、Redis 和 Nacos。文件上传需要配置可访问的对象存储，例如 MinIO。可参考后端 `script/docker/docker-compose.yml` 的版本和端口，使用前检查宿主机网络模式、`/docker` 挂载目录、凭证及数据卷。使用外部 MySQL 保存 Nacos 配置时，为 Nacos 单独初始化对应版本的库。
+先启动 MySQL 8、Redis 和 Nacos。文件上传需要配置可访问的对象存储，例如 MinIO。可参考后端 `script/docker/docker-compose.yml` 的版本和端口，先复制后端 `script/docker/.env.example` 为同目录的 `.env` 并填写环境参数，使用前检查宿主机网络模式、`/docker` 挂载目录、凭证及数据卷。使用外部 MySQL 保存 Nacos 配置时，为 Nacos 单独初始化对应版本的库。
 
-请先创建空库 `ry-cloud` 和 `ry-workflow`，使用 utf8mb4。**仅在首次初始化空库时执行下面的导入**。已有数据库按[升级与回滚](#升级与回滚)处理。
+请先创建空库 `marvel-cloud` 和 `marvel-workflow`，使用 utf8mb4。**仅在首次初始化空库时执行下面的导入**。已有数据库按[升级与回滚](#升级与回滚)处理。
 
 ```sh
-mysql -u "$DB_USER" -p --database=ry-cloud < script/sql/ry-cloud.sql
-mysql -u "$DB_USER" -p --database=ry-workflow < script/sql/ry-workflow.sql
+mysql -u "$DB_USER" -p --database=marvel-cloud < script/sql/marvel-cloud.sql
+mysql -u "$DB_USER" -p --database=marvel-workflow < script/sql/marvel-workflow.sql
 ```
 
 ### 配置中心
 
 **仓库默认方式**。检查后端 `pom.xml` 中 dev 环境的 Nacos 地址和认证设置，默认地址为 `127.0.0.1:8848`。在 `public` 命名空间、`DEFAULT_GROUP` 分组发布 `script/config/nacos/` 下的配置，以完整文件名作为 Data ID。
 
-| 配置                                                           | 需要核对的内容                                                      |
-| -------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `application-common.yml`                                       | Redis、服务间通信、认证与接口加密配置                               |
-| `datasource.yml`                                               | 系统和资源服务连接 ry-cloud，工作流连接 ry-workflow，核对账号与权限 |
-| `ruoyi-gateway.yml`、`ruoyi-auth.yml`                          | 网关路由、验证码和登录配置                                          |
-| `ruoyi-system.yml`、`ruoyi-resource.yml`、`ruoyi-workflow.yml` | 按各服务的配置导入项发布，检查依赖地址和存储配置                    |
+| 配置                                                              | 需要核对的内容                                                              |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `application-common.yml`                                          | Redis、服务间通信、认证与接口加密配置                                       |
+| `datasource.yml`                                                  | 系统和资源服务连接 marvel-cloud，工作流连接 marvel-workflow，核对账号与权限 |
+| `marvel-gateway.yml`、`marvel-auth.yml`                           | 网关路由、验证码和登录配置                                                  |
+| `marvel-system.yml`、`marvel-resource.yml`、`marvel-workflow.yml` | 按各服务的配置导入项发布，检查依赖地址和存储配置                            |
 
-本地联调使用 Nacos 管理配置，各服务保留原生的 spring.config.import。使用环境变量 SPRING_CLOUD_NACOS_PASSWORD 传入本机密码。每个服务只启动一个实例。
+本地联调使用 Nacos 管理配置，各服务保留原生的 spring.config.import。使用环境变量 SPRING_CLOUD_NACOS_PASSWORD 传入本机密码。本地启动的 Java 进程需单独提供 Nacos 模板中引用的环境变量，或在受控环境中发布已填好连接参数的配置。每个服务只启动一个实例。
 
 ### 打包与验证
 
 ```sh
-sh mvnw -Pdev -DskipTests -pl ruoyi-gateway,ruoyi-auth,ruoyi-modules/ruoyi-system,ruoyi-modules/ruoyi-resource,ruoyi-modules/ruoyi-workflow -am clean package
+sh mvnw -Pdev -DskipTests -pl marvel-gateway,marvel-auth,marvel-modules/marvel-system,marvel-modules/marvel-resource,marvel-modules/marvel-workflow -am clean package
 ```
 
 下表为默认配置方式的启动命令，每条在独立终端执行。先确认系统与认证服务已注册，再通过网关验证登录。
 
-| 服务端口 | 启动命令                                                           | 网关路径                |
-| -------- | ------------------------------------------------------------------ | ----------------------- |
-| 9201     | `java -jar ruoyi-modules/ruoyi-system/target/ruoyi-system.jar`     | `/system/`、`/monitor/` |
-| 9210     | `java -jar ruoyi-auth/target/ruoyi-auth.jar`                       | `/auth/`                |
-| 9204     | `java -jar ruoyi-modules/ruoyi-resource/target/ruoyi-resource.jar` | `/resource/`            |
-| 9205     | `java -jar ruoyi-modules/ruoyi-workflow/target/ruoyi-workflow.jar` | `/workflow/`            |
-| 8080     | `java -jar ruoyi-gateway/target/ruoyi-gateway.jar`                 | 统一入口                |
+| 服务端口 | 启动命令                                                              | 网关路径                |
+| -------- | --------------------------------------------------------------------- | ----------------------- |
+| 9201     | `java -jar marvel-modules/marvel-system/target/marvel-system.jar`     | `/system/`、`/monitor/` |
+| 9210     | `java -jar marvel-auth/target/marvel-auth.jar`                        | `/auth/`                |
+| 9204     | `java -jar marvel-modules/marvel-resource/target/marvel-resource.jar` | `/resource/`            |
+| 9205     | `java -jar marvel-modules/marvel-workflow/target/marvel-workflow.jar` | `/workflow/`            |
+| 8080     | `java -jar marvel-gateway/target/marvel-gateway.jar`                  | 统一入口                |
 
 检查服务日志与注册中心的健康实例。执行 `curl -fsS http://127.0.0.1:8080/auth/code`。验证码成功后还需登录并检查菜单和用户列表，这两步可以发现系统服务或数据源异常。
 
@@ -67,7 +66,7 @@ pnpm dev
 
 打开 [开发站点](http://127.0.0.1:9527)，在另一个终端执行 `curl -fsS http://127.0.0.1:9527/proxy-default/auth/code`。若网关直连正常但这里失败，检查开发代理、端口和环境文件。修改环境变量后重启开发服务。
 
-- `VITE_RUOYI_CLIENT_ID` 对应启用密码登录的客户端。`VITE_RUOYI_PUBLIC_KEY` 使用与后端解密私钥配套的公钥。仅在后端关闭接口解密时设置 `VITE_RUOYI_ENCRYPT=N`。
+- `VITE_MARVEL_CLIENT_ID` 对应启用密码登录的客户端。`VITE_MARVEL_PUBLIC_KEY` 使用与后端解密私钥配套的公钥。仅在后端关闭接口解密时设置 `VITE_MARVEL_ENCRYPT=N`。
 - 同源部署多套应用时为每套应用配置独立的 `VITE_STORAGE_PREFIX`。所有 `VITE_` 变量都会对浏览器可见，勿写入密码、令牌和私钥。
 
 ## 生产部署
