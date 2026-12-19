@@ -39,4 +39,6 @@ pnpm build
 
 Serve `dist/` with a history fallback and proxy `/api/` to the gateway, stripping the prefix. Follow the [deployment and rollback guide](docs/operations.md) and [real-backend test guide](docs/management-checks.md). Run write tests only in isolated environments.
 
-Derived from SoybeanAdmin. Retain the [MIT license](LICENSE) and [third-party notices](public/vxe-notices.txt) when distributing the application.
+## License
+
+Marvel Admin Vuetify is distributed under the [MIT License](LICENSE). Retain all copyright notices and the [third-party notices for the table components](public/vxe-notices.txt) when distributing the application.

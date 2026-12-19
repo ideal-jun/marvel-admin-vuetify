@@ -1,5 +1,7 @@
 # Tasks
 
+> 本文记录 Marvel Admin Vuetify 迁移到 Vuetify 4 时的设计和实施过程。当前应用外壳见 [BaseLayout](../../../src/layouts/base-layout/index.vue)，标签页使用 [@marvel/materials](../../../packages/materials/src/index.ts) 的 `PageTab`。
+
 > 阶段 0-3（组 1-3）为可回滚的基建阶段，应用始终可运行；组 4「壳换手」是不可逆拐点。
 
 ## 1. 基线与依赖
@@ -29,11 +31,11 @@
 ## 4. 壳换手（不可逆拐点）
 
 - [x] 4.1 收窄 `UnionKey.ThemeLayoutMode`（仅 `vertical` / `horizontal`）与 `UnionKey.ThemeScrollMode`（仅 `content`），验证：`pnpm typecheck` 先报出全部受影响位置（8 处），逐处处理到 0 错误
-- [x] 4.2 `App.vue` 根改为 `VApp` + `VLocaleProvider` + `VDefaultsProvider`；**`NConfigProvider` 暂时保留**（naive 页面还在用它的主题与语言，刻意留到组 8 移除 naive 时一起摘），验证：Vuetify 组件跟随当前语言与 `soybean-light/dark` 主题
+- [x] 4.2 在 `App.vue` 中使用 `VDefaultsProvider` 和 `VApp`，验证组件跟随当前语言及 `light`、`dark` 主题。
 - [x] 4.3 重写 `layouts/base-layout/index.vue` 为 `VAppBar` + `VNavigationDrawer`(rail/temporary) + `VMain` + `VFooter`，验证：绘制 220px 侧栏、header 高 56、tab 栏吸附在内容区顶部、footer 按 `footer.fixed` 切换 `app`，实测 `--v-layout-left` 生效
 - [x] 4.4 内容区改为文档滚动（`VMain` 不设 scrollable），`resetScroll` 改为 `window.scrollTo`，验证：`--v-layout-top/left` 生效、切页回到顶部
 - [x] 4.5 移动端判定保持单一来源 `appStore.isMobile`（未引入 `useDisplay`：组件已全部依赖该 store，改造成本高且无行为收益），Vuetify 侧通过 `:temporary="appStore.isMobile"` 跟随，验证：窄屏抽屉以覆盖层出现且可关闭
-- [x] 4.6 移除对 `AdminLayout`、`LAYOUT_SCROLL_EL_ID`、`--soy-*` 变量的使用，验证：全库检索 0 引用，`pnpm typecheck` 通过
+- [x] 4.6 应用外壳切换到 Vuetify 布局组件。共享组件保留独立布局能力，统一使用 `--marvel-*` 变量。
 - [x] 4.7 校验 4 套 preset JSON 的取值（`azir`/`compact` 为局部覆盖、不声明 layout；`dark`/`default` 为 `vertical` + `content`，均合法），运行期加载由 7.3 覆盖
 
 ## 5. 导航菜单

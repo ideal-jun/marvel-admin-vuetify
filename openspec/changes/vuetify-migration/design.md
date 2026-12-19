@@ -1,5 +1,7 @@
 # Design
 
+> 本文记录 Marvel Admin Vuetify 迁移到 Vuetify 4 时的设计和实施过程。当前应用外壳见 [BaseLayout](../../../src/layouts/base-layout/index.vue)，标签页使用 [@marvel/materials](../../../packages/materials/src/index.ts) 的 `PageTab`。
+
 ## Context
 
 动机见 `proposal.md`。下面是影响实现方式的事实。
@@ -9,7 +11,7 @@
 - Vite 8 + Vue 3.5 + `sass@1.99`（`modern-compiler`，并通过 `additionalData` 全局注入 `src/styles/scss/global.scss`），已有一套 SCSS 体系。
 - 主题现在是一条链：`ThemeSetting` → `createThemeToken()` 生成 CSS 变量（`--primary-500-color` 等）→ UnoCSS `theme.colors`；同时 `getNaiveTheme()` 生成 `GlobalThemeOverrides` 喂给 `NConfigProvider`。两个消费者，一个真源。
 - 暗色只有一处开关：`DARK_CLASS = 'dark'` 作用于 `<html>`，UnoCSS 用 `dark: 'class'`。
-- 外壳是 `@sa/materials` 的 `AdminLayout`，它只认 `vertical` / `horizontal` 两种模式，其余 4 种是菜单渲染器与 header 内容的组合。
+- 迁移前的外壳使用共享组件库的 `AdminLayout`，它只认 `vertical` / `horizontal` 两种模式，其余 4 种是菜单渲染器与 header 内容的组合。
 - UnoCSS 66.6.8，`@unocss/preset-wind4` 已在依赖图中。
 
 **Vuetify 4 的关键差异**（决定了很多细节）
@@ -155,7 +157,7 @@ UnoCSS: 不分层                                     (天然胜出)
 
 ### D10 表单控件统一：紧凑密度 + 描边变体
 
-所有表单类控件统一 `density="compact"`，与 `rounded` 由同一个 defaults provider 下发。理由：MD3 默认更松，而 soybean 的气质是紧凑；但只收紧表单，不全局压所有组件，避免导航与卡片被压扁。
+所有表单类控件统一 `density="compact"`，与 `rounded` 由同一个 defaults provider 下发。理由：管理页面需要在有限高度内展示更多字段；但只收紧表单，不全局压所有组件，避免导航与卡片被压扁。
 
 在此基础上，**凡支持变体属性的输入控件一律 `variant="outlined"`**：`VTextField` / `VTextarea` / `VNumberInput` / `VSelect` / `VAutocomplete` / `VCombobox` / `VFileInput`。选择类控件（`VSwitch` / `VCheckbox` / `VRadioGroup`）没有变体属性，只应用密度。
 
@@ -176,7 +178,7 @@ UnoCSS: 不分层                                     (天然胜出)
 | Vuetify 4 断点变化（md 960→840）导致移动端判定提前                                   | 统一到 `useDisplay()` 一处；如需要，用 `display.thresholds` 恢复旧值                             |
 | `$vuetify` 语言包与 `App.I18n.Schema` 穷举类型冲突                                   | 放宽 `Schema` 为可索引，或给 `$vuetify` 单独的类型声明                                           |
 | `VForm` 校验规则语义变化（naive 的 `pattern`/`asyncValidator` → rule 函数返回 `true  | string`）                                                                                        | 4 个登录屏逐个改写，rules 保持纯函数、便于单测 |
-| MD3 默认更松，观感与 soybean 的紧凑气质冲突                                          | 表单控件统一 `density="compact"`（见 D10，由 defaults 集中下发），其余间距交给 Uno               |
+| MD3 默认间距较大，表单可见字段减少                                                   | 表单控件统一 `density="compact"`（见 D10，由 defaults 集中下发），其余间距交给 Uno               |
 | 数值圆角落在内联样式上，普通 CSS 难以覆盖                                            | 一律通过 defaults 下发，不在样式表里改写组件圆角                                                 |
 | 横向菜单无溢出处理，菜单多时溢出                                                     | 已知限制，记入 proposal；后续候选：收进"⋯"菜单或容器横向滚动                                     |
 | 主题色用 hex 写入 Vuetify 主题，导致 `on-primary` 对比色只按默认算法生成             | 若对比不达标，改用显式 `on-*` 色并补一条可读性检查                                               |

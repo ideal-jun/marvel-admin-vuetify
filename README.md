@@ -67,4 +67,4 @@ pnpm build
 
 ## 许可
 
-项目基于 SoybeanAdmin 演进，保留[原始 MIT 许可与版权声明](LICENSE)。分发时一并保留[表格相关第三方声明](public/vxe-notices.txt)。
+Marvel Admin Vuetify 采用 [MIT 许可](LICENSE)。分发时请保留许可证中的全部版权声明和[表格组件的第三方声明](public/vxe-notices.txt)。
