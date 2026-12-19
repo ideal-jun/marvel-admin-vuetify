@@ -13,7 +13,6 @@ const defaultOptions: CliOption = {
     '!node_modules/**'
   ],
   ncuCommandArgs: ['--deep', '-u'],
-  changelogOptions: {},
   gitCommitVerifyIgnores: [
     /^((Merge pull request)|(Merge (.*?) into (.*?)|(Merge branch (.*?)))(?:\r?\n)*$)/m,
     /^(Merge tag (.*?))(?:\r?\n)*$/m,

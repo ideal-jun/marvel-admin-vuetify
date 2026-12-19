@@ -1,23 +1,21 @@
 import { cac } from 'cac';
 import { blue, lightGreen } from 'kolorist';
 import { version } from '../package.json';
-import { cleanup, genChangelog, gitCommit, gitCommitVerify, release, updatePkg } from './commands';
+import { cleanup, gitCommit, gitCommitVerify, release, updatePkg } from './commands';
 import { loadCliOptions } from './config';
 import type { Lang } from './locales';
 
-type Command = 'cleanup' | 'update-pkg' | 'git-commit' | 'git-commit-verify' | 'changelog' | 'release';
+type Command = 'cleanup' | 'update-pkg' | 'git-commit' | 'git-commit-verify' | 'release';
 
 type CommandAction<A extends object> = (args?: A) => Promise<void> | void;
 
 type CommandWithAction<A extends object = object> = Record<Command, { desc: string; action: CommandAction<A> }>;
 
 interface CommandArg {
-  /** Execute additional command after bumping and before git commit. Defaults to 'pnpm marvel changelog' */
+  /** Execute additional command after bumping and before git commit */
   execute?: string;
   /** Indicates whether to push the git commit and tag. Defaults to true */
   push?: boolean;
-  /** Generate changelog by total tags */
-  total?: boolean;
   /**
    * The glob pattern of dirs to clean up
    *
@@ -41,12 +39,8 @@ export async function setupCli() {
 
   cli
     .version(lightGreen(version))
-    .option(
-      '-e, --execute [command]',
-      "Execute additional command after bumping and before git commit. Defaults to 'pnpm marvel changelog'"
-    )
+    .option('-e, --execute <command>', 'Execute additional command after bumping and before git commit')
     .option('-p, --push', 'Indicates whether to push the git commit and tag')
-    .option('-t, --total', 'Generate changelog by total tags')
     .option(
       '-c, --cleanupDir <dir>',
       'The glob pattern of dirs to cleanup, If not set, it will use the default value, Multiple values use "," to separate them'
@@ -79,14 +73,8 @@ export async function setupCli() {
         await gitCommitVerify(args?.lang, cliOptions.gitCommitVerifyIgnores);
       }
     },
-    changelog: {
-      desc: 'generate changelog',
-      action: async args => {
-        await genChangelog(cliOptions.changelogOptions, args?.total);
-      }
-    },
     release: {
-      desc: 'release: update version, generate changelog, commit code',
+      desc: 'release: update versions, commit and tag the release',
       action: async args => {
         await release(args?.execute, args?.push);
       }
