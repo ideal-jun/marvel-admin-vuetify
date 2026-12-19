@@ -30,8 +30,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Session, 'operate'
     { field: 'browser', title: $t('page.manage.system.browser'), minWidth: 125 },
     { field: 'os', title: $t('page.manage.system.os'), minWidth: 130 },
     { field: 'loginTime', title: $t('page.manage.system.loginTime'), minWidth: 180, slots: { default: 'loginTime' } },
-    { field: 'deviceType', title: $t('page.manage.system.deviceType'), minWidth: 110 },
-    { field: 'clientKey', title: $t('page.manage.system.client'), minWidth: 130 }
+    { field: 'deviceType', title: $t('page.manage.system.deviceType'), minWidth: 110 }
   ];
   if (canLogout.value)
     list.push({

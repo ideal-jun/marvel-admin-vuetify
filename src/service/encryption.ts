@@ -1,5 +1,3 @@
-export const clientId = import.meta.env.VITE_MARVEL_CLIENT_ID;
-
 export async function encodePayload(payload: object) {
   if (import.meta.env.VITE_MARVEL_ENCRYPT === 'N') return { data: payload };
 

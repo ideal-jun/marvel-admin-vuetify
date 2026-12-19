@@ -2,7 +2,6 @@ import type { AxiosResponse } from 'axios';
 import { BACKEND_ERROR_CODE, createFlatRequest } from '@marvel/axios';
 import { useAuthStore } from '@/store/modules/auth';
 import { proxyPattern } from '@/utils/service';
-import { clientId } from '../encryption';
 import { getAuthorization } from './shared';
 import { message } from '@/utils/ui';
 import { $t } from '@/locales';
@@ -14,8 +13,7 @@ export const serviceBaseURL = proxy ? proxyPattern : import.meta.env.VITE_SERVIC
 
 export const request = createFlatRequest(
   {
-    baseURL: serviceBaseURL,
-    headers: { clientid: clientId }
+    baseURL: serviceBaseURL
   },
   {
     transform(response: AxiosResponse<App.Service.Response>) {

@@ -7,7 +7,6 @@ const dictionaries: Record<string, string> = {
   noticeType: 'sys_notice_type',
   visible: 'sys_show_hide',
   deviceType: 'sys_device_type',
-  grantTypeList: 'sys_grant_type',
   businessType: 'sys_oper_type'
 };
 

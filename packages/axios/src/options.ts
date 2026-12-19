@@ -45,9 +45,6 @@ export function createAxiosConfig(config?: Partial<CreateAxiosDefaults>) {
 
   const axiosConfig: CreateAxiosDefaults = {
     timeout: TEN_SECONDS,
-    headers: {
-      'Content-Type': 'application/json'
-    },
     validateStatus: isHttpSuccess,
     paramsSerializer: params => {
       return stringify(params);

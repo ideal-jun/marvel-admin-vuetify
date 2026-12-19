@@ -37,10 +37,7 @@ const fields = computed(() => {
 });
 
 function isCredential(key: string) {
-  return (
-    (props.resource === 'client' && key === 'clientSecret') ||
-    (props.resource === 'ossConfig' && ['accessKey', 'secretKey'].includes(key))
-  );
+  return props.resource === 'ossConfig' && ['accessKey', 'secretKey'].includes(key);
 }
 function options(items: Choices = {}) {
   return Object.entries(items).map(([value, title]) => ({ value, title }));
@@ -62,7 +59,6 @@ function open(id?: string, defaults: Row = {}) {
       ...Object.fromEntries(
         fields.value.map(f => [f.key, f.initial ?? (['multi', 'tags'].includes(f.kind ?? '') ? [] : '')])
       ),
-      ...(props.resource === 'client' ? { grantTypeList: ['password'] } : {}),
       ...defaults
     };
     if (id) {
@@ -108,7 +104,6 @@ function save() {
   );
   if (editing.value) {
     payload[spec.id] = values[spec.id];
-    if (props.resource === 'client') payload.clientId = values.clientId;
   }
   return submit(() => saveManagementRecord(spec.url, payload, editing.value));
 }
@@ -199,9 +194,7 @@ defineExpose({ open });
           :type="f.kind === 'number' ? 'number' : 'text'"
           :label="f.label"
           autocomplete="off"
-          :readonly="
-            (resource === 'data' && f.key === 'dictType') || (editing && resource !== 'custom' && f.key === 'clientKey')
-          "
+          :readonly="resource === 'data' && f.key === 'dictType'"
           :rules="[value => validateField(resource, f, value)]"
         />
       </VCol>

@@ -54,7 +54,7 @@ const id = (row: Row) => String(row[spec.id]);
 const locked = (row: Row) => custom?.protectedRow?.(row) ?? protectedRow(key, row);
 const editable = !spec.log && key !== 'oss';
 
-const exportable = custom?.exportable || spec.log || ['role', 'post', 'dict', 'data', 'config', 'client'].includes(key);
+const exportable = custom?.exportable || spec.log || ['role', 'post', 'dict', 'data', 'config'].includes(key);
 const batch = custom?.batchDelete !== false && key !== 'dept' && can('remove');
 const toolbar = computed(() => ({
   title:
@@ -76,7 +76,7 @@ function hasActions(row: Row) {
   return (
     canView ||
     (key === 'oss' && can('download')) ||
-    (!locked(row) && ['role', 'client', 'ossConfig'].includes(key) && can('edit')) ||
+    (!locked(row) && ['role', 'ossConfig'].includes(key) && can('edit')) ||
     (key === 'logininfo' && can('unlock'))
   );
 }
@@ -174,7 +174,6 @@ function changeStatus(row: Row) {
     updateRecordStatus(spec.url, {
       [spec.id]: id(row),
       status,
-      clientId: row.clientId,
       configKey: row.configKey
     })
   );
@@ -390,7 +389,7 @@ async function show(row: Row) {
                 />
               </template>
               <VListItem
-                v-if="['role', 'client', 'ossConfig'].includes(key)"
+                v-if="['role', 'ossConfig'].includes(key)"
                 :title="
                   resource === 'ossConfig'
                     ? $t('page.manage.system.makeDefault')

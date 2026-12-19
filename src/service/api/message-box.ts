@@ -1,4 +1,3 @@
-import { clientId } from '@/service/encryption';
 import { getAuthorization } from '@/service/request/shared';
 import { readMessageStream } from './message-stream';
 import { request, serviceBaseURL } from '@/service/request';
@@ -24,7 +23,7 @@ export async function listenForMessages(signal: AbortSignal, notify: () => void)
   if (!authorization) return 'stop';
   const response = await fetch(`${serviceBaseURL.replace(/\/$/, '')}/resource/message`, {
     signal,
-    headers: { authorization, clientid: clientId, Accept: 'text/event-stream' }
+    headers: { authorization, Accept: 'text/event-stream' }
   });
   if (response.status >= 500) return 'closed';
   if (!response.ok || !response.body || !response.headers.get('content-type')?.startsWith('text/event-stream')) {

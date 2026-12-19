@@ -8,6 +8,22 @@ const { BACKEND_ERROR_CODE, createFlatRequest, createRequest } = createRequire(i
   '@marvel/axios'
 ) as typeof import('@marvel/axios');
 
+test('默认请求保留文件表单，普通对象仍按 JSON 发送', async () => {
+  const sent: unknown[] = [];
+  const request = createFlatRequest({
+    adapter: async config => {
+      sent.push(config.data);
+      return { data: {}, status: 200, statusText: 'OK', config, headers: {} };
+    }
+  });
+  const form = new FormData();
+  form.append('file', new Blob(['test']), 'test.txt');
+  await request({ url: '/upload', method: 'post', data: form });
+  await request({ url: '/save', method: 'post', data: { name: 'test' } });
+  assert.equal(sent[0], form);
+  assert.equal(sent[1], JSON.stringify({ name: 'test' }));
+});
+
 test('批量取消只中止仍在进行的请求，保留调用方的控制权', async () => {
   const signals = new Map<string, AbortSignal>();
   let release!: () => void;

@@ -5,7 +5,6 @@ import { useEventListener } from '@vueuse/core';
 import { usePageParams } from '@/hooks/common/navigation';
 import { useAuth } from '@/hooks/business/auth';
 import { useTabStore } from '@/store/modules/tab';
-import { clientId } from '@/service/encryption';
 import { getAuthorization } from '@/service/request/shared';
 import { fetchDefinition } from '@/service/api/workflow';
 import { proxyPattern } from '@/utils/service';
@@ -52,7 +51,6 @@ watch(
     authorization = getAuthorization();
     if (!authorization) return;
     localStorage.setItem('Warm-Authorization', authorization);
-    localStorage.setItem('Warm-clientid', clientId);
     url.searchParams.set('id', route.id);
     url.searchParams.set('disabled', String(data.isPublish !== 0 || !hasAuth('workflow:definition:edit')));
     src.value = url.href;

@@ -8,7 +8,6 @@ export interface Session {
   ipaddr: string;
   loginLocation?: string;
   deviceType?: string;
-  clientKey?: string;
   browser?: string;
   os?: string;
   loginTime: string | number;

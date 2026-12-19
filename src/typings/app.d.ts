@@ -803,16 +803,7 @@ declare namespace App {
             announcement: string;
             closed: string;
             content: string;
-            client: string;
-            clientKey: string;
             keepCredential: string;
-            clientSecret: string;
-            grantType: string;
-            password: string;
-            accessPaths: string;
-            allowlist: string;
-            activeTimeout: string;
-            timeout: string;
             file: string;
             fileName: string;
             originalName: string;
@@ -864,7 +855,6 @@ declare namespace App {
             response: string;
             error: string;
             creator: string;
-            clientId: string;
             defaultConfig: string;
             https: string;
             ios: string;

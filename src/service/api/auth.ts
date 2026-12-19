@@ -1,5 +1,5 @@
 import { request } from '../request';
-import { clientId, encodePayload } from '../encryption';
+import { encodePayload } from '../encryption';
 
 export function fetchCaptcha() {
   return request<{ captchaEnabled: boolean; uuid?: string; img?: string }>({ url: '/auth/code' });
@@ -16,7 +16,7 @@ export function fetchLogout() {
  * @param password Password
  */
 export async function fetchLogin(userName: string, password: string, captcha?: { code: string; uuid: string }) {
-  const body = await encodePayload({ username: userName, password, clientId, grantType: 'password', ...captcha });
+  const body = await encodePayload({ username: userName, password, ...captcha });
   const result = await request<{ access_token: string; refresh_token?: string }>({
     url: '/auth/login',
     method: 'post',

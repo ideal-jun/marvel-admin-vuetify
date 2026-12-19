@@ -94,13 +94,13 @@ export async function withSession(
   page.on('request', request => {
     const url = new URL(request.url());
     if (url.origin !== new URL(baseURL).origin || !url.pathname.endsWith('/system/user/getInfo')) return;
-    const { authorization, clientid } = request.headers();
+    const { authorization } = request.headers();
     if (!authorization) return;
     const prefix = url.pathname.slice(0, -'system/user/getInfo'.length);
     api = async (path, options = {}) => {
       const response = await page.request.fetch(prefix + path, {
         ...options,
-        headers: { authorization, clientid },
+        headers: { authorization },
         maxRedirects: 0
       });
       assert.ok(response.ok(), path + ' HTTP ' + response.status());

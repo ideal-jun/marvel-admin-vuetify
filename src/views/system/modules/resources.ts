@@ -205,25 +205,6 @@ export const resources = {
     ['noticeTitle', 'createByName', 'noticeType'],
     ['noticeTitle', 'noticeType', 'status', 'createByName', 'createTime']
   ),
-  client: base(
-    'client',
-    'id',
-    [
-      required('clientKey', 'clientKey'),
-      field('clientSecret', 'clientSecret', true, 'secret'),
-      field('grantTypeList', 'grantType', true, 'multi', undefined, {
-        password: 'password'
-      }),
-      device,
-      field('accessPathList', 'accessPaths', false, 'tags'),
-      field('ipWhitelistList', 'allowlist', false, 'tags'),
-      field('activeTimeout', 'activeTimeout', true, 'number', 1800),
-      field('timeout', 'timeout', true, 'number', 604800),
-      status
-    ],
-    ['clientId', 'clientKey', 'status'],
-    ['clientId', 'clientKey', 'deviceType', 'grantTypeList', 'activeTimeout', 'timeout', 'status']
-  ),
   oss: base(
     'file',
     'ossId',
@@ -324,7 +305,6 @@ export function definition(key: Resource) {
     created,
     field('deptName', 'deptName'),
     field('createByName', 'creator'),
-    field('clientId', 'clientId'),
     select('status', 'defaultConfig', yes)
   ];
   const lookup = (name: string) => [...item.fields, ...extra].find(f => f.key === name) ?? { key: name, label: name };

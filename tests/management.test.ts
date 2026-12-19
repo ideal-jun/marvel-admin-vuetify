@@ -117,13 +117,3 @@ test('普通编辑、角色权限树和存储配置按各自接口授权', () =>
   assert.equal(notice.edit, false);
   assert.equal(notice.view, false);
 });
-
-test('客户端授权选项仅保留密码登录，移动端设备仍可选', () => {
-  const fields = resources.client.fields;
-  assert.deepEqual(Object.keys(fields.find(item => item.key === 'grantTypeList')?.choices ?? {}), ['password']);
-  assert.deepEqual(Object.keys(fields.find(item => item.key === 'deviceType')?.choices ?? {}), [
-    'pc',
-    'android',
-    'ios'
-  ]);
-});
