@@ -2,12 +2,40 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readMessageStream } from '../src/service/api/message-stream';
 import {
+  clearTarget,
   defaultMessageCategory,
   messageContent,
   messagePage,
   messageTitle,
   visibleQueues
 } from '../src/hooks/business/message';
+
+test('清空按可见总量统计，保留已读消息和长整型上界', () => {
+  const rows = [
+    { category: 'notice' as const, total: '12', unread: 0, lastId: '9223372036854775805' },
+    { category: 'workflow' as const, total: 105, unread: '8', lastId: '9223372036854775806' }
+  ];
+  assert.deepEqual(clearTarget(rows, 'all'), {
+    scope: 'all',
+    filter: 'all',
+    total: 117,
+    unread: 8,
+    lastId: '9223372036854775806'
+  });
+  assert.deepEqual(clearTarget(rows, 'notice'), {
+    scope: 'notice',
+    filter: 'all',
+    total: 12,
+    unread: 0,
+    lastId: '9223372036854775805'
+  });
+  assert.equal(clearTarget(rows, 'system').total, 0);
+  assert.equal(clearTarget(rows, 'notice', 'unread').total, 0);
+  assert.equal(clearTarget(rows, 'workflow', 'read').total, 97);
+  assert.equal(clearTarget(rows, 'all', 'read').unread, 0);
+  assert.equal(clearTarget(rows, 'all', 'read').total, 109);
+  assert.equal(clearTarget(rows, 'all', 'unread').total, 8);
+});
 
 test('消息中心按标签顺序优先展示有未读的分类，没有未读时展示系统', () => {
   assert.equal(defaultMessageCategory({ system: 0, notice: 0, workflow: 2 }), 'workflow');

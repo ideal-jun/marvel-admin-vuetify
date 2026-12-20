@@ -886,7 +886,17 @@ const local: App.I18n.Schema = {
       noMatch: '暂无{status}消息',
       markRead: '标为已读',
       readCategory: '仅{name}消息（{count}）',
-      readAll: '所有分类（{count}）'
+      readAll: '所有分类（{count}）',
+      clear: '清空',
+      clearTitle: '清空消息',
+      clearCategory: '清空{name}消息',
+      clearAll: '清空所有分类',
+      clearQuestion: '将清空近 30 天的 {count} 条消息',
+      clearUnread: '将清空近 30 天的 {count} 条未读消息',
+      clearWarning: '{count} 条未读',
+      clearIrreversible: '消息清空后无法恢复。',
+      clearConfirm: '确认清空',
+      cleared: '已清空 {count} 条消息'
     },
     asyncTask: {
       deleteFile: '删除文件',

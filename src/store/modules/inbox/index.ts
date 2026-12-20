@@ -2,7 +2,10 @@ import { useBroadcastChannel } from '@vueuse/core';
 import { defineStore } from 'pinia';
 import { computed, onScopeDispose, ref, watch } from 'vue';
 import {
-  fetchUnreadByCategory,
+  clearMessages,
+  fetchMessageSummary,
+  type ClearTarget,
+  type MessageCount,
   markMessage,
   markMessagesRead,
   type MessageCategory,
@@ -14,7 +17,12 @@ export const useInboxStore = defineStore('inbox', () => {
   const auth = useAuthStore();
   const revision = ref(0);
   const workflowRevision = ref(0);
-  const unreadByCategory = ref<UnreadCounts>({ system: 0, notice: 0, workflow: 0 });
+  const summary = ref<MessageCount[]>([]);
+  const unreadByCategory = computed(() => {
+    const counts: UnreadCounts = { system: 0, notice: 0, workflow: 0 };
+    for (const row of summary.value) counts[row.category] = Number(row.unread);
+    return counts;
+  });
   const unread = computed(() => Object.values(unreadByCategory.value).reduce((sum, count) => sum + count, 0));
   const bulkPending = ref(false);
   const pending = new Set<string>();
@@ -32,7 +40,7 @@ export const useInboxStore = defineStore('inbox', () => {
     () => {
       sequence++;
       clearTimeout(retry);
-      unreadByCategory.value = { system: 0, notice: 0, workflow: 0 };
+      summary.value = [];
       pending.clear();
       bulkPending.value = false;
     },
@@ -48,17 +56,13 @@ export const useInboxStore = defineStore('inbox', () => {
     const id = ++sequence;
     const session = auth.token;
     if (!session) return false;
-    const { data, error } = await fetchUnreadByCategory();
+    const { data, error } = await fetchMessageSummary();
     if (id !== sequence || session !== auth.token) return false;
     if (error) {
       if (attempt < 2) retry = setTimeout(() => refreshCounts(attempt + 1), 1500 * (attempt + 1));
       return false;
     }
-    unreadByCategory.value = {
-      system: Number(data.system),
-      notice: Number(data.notice),
-      workflow: Number(data.workflow)
-    };
+    summary.value = data;
     return true;
   }
 
@@ -86,6 +90,24 @@ export const useInboxStore = defineStore('inbox', () => {
     }
   }
 
+  async function clear(target: ClearTarget) {
+    if (bulkPending.value || !target.total) return false;
+    const session = auth.token;
+    bulkPending.value = true;
+    try {
+      const { error } = await clearMessages(target);
+      if (session !== auth.token) return false;
+      if (error) {
+        await refresh();
+        return false;
+      }
+      await notify();
+      return session === auth.token;
+    } finally {
+      if (session === auth.token) bulkPending.value = false;
+    }
+  }
+
   async function markAll(category?: MessageCategory) {
     if (bulkPending.value || !(category ? unreadByCategory.value[category] : unread.value)) return;
     const session = auth.token;
@@ -99,6 +121,8 @@ export const useInboxStore = defineStore('inbox', () => {
   }
 
   return {
+    summary,
+    clear,
     unread,
     unreadByCategory,
     revision,

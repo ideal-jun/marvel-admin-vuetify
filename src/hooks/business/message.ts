@@ -1,6 +1,28 @@
 import type { PageKey } from '@/typings/generated/pages';
-import type { InboxMessage, UnreadCounts, MessageCategory } from '@/service/api/message-box';
+import type { ClearTarget, InboxMessage, MessageCount, UnreadCounts, MessageCategory } from '@/service/api/message-box';
 import type { Queue } from '@/service/api/workflow-runtime';
+
+// 按全部可见消息计算清空范围，保留长整型 ID 的精度。
+export function clearTarget(
+  rows: MessageCount[],
+  scope: ClearTarget['scope'],
+  filter: ClearTarget['filter'] = 'all'
+): ClearTarget {
+  const target = { scope, filter, total: 0, unread: 0, lastId: '0' };
+  for (const row of rows) {
+    if (scope !== 'all' && scope !== row.category) continue;
+    target.total += Number(row.total);
+    target.unread += Number(row.unread);
+    if (BigInt(row.lastId) > BigInt(target.lastId)) target.lastId = row.lastId;
+  }
+  if (filter === 'read') {
+    target.total -= target.unread;
+    target.unread = 0;
+  } else if (filter === 'unread') {
+    target.total = target.unread;
+  }
+  return target;
+}
 
 export function defaultMessageCategory(counts: UnreadCounts): MessageCategory {
   const order: MessageCategory[] = ['system', 'notice', 'workflow'];

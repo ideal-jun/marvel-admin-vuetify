@@ -888,7 +888,17 @@ const local: App.I18n.Schema = {
       noMatch: 'No {status} messages',
       markRead: 'Mark as read',
       readCategory: '{name} only ({count})',
-      readAll: 'All categories ({count})'
+      readAll: 'All categories ({count})',
+      clear: 'Clear',
+      clearTitle: 'Clear messages',
+      clearCategory: 'Clear {name} messages',
+      clearAll: 'Clear all categories',
+      clearQuestion: '{count} messages from the last 30 days',
+      clearUnread: '{count} unread messages from the last 30 days',
+      clearWarning: '{count} unread',
+      clearIrreversible: 'Cleared messages cannot be restored.',
+      clearConfirm: 'Confirm clear',
+      cleared: 'Cleared {count} messages'
     },
     asyncTask: {
       deleteFile: 'Delete file',

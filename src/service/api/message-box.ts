@@ -44,8 +44,28 @@ export function fetchInbox(category: MessageCategory | 'all', filter: MessageSco
     params: { category: category === 'all' ? undefined : category, filter, page }
   });
 }
-export function fetchUnreadByCategory() {
-  return request<Record<MessageCategory, number | string>>({ url: '/resource/message/unreadByCategory' });
+export interface MessageCount {
+  category: MessageCategory;
+  total: number | string;
+  unread: number | string;
+  lastId: string;
+}
+export interface ClearTarget {
+  filter: MessageScope;
+  scope: MessageCategory | 'all';
+  total: number;
+  unread: number;
+  lastId: string;
+}
+export function fetchMessageSummary() {
+  return request<MessageCount[]>({ url: '/resource/message/summary' });
+}
+export function clearMessages({ scope, filter, total, unread, lastId }: ClearTarget) {
+  return request<void>({
+    url: '/resource/message/clear/' + scope,
+    method: 'PUT',
+    params: { filter, total, unread, lastId }
+  });
 }
 export function markMessagesRead(category?: MessageCategory) {
   return request<void>({

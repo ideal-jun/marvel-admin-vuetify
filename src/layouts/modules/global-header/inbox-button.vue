@@ -11,6 +11,8 @@ import { useAuthStore } from '@/store/modules/auth';
 import { useInboxStore } from '@/store/modules/inbox';
 import { fetchInbox, type InboxMessage, type MessageCategory, type MessageScope } from '@/service/api/message-box';
 
+import InboxClear from './inbox-clear.vue';
+
 const auth = useAuthStore();
 const theme = useThemeStore();
 const store = useInboxStore();
@@ -165,7 +167,6 @@ function show(item: InboxMessage) {
               size="small"
               prepend-icon="mdi-check-all"
               append-icon="mdi-chevron-down"
-              :loading="store.bulkPending"
               :disabled="!store.unread || store.bulkPending"
             >
               {{ $t('page.inbox.markRead') }}
@@ -190,6 +191,7 @@ function show(item: InboxMessage) {
             />
           </VList>
         </VMenu>
+        <InboxClear :category="category" />
       </div>
       <div class="inbox-filters">
         <VBtn variant="text" :aria-pressed="category === 'all'" @click="selectCategory('all')">{{ choices.all }}</VBtn>

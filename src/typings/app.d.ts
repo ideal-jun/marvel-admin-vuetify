@@ -501,6 +501,16 @@ declare namespace App {
           markRead: string;
           readCategory: string;
           readAll: string;
+          clear: string;
+          clearTitle: string;
+          clearCategory: string;
+          clearAll: string;
+          clearQuestion: string;
+          clearUnread: string;
+          clearWarning: string;
+          clearIrreversible: string;
+          clearConfirm: string;
+          cleared: string;
         };
         asyncTask: {
           deleteFile: string;
