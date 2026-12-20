@@ -4,6 +4,7 @@ import { request, serviceBaseURL } from '@/service/request';
 
 export interface InboxMessage {
   messageId: string;
+  viewed?: boolean;
   title: string;
   message: string;
   content?: string | null;
@@ -30,4 +31,18 @@ export async function listenForMessages(signal: AbortSignal, notify: () => void)
     return 'stop';
   }
   return readMessageStream(response.body, notify);
+}
+
+export function fetchInbox(filter: string, page: number) {
+  return request<{ rows: InboxMessage[]; total: number }>({ url: '/resource/message/inbox', params: { filter, page } });
+}
+export function fetchUnread() {
+  return request<number>({ url: '/resource/message/unread' });
+}
+export function markMessage(id?: string, hide = false) {
+  return request<void>({
+    url: id ? `/resource/message/${id}/read` : '/resource/message/read-all',
+    method: 'PUT',
+    params: { hide }
+  });
 }

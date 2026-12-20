@@ -2,6 +2,7 @@
 import { dialog } from '@/utils/ui';
 import { computed } from 'vue';
 import type { VNode } from 'vue';
+import { useAppStore } from '@/store/modules/app';
 import { useAuthStore } from '@/store/modules/auth';
 import { useRouterPush } from '@/hooks/common/router';
 import { useSvgIcon } from '@/hooks/common/icon';
@@ -11,6 +12,7 @@ defineOptions({
   name: 'UserAvatar'
 });
 
+const app = useAppStore();
 const authStore = useAuthStore();
 const { routerPushByKey, toLogin } = useRouterPush();
 const { SvgIconVNode } = useSvgIcon();
@@ -68,11 +70,9 @@ function handleDropdown(key: DropdownKey) {
 
   <VMenu v-else location="bottom end">
     <template #activator="{ props: activatorProps }">
-      <VBtn v-bind="activatorProps" variant="text">
-        <template #prepend>
-          <VIcon size="large" icon="mdi-account-circle-outline"></VIcon>
-        </template>
-        {{ authStore.userInfo.userName }}
+      <VBtn v-bind="activatorProps" variant="text" :icon="app.isMobile" :aria-label="authStore.userInfo.userName">
+        <VIcon size="large" icon="mdi-account-circle-outline" />
+        <span v-if="!app.isMobile" class="ml-2">{{ authStore.userInfo.userName }}</span>
       </VBtn>
     </template>
 

@@ -39,7 +39,12 @@ export const request = createFlatRequest(
       }
       const msg = response?.data?.msg;
       const text = typeof msg === 'string' && msg.trim() ? msg : $t(requestErrorKey(error.code, status));
-      message.error(text, { deduplicate: true });
+      const trace = response?.headers?.['x-trace-id'];
+      const detail =
+        status !== undefined && status >= 500 && status < 600 && trace && !text.includes(trace)
+          ? `${text} [${trace}]`
+          : text;
+      message.error(detail, { deduplicate: true });
     }
   }
 );

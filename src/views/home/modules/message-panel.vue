@@ -4,8 +4,10 @@ import { fetchMessageBox, type InboxMessage, type MessageBox } from '@/service/a
 import { useNavigation } from '@/hooks/common/navigation';
 import { $t } from '@/locales';
 import { messageContent, messagePage, messageTitle, type visibleQueues } from './dashboard';
+import { useInboxStore } from '@/store/modules/inbox';
 import { useDashboard } from './use-dashboard';
 
+const store = useInboxStore();
 const props = defineProps<{ queues: ReturnType<typeof visibleQueues> }>();
 const { push } = useNavigation();
 const categories = ['noticeList', 'workflowList', 'systemList'] as const;
@@ -17,6 +19,10 @@ const { data, loading, failed, refresh } = useDashboard(async () => {
   if (result.error) throw result.error;
   return result.data;
 });
+function openMessage(item: InboxMessage) {
+  selected.value = item;
+  if (!item.viewed) store.mark(item.messageId);
+}
 function navigate() {
   if (!destination.value) return;
   push(destination.value);
@@ -54,7 +60,8 @@ defineExpose({ refresh });
         :title="messageTitle(item)"
         :subtitle="item.createTime"
         append-icon="mdi-chevron-right"
-        @click="selected = item"
+        :prepend-icon="item.viewed ? undefined : 'mdi-email-outline'"
+        @click="openMessage(item)"
       />
     </VList>
     <VCardText v-else-if="!loading" class="text-center text-medium-emphasis">

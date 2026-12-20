@@ -2,6 +2,7 @@
 import { useFullscreen } from '@vueuse/core';
 import { useAppStore } from '@/store/modules/app';
 import { useThemeStore } from '@/store/modules/theme';
+import InboxButton from './inbox-button.vue';
 import GlobalLogo from '../global-logo/index.vue';
 import GlobalBreadcrumb from '../global-breadcrumb/index.vue';
 import HorizontalMenu from '../global-menu/modules/horizontal-menu.vue';
@@ -39,8 +40,9 @@ const { isFullscreen, toggle } = useFullscreen();
     <div v-else class="h-full flex-y-center flex-1-hidden">
       <GlobalBreadcrumb v-if="!appStore.isMobile" class="ml-12px" />
     </div>
-    <div class="h-full flex-y-center justify-end gap-2">
+    <div class="h-full flex-y-center justify-end" :class="{ 'gap-2': !appStore.isMobile }">
       <GlobalSearch v-if="themeStore.header.globalSearch.visible" />
+      <InboxButton />
       <FullScreen v-if="!appStore.isMobile" :full="isFullscreen" @click="toggle" />
       <LangSwitch
         v-if="themeStore.header.multilingual.visible && !appStore.isMobile"

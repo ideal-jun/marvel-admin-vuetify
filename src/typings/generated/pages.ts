@@ -5,6 +5,7 @@ export const pages = {
   "monitor/logininfo/index": () => import("@/views/monitor/logininfo/index.vue"),
   "monitor/online/index": () => import("@/views/monitor/online/index.vue"),
   "monitor/operlog/index": () => import("@/views/monitor/operlog/index.vue"),
+  "monitor/task/index": () => import("@/views/monitor/task/index.vue"),
   "system/config/index": () => import("@/views/system/config/index.vue"),
   "system/dept/index": () => import("@/views/system/dept/index.vue"),
   "system/dict/index": () => import("@/views/system/dict/index.vue"),

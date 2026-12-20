@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, useTemplateRef } from 'vue';
+import { computed, watch, defineAsyncComponent, useTemplateRef } from 'vue';
 import { useRouteStore } from '@/store/modules/route';
 import { $t } from '@/locales';
-import { useLiveDashboard } from './modules/use-live-dashboard';
+import { useAuthStore } from '@/store/modules/auth';
+import { useInboxStore } from '@/store/modules/inbox';
 import HeaderBanner from './modules/header-banner.vue';
 import { useAuth } from '@/hooks/business/auth';
-import { useAuthStore } from '@/store/modules/auth';
 import { useNavigation } from '@/hooks/common/navigation';
 import { visibleQueues } from './modules/dashboard';
 import TaskPanel from './modules/task-panel.vue';
@@ -14,10 +14,11 @@ import MessagePanel from './modules/message-panel.vue';
 const PieChart = defineAsyncComponent(() => import('./modules/pie-chart.vue'));
 
 const auth = useAuthStore();
+const inboxStore = useInboxStore();
 const tasks = useTemplateRef('tasks');
 const inbox = useTemplateRef('inbox');
-useLiveDashboard(
-  () => auth.token,
+watch(
+  () => inboxStore.revision,
   () => {
     tasks.value?.refresh();
     inbox.value?.refresh();
