@@ -5,6 +5,7 @@ import { request, serviceBaseURL } from '@/service/request';
 export interface InboxMessage {
   messageId: string;
   viewed?: boolean;
+  category?: 'notice' | 'workflow' | 'system';
   title: string;
   message: string;
   content?: string | null;
