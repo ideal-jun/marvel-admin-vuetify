@@ -1,38 +1,34 @@
 <script setup lang="ts">
-import { useDictStore } from '@/store/modules/dict';
-import { message } from '@/utils/ui';
+import { useManagementActions } from './use-management-actions';
+import ManagementDetailDialog from './management-detail-dialog.vue';
 import { useManagementColumns } from './management-columns';
 import { useProPagination } from '@/hooks/common/pro-table';
-import { computed, onBeforeUnmount, ref, watch, type Component } from 'vue';
+import { computed, ref, watch, type Component } from 'vue';
 import { menuIcon } from '@/router/utils/icon';
 import { managementAccess } from './permissions';
 import { $t } from '@/locales';
-import { clearLogs, unlockLogin } from '@/service/api/monitor/log';
-import { fetchFile } from '@/service/api/files';
-import {
-  fetchManagementList,
-  fetchManagementDetail,
-  removeRecords,
-  updateRecordStatus,
-  refreshResourceCache
-} from '@/service/api/system/management';
+import { clearLogs } from '@/service/api/monitor/log';
+import { fetchManagementList, fetchManagementDetail, refreshResourceCache } from '@/service/api/system/management';
 import { useAuth } from '@/hooks/business/auth';
-import { useNavigation } from '@/hooks/common/navigation';
-import { confirmAction, download } from './actions';
+import { download } from './actions';
 import { useDefinition } from './dictionaries';
 import type { ListPage } from './list-page';
 import { formatCell, protectedRow, type Resource, type Row } from './resources';
 import { cleanFilters, dateLabels, listParams, type SearchValues } from './filters';
 import Editor from './editor.vue';
 
-const props = defineProps<{ resource: Resource | ListPage; dictType?: string; editorComponent?: Component }>();
+const props = defineProps<{
+  resource: Resource | ListPage;
+  dictType?: string;
+  editorComponent?: Component;
+  childAction?: (row: Row) => { label: string; defaults: Row } | undefined;
+}>();
 const departmentId = defineModel<string | null>('departmentId');
-const emit = defineEmits<{ reset: [] }>();
+const emit = defineEmits<{ reset: []; saved: [] }>();
 const custom = typeof props.resource === 'string' ? undefined : props.resource;
 const key = typeof props.resource === 'string' ? props.resource : 'custom';
 const spec = useDefinition(props.resource);
 const { hasAuth } = useAuth();
-const { push, hasPage } = useNavigation();
 const access = managementAccess(key, spec.permission, hasAuth);
 const { can, view: canView } = access;
 const { columns, columnChecks, resetColumns, filterLabel } = useManagementColumns(key, spec);
@@ -44,13 +40,7 @@ const dateLabel = computed(() => custom?.dateLabel ?? (dateKey && $t(dateKey)));
 const activeCount = computed(
   () => Object.keys(applied.value).filter(name => name !== 'endTime' && !name.startsWith('end:')).length
 );
-const selected = ref<(string | number)[]>([]);
-
-const detail = ref<Row>(),
-  dictionary = ref<string>();
-
-const dictStore = useDictStore();
-const id = (row: Row) => String(row[spec.id]);
+const detail = ref<Row>();
 const locked = (row: Row) => custom?.protectedRow?.(row) ?? protectedRow(key, row);
 const editable = !spec.log && key !== 'oss';
 
@@ -72,20 +62,6 @@ const toolbar = computed(() => ({
   collapseLabel: spec.tree ? $t('page.manage.menu.collapseAll') : undefined
 }));
 
-function hasActions(row: Row) {
-  return (
-    canView ||
-    (key === 'oss' && can('download')) ||
-    (!locked(row) && ['role', 'ossConfig'].includes(key) && can('edit')) ||
-    (key === 'logininfo' && can('unlock'))
-  );
-}
-function addChild(row: Row) {
-  editor.value?.open(undefined, {
-    [custom?.hierarchy?.parent ?? 'parentId']: id(row),
-    ...(key === 'menu' ? { menuType: row.menuType === 'C' ? 'F' : 'C' } : {})
-  });
-}
 const filters = computed(() => {
   const params = listParams(key, applied.value, custom?.dateField, custom?.ranges);
   if (departmentId.value) params.deptId = departmentId.value;
@@ -117,13 +93,23 @@ const {
     ...(spec.tree ? {} : { pageNum: current, pageSize: size })
   });
 });
-watch(rows, () => {
-  selected.value = [];
-});
+const { id, selected, change, deleteRow, batchDelete } = useManagementActions(
+  spec,
+  rows,
+  locked,
+  afterMutation,
+  key === 'menu'
+);
 watch([() => props.dictType, departmentId], () => getDataByPage());
 function afterMutation() {
-  if (key === 'data' || key === 'dict') dictStore.refresh(props.dictType);
+  emit('saved');
   load();
+}
+function addChild(row: Row) {
+  editor.value?.open(undefined, {
+    [custom?.hierarchy?.parent ?? 'parentId']: id(row),
+    ...props.childAction?.(row)?.defaults
+  });
 }
 function search() {
   applied.value = cleanFilters(query.value);
@@ -136,63 +122,8 @@ function reset() {
   applied.value = {};
   departmentId.value = null;
 }
-async function change(question: string, send: () => Promise<{ error: unknown }>) {
-  if (!(await confirmAction(question))) return;
-  const res = await send();
-  if (!res.error) {
-    message.success($t('common.done'));
-    afterMutation();
-  }
-}
-function deleteRow(row: Row) {
-  const name = String(row[spec.columns[0]]);
-  return change($t('page.manage.system.deleteOne', { name }), () => removeRecords(spec.url, [id(row)]));
-}
-function batchDelete() {
-  if (!selected.value.length || rows.value.some(row => locked(row) && selected.value.includes(id(row)))) return;
-  const ids = [...selected.value];
-  if (
-    key === 'menu' &&
-    rows.value.some(row => selected.value.includes(String(row.parentId)) && !selected.value.includes(id(row)))
-  ) {
-    message.warning($t('page.manage.system.incomplete'));
-    return;
-  }
-  change($t('page.manage.system.deleteBatch', { count: ids.length }), () =>
-    removeRecords(spec.url, ids, key === 'menu')
-  );
-}
-function changeStatus(row: Row) {
-  const status = key === 'ossConfig' ? 'Y' : row.status === '0' ? '1' : '0';
-  const prompt =
-    status === 'Y'
-      ? 'page.manage.system.confirmDefault'
-      : status === '1'
-        ? 'page.manage.system.confirmDisable'
-        : 'page.manage.system.confirmEnable';
-  change($t(prompt, { name: String(row[spec.columns[0]]) }), () =>
-    updateRecordStatus(spec.url, {
-      [spec.id]: id(row),
-      status,
-      configKey: row.configKey
-    })
-  );
-}
-const preview = ref('');
-function clearPreview() {
-  if (preview.value) URL.revokeObjectURL(preview.value);
-  preview.value = '';
-}
-onBeforeUnmount(clearPreview);
-watch(detail, clearPreview, { flush: 'sync' });
 async function show(row: Row) {
-  if (key === 'oss' && can('download') && /\.(png|jpe?g|webp|gif|avif)$/i.test(String(row.originalName))) {
-    detail.value = row;
-    const r = await fetchFile(spec.url + '/download/' + id(row));
-    if (!r.error && detail.value === row) preview.value = URL.createObjectURL(r.data);
-    return;
-  }
-  if (spec.log || key === 'oss') {
+  if (!editable) {
     detail.value = row;
     return;
   }
@@ -305,16 +236,7 @@ async function show(row: Row) {
         >
           {{ $t('page.manage.system.clearLog') }}
         </VBtn>
-        <template v-if="resource === 'oss'">
-          <FileUpload v-if="can('upload')" @uploaded="load" />
-          <VBtn
-            v-if="hasAuth('system:ossConfig:list') && hasPage('system/oss/config')"
-            prepend-icon="mdi-cog-outline"
-            @click="push('system/oss/config')"
-          >
-            {{ $t('page.manage.system.storage') }}
-          </VBtn>
-        </template>
+        <slot name="toolbarActions" :reload="load" />
       </template>
       <template v-for="f in spec.display" :key="f.key" #[f.key]="{ row }">
         <ProTableStatus v-if="f.key === 'status'" :active="['Y', '0'].includes(String(row.status))">
@@ -356,11 +278,9 @@ async function show(row: Row) {
       <template #operate="{ row }">
         <ProTableActions
           :extra-label="
-            spec.tree && access.add && row.menuType !== 'F'
-              ? resource === 'menu'
-                ? row.menuType === 'C'
-                  ? $t('page.manage.system.addButton')
-                  : $t('page.manage.menu.addChildMenu')
+            spec.tree && access.add
+              ? childAction
+                ? childAction(row)?.label
                 : $t('page.manage.system.addChild')
               : undefined
           "
@@ -370,50 +290,20 @@ async function show(row: Row) {
           "
           :on-delete="!locked(row) && can('remove') ? () => deleteRow(row) : undefined"
         >
-          <VBtn v-if="resource === 'dict'" size="small" variant="text" slim @click="dictionary = String(row.dictType)">
-            {{ $t('page.manage.system.data') }}
-          </VBtn>
-          <template v-if="hasActions(row)" #more>
+          <slot name="actions" :row="row" />
+          <template v-if="canView || $slots.more || ($slots.editMore && !locked(row) && can('edit'))" #more>
             <VListItem v-if="canView" :title="$t('common.details')" @click="show(row)" />
-            <template v-if="!locked(row) && can('edit')">
-              <template v-if="resource === 'role'">
-                <VListItem
-                  v-if="access.scope"
-                  :title="$t('page.manage.system.assignScope')"
-                  @click="editor?.openScope?.(id(row))"
-                />
-                <VListItem
-                  v-if="access.assignUsers && hasPage('system/role/authUser')"
-                  :title="$t('page.manage.system.assignUsers')"
-                  @click="push('system/role/authUser', { roleId: id(row) })"
-                />
-              </template>
-              <VListItem
-                v-if="['role', 'ossConfig'].includes(key)"
-                :title="
-                  resource === 'ossConfig'
-                    ? $t('page.manage.system.makeDefault')
-                    : row.status === '0'
-                      ? $t('page.manage.system.disable')
-                      : $t('page.manage.system.enable')
-                "
-                @click="changeStatus(row)"
-              />
-            </template>
-            <VListItem
-              v-if="resource === 'oss' && can('download')"
-              :title="$t('page.manage.system.download')"
-              @click="download(spec.url + '/download/' + id(row), String(row.originalName))"
+            <slot
+              v-if="!locked(row) && can('edit')"
+              :id="id(row)"
+              name="editMore"
+              :row="row"
+              :spec="spec"
+              :access="access"
+              :editor="editor"
+              :change="change"
             />
-            <VListItem
-              v-if="resource === 'logininfo' && can('unlock')"
-              :title="$t('page.manage.system.unlock')"
-              @click="
-                change($t('page.manage.system.unlockQuestion', { name: String(row.userName) }), () =>
-                  unlockLogin(String(row.userName))
-                )
-              "
-            />
+            <slot :id="id(row)" name="more" :row="row" :spec="spec" :change="change" />
           </template>
         </ProTableActions>
       </template>
@@ -428,39 +318,10 @@ async function show(row: Row) {
         :resource="key"
         @saved="afterMutation"
       />
-      <VDialog :model-value="!!detail" max-width="720" scrollable @update:model-value="detail = undefined">
-        <VCard v-if="detail" :title="$t('page.manage.system.detail', { name: spec.title })">
-          <VCardText>
-            <img
-              v-if="preview"
-              :src="preview"
-              :alt="$t('page.manage.system.preview')"
-              style="max-width: 100%; max-height: 320px; object-fit: contain"
-            />
-            <AppDescriptions rows>
-              <AppDescriptionsItem
-                v-for="f in [...spec.fields, ...spec.display.filter(d => !spec.fields.some(x => x.key === d.key))]"
-                :key="f.key"
-                :label="f.label"
-              >
-                <span>{{ f.kind === 'secret' ? '••••••' : formatCell(f, detail) }}</span>
-              </AppDescriptionsItem>
-            </AppDescriptions>
-          </VCardText>
-          <VCardActions>
-            <VSpacer />
-            <VBtn @click="detail = undefined">{{ $t('common.close') }}</VBtn>
-          </VCardActions>
-        </VCard>
-      </VDialog>
-      <VDialog :model-value="!!dictionary" max-width="1180" @update:model-value="dictionary = undefined">
-        <VCard v-if="dictionary" class="pa-3">
-          <div class="text-end">
-            <VBtn variant="text" @click="dictionary = undefined">{{ $t('common.close') }}</VBtn>
-          </div>
-          <Management resource="data" :dict-type="dictionary" />
-        </VCard>
-      </VDialog>
+      <ManagementDetailDialog v-model="detail" :spec="spec">
+        <template #default="{ row }"><slot :id="id(row)" name="preview" :row="row" :spec="spec" /></template>
+      </ManagementDetailDialog>
+      <slot name="overlay" />
     </template>
   </ListPageLayout>
 </template>

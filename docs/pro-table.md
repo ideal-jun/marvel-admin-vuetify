@@ -214,6 +214,16 @@ const { columns, columnChecks } = useProColumns<Row>(() => [
 - 详情用 AppDescriptions 和 AppDescriptionsItem。默认自适应分栏，长文本用 full 独占一行。标签与内容左右排列时在父组件传入 rows。现有编辑页继续用 AppDialog，需要侧边面板时使用 AppDrawer。
 - FileUpload 使用文件服务上传，成功时通过 uploaded 返回 ossId、fileName 和 url。ImageUpload 的 v-model 保存同一对象，移除只解除当前表单引用。ImportDialog 通过 submit 接收业务导入函数，监听 template 下载模板、imported 刷新列表，传入 update-label 才展示更新选项。
 
+## 管理页业务扩展
+
+[Management](../src/views/system/modules/management.vue) 处理查询、表格、通用详情和删除确认。业务动作由对应页面提供，新增页面时优先复用已有插槽。
+
+- `#toolbarActions` 接收 `reload`。上传成功后重新加载当前列表，参考[文件管理](../src/views/system/oss/index.vue)。
+- `#actions` 接收 `row`，用于直接展示的行内操作。`#overlay` 放独立弹层。保存成功后可监听 `saved` 刷新关联缓存，参考[字典管理](../src/views/system/dict/index.vue)。
+- `#editMore` 只在未受保护且允许编辑的行显示，额外权限由页面判断，参考[角色管理](../src/views/system/role/index.vue)。独立下载、解锁操作使用 `#more`，在插槽上按权限设置 `v-if`，避免出现空菜单。
+- `#preview` 在详情弹窗中接收当前行、字符串 ID 和资源定义。预览组件负责在关闭弹窗或切换文件时释放对象 URL。
+- 树形页面默认以父节点 ID 新建子节点。通过 `childAction` 提供额外默认值和按钮名称，返回 `undefined` 时隐藏入口，参考[菜单管理](../src/views/system/menu/index.vue)。
+
 ## 编辑表单与接口
 
 - 用户、角色、菜单、通知公告、存储配置分别在页面目录的 modules 中维护独立表单。参考 [用户编辑](../src/views/system/user/modules/user-editor.vue) 和 [菜单编辑](../src/views/system/menu/modules/menu-editor.vue)。复杂联动直接用 Vue 模板表达，沿用 VRow、VCol 的字段顺序、列宽和原有组件。
