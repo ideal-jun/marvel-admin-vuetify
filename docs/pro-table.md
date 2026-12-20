@@ -108,6 +108,8 @@ const { columns, columnChecks, resetColumns } = useProColumns<Item, 'detail'>(
 
 ## 树形列表
 
+使用 `Management` 的树形列表搜索时会自动补全并展开匹配行的上级，重置后恢复原有展开状态。自定义页面通过 `defineListPage` 的 `id` 和 `hierarchy.parent` 指定主键和父级字段。列表接口需要支持无筛选条件时返回当前用户可见的完整扁平数组，供搜索命中后补齐路径。
+
 给名称列设置 treeNode 为 true，并为 ProTable 传入 `:tree-config="{ childrenField: 'children' }"`。内置列设置自动锁定树形列，避免用户隐藏展开入口。
 
 [菜单管理](../src/views/system/menu/index.vue)和[部门管理](../src/views/system/dept/index.vue)通过[共用列表](../src/views/system/modules/management.vue)处理后端扁平数据。设置 `transform: true`，`rowField` 与 `row-key` 使用同一个业务主键，`parentField` 使用 `parentId`。用 `searching` 标记搜索状态，清空时恢复展开状态。父子独立勾选，折叠后不能把隐藏的子项带入批量删除。

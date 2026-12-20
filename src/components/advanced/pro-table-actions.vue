@@ -46,7 +46,7 @@ defineProps<{
 .pro-table-actions :deep(.v-btn) {
   min-width: 0;
   padding-inline: 10px;
-  font-size: 13px;
+  font-size: var(--app-font-size-action);
   letter-spacing: 0;
 }
 .danger {

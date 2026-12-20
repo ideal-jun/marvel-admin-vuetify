@@ -32,7 +32,7 @@ const statisticData = computed(() => [
           :image="authStore.userInfo.profile.avatarUrl || avatar"
         />
         <div class="min-w-0">
-          <h1 class="m-0 text-xl font-semibold break-words">
+          <h1 class="m-0 text-page-title font-semibold break-words">
             {{
               $t('page.home.greeting', { userName: authStore.userInfo.profile.nickName || authStore.userInfo.userName })
             }}

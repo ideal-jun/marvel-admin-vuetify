@@ -52,20 +52,20 @@ onMounted(load);
       <VCard class="shadow-sm pa-4 shrink-0">
         <div class="flex flex-wrap items-center gap-2 mb-4">
           <VIcon icon="mdi-database-outline" color="primary" />
-          <span class="text-h6">Redis {{ info.redis_version }}</span>
-          <span class="text-caption text-medium-emphasis">{{ info.redis_mode }}</span>
+          <span class="text-section-title">Redis {{ info.redis_version }}</span>
+          <span class="text-body-small text-medium-emphasis">{{ info.redis_mode }}</span>
           <VSpacer />
-          <span v-if="updated" class="text-caption text-medium-emphasis">
+          <span v-if="updated" class="text-body-small text-medium-emphasis">
             {{ $t('page.monitor.updated', { time: updated }) }}
           </span>
         </div>
         <div class="metrics">
           <div v-for="item in metrics" :key="item.label">
-            <div class="flex items-center gap-1 text-body-2 text-medium-emphasis">
+            <div class="flex items-center gap-1 text-body-medium text-medium-emphasis">
               <VIcon :icon="item.icon" size="16" />
               {{ item.label }}
             </div>
-            <div class="text-h5 mt-1">{{ item.value ?? '—' }}</div>
+            <div class="text-headline-small mt-1">{{ item.value ?? '—' }}</div>
           </div>
         </div>
       </VCard>

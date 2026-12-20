@@ -342,7 +342,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
   border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .user-layout :deep(button.panel-heading) {
-  font-size: 15px;
+  font-size: var(--app-font-size-title);
   font-weight: 600;
 }
 .user-layout :deep(button.panel-heading:hover) {

@@ -119,6 +119,7 @@ defineExpose({ open, openPassword });
           v-model="form.deptId"
           v-bind="field('deptId')"
           source="user"
+          show-path
           :items="departments"
           :readonly="!canQueryPosts && !!form.postIds?.length"
           @update:model-value="changeDepartment"

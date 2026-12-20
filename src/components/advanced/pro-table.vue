@@ -194,7 +194,7 @@ defineExpose({ grid, expandAll, collapseAll });
 <template>
   <div ref="container" class="pro-table" :class="$attrs.class" :style="$attrs.style">
     <div v-if="toolbar" class="pro-table__toolbar">
-      <span v-if="toolbar.title" class="text-h6">{{ toolbar.title }}</span>
+      <span v-if="toolbar.title" class="text-section-title">{{ toolbar.title }}</span>
       <VTextField
         v-if="toolbar.search"
         v-model="search"
@@ -379,7 +379,7 @@ defineExpose({ grid, expandAll, collapseAll });
   flex-wrap: wrap;
   gap: 8px;
   padding-top: 12px;
-  font-size: 14px;
+  font-size: var(--app-font-size-body);
 }
 .pro-table__size {
   flex: 0 0 88px;

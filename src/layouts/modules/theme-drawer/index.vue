@@ -65,6 +65,6 @@ const drawerWidth = computed(() => (appStore.isMobile ? '90vw' : 400));
 .drawer-tabs :deep(.v-tab) {
   min-width: 0;
   padding-inline: 4px;
-  font-size: 14px;
+  font-size: var(--app-font-size-body);
 }
 </style>

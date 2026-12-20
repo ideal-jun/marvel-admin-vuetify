@@ -29,10 +29,10 @@ function navigate() {
     @update:model-value="selected = undefined"
   >
     <template v-if="selected">
-      <h3 v-if="selected.content || selected.data?.noticeContent" class="text-h6 break-words">
+      <h3 v-if="selected.content || selected.data?.noticeContent" class="text-section-title break-words">
         {{ messageTitle(selected) }}
       </h3>
-      <div class="text-body-2 text-medium-emphasis">{{ selected.createTime }}</div>
+      <div class="text-body-medium text-medium-emphasis">{{ selected.createTime }}</div>
       <p class="mt-4 whitespace-pre-wrap break-words">{{ messageContent(selected) }}</p>
     </template>
     <template #footer>

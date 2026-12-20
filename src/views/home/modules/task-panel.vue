@@ -57,7 +57,7 @@ defineExpose({ refresh });
 <template>
   <VCard class="shadow-sm flex flex-col" :loading="loading">
     <VCardItem class="shrink-0 pl-4 pr-2 pt-2 pb-0">
-      <div class="flex items-center gap-2 text-16px font-semibold">
+      <div class="flex items-center gap-2 text-section-title font-semibold">
         <VIcon color="primary" icon="mdi-checkbox-marked-circle-outline" size="20" />
         {{ $t('page.home.tasks') }}
       </div>
@@ -98,7 +98,7 @@ defineExpose({ refresh });
         @click="openTask(item)"
       >
         <template #append>
-          <span class="text-body-2 text-medium-emphasis">
+          <span class="text-body-medium text-medium-emphasis">
             {{ (active === 'done' ? item.updateTime || item.createTime : item.createTime)?.slice(5, 16) }}
           </span>
           <VIcon icon="mdi-chevron-right" size="small" />

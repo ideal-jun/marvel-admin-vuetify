@@ -18,6 +18,7 @@ declare namespace Api {
     interface DepartmentNode {
       id: string;
       label: string;
+      deptCategory?: string | null;
       disabled?: boolean;
       children?: DepartmentNode[];
     }

@@ -24,6 +24,14 @@ const menu: MenuForm = {
   remark: ''
 };
 
+test('菜单上级留空或清空时提交顶级标识，选择上级时保留字符串 ID', () => {
+  for (const parentId of [null, '']) {
+    assert.equal(menuPayload({ ...menu, parentId }).parentId, '0');
+  }
+  const parentId = '1761100000000000002';
+  assert.equal(menuPayload({ ...menu, parentId }).parentId, parentId);
+});
+
 test('目录和按钮提交时排除隐藏字段，切回菜单仍保留路由配置', () => {
   const directory = menuPayload({ ...menu, menuType: 'M' });
   assert.equal(directory.perms, null);

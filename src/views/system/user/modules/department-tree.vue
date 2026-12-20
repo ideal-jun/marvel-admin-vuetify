@@ -1,16 +1,41 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useDisplay } from 'vuetify';
+import { filterTree, treeOptions } from '@/components/advanced/tree-options';
 import { fetchDepartments } from '@/service/api';
+import { useDepartmentCategories } from '@/hooks/business/department-tree';
 import { $t } from '@/locales';
 
 const selected = defineModel<string | null>('selected', { default: null });
 const collapsed = defineModel<boolean>('collapsed', { default: false });
 const { width } = useDisplay();
-const keyword = ref('');
+const keyword = ref<string | null>('');
 const loading = ref(false);
 const departments = ref<Api.SystemManage.DepartmentNode[]>([]);
+const category = useDepartmentCategories(() => departments.value, 'user');
 const active = computed(() => (selected.value ? [selected.value] : []));
+const visible = computed(() => filterTree(departments.value, keyword.value ?? ''));
+// 搜索结果单独记录展开状态，避免影响原树中手动收起的分支。
+const expanded = ref<string[]>();
+const searchExpanded = ref<string[]>();
+watch(keyword, () => {
+  searchExpanded.value = undefined;
+});
+const opened = computed({
+  get() {
+    const ids = keyword.value?.trim() ? searchExpanded.value : expanded.value;
+    return (
+      ids ??
+      treeOptions(visible.value)
+        .filter(item => item.branch)
+        .map(item => item.value)
+    );
+  },
+  set(ids: string[]) {
+    if (keyword.value?.trim()) searchExpanded.value = ids;
+    else expanded.value = ids;
+  }
+});
 
 async function load() {
   loading.value = true;
@@ -78,21 +103,27 @@ onMounted(load);
         />
         <VProgressLinear v-if="loading" indeterminate />
         <VTreeview
-          v-else-if="departments.length"
-          :items="departments"
-          :search="keyword || ''"
+          v-else-if="visible.length"
+          v-model:opened="opened"
+          :items="visible"
           item-title="label"
           item-value="id"
           :item-props="item => ({ disabled: item.disabled })"
-          open-all
           activatable
           active-strategy="single-independent"
           :activated="active"
           density="compact"
           color="primary"
-          :indent="16"
+          indent-lines
           @update:activated="select"
-        />
+        >
+          <template #title="{ item }">
+            <DepartmentNodeTitle :label="item.label" :category="category(item)" />
+          </template>
+        </VTreeview>
+        <div v-else-if="departments.length" role="status" class="p-4 text-center text-medium-emphasis">
+          {{ $t('common.noData') }}
+        </div>
         <VBtn v-else variant="text" prepend-icon="mdi-refresh" @click="load">{{ $t('common.refresh') }}</VBtn>
       </div>
     </div>
@@ -126,9 +157,6 @@ onMounted(load);
   min-height: 32px;
   padding-inline-end: 6px;
   border-radius: 6px;
-}
-.tree-body :deep(.v-list-item-title) {
-  font-size: 14px;
 }
 .tree-body :deep(.v-list-item__prepend .v-list-item__spacer) {
   width: 4px;

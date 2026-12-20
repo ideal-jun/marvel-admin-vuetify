@@ -1,6 +1,6 @@
 export interface MenuForm {
   menuId?: string;
-  parentId: string;
+  parentId: string | null;
   menuType: 'M' | 'C' | 'F';
   menuName: string;
   orderNum: number | string;
@@ -21,7 +21,7 @@ export interface MenuForm {
 /** 切换菜单类型保留表单草稿，提交时仅发送当前类型允许的字段。 */
 export function menuPayload(form: MenuForm) {
   const { menuId, parentId, menuType, menuName, orderNum, status, remark, path, icon, isFrame, visible, ext } = form;
-  const base = { menuId, parentId, menuType, menuName, orderNum, status, remark };
+  const base = { menuId, parentId: parentId || '0', menuType, menuName, orderNum, status, remark };
   const perms = form.perms || null;
   if (menuType === 'F') return { ...base, perms, path: '', visible: '0', isFrame: 'N', isCache: 'N' };
   const route = { ...base, path, icon, isFrame, visible, ext };

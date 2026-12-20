@@ -39,7 +39,7 @@ async function submitFile() {
   <VDialog v-model="visible" max-width="480" :persistent="sending">
     <VCard :title="title">
       <VCardText>
-        <p v-if="hint" class="mb-4 text-body-2 text-medium-emphasis">{{ hint }}</p>
+        <p v-if="hint" class="mb-4 text-body-medium text-medium-emphasis">{{ hint }}</p>
         <VFileInput v-model="file" :disabled="sending" accept=".xls,.xlsx" :label="$t('common.chooseExcel')" />
         <VCheckbox v-if="updateLabel" v-model="updating" :disabled="sending" :label="updateLabel" hide-details />
         <VBtn variant="text" color="primary" @click="emit('template')">{{ $t('common.templateDownload') }}</VBtn>

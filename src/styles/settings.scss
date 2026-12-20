@@ -1,8 +1,21 @@
+@use 'sass:math';
+
 $card-spacing: 16px;
+$business-font-size: 0.875rem;
+$title-font-size: 1rem;
+$caption-font-size: 0.75rem;
 
 @use 'vuetify/settings' with (
   $color-pack: false,
   $utilities: false,
+  $input-font-size: $business-font-size,
+  $field-font-size: $business-font-size,
+  $label-font-size: $business-font-size,
+  $field-label-floating-scale: math.div($caption-font-size, $business-font-size),
+  $list-item-title-font-size: $business-font-size,
+  $list-item-nav-title-font-size: $business-font-size,
+  $card-title-font-size: $title-font-size,
+  $expansion-panel-title-font-size: $title-font-size,
   $card-item-padding: $card-spacing,
   $card-title-padding: $card-spacing,
   $dialog-card-header-padding: $card-spacing,

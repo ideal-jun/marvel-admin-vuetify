@@ -127,7 +127,7 @@ async function cancel() {
   >
     <VCard v-drag="dragOptions" :rounded="fullscreen ? 0 : undefined" :aria-busy="loading">
       <header class="app-dialog__header flex items-center shrink-0 gap-1">
-        <h2 :id="titleId" class="text-h6 flex-1 min-w-0 truncate" :title="title">
+        <h2 :id="titleId" class="text-section-title flex-1 min-w-0 truncate" :title="title">
           <slot name="title">{{ title }}</slot>
         </h2>
         <slot name="headerActions" />

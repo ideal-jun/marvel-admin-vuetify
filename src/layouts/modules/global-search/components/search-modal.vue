@@ -130,7 +130,7 @@ function handleSelect(item: unknown) {
     </template>
     <template #append>
       <VDivider />
-      <div class="flex gap-4 p-2 text-14px">
+      <div class="flex gap-4 p-2 text-body-medium">
         <VHotkey keys="enter" display-mode="icon" :label="$t('common.confirm')" inline></VHotkey>
         <span>
           <VHotkey keys="arrowup" display-mode="icon" inline></VHotkey>

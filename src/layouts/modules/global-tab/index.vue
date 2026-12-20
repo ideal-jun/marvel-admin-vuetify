@@ -211,7 +211,7 @@ init();
             <template #prefix>
               <SvgIcon :icon="tab.icon" :local-icon="tab.localIcon" class="inline-block align-text-top text-16px" />
             </template>
-            <div class="max-w-240px ellipsis-text text-14px">{{ tab.label }}</div>
+            <div class="max-w-240px ellipsis-text text-body-medium">{{ tab.label }}</div>
           </PageTab>
         </div>
       </BetterScroll>

@@ -84,7 +84,7 @@ const applyPreset = (preset: ThemePreset, event: MouseEvent): void => {
           </h5>
           <VChip size="x-small" color="info" variant="tonal" class="shrink-0 opacity-80">v{{ preset.version }}</VChip>
         </div>
-        <span class="shrink-0 text-12px opacity-60">
+        <span class="shrink-0 text-body-small opacity-60">
           {{ $t(`theme.appearance.themeSchema.${preset.settings.themeScheme}`) }}
         </span>
       </div>

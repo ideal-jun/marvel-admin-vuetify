@@ -27,7 +27,7 @@ defineExpose({ refresh });
 <template>
   <VCard class="shadow-sm flex flex-col" :loading="loading">
     <VCardItem class="shrink-0 pl-4 pr-2 pt-2 pb-0">
-      <div class="flex items-center gap-2 text-16px font-semibold">
+      <div class="flex items-center gap-2 text-section-title font-semibold">
         <VIcon color="primary" icon="mdi-bell-outline" size="20" />
         {{ $t('page.home.messages') }}
       </div>

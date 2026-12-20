@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { $t } from '@/locales/core';
 import { computed, ref } from 'vue';
+import { useDepartmentCategories } from '@/hooks/business/department-tree';
 import {
   fetchRole,
   fetchRoleMenus,
@@ -25,6 +26,7 @@ const menuLinked = ref(true),
   deptLinked = ref(true);
 const tree = ref<Node[]>([]),
   departments = ref<Node[]>([]);
+const departmentCategory = useDepartmentCategories(() => departments.value);
 const checked = ref<string[]>([]),
   deptIds = ref<string[]>([]);
 const scopes = computed(() =>
@@ -135,7 +137,11 @@ defineExpose({ open: (id?: string) => open(id), openScope: (id: string) => open(
           selectable
           :select-strategy="deptLinked ? 'classic' : 'independent'"
           density="compact"
-        />
+        >
+          <template #title="{ item }">
+            <DepartmentNodeTitle :label="item.label" :category="departmentCategory(item)" />
+          </template>
+        </VTreeview>
       </template>
       <VCheckbox v-model="menuLinked" :label="$t('page.manage.system.linkMenu')" />
       <VTreeview

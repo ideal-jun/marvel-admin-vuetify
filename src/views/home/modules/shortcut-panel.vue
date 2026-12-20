@@ -16,7 +16,7 @@ async function submit(keys: string[] | null) {
 <template>
   <VCard class="shadow-sm">
     <div class="flex items-center gap-2 pl-5 pr-3 pt-2">
-      <h2 class="flex items-center gap-2 m-0 text-17px font-semibold">
+      <h2 class="flex items-center gap-2 m-0 text-section-title font-semibold">
         <VIcon size="21" color="primary" icon="mdi-view-grid-outline" />
         {{ $t('page.home.links') }}
       </h2>
@@ -122,7 +122,7 @@ async function submit(keys: string[] | null) {
   }
   .shortcut {
     justify-content: center;
-    font-size: 12px;
+    font-size: var(--app-font-size-caption);
     height: 76px;
   }
   .shortcut :deep(.v-btn__prepend) {

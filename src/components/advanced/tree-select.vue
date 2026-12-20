@@ -1,63 +1,123 @@
 <script setup lang="ts">
+import { computed, ref, useId, useTemplateRef, watch } from 'vue';
 import { $t } from '@/locales';
-import { computed, ref, watch } from 'vue';
-import { treeOptions, type TreeNode } from './tree-options';
+import { filterTree, treeOptions, type TreeNode } from './tree-options';
 
-const props = defineProps<{ items: TreeNode[]; showPath?: boolean; indent?: boolean }>();
+defineOptions({ inheritAttrs: false });
+const props = withDefaults(
+  defineProps<{
+    items: TreeNode[];
+    showPath?: boolean;
+    readonly?: boolean;
+    disabled?: boolean;
+    clearable?: boolean;
+  }>(),
+  { clearable: undefined }
+);
 const model = defineModel<string | null>();
-const collapsed = ref(new Set<string>());
-const search = ref('');
-const all = computed(() => treeOptions(props.items, props.showPath, props.indent));
-const selected = computed(() => all.value.find(item => item.value === model.value));
-const filtering = computed(() => Boolean(search.value && search.value !== selected.value?.title));
-const visible = computed(() =>
-  filtering.value ? all.value : all.value.filter(item => !item.ancestors.some(id => collapsed.value.has(id)))
-);
-watch(
-  () => props.items,
-  () => collapsed.value.clear()
-);
-function toggle(id: string) {
-  if (!collapsed.value.delete(id)) collapsed.value.add(id);
+const open = ref(false);
+const fieldFocused = ref(false);
+const search = ref<string | null>('');
+const searchField = useTemplateRef('searchField');
+const treeId = useId();
+const tree = useTemplateRef('tree');
+const locked = computed(() => props.readonly || props.disabled);
+const options = computed(() => treeOptions(props.items, props.showPath));
+const selected = computed(() => options.value.find(item => item.value === model.value));
+const visible = computed(() => filterTree(props.items, search.value ?? ''));
+const opened = ref<string[]>([]);
+
+watch([open, options, search], () => {
+  if (!open.value) search.value = '';
+  else opened.value = options.value.filter(item => item.branch).map(item => item.value);
+});
+
+function onEnter() {
+  searchField.value?.focus();
+  tree.value?.$el.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+}
+
+function toggle() {
+  if (!locked.value) open.value = !open.value;
+}
+
+function select(ids: unknown[]) {
+  const id = String(ids[0] ?? model.value ?? '');
+  const option = options.value.find(item => item.value === id);
+  if (locked.value || !option || option.props.disabled) return;
+  if (id !== model.value) model.value = id;
+  open.value = false;
 }
 </script>
 
 <template>
-  <VAutocomplete
-    v-model="model"
-    v-model:search="search"
-    :items="visible"
-    :item-title="item => (typeof item === 'string' ? (selected?.title ?? item) : item.title)"
-    :filter-keys="['raw.path']"
-    @update:menu="
-      open => {
-        if (!open) collapsed.clear();
-      }
-    "
+  <VTextField
+    v-bind="$attrs"
+    :model-value="selected?.title ?? model"
+    :title="selected?.path"
+    :validation-value="model"
+    :focused="fieldFocused || open"
+    :disabled="disabled"
+    readonly
+    :clearable="locked ? false : clearable"
+    :append-inner-icon="open ? 'mdi-menu-up' : 'mdi-menu-down'"
+    role="combobox"
+    aria-haspopup="tree"
+    :aria-controls="open && visible.length ? treeId : undefined"
+    :aria-expanded="open"
+    @update:focused="fieldFocused = $event"
+    @click:control="toggle"
+    @keydown.enter.prevent="toggle"
+    @keydown.space.prevent="toggle"
+    @click:clear="model = null"
   >
-    <template #item="{ item, props: option }">
-      <VListItem v-bind="option" role="option" :title="showPath ? item.path : item.label">
-        <template #prepend>
-          <div
-            class="flex items-center"
-            :style="{ paddingInlineStart: (showPath ? 0 : item.ancestors.length * 16) + 'px' }"
-          >
-            <VBtn
-              v-if="item.branch && !filtering"
-              :icon="collapsed.has(item.value) ? 'mdi-chevron-right' : 'mdi-chevron-down'"
-              :aria-label="
-                $t(collapsed.has(item.value) ? 'common.expandNode' : 'common.collapseNode', { label: item.label })
-              "
-              :aria-expanded="!collapsed.has(item.value)"
-              size="x-small"
-              variant="text"
-              @mousedown.prevent
-              @click.stop="toggle(item.value)"
-            />
-            <span v-else class="w-8" />
-          </div>
-        </template>
-      </VListItem>
-    </template>
-  </VAutocomplete>
+    <VMenu
+      v-model="open"
+      activator="parent"
+      :disabled="locked"
+      :open-on-click="false"
+      :close-on-content-click="false"
+      :offset="4"
+      max-height="400"
+      @after-enter="onEnter"
+    >
+      <VSheet class="flex flex-col overflow-hidden">
+        <VTextField
+          ref="searchField"
+          v-model="search"
+          class="m-2 flex-none"
+          :placeholder="$t('common.search')"
+          :aria-label="$t('common.search')"
+          prepend-inner-icon="mdi-magnify"
+          clearable
+          hide-details
+          autocomplete="off"
+          @keydown.down.prevent="tree?.$el.focus()"
+          @keydown.enter.prevent
+        />
+        <VTreeview
+          v-if="visible.length"
+          :id="treeId"
+          ref="tree"
+          v-model:opened="opened"
+          class="min-h-0 overflow-y-auto"
+          :items="visible"
+          item-title="label"
+          :item-value="item => String(item.id)"
+          :item-children="item => (item.children?.length ? item.children : undefined)"
+          :item-props="item => ({ disabled: item.disabled, minHeight: 32 })"
+          :activated="selected ? [selected.value] : []"
+          activatable
+          active-strategy="single-independent"
+          indent-lines
+          density="compact"
+          color="primary"
+          @update:activated="select"
+        >
+          <template v-if="$slots.title" #title="{ item }"><slot name="title" :item="item" /></template>
+        </VTreeview>
+        <div v-else role="status" class="p-4 text-center text-medium-emphasis">{{ $t('common.noData') }}</div>
+      </VSheet>
+    </VMenu>
+  </VTextField>
 </template>

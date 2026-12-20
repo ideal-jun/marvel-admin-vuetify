@@ -50,7 +50,7 @@ const invalid = computed(() => {
     <VCol class="search-range">
       <DateRange v-model:start="model.startDate" v-model:end="model.endDate" :label="$t('page.manage.user.created')" />
     </VCol>
-    <VCol v-if="invalid" class="search-full text-error text-caption" role="alert">
+    <VCol v-if="invalid" class="search-full text-error text-body-small" role="alert">
       {{ $t('page.manage.user.dateError') }}
     </VCol>
   </ProSearchPanel>

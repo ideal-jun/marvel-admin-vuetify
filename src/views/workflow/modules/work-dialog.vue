@@ -161,7 +161,7 @@ defineExpose({ open });
       <div v-if="row">
         <strong>{{ row.flowName }}</strong>
         · {{ row.nodeName }} · {{ flowStatusLabel(row) }}
-        <div class="text-body-2">
+        <div class="text-body-medium">
           {{ $t('page.workflow.initiator') }} {{ row.createByName || '—' }}　{{ $t('page.workflow.businessId') }}
           {{ row.businessId }}
         </div>
@@ -175,7 +175,9 @@ defineExpose({ open });
             :key="entry.id"
             :title="[entry.nodeName, entry.approverName, flowStatusLabel(entry)].filter(Boolean).join(' · ')"
           >
-            <div class="text-body-2 break-words">{{ entry.updateTime ?? entry.createTime }}　{{ entry.message }}</div>
+            <div class="text-body-medium break-words">
+              {{ entry.updateTime ?? entry.createTime }}　{{ entry.message }}
+            </div>
           </VListItem>
         </VList>
       </template>

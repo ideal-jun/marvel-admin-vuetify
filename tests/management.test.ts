@@ -1,10 +1,10 @@
-import { parentTree } from '../src/views/system/modules/parent-tree';
+import { parentTree, treeSearchPaths } from '../src/views/system/modules/parent-tree';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { commandRows, hitRate } from '../src/views/monitor/cache/stats';
-import { treeOptions } from '../src/components/advanced/tree-options';
+import { filterTree, treeOptions } from '../src/components/advanced/tree-options';
 import { canAssignUser, managementAccess } from '../src/views/system/modules/permissions';
-import { protectedRow, resources } from '../src/views/system/modules/resources';
+import { departmentCategory, formatCell, protectedRow, resources } from '../src/views/system/modules/resources';
 import { validateField } from '../src/views/system/modules/validation';
 
 test('保护内置参数、默认存储和超级管理员角色，普通记录仍可删除', () => {
@@ -72,7 +72,82 @@ test('缓存命令按次数降序，空统计不产生无效百分比', () => {
   assert.equal(hitRate({ keyspace_hits: '99', keyspace_misses: '1' }), '99.0%');
 });
 
-test('上级菜单排除自身、所有下级以及按钮，保留顶级和可选兄弟节点', () => {
+test('组织类型仅为新增部门和未分类的根组织提供默认值，已有编码优先', () => {
+  const field = resources.dept.fields.find(item => item.key === 'deptCategory');
+  assert.ok(field);
+  assert.equal(field.kind, 'select');
+  assert.equal(departmentCategory({}, true), 'dept');
+  assert.equal(departmentCategory({ parentId: '123' }, true), 'dept');
+  assert.equal(departmentCategory({ parentId: 0, deptCategory: null }), 'company');
+  assert.equal(departmentCategory({ parentId: '0', deptCategory: '' }), 'company');
+  assert.equal(departmentCategory({ parentId: '123', deptCategory: null }), null);
+  assert.equal(departmentCategory({ parentId: '123', deptCategory: 'company' }), 'company');
+  assert.equal(departmentCategory({ parentId: '0', deptCategory: 'dept' }), 'dept');
+  assert.equal(formatCell(field, { deptCategory: 'company' }), '公司');
+  assert.equal(formatCell(field, { deptCategory: 'dept' }), '部门');
+});
+
+test('部门筛选按 ID 补齐同名部门各自的父级，不带出无关分支', () => {
+  const root = { deptId: '1', parentId: 0, deptCategory: 'company' };
+  const sz = { deptId: '1761000000000000101', parentId: '1', deptCategory: 'company' };
+  const cs = { deptId: '1761000000000000102', parentId: '1', deptCategory: 'company' };
+  const first = { deptId: '4', parentId: sz.deptId, deptName: '财务部门', deptCategory: 'dept' };
+  const second = { ...first, deptId: '5', parentId: cs.deptId };
+  const other = { ...first, deptId: '6', deptName: '市场部门' };
+  const rows = [root, sz, first, other, cs, second];
+  assert.deepEqual(treeSearchPaths('deptId', rows, [second, first]), [root, sz, first, cs, second]);
+  assert.deepEqual(treeSearchPaths('deptId', rows, [first]), [root, sz, first]);
+  assert.deepEqual(treeSearchPaths('deptId', rows, [sz, cs]), [root, sz, cs]);
+  assert.deepEqual(treeSearchPaths('deptId', [first], [first]), [first]);
+  assert.deepEqual(treeSearchPaths('deptId', rows, []), []);
+});
+
+test('树形列表按配置的主键和父级字段补全分类路径', () => {
+  const root = { categoryId: '100', upstream: '0', categoryName: 'OA审批' };
+  const group = { categoryId: '101', upstream: 100, categoryName: '假勤管理' };
+  const leave = { categoryId: '102', upstream: '101', categoryName: '请假' };
+  const trip = { categoryId: '103', upstream: '101', categoryName: '出差' };
+  const rows = [root, group, leave, trip];
+  assert.deepEqual(treeSearchPaths('categoryId', rows, [{ ...leave }], 'upstream'), [root, group, leave]);
+});
+
+test('搜索同名按钮时保留各自的菜单和目录，排除无关按钮', () => {
+  const root = { menuId: '1', parentId: 0, menuType: 'M' };
+  const users = { menuId: '2', parentId: '1', menuType: 'C' };
+  const roles = { menuId: '3', parentId: '1', menuType: 'C' };
+  const first = { menuId: '4', parentId: '2', menuType: 'F', menuName: '新增' };
+  const second = { ...first, menuId: '5', parentId: '3' };
+  const rows = [root, users, first, { ...first, menuId: '6', menuName: '删除' }, roles, second];
+  assert.deepEqual(treeSearchPaths('menuId', rows, [first, second]), [root, users, first, roles, second]);
+  assert.deepEqual(treeSearchPaths('menuId', rows, [roles]), [root, roles]);
+});
+
+test('部门上级必须选择真实部门，根部门直接作为首层选项', () => {
+  const field = resources.dept.fields.find(item => item.key === 'parentId');
+  assert.ok(field?.required);
+  assert.equal(field.initial, undefined);
+  const root = '1761000000000000100';
+  const rows = [
+    { deptId: root, parentId: 0, deptName: '总部' },
+    { deptId: '2', parentId: root, deptName: '分部', deptCategory: 'dept' }
+  ];
+  assert.deepEqual(parentTree(rows, 'dept'), [
+    {
+      id: root,
+      label: '总部',
+      deptCategory: 'company',
+      children: [{ id: '2', label: '分部', deptCategory: 'dept', children: [] }]
+    }
+  ]);
+  assert.deepEqual(parentTree(rows, 'dept', root), []);
+  for (const value of [null, '', '0', 0]) assert.notEqual(validateField('dept', field, value), true);
+  assert.equal(validateField('dept', field, root), true);
+});
+
+test('菜单上级可留空，选项排除虚拟根、自身、所有下级以及按钮', () => {
+  const field = resources.menu.fields.find(item => item.key === 'parentId');
+  assert.ok(field);
+  assert.equal(validateField('menu', field, null), true);
   const rows = [
     { menuId: '3', menuName: '操作', menuType: 'F', parentId: '1' },
     { menuId: '4', menuName: '下级', parentId: '2' },
@@ -84,10 +159,33 @@ test('上级菜单排除自身、所有下级以及按钮，保留顶级和可�
   const options = treeOptions(parentTree(rows, 'menu', '2'));
   assert.deepEqual(
     options.map(item => item.value),
-    ['0', '1', '6']
+    ['1', '6']
   );
-  assert.deepEqual(options[2]?.ancestors, ['0', '1']);
+  assert.deepEqual(options[1]?.ancestors, ['1']);
 });
+test('树形下拉按路径区分同名节点，保留禁选父级，回显名称不带缩进', () => {
+  const nodes = [
+    {
+      id: '1',
+      label: '总部A',
+      disabled: true,
+      children: [
+        { id: '2', label: '市场部' },
+        { id: '3', label: '研发部' }
+      ]
+    },
+    { id: '4', label: '总部B', children: [{ id: '5', label: '市场部' }] }
+  ];
+  const matches = filterTree(nodes, ' a / 市场 ');
+  assert.deepEqual(matches, [{ ...nodes[0], children: [nodes[0].children[0]] }]);
+  assert.equal(treeOptions(matches)[1].title, '市场部');
+  assert.equal(filterTree(nodes, '市场').length, 2);
+  assert.deepEqual(filterTree(nodes, '总部A'), [nodes[0]]);
+  assert.deepEqual(filterTree(nodes, '不存在'), []);
+  assert.equal(filterTree(nodes, ''), nodes);
+  assert.equal(nodes[0].children.length, 2);
+});
+
 test('部门树保留禁选父级和可选子级', () => {
   const options = treeOptions([{ id: '1', label: '总部', disabled: true, children: [{ id: '2', label: '分部' }] }]);
   assert.equal(options[0]?.props.disabled, true);

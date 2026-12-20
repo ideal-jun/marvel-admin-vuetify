@@ -125,7 +125,7 @@ function show(item: InboxMessage) {
     </template>
     <VCard class="inbox-panel" :rounded="theme.themeRadius" :elevation="6">
       <div class="flex-y-center pl-5 pr-3 pt-3 pb-1">
-        <h2 class="m-0 text-16px font-semibold">{{ $t('page.inbox.title') }}</h2>
+        <h2 class="m-0 text-section-title font-semibold">{{ $t('page.inbox.title') }}</h2>
         <VSpacer />
         <VBtn
           variant="text"
@@ -188,13 +188,13 @@ function show(item: InboxMessage) {
               />
               <span class="min-w-0 flex-1">
                 <span
-                  class="block truncate text-14px leading-normal"
+                  class="block truncate text-body-medium leading-normal"
                   :title="messageTitle(item)"
                   :class="item.viewed ? 'text-medium-emphasis' : 'font-medium'"
                 >
                   {{ messageTitle(item) }}
                 </span>
-                <span class="mt-1 flex-y-center gap-1.5 text-12px text-medium-emphasis">
+                <span class="mt-1 flex-y-center gap-1.5 text-body-small text-medium-emphasis">
                   <span v-if="!item.viewed" class="h-6px w-6px rounded-full bg-primary"></span>
                   {{ item.viewed ? choices.read : choices.unread }}
                   <span aria-hidden="true">·</span>
@@ -240,7 +240,7 @@ function show(item: InboxMessage) {
   min-width: 16px;
   padding-inline: 4px;
   border-radius: 9px;
-  font-size: 10px;
+  font-size: var(--app-font-size-badge);
   font-weight: 600;
   pointer-events: none;
 }
@@ -263,7 +263,7 @@ function show(item: InboxMessage) {
   padding-inline: 4px;
   height: 40px;
   border-radius: 0;
-  font-size: 13px;
+  font-size: var(--app-font-size-body);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .inbox-filters .v-btn[aria-pressed='true'] {
@@ -273,7 +273,7 @@ function show(item: InboxMessage) {
 }
 .inbox-count {
   margin-inline-start: 6px;
-  font-size: 12px;
+  font-size: var(--app-font-size-caption);
 }
 .inbox-list {
   overflow-y: auto;
@@ -324,7 +324,7 @@ function show(item: InboxMessage) {
   place-content: center;
   justify-items: center;
   gap: 12px;
-  font-size: 14px;
+  font-size: var(--app-font-size-body);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 footer {

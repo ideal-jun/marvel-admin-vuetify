@@ -816,6 +816,7 @@ declare namespace App {
             dept: string;
             deptName: string;
             deptCategory: string;
+            company: string;
             leader: string;
             phone: string;
             postName: string;

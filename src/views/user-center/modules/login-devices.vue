@@ -56,10 +56,10 @@ onMounted(load);
         :prepend-icon="item.deviceType === 'pc' ? 'mdi-monitor' : 'mdi-cellphone'"
         :title="[item.browser, item.os].filter(Boolean).join(' · ') || item.deviceType"
       >
-        <div class="text-body-2 text-medium-emphasis">
+        <div class="text-body-medium text-medium-emphasis">
           {{ [item.ipaddr, item.loginLocation].filter(Boolean).join(' · ') }}
         </div>
-        <div class="text-body-2 text-medium-emphasis">{{ formatTimestamp(item.loginTime) }}</div>
+        <div class="text-body-medium text-medium-emphasis">{{ formatTimestamp(item.loginTime) }}</div>
         <template #append>
           <VChip v-if="item.tokenId === auth.token" size="small" color="primary">
             {{ $t('page.userCenter.currentDevice') }}

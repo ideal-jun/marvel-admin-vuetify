@@ -8,7 +8,7 @@ import type { ListPage } from './list-page';
 import { parentOptions, parentTree } from './parent-tree';
 import { validateField } from './validation';
 import type { useDefinition } from './dictionaries';
-import type { ManagementKey, Row, Choices, Field } from './resources';
+import { departmentCategory, type ManagementKey, type Row, type Choices, type Field } from './resources';
 import EditorDialog from './editor-dialog.vue';
 import { useEditor } from './use-editor';
 
@@ -35,6 +35,13 @@ const fields = computed(() => {
     .filter(f => !f.writeOn || f.writeOn === mode)
     .map(f => (editing.value && isCredential(f.key) ? { ...f, required: false } : f));
 });
+
+// 已有根部门没有上级，编辑时保留原 parentId，不渲染上级选择器。
+const visibleFields = computed(() =>
+  props.resource === 'dept' && editing.value && form.value.parentId === '0'
+    ? fields.value.filter(field => field.key !== 'parentId')
+    : fields.value
+);
 
 function isCredential(key: string) {
   return props.resource === 'ossConfig' && ['accessKey', 'secretKey'].includes(key);
@@ -83,7 +90,8 @@ function open(id?: string, defaults: Row = {}) {
       ]);
       if (nodes.error) return false;
       parents.value = parentTree(nodes.data, 'dept', id);
-      values.parentId = String(values.parentId ?? 0);
+      values.parentId = String(values.parentId ?? '');
+      values.deptCategory = departmentCategory(values, !id);
       users.value = !leaders || leaders.error ? [] : leaders.data;
     }
     if (props.resource === 'post') {
@@ -119,7 +127,7 @@ defineExpose({ open });
     @submit="save"
   >
     <VRow>
-      <VCol v-for="f in fields" :key="f.key" cols="12" :sm="f.kind === 'area' ? 12 : 6">
+      <VCol v-for="f in visibleFields" :key="f.key" cols="12" :sm="f.kind === 'area' ? 12 : 6">
         <VCombobox v-if="f.kind === 'tags'" v-model="form[f.key]" :label="f.label" multiple chips closable-chips />
         <TreeSelect
           v-else-if="hierarchy?.parent === f.key"
@@ -128,9 +136,10 @@ defineExpose({ open });
           v-bind="selectProps(f)"
           @update:model-value="form[f.key] = $event"
         />
-        <TreeSelect
-          v-else-if="resource !== 'custom' && f.key === 'parentId'"
+        <DeptSelect
+          v-else-if="resource === 'dept' && f.key === 'parentId'"
           v-model="form.parentId"
+          source="user"
           :items="parents"
           v-bind="selectProps(f)"
         />

@@ -90,7 +90,7 @@ defineExpose({ open });
       <VCol cols="12" class="break-words">
         <strong>{{ task?.flowName }}</strong>
         · {{ task?.nodeName }}
-        <div class="text-body-2">
+        <div class="text-body-medium">
           {{ $t('page.workflow.handlers') }}　{{ handlers.map(userTitle).join('、') || '—' }}
         </div>
       </VCol>

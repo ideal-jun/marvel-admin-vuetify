@@ -171,7 +171,7 @@ const fields = computed<[keyof TimerRecord, string][]>(() => [
       @reset-columns="resetColumns"
     >
       <template #toolbarInfo>
-        <div v-if="summary" class="flex flex-wrap gap-3 text-body-2 text-medium-emphasis">
+        <div v-if="summary" class="flex flex-wrap gap-3 text-body-medium text-medium-emphasis">
           <span>{{ $t('page.timer.waiting') }} {{ summary.waiting }}</span>
           <span>{{ $t('page.timer.running') }} {{ summary.running }}</span>
           <span>{{ $t('page.timer.retry') }} {{ summary.retry }}</span>
@@ -210,7 +210,7 @@ const fields = computed<[keyof TimerRecord, string][]>(() => [
             <VAlert type="warning" variant="tonal">{{ $t('page.timer.off') }}</VAlert>
           </VCol>
           <VCol v-for="[key, label] in fields" :key="key" cols="12" sm="6">
-            <div class="text-body-2 text-medium-emphasis">{{ label }}</div>
+            <div class="text-body-medium text-medium-emphasis">{{ label }}</div>
             <div class="break-words">
               {{ key === 'eventTypeName' || key === 'statusName' ? timerLabel(detail, key) : (detail[key] ?? '—') }}
             </div>
@@ -219,7 +219,7 @@ const fields = computed<[keyof TimerRecord, string][]>(() => [
             {{ $t('page.timer.error') }}　{{ detail.lastError }}
           </VCol>
           <VCol v-if="detail.payload" cols="12">
-            <div class="text-body-2 text-medium-emphasis">{{ $t('page.timer.payload') }}</div>
+            <div class="text-body-medium text-medium-emphasis">{{ $t('page.timer.payload') }}</div>
             <pre class="whitespace-pre-wrap break-all">{{ detail.payload }}</pre>
           </VCol>
         </VRow>

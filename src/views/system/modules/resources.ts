@@ -49,7 +49,6 @@ const yes: Options = { Y: 'yes', N: 'no' };
 const status = select('status', 'status', { '0': 'normal', '1': 'disabled' }, '0');
 const remark = field('remark', 'remark', false, 'area');
 const dept = select('deptId', 'deptId');
-const parent = select('parentId', 'parent', {}, '0');
 const result = select('status', 'result', { '0': 'success', '1': 'failure' });
 const device = select('deviceType', 'deviceType', { pc: 'pc', android: 'android', ios: 'ios' }, 'pc');
 const created = field('createTime', 'created');
@@ -93,7 +92,7 @@ export const resources = {
     'menu',
     'menuId',
     [
-      parent,
+      field('parentId', 'parent', false, 'select'),
       select('menuType', 'menuType', { M: 'folder', C: 'menu', F: 'button' }, 'C'),
       required('menuName', 'menuName'),
       sort(),
@@ -117,9 +116,9 @@ export const resources = {
     'dept',
     'deptId',
     [
-      parent,
+      select('parentId', 'parent'),
       required('deptName', 'deptName'),
-      field('deptCategory', 'deptCategory'),
+      field('deptCategory', 'deptCategory', false, 'select', undefined, { company: 'company', dept: 'dept' }),
       sort(),
       field('leader', 'leader', false, 'select'),
       field('phone', 'phone'),
@@ -321,6 +320,12 @@ export function definition(key: Resource) {
     display: item.columns.map(lookup)
   };
 }
+export function departmentCategory(row: Row, creating = false) {
+  if (row.deptCategory) return String(row.deptCategory);
+  if (String(row.parentId) === '0') return 'company';
+  return creating ? 'dept' : null;
+}
+
 export function formatCell(f: Field, row: Row) {
   const v = row[f.key];
   return (Array.isArray(v) ? v : [v]).map(x => f.choices?.[String(x)] ?? x ?? '—').join('、');

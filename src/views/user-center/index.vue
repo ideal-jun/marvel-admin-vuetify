@@ -112,7 +112,7 @@ async function handlePwdSubmit() {
             </VAvatar>
             <div class="text-center">
               <div class="text-18px font-600">{{ savedProfile.nickName || authStore.userInfo.userName }}</div>
-              <div class="mt-1 text-13px opacity-60">
+              <div class="mt-1 text-body-small opacity-60">
                 {{ profile.deptName || authStore.userInfo.userName }}
               </div>
             </div>
@@ -120,9 +120,9 @@ async function handlePwdSubmit() {
             <div class="w-full flex flex-col gap-3">
               <div v-for="item in infoItems" :key="item.label" class="flex-y-center gap-2">
                 <VIcon :icon="item.icon" size="18" class="text-primary" />
-                <span class="text-13px opacity-60">{{ item.label }}</span>
+                <span class="text-body-small opacity-60">{{ item.label }}</span>
                 <VSpacer />
-                <span class="text-14px text-right">{{ item.value }}</span>
+                <span class="text-body-medium text-right">{{ item.value }}</span>
               </div>
             </div>
           </VCardText>

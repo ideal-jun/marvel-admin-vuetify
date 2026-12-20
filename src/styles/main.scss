@@ -1,4 +1,28 @@
+@use './settings';
+
 @layer vuetify-overrides {
+  :root {
+    --app-font-size-page: 1.25rem;
+    --app-font-size-title: #{settings.$title-font-size};
+    --app-font-size-body: #{settings.$business-font-size};
+    --app-font-size-action: 0.8125rem;
+    --app-font-size-caption: #{settings.$caption-font-size};
+    --app-font-size-badge: 0.625rem;
+  }
+
+  body {
+    font-size: var(--app-font-size-body);
+  }
+
+  .text-page-title {
+    font-size: var(--app-font-size-page);
+    line-height: 1.4;
+  }
+
+  .text-section-title {
+    font-size: var(--app-font-size-title);
+  }
+
   code,
   pre,
   .v-code {

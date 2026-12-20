@@ -18,6 +18,9 @@ export function validateField(resource: ManagementKey, field: Field, value: unkn
   const { key, label } = field;
   if (Array.isArray(value)) return !field.required || value.length > 0 || $t('validation.select', { label });
   const text = String(value ?? '');
+  if (resource === 'dept' && key === 'parentId' && (!text.trim() || text === '0')) {
+    return $t('validation.select', { label });
+  }
   if (!text.trim()) return !field.required || $t('validation.fill', { label });
   if (resource === 'custom') return true;
   const limit = limits[resource]?.[key];

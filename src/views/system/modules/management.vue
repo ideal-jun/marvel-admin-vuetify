@@ -13,8 +13,9 @@ import { fetchManagementList, fetchManagementDetail, refreshResourceCache } from
 import { useAuth } from '@/hooks/business/auth';
 import { download } from './actions';
 import { useDefinition } from './dictionaries';
+import { treeSearchPaths } from './parent-tree';
 import type { ListPage } from './list-page';
-import { formatCell, protectedRow, type Resource, type Row } from './resources';
+import { departmentCategory, formatCell, protectedRow, type Resource, type Row } from './resources';
 import { cleanFilters, dateLabels, listParams, type SearchValues } from './filters';
 import Editor from './editor.vue';
 
@@ -79,7 +80,7 @@ const treeConfig = spec.tree
       reserve: true
     }
   : undefined;
-const searching = computed(() => spec.tree && Object.values(applied.value).some(Boolean));
+const searching = ref(false);
 const {
   data: rows,
   loading,
@@ -88,12 +89,38 @@ const {
   total,
   getData: load,
   getDataByPage
-} = useProPagination<Row>(({ current, size }) => {
-  return fetchManagementList(spec.url, {
-    ...filters.value,
-    ...(spec.tree ? {} : { pageNum: current, pageSize: size })
-  });
+} = useProPagination<Row>(async ({ current, size }) => {
+  const params = { ...filters.value };
+  if (!treeConfig) {
+    return fetchManagementList(spec.url, { ...params, pageNum: current, pageSize: size });
+  }
+
+  // 只有部门管理按回显的组织类型在本地筛选。
+  const deptCategory = key === 'dept' ? params.deptCategory : undefined;
+  if (key === 'dept') delete params.deptCategory;
+  const { data } = await fetchManagementList(spec.url, params);
+  if (!Array.isArray(data)) return { data };
+  const matches = deptCategory ? data.filter(row => departmentCategory(row) === deptCategory) : data;
+  if (!matches.length) return { data: [] };
+
+  // 服务端筛选可能移除父级，仅在有命中时从同一权限范围的完整列表补齐路径。
+  let nodes = data;
+  if (Object.keys(params).length) {
+    const all = await fetchManagementList(spec.url, {});
+    if (!Array.isArray(all.data)) return { data: null };
+    nodes = all.data;
+  }
+  const visible =
+    nodes === matches ? nodes : treeSearchPaths(treeConfig.rowField, nodes, matches, treeConfig.parentField);
+  if (key !== 'dept') return { data: visible };
+  return { data: visible.map(row => ({ ...row, deptCategory: departmentCategory(row) })) };
 });
+// 和新列表同时切换展开状态，避免搜索时展开旧数据或重置时只恢复部分目录。
+if (spec.tree) {
+  watch(rows, () => {
+    searching.value = Object.keys(applied.value).length > 0;
+  });
+}
 const { id, selected, change, deleteRow, batchDelete } = useManagementActions(
   spec,
   rows,
@@ -130,7 +157,7 @@ async function show(row: Row) {
     return;
   }
   const r = await fetchManagementDetail(spec.url, id(row));
-  if (!r.error) detail.value = r.data;
+  if (!r.error) detail.value = key === 'dept' ? { ...r.data, deptCategory: departmentCategory(r.data) } : r.data;
 }
 </script>
 

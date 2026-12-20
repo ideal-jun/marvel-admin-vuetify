@@ -20,8 +20,8 @@ function open(id?: string, defaults: { parentId?: string; menuType?: 'C' | 'F' }
     form.value = fillForm<MenuForm>(
       {
         menuId: id,
-        parentId: '0',
-        menuType: 'C',
+        parentId: defaults.parentId ?? null,
+        menuType: defaults.menuType ?? 'C',
         menuName: '',
         orderNum: 0,
         path: '',
@@ -42,11 +42,8 @@ function open(id?: string, defaults: { parentId?: string; menuType?: 'C' | 'F' }
     const nodes = await fetchMenuParents();
     if (nodes.error) return false;
     parents.value = parentTree(nodes.data, 'menu', id);
-    if (!id) {
-      form.value.parentId = defaults.parentId ?? '0';
-      form.value.menuType = defaults.menuType ?? 'C';
-    }
-    form.value.parentId = String(form.value.parentId ?? '0');
+    const parentId = String(form.value.parentId ?? '0');
+    form.value.parentId = parentId === '0' ? null : parentId;
 
     return true;
   });
@@ -68,7 +65,9 @@ defineExpose({ open });
     @submit="save"
   >
     <VRow v-if="form">
-      <VCol cols="12" sm="6"><TreeSelect v-model="form.parentId" v-bind="field('parentId')" :items="parents" /></VCol>
+      <VCol cols="12" sm="6">
+        <TreeSelect v-model="form.parentId" v-bind="field('parentId')" :items="parents" clearable />
+      </VCol>
       <VCol cols="12" sm="6">
         <VAutocomplete v-model="form.menuType" v-bind="field('menuType')" :items="options('menuType')" />
       </VCol>

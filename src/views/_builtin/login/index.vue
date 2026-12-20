@@ -45,7 +45,7 @@ const darkBackground = computed(() => {
           </div>
         </header>
         <main class="pt-4">
-          <h3 class="text-16px opacity-100 font-medium m-0">{{ $t('page.login.pwdLogin.title') }}</h3>
+          <h3 class="text-section-title opacity-100 font-medium m-0">{{ $t('page.login.pwdLogin.title') }}</h3>
           <div class="pt-4">
             <PwdLogin />
           </div>

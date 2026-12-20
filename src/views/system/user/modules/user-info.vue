@@ -23,7 +23,7 @@ const entries = computed<[string, string | null | undefined][]>(() => {
 
 <template>
   <div class="flex items-center gap-3 mb-5">
-    <span class="text-h6">{{ user.nickName || user.userName }}</span>
+    <span class="text-section-title">{{ user.nickName || user.userName }}</span>
     <ProTableStatus v-if="user.status" :active="user.status === '1'">
       {{ $t(enableStatusRecord[user.status]) }}
     </ProTableStatus>

@@ -5,13 +5,19 @@ import { borderRadii, elevationPresets, typographyPresets } from 'unocss-preset-
 export const elevations = Object.entries(elevationPresets.md3).map(
   ([level, css]) => [`elevation-${level}`, css] satisfies StaticRule
 );
+const fontSizes: Record<string, string> = {
+  'title-medium': 'var(--app-font-size-title)',
+  'body-medium': 'var(--app-font-size-body)',
+  'body-small': 'var(--app-font-size-caption)'
+};
+
 export const typography = Object.entries(typographyPresets.md3).map(
   ([name, style]) =>
     [
       `text-${name}`,
       {
         'font-family': String(style.fontFamily).replace('--v-font-', '--font-'),
-        'font-size': style.fontSize,
+        'font-size': fontSizes[name] ?? style.fontSize,
         'font-weight': style.fontWeight,
         'line-height': style.lineHeight,
         'letter-spacing': style.letterSpacing,

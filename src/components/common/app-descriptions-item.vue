@@ -6,7 +6,7 @@ defineProps<{ label: string; full?: boolean }>();
 
 <template>
   <div :class="{ full, rows }">
-    <dt :class="rows ? 'font-bold' : 'text-body-2 text-medium-emphasis'">{{ label }}</dt>
+    <dt :class="rows ? 'font-bold' : 'text-body-medium text-medium-emphasis'">{{ label }}</dt>
     <dd :class="{ 'mt-1': !rows }"><slot /></dd>
   </div>
 </template>

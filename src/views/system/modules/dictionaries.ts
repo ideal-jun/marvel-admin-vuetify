@@ -3,6 +3,7 @@ import { useDict } from '@/store/modules/dict';
 import { definition, type Resource, type Field } from './resources';
 
 const dictionaries: Record<string, string> = {
+  deptCategory: 'sys_dept_category',
   gender: 'sys_user_gender',
   noticeType: 'sys_notice_type',
   visible: 'sys_show_hide',

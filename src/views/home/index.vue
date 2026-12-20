@@ -43,7 +43,7 @@ const queues = computed(() => visibleQueues(hasPage, hasAuth('workflow:instance:
 
     <ShortcutPanel :key="'links-' + auth.userInfo.userId" />
     <VCard class="shadow-sm">
-      <h2 class="heading">
+      <h2 class="heading text-section-title">
         <VIcon icon="mdi-chart-donut" />
         {{ $t('page.home.distribution') }}
       </h2>
@@ -74,7 +74,6 @@ const queues = computed(() => visibleQueues(hasPage, hasAuth('workflow:instance:
   gap: 8px;
   margin: 0;
   padding: 16px 20px 8px;
-  font-size: 17px;
   font-weight: 600;
 }
 .heading .v-icon {
