@@ -1,30 +1,12 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, h, ref, type AsyncComponentLoader } from 'vue';
-import { VBtn } from 'vuetify/components';
+import { computed, ref } from 'vue';
 import { useAppStore } from '@/store/modules/app';
 import { $t } from '@/locales';
-
-function lazyPanel(loader: AsyncComponentLoader) {
-  const version = ref(0);
-  const panel = defineAsyncComponent({
-    loader,
-    onError(error, retry, fail, attempts) {
-      if (attempts === 1 && error instanceof TypeError) setTimeout(retry, 300);
-      else fail();
-    },
-    errorComponent: () =>
-      h(VBtn, { block: true, variant: 'text', prependIcon: 'mdi-refresh', onClick: () => version.value++ }, () =>
-        $t('page.home.retry')
-      )
-  });
-  return () => h(panel, { key: version.value });
-}
-
-const AppearanceSettings = lazyPanel(() => import('./modules/appearance/index.vue'));
-const LayoutSettings = lazyPanel(() => import('./modules/layout/index.vue'));
-const GeneralSettings = lazyPanel(() => import('./modules/general/index.vue'));
-const ConfigOperation = lazyPanel(() => import('./modules/config-operation.vue'));
-const PresetSettings = lazyPanel(() => import('./modules/preset/index.vue'));
+import AppearanceSettings from './modules/appearance/index.vue';
+import LayoutSettings from './modules/layout/index.vue';
+import GeneralSettings from './modules/general/index.vue';
+import ConfigOperation from './modules/config-operation.vue';
+import PresetSettings from './modules/preset/index.vue';
 
 defineOptions({
   name: 'ThemeDrawer'
