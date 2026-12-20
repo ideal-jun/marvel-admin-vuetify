@@ -19,7 +19,7 @@ const themeStore = useThemeStore();
 
 const isVertical = computed(() => themeStore.layout.mode === 'vertical');
 
-const tabExtensionHeight = computed(() => (themeStore.tab.visible ? themeStore.tab.height : 0));
+const showTabs = computed(() => !appStore.isMobile && themeStore.tab.visible);
 
 const headerProps = computed<App.Global.HeaderProps>(() => {
   if (isVertical.value) {
@@ -34,12 +34,12 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
   <GlobalSider />
   <VAppBar
     :height="appStore.fullContent ? 0 : themeStore.header.height"
-    :extension-height="tabExtensionHeight"
+    :extension-height="showTabs ? themeStore.tab.height : 0"
     elevation="1"
   >
     <GlobalHeader v-if="!appStore.fullContent" v-bind="headerProps" />
 
-    <template v-if="themeStore.tab.visible" #extension>
+    <template v-if="showTabs" #extension>
       <GlobalTab />
     </template>
   </VAppBar>

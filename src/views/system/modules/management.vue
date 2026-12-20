@@ -231,7 +231,6 @@ async function show(row: Row) {
       :tree-config="treeConfig"
       :searching="searching"
       height="100%"
-      style="min-height: 260px"
       :aria-label="spec.title"
       @reset-columns="resetColumns"
       @add="editor?.open(undefined, dictType ? { dictType } : departmentId ? { deptId: departmentId } : {})"

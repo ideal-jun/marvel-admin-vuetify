@@ -131,7 +131,6 @@ async function submit() {
       :show-select="canAssign"
       :selectable="selectable"
       height="100%"
-      style="min-height: 260px"
       @reset-columns="resetColumns"
       @refresh="load"
     >

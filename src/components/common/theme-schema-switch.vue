@@ -33,6 +33,7 @@ const tooltipContent = computed(() => {
   <ButtonIcon
     :icon="themeSchemeIcons[themeScheme]"
     :aria-label="$t('icon.themeSchema')"
+    :aria-description="$t(`theme.appearance.themeSchema.${themeScheme}`)"
     :tooltip-content="tooltipContent"
     :tooltip-placement="tooltipPlacement"
     @click="toggleTheme"

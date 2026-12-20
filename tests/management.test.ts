@@ -2,7 +2,7 @@ import { parentTree, treeSearchPaths } from '../src/views/system/modules/parent-
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { commandRows, hitRate } from '../src/views/monitor/cache/stats';
-import { filterTree, treeOptions } from '../src/components/advanced/tree-options';
+import { filterTree, treeFilterLabel, treeOptions } from '../src/components/advanced/tree-options';
 import { canAssignUser, managementAccess } from '../src/views/system/modules/permissions';
 import { departmentCategory, formatCell, protectedRow, resources } from '../src/views/system/modules/resources';
 import { validateField } from '../src/views/system/modules/validation';
@@ -163,6 +163,28 @@ test('菜单上级可留空，选项排除虚拟根、自身、所有下级以�
   );
   assert.deepEqual(options[1]?.ancestors, ['1']);
 });
+test('部门筛选标签保留直接父级，同名路径按需补上更高层级', () => {
+  const options = treeOptions([
+    {
+      id: '1',
+      label: '集团',
+      children: ['深圳', '长沙'].map(city => ({
+        id: city,
+        label: city,
+        children: [
+          { id: city + '1', label: '财务部' },
+          { id: city + '2', label: '分部', children: [{ id: city + '3', label: '研发部' }] }
+        ]
+      }))
+    }
+  ]);
+  assert.deepEqual(treeFilterLabel(options, '长沙1'), { text: '长沙 / 财务部', path: '集团 / 长沙 / 财务部' });
+  assert.equal(treeFilterLabel(options, '深圳3')?.text, '深圳 / 分部 / 研发部');
+  assert.equal(treeFilterLabel(options, '深圳')?.text, '集团 / 深圳');
+  assert.equal(treeFilterLabel(options, '1')?.text, '集团');
+  assert.equal(treeFilterLabel(options, 'missing'), undefined);
+});
+
 test('树形下拉按路径区分同名节点，保留禁选父级，回显名称不带缩进', () => {
   const nodes = [
     {

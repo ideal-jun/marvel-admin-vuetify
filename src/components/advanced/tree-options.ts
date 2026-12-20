@@ -36,6 +36,20 @@ export function treeOptions(nodes: TreeNode[], showPath = false) {
   return result;
 }
 
+// 标签至少显示直接父级。父级也重名时，逐级向上补齐到能区分为止。
+export function treeFilterLabel(options: ReturnType<typeof treeOptions>, id: string) {
+  const selected = options.find(item => item.value === id);
+  if (!selected) return undefined;
+  const peers = options.filter(item => item !== selected && item.label === selected.label);
+  const labels = new Map(options.map(item => [item.value, item.label]));
+  let text = selected.label;
+  for (const parent of selected.ancestors.slice().reverse()) {
+    text = labels.get(parent) + ' / ' + text;
+    if (!peers.some(item => item.path === text || item.path.endsWith(' / ' + text))) break;
+  }
+  return { text, path: selected.path };
+}
+
 // 只渲染匹配路径，确保缩进线在最后一个可见节点结束。
 export function filterTree(nodes: TreeNode[], search: string) {
   const query = search.trim().toLocaleLowerCase();

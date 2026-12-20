@@ -10,7 +10,13 @@ const appStore = useAppStore();
 </script>
 
 <template>
-  <ButtonIcon icon="mdi-palette-outline" :tooltip-content="$t('icon.themeConfig')" @click="appStore.openThemeDrawer" />
+  <ButtonIcon
+    icon="mdi-palette-outline"
+    :tooltip-content="$t('icon.themeConfig')"
+    :aria-expanded="appStore.themeDrawerVisible"
+    aria-haspopup="dialog"
+    @click="appStore.openThemeDrawer"
+  />
 </template>
 
 <style scoped></style>

@@ -33,11 +33,16 @@ function changeLang(lang: App.I18n.LangType) {
 </script>
 
 <template>
-  <VMenu location="bottom end" :open-on-hover="true">
+  <VMenu location="bottom end" open-on-hover open-on-click :open-on-focus="false">
     <template #activator="{ props: activatorProps }">
-      <div v-bind="activatorProps">
-        <ButtonIcon :tooltip-content="tooltipContent" icon="mdi-translate" tooltip-placement="left"></ButtonIcon>
-      </div>
+      <ButtonIcon
+        v-bind="activatorProps"
+        :aria-label="$t('icon.lang')"
+        :aria-description="langOptions.find(option => option.key === lang)?.label"
+        :tooltip-content="tooltipContent"
+        icon="mdi-translate"
+        tooltip-placement="left"
+      />
     </template>
 
     <VList density="compact" color="primary" nav class="pa-1">

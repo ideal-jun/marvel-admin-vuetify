@@ -25,6 +25,8 @@ withDefaults(defineProps<Props>(), {
       location: 'bottom'
     }"
     :icon="icon"
+    :aria-label="icon ? $t('icon.reload') : undefined"
+    :aria-busy="loading"
     :size="size"
     variant="text"
   >

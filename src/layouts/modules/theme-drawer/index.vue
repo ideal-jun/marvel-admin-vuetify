@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { useAppStore } from '@/store/modules/app';
 import { $t } from '@/locales';
 import AppearanceSettings from './modules/appearance/index.vue';
@@ -18,14 +18,43 @@ const activeTab = ref('appearance');
 const initialized = computed<boolean>(previous => previous || appStore.themeDrawerVisible);
 
 const drawerWidth = computed(() => (appStore.isMobile ? '90vw' : 400));
+const title = useTemplateRef('title');
+let opener: HTMLElement | null = null;
+watch(
+  () => appStore.themeDrawerVisible,
+  async open => {
+    if (open) {
+      opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      await nextTick();
+      title.value?.focus({ preventScroll: true });
+    } else {
+      await nextTick();
+      opener?.focus({ preventScroll: true });
+      opener = null;
+    }
+  },
+  { immediate: true }
+);
 </script>
 
 <template>
-  <VNavigationDrawer v-model="appStore.themeDrawerVisible" temporary location="right" :width="drawerWidth" order="-1">
+  <VNavigationDrawer
+    v-model="appStore.themeDrawerVisible"
+    temporary
+    retain-focus
+    tag="aside"
+    role="dialog"
+    aria-modal="true"
+    :aria-label="$t('theme.themeDrawerTitle')"
+    location="right"
+    :width="drawerWidth"
+    order="-1"
+    @keydown.esc.stop="appStore.closeThemeDrawer"
+  >
     <template #prepend>
       <div class="flex-y-center justify-between px-4 py-3">
-        <h3 class="m-0 text-title-medium">{{ $t('theme.themeDrawerTitle') }}</h3>
-        <ButtonIcon icon="mdi-close" @click="appStore.themeDrawerVisible = false" />
+        <h3 ref="title" tabindex="-1" class="m-0 text-title-medium">{{ $t('theme.themeDrawerTitle') }}</h3>
+        <ButtonIcon icon="mdi-close" :aria-label="$t('common.close')" @click="appStore.closeThemeDrawer" />
       </div>
 
       <VTabs v-model="activeTab" inset density="compact" grow :show-arrows="false" class="drawer-tabs mx-4 shadow-none">

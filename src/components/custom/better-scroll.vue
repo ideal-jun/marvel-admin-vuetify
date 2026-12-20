@@ -16,6 +16,7 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const emit = defineEmits<{ refresh: [] }>();
 
 const bsWrapper = ref<HTMLElement>();
 const bsContent = ref<HTMLElement>();
@@ -31,8 +32,10 @@ function initBetterScroll() {
 }
 
 // refresh BS when scroll element size changed
-watch([() => wrapWidth.value, () => width.value, () => height.value], () => {
-  instance.value?.refresh();
+watch([wrapWidth, width, height], () => {
+  if (!instance.value) return;
+  instance.value.refresh();
+  emit('refresh');
 });
 
 onMounted(() => {

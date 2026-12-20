@@ -153,6 +153,8 @@ watch(selected, keys => {
   if (keys.length) api.setCheckboxRowByKey(keys, true);
 });
 
+let loadedPage = page.value;
+let loadedSize = pageSize.value;
 // 搜索时临时展开匹配路径。退出搜索后按主键恢复原来的展开状态。
 let beforeSearch: Key[] | undefined;
 watch(
@@ -166,6 +168,13 @@ watch(
     if (searching && !beforeSearch) beforeSearch = api.getTreeExpandRecords().map(keyOf);
     await api.loadData(data);
     if (stale) return;
+    // VXE 加载数据时会恢复旧位置，翻页后再回到首行，同页刷新保留位置。
+    if (loadedPage !== page.value || loadedSize !== pageSize.value) {
+      loadedPage = page.value;
+      loadedSize = pageSize.value;
+      await api.scrollTo({ top: 0 });
+      if (stale) return;
+    }
     if (props.showSelect && selected.value.length) api.setCheckboxRowByKey(selected.value, true);
     if (!tree.value) return;
     if (searching) {

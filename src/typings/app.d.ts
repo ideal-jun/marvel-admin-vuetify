@@ -1136,6 +1136,11 @@ declare namespace App {
         lang: string;
         fullscreen: string;
         fullscreenExit: string;
+        browserFullscreen: string;
+        browserFullscreenFailed: string;
+        exitBrowserFullscreen: string;
+        contentFullscreen: string;
+        exitContentFullscreen: string;
         reload: string;
         collapse: string;
         expand: string;

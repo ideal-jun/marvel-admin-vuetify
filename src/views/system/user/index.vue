@@ -157,7 +157,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
       :selected="applied.deptId"
       @update:selected="selectDepartment"
     />
-    <ListPageLayout class="main-panel">
+    <ListPageLayout>
       <template #search>
         <UserSearch v-model:model="filters" :applied="applied" @search="search" @reset="reset" />
       </template>
@@ -187,14 +187,15 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
       >
         <template #toolbarInfo>
           <VChip
-            v-if="applied.deptId && tree?.selectedName"
+            v-if="applied.deptId && tree?.selectedLabel"
+            :title="tree.selectedLabel.path"
             size="small"
             color="primary"
-            class="ms-2"
+            class="department-filter"
             closable
             @click:close="selectDepartment(null)"
           >
-            {{ tree.selectedName }}
+            {{ tree.selectedLabel.text }}
           </VChip>
         </template>
         <template #toolbarActions>
@@ -291,6 +292,15 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
 </template>
 
 <style scoped>
+.department-filter {
+  max-width: 100%;
+  height: auto;
+  min-height: 24px;
+}
+.department-filter :deep(.v-chip__content) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .user-layout :deep(button.panel-heading),
 .user-link {
   appearance: none;
@@ -328,9 +338,6 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
     grid-template-columns: 52px minmax(0, 1fr);
   }
 }
-.main-panel {
-  gap: 16px;
-}
 .user-layout :deep(button.panel-heading) {
   display: flex;
   align-items: center;
@@ -349,18 +356,6 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
   background: rgba(var(--v-theme-on-surface), 0.035);
 }
 
-.main-panel :deep(.v-expansion-panels) {
-  flex-shrink: 0;
-}
-.main-panel > :deep(.v-card) {
-  flex: 1 0 auto;
-}
-.main-panel :deep(.pro-table__body) {
-  flex: 1 0 128px;
-}
-.main-panel :deep(.pro-table) {
-  flex-shrink: 0;
-}
 @media (max-width: 900px) {
   .user-layout {
     grid-template-columns: minmax(0, 1fr);

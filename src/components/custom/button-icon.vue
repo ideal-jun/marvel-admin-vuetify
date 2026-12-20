@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, mergeProps } from 'vue';
 import { twMerge } from 'tailwind-merge';
 
 defineOptions({
@@ -52,7 +52,13 @@ const location = computed(() => LOCATIONS[props.tooltipPlacement]);
   <VTooltip :location="location" :z-index="props.zIndex" :disabled="!tooltipContent">
     <template #activator="{ props: activatorProps }">
       <VIconBtn
-        v-bind="{ ...activatorProps, ...$attrs }"
+        v-bind="
+          mergeProps(
+            activatorProps,
+            { 'aria-label': tooltipContent || undefined, 'aria-describedby': undefined },
+            $attrs
+          )
+        "
         :icon="icon"
         icon-size="20"
         variant="text"

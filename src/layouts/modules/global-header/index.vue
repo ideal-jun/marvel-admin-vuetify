@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { useFullscreen } from '@vueuse/core';
+import { $t } from '@/locales';
+import { message } from '@/utils/ui';
 import { useAppStore } from '@/store/modules/app';
 import { useThemeStore } from '@/store/modules/theme';
 import InboxButton from './inbox-button.vue';
@@ -27,23 +29,31 @@ defineProps<Props>();
 
 const appStore = useAppStore();
 const themeStore = useThemeStore();
-const { isFullscreen, toggle } = useFullscreen();
+const { isFullscreen, isSupported, toggle } = useFullscreen();
+
+async function toggleBrowserFullscreen() {
+  try {
+    await toggle();
+  } catch {
+    message.warning($t('icon.browserFullscreenFailed'));
+  }
+}
 </script>
 
 <template>
-  <div class="h-full w-full flex-y-center px-3">
+  <div class="global-header h-full w-full flex-y-center px-3">
     <GlobalLogo v-if="showLogo" class="h-full" :style="{ width: themeStore.sider.width + 'px' }" />
     <MenuToggler v-if="showMenuToggler" :collapsed="appStore.siderCollapse" @click="appStore.toggleSiderCollapse" />
     <div v-if="showMenu" class="h-full flex-y-center flex-1-hidden">
       <HorizontalMenu />
     </div>
-    <div v-else class="h-full flex-y-center flex-1-hidden">
+    <div v-else class="breadcrumb-area h-full flex-y-center flex-1-hidden">
       <GlobalBreadcrumb v-if="!appStore.isMobile" class="ml-12px" />
     </div>
     <div class="h-full flex-y-center justify-end" :class="{ 'gap-2': !appStore.isMobile }">
       <GlobalSearch v-if="themeStore.header.globalSearch.visible" />
       <InboxButton />
-      <FullScreen v-if="!appStore.isMobile" :full="isFullscreen" @click="toggle" />
+      <FullScreen v-if="!appStore.isMobile && isSupported" :full="isFullscreen" @click="toggleBrowserFullscreen" />
       <LangSwitch
         v-if="themeStore.header.multilingual.visible && !appStore.isMobile"
         :lang="appStore.locale"
@@ -57,4 +67,11 @@ const { isFullscreen, toggle } = useFullscreen();
   </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+.global-header {
+  container: app-header / inline-size;
+}
+.breadcrumb-area {
+  container: breadcrumb-area / inline-size;
+}
+</style>

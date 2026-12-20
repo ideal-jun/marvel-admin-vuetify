@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import { nextTick, reactive, ref, watch } from 'vue';
+import { reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { useElementBounding } from '@vueuse/core';
 import { PageTab } from '@marvel/materials';
 import { useAppStore } from '@/store/modules/app';
 import { useAppTheme } from '@/hooks/common/theme';
 import { useThemeStore } from '@/store/modules/theme';
 import { useTabStore } from '@/store/modules/tab';
-import { isPC } from '@/utils/agent';
 import BetterScroll from '@/components/custom/better-scroll.vue';
 import ContextMenu from './context-menu.vue';
 
@@ -22,55 +20,27 @@ const { isDark } = useAppTheme();
 const tabStore = useTabStore();
 
 const bsWrapper = ref<HTMLElement>();
-const { width: bsWrapperWidth, left: bsWrapperLeft } = useElementBounding(bsWrapper);
 const bsScroll = ref<InstanceType<typeof BetterScroll>>();
 const tabRef = ref<HTMLElement>();
-const isPCFlag = isPC();
 
 const TAB_DATA_ID = 'data-tab-id';
 const MIDDLE_MOUSE_BUTTON = 1;
-const RIGHT_MOUSE_BUTTON = 2;
 
-type TabNamedNodeMap = NamedNodeMap & {
-  [TAB_DATA_ID]: Attr;
-};
+function revealActiveTab() {
+  const scroll = bsScroll.value?.instance;
+  const strip = tabRef.value;
+  const width = bsWrapper.value?.clientWidth;
+  if (!scroll || !strip || !width) return;
+  const active = Array.from(strip.children).find(el => el.getAttribute(TAB_DATA_ID) === tabStore.activeTabId);
+  if (!active) return;
 
-async function scrollToActiveTab() {
-  await nextTick();
-  if (!tabRef.value) return;
-
-  const { children } = tabRef.value;
-
-  for (let i = 0; i < children.length; i += 1) {
-    const child = children[i];
-
-    const { value: tabId } = (child.attributes as TabNamedNodeMap)[TAB_DATA_ID];
-
-    if (tabId === tabStore.activeTabId) {
-      const { left, width } = child.getBoundingClientRect();
-      const clientX = left + width / 2;
-
-      setTimeout(() => {
-        scrollByClientX(clientX);
-      }, 50);
-
-      break;
-    }
-  }
-}
-
-function scrollByClientX(clientX: number) {
-  const currentX = clientX - bsWrapperLeft.value;
-  const deltaX = currentX - bsWrapperWidth.value / 2;
-
-  if (bsScroll.value?.instance) {
-    const { maxScrollX, x: leftX, scrollBy } = bsScroll.value.instance;
-
-    const rightX = maxScrollX - leftX;
-    const update = deltaX > 0 ? Math.max(-deltaX, rightX) : Math.min(-deltaX, -leftX);
-
-    scrollBy(update, 0, 300);
-  }
+  // 使用内容坐标，避开侧栏过渡和滚动动画中的临时偏移。
+  const rect = active.getBoundingClientRect();
+  const start = rect.left - strip.getBoundingClientRect().left;
+  const left = start + scroll.x;
+  if (left >= 0 && left + rect.width <= width) return;
+  const target = (width - rect.width) / 2 - start;
+  scroll.scrollTo(Math.max(scroll.maxScrollX, Math.min(0, target)), 0);
 }
 
 function getContextMenuDisabledKeys(tabId: string) {
@@ -100,12 +70,6 @@ function handleMousedown(e: MouseEvent, tab: App.Global.Tab) {
 
   e.preventDefault();
   handleCloseTab(tab);
-}
-
-function switchTab(e: MouseEvent, tab: App.Global.Tab) {
-  if ([MIDDLE_MOUSE_BUTTON, RIGHT_MOUSE_BUTTON].includes(e.button)) return;
-
-  tabStore.switchRouteByTab(tab);
 }
 
 async function refresh() {
@@ -172,12 +136,7 @@ watch(
     tabStore.addTab(route);
   }
 );
-watch(
-  () => tabStore.activeTabId,
-  () => {
-    scrollToActiveTab();
-  }
-);
+watch(() => tabStore.activeTabId, revealActiveTab, { flush: 'post' });
 
 // init
 init();
@@ -185,8 +144,13 @@ init();
 
 <template>
   <div class="bg-surface h-full w-full flex-y-center px-4">
-    <div ref="bsWrapper" class="h-full flex-1-hidden">
-      <BetterScroll ref="bsScroll" :options="{ scrollX: true, scrollY: false, click: !isPCFlag }" @click="removeFocus">
+    <div ref="bsWrapper" class="tab-viewport h-full flex-1-hidden">
+      <BetterScroll
+        ref="bsScroll"
+        :options="{ scrollX: true, scrollY: false, click: true, disableMouse: false }"
+        @refresh="revealActiveTab"
+        @click="removeFocus"
+      >
         <div
           ref="tabRef"
           class="h-full flex pr-18px"
@@ -203,7 +167,7 @@ init();
             :active="tab.id === tabStore.activeTabId"
             active-color="rgb(var(--v-theme-primary))"
             :closable="!tabStore.isTabRetain(tab.id)"
-            @pointerdown="switchTab($event, tab)"
+            @click="tabStore.switchRouteByTab(tab)"
             @mousedown="handleMousedown($event, tab)"
             @close="handleCloseTab(tab)"
             @contextmenu="handleContextMenu($event, tab.id)"
@@ -211,13 +175,13 @@ init();
             <template #prefix>
               <SvgIcon :icon="tab.icon" :local-icon="tab.localIcon" class="inline-block align-text-top text-16px" />
             </template>
-            <div class="max-w-240px ellipsis-text text-body-medium">{{ tab.label }}</div>
+            <div class="tab-label ellipsis-text text-body-medium" :title="tab.label">{{ tab.label }}</div>
           </PageTab>
         </div>
       </BetterScroll>
     </div>
     <ReloadButton :loading="!appStore.reloadFlag" icon @click="refresh" />
-    <FullScreen :full="appStore.fullContent" @click="appStore.toggleFullContent" />
+    <FullScreen content-only :full="appStore.fullContent" @click="appStore.toggleFullContent" />
   </div>
   <ContextMenu
     v-model:visible="dropdown.visible"
@@ -228,4 +192,11 @@ init();
   />
 </template>
 
-<style scoped></style>
+<style scoped>
+.tab-viewport {
+  container-type: inline-size;
+}
+.tab-label {
+  max-width: clamp(4em, 100cqi - 112px, 240px);
+}
+</style>

@@ -90,6 +90,18 @@ export const run: BrowserCheck = (browser, report) =>
       await page.setViewportSize(sizes[0]);
       await page.goto('/system/' + path, { waitUntil: 'domcontentloaded' });
       await page.locator('.pro-table tbody tr[rowid]').first().waitFor();
+      const header = page.locator('header.v-app-bar');
+      for (const name of ['浏览器全屏', '切换语言', '主题模式', '主题配置', '刷新页面', '内容区全屏']) {
+        await header.getByRole('button', { name, exact: true }).waitFor();
+      }
+      const settings = header.getByRole('button', { name: '主题配置', exact: true });
+      await settings.press('Enter');
+      const drawer = page.getByRole('dialog', { name: '主题配置' });
+      await drawer.locator('h3:focus').waitFor();
+      await page.keyboard.press('Tab');
+      await drawer.locator('button:focus').waitFor();
+      await page.keyboard.press('Escape');
+      await header.locator('button[aria-label="主题配置"]:focus').waitFor();
       for (const theme of ['light', 'dark']) {
         const app = page.locator('.v-application.v-theme--' + theme);
         if (!(await app.count())) await page.getByRole('button', { name: '主题模式', exact: true }).first().click();

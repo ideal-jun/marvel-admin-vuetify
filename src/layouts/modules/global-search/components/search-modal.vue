@@ -113,6 +113,8 @@ function handleSelect(item: unknown) {
           location: 'bottom'
         }"
         v-bind="props"
+        class="global-search-trigger"
+        :aria-label="$t('common.search')"
         prepend-icon="mdi-magnify"
       >
         {{ $t('common.search') }}
@@ -150,6 +152,21 @@ function handleSelect(item: unknown) {
 </template>
 
 <style lang="scss">
+@container app-header (max-width: 880px) {
+  .global-search-trigger.v-btn {
+    min-width: 40px;
+    padding-inline: 0;
+
+    .v-btn__prepend {
+      margin: 0;
+    }
+    .v-btn__content,
+    .v-btn__append {
+      display: none;
+    }
+  }
+}
+
 @layer vuetify-overrides {
   // 弹窗挂载到 overlay 容器，只匹配本搜索列表。
   .search-results .v-list-item {

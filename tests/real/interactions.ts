@@ -21,7 +21,25 @@ async function query(page: Page, path: string, action: Locator, num = 1) {
 export async function pagination(page: Page) {
   const next = page.locator('.pro-table__pagination .v-pagination__next button');
   assert.ok(await next.isEnabled(), '字典类型需至少两页数据');
-  await query(page, 'dict/type', next, 2);
+  const original = page.viewportSize();
+  try {
+    await page.setViewportSize({ width: 1024, height: 600 });
+    await page.locator('.search-form').waitFor();
+    await page.waitForFunction(() => {
+      const pager = document.querySelector('.pro-table__pagination')!;
+      const card = pager.closest('.v-card')!;
+      return pager.getBoundingClientRect().bottom <= card.getBoundingClientRect().bottom + 1;
+    });
+    const grid = page.locator('.vxe-table--body-inner-wrapper').first();
+    await grid.evaluate(el => {
+      el.scrollTop = el.scrollHeight;
+    });
+    await page.waitForFunction(() => document.querySelector('.vxe-table--body-inner-wrapper')!.scrollTop > 0);
+    await query(page, 'dict/type', next, 2);
+    await page.waitForFunction(() => document.querySelector('.vxe-table--body-inner-wrapper')!.scrollTop === 0);
+  } finally {
+    if (original) await page.setViewportSize(original);
+  }
   await query(page, 'dict/type', button(page.locator('.pro-table__toolbar'), '刷新'), 2);
   await query(page, 'dict/type', page.locator('.search-form button[type=submit]'));
 }

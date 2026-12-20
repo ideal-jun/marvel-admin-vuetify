@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useDisplay } from 'vuetify';
-import { filterTree, treeOptions } from '@/components/advanced/tree-options';
+import { filterTree, treeFilterLabel, treeOptions } from '@/components/advanced/tree-options';
 import { fetchDepartments } from '@/service/api';
 import { useDepartmentCategories } from '@/hooks/business/department-tree';
 import { $t } from '@/locales';
@@ -54,16 +54,9 @@ function select(ids: unknown[]) {
 function clear() {
   keyword.value = '';
 }
-function findName(nodes: Api.SystemManage.DepartmentNode[]): string | undefined {
-  for (const node of nodes) {
-    if (String(node.id) === selected.value) return node.label;
-    const match = node.children && findName(node.children);
-    if (match) return match;
-  }
-  return undefined;
-}
-const selectedName = computed(() => selected.value && findName(departments.value));
-defineExpose({ clear, selectedName });
+const options = computed(() => treeOptions(departments.value));
+const selectedLabel = computed(() => selected.value && treeFilterLabel(options.value, selected.value));
+defineExpose({ clear, selectedLabel });
 onMounted(load);
 </script>
 

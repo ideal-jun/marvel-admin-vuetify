@@ -86,7 +86,6 @@ async function save() {
       :selectable="row => row.status === '0'"
       :loading="loading"
       height="100%"
-      style="min-height: 260px"
       @reset-columns="resetColumns"
     >
       <template #toolbarActions>
