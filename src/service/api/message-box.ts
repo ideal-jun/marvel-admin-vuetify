@@ -37,15 +37,25 @@ export async function listenForMessages(signal: AbortSignal, notify: (workflow: 
   return readMessageStream(response.body, notify);
 }
 
-export function fetchInbox(filter: string, page: number) {
-  return request<{ rows: InboxMessage[]; total: number }>({ url: '/resource/message/inbox', params: { filter, page } });
+export type MessageScope = 'all' | 'unread' | 'read';
+export function fetchInbox(category: MessageCategory | 'all', filter: MessageScope, page: number) {
+  return request<{ rows: InboxMessage[]; total: number }>({
+    url: '/resource/message/inbox',
+    params: { category: category === 'all' ? undefined : category, filter, page }
+  });
 }
 export function fetchUnreadByCategory() {
   return request<Record<MessageCategory, number | string>>({ url: '/resource/message/unreadByCategory' });
 }
-export function markMessage(id?: string, hide = false) {
+export function markMessagesRead(category?: MessageCategory) {
   return request<void>({
-    url: id ? `/resource/message/${id}/read` : '/resource/message/read-all',
+    url: '/resource/message/read-all' + (category ? '/' + category : ''),
+    method: 'PUT'
+  });
+}
+export function markMessage(id: string, hide = false) {
+  return request<void>({
+    url: `/resource/message/${id}/read`,
     method: 'PUT',
     params: { hide }
   });

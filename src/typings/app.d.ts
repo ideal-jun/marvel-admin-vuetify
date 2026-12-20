@@ -496,6 +496,10 @@ declare namespace App {
           title: string;
           hide: string;
           empty: string;
+          status: string;
+          noMatch: string;
+          markRead: string;
+          readCategory: string;
           readAll: string;
         };
         asyncTask: {

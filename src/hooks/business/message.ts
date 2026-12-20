@@ -1,6 +1,11 @@
 import type { PageKey } from '@/typings/generated/pages';
-import type { InboxMessage } from '@/service/api/message-box';
+import type { InboxMessage, UnreadCounts, MessageCategory } from '@/service/api/message-box';
 import type { Queue } from '@/service/api/workflow-runtime';
+
+export function defaultMessageCategory(counts: UnreadCounts): MessageCategory {
+  const order: MessageCategory[] = ['system', 'notice', 'workflow'];
+  return order.find(key => counts[key] > 0) ?? 'system';
+}
 
 export const queues = [
   { key: 'waiting', page: 'workflow/task/taskWaiting' },

@@ -882,7 +882,11 @@ const local: App.I18n.Schema = {
       title: '消息中心',
       hide: '隐藏此消息',
       empty: '近 30 天暂无消息',
-      readAll: '全部已读'
+      status: '状态',
+      noMatch: '暂无{status}消息',
+      markRead: '标为已读',
+      readCategory: '仅{name}消息（{count}）',
+      readAll: '所有分类（{count}）'
     },
     asyncTask: {
       deleteFile: '删除文件',

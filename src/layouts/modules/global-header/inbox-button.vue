@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import UnreadBadge from '@/components/business/unread-badge.vue';
 import MessageDetailDialog from '@/components/business/message-detail-dialog.vue';
-import { messageTitle } from '@/hooks/business/message';
+import { defaultMessageCategory, messageTitle } from '@/hooks/business/message';
 import { useMessageStream } from '@/hooks/business/use-message-stream';
 import { $t } from '@/locales';
 import { computed, ref, watch, useTemplateRef } from 'vue';
@@ -9,7 +9,7 @@ import dayjs from 'dayjs';
 import { useThemeStore } from '@/store/modules/theme';
 import { useAuthStore } from '@/store/modules/auth';
 import { useInboxStore } from '@/store/modules/inbox';
-import { fetchInbox, type InboxMessage } from '@/service/api/message-box';
+import { fetchInbox, type InboxMessage, type MessageCategory, type MessageScope } from '@/service/api/message-box';
 
 const auth = useAuthStore();
 const theme = useThemeStore();
@@ -18,10 +18,13 @@ const open = ref(false);
 const selected = ref<InboxMessage>();
 const rows = ref<InboxMessage[]>([]);
 const total = ref(0);
-const filter = ref('system');
+const category = ref<MessageCategory | 'all'>('system');
+const scope = ref<MessageScope>('all');
+const currentCategory = computed(() => (category.value === 'all' ? undefined : category.value));
+let manual = false;
 const scopeOpen = ref(false);
+const markOpen = ref(false);
 const scopes = ['all', 'unread', 'read'] as const;
-const scope = computed(() => scopes.find(key => filter.value === key));
 const list = useTemplateRef('list');
 const categories = {
   system: { icon: 'mdi-bell-outline', color: 'primary' },
@@ -49,13 +52,14 @@ const choices = computed(() => ({
   workflow: $t('page.inbox.workflow')
 }));
 
-useMessageStream(() => auth.token, store.refresh);
+useMessageStream(() => auth.token, store.notify);
 watch(
   () => auth.token,
   () => {
     rows.value = [];
     total.value = 0;
-    filter.value = 'system';
+    category.value = 'system';
+    scope.value = 'all';
     page.value = 1;
     selected.value = undefined;
     open.value = false;
@@ -63,15 +67,39 @@ watch(
   },
   { immediate: true }
 );
-watch(filter, () => {
+watch(open, async (visible, _, cleanup) => {
+  scopeOpen.value = false;
+  markOpen.value = false;
+  if (!visible) return;
+  let current = true;
+  cleanup(() => {
+    current = false;
+  });
+  manual = false;
+  page.value = 1;
+  scope.value = 'all';
+  category.value = defaultMessageCategory(store.unreadByCategory);
+  if ((await store.refreshCounts()) && current && !manual) {
+    category.value = defaultMessageCategory(store.unreadByCategory);
+  }
+});
+function markRead(target: MessageCategory | 'all') {
+  markOpen.value = false;
+  store.markAll(target === 'all' ? undefined : target);
+}
+function selectCategory(key: MessageCategory | 'all') {
+  manual = true;
+  category.value = key;
+}
+watch([category, scope], () => {
   page.value = 1;
   total.value = 0;
 });
-watch([filter, page], () => {
+watch([category, scope, page], () => {
   rows.value = [];
   list.value?.scrollTo(0, 0);
 });
-watch([open, filter, page, reload, () => store.revision], async (_, __, cleanup) => {
+watch([open, category, scope, page, reload, () => store.revision], async (_, __, cleanup) => {
   if (!open.value) return;
   let current = true;
   cleanup(() => {
@@ -79,7 +107,7 @@ watch([open, filter, page, reload, () => store.revision], async (_, __, cleanup)
   });
   failed.value = false;
   loading.value = true;
-  const { data, error } = await fetchInbox(filter.value, page.value);
+  const { data, error } = await fetchInbox(category.value, scope.value, page.value);
   if (!current) return;
   loading.value = false;
   if (error) {
@@ -91,7 +119,8 @@ watch([open, filter, page, reload, () => store.revision], async (_, __, cleanup)
   page.value = Math.min(page.value, Math.max(1, Math.ceil(total.value / 10)));
 });
 function selectScope(key: (typeof scopes)[number]) {
-  filter.value = key;
+  manual = true;
+  scope.value = key;
   scopeOpen.value = false;
 }
 
@@ -127,33 +156,57 @@ function show(item: InboxMessage) {
       <div class="flex-y-center pl-5 pr-3 pt-3 pb-1">
         <h2 class="m-0 text-section-title font-semibold">{{ $t('page.inbox.title') }}</h2>
         <VSpacer />
-        <VBtn
-          variant="text"
-          color="primary"
-          size="small"
-          prepend-icon="mdi-check-all"
-          :disabled="!store.unread"
-          @click="store.mark()"
-        >
-          {{ $t('page.inbox.readAll') }}
-        </VBtn>
+        <VMenu v-model="markOpen" location="bottom end" :offset="4" :close-on-content-click="false">
+          <template #activator="{ props }">
+            <VBtn
+              v-bind="props"
+              variant="text"
+              color="primary"
+              size="small"
+              prepend-icon="mdi-check-all"
+              append-icon="mdi-chevron-down"
+              :loading="store.bulkPending"
+              :disabled="!store.unread || store.bulkPending"
+            >
+              {{ $t('page.inbox.markRead') }}
+            </VBtn>
+          </template>
+          <VList density="compact" :rounded="theme.themeRadius">
+            <VListItem
+              v-if="currentCategory"
+              :title="
+                $t('page.inbox.readCategory', {
+                  name: choices[currentCategory],
+                  count: store.unreadByCategory[currentCategory]
+                })
+              "
+              :disabled="!store.unreadByCategory[currentCategory] || store.bulkPending"
+              @click="markRead(currentCategory)"
+            />
+            <VListItem
+              :title="$t('page.inbox.readAll', { count: store.unread })"
+              :disabled="!store.unread || store.bulkPending"
+              @click="markRead('all')"
+            />
+          </VList>
+        </VMenu>
       </div>
       <div class="inbox-filters">
+        <VBtn variant="text" :aria-pressed="category === 'all'" @click="selectCategory('all')">{{ choices.all }}</VBtn>
         <VBtn
           v-for="(_, key) in categories"
           :key="key"
           variant="text"
-          :aria-pressed="key === filter"
-          @click="filter = key"
+          :aria-pressed="key === category"
+          @click="selectCategory(key)"
         >
           {{ choices[key] }}
           <UnreadBadge :count="store.unreadByCategory[key]" />
         </VBtn>
         <VMenu v-model="scopeOpen" location="bottom end" :offset="6" :close-on-content-click="false">
           <template #activator="{ props }">
-            <VBtn v-bind="props" variant="text" append-icon="mdi-chevron-down" :aria-pressed="!!scope">
-              {{ choices[scope ?? 'all'] }}
-              <span v-if="scope && total" class="inbox-count">{{ total }}</span>
+            <VBtn v-bind="props" variant="text" append-icon="mdi-chevron-down" :aria-pressed="scope !== 'all'">
+              {{ scope === 'all' ? $t('page.inbox.status') : choices[scope] }}
             </VBtn>
           </template>
           <VList density="compact" min-width="124" :rounded="theme.themeRadius">
@@ -162,7 +215,7 @@ function show(item: InboxMessage) {
               :key="key"
               :title="choices[key]"
               color="primary"
-              :active="filter === key"
+              :active="scope === key"
               @click="selectScope(key)"
             />
           </VList>
@@ -216,7 +269,7 @@ function show(item: InboxMessage) {
         </template>
         <div v-else-if="!loading" class="inbox-empty">
           <VAvatar size="56" color="primary" variant="tonal" icon="mdi-email-check-outline" />
-          {{ $t('page.inbox.empty') }}
+          {{ scope === 'all' ? $t('page.inbox.empty') : $t('page.inbox.noMatch', { status: choices[scope] }) }}
         </div>
       </div>
       <footer v-if="!failed && total > 10" class="py-2">
@@ -271,9 +324,13 @@ function show(item: InboxMessage) {
   font-weight: 600;
   box-shadow: inset 0 -2px currentColor;
 }
-.inbox-count {
-  margin-inline-start: 6px;
-  font-size: var(--app-font-size-caption);
+@media (max-width: 360px) {
+  .inbox-filters {
+    padding-inline: 2px;
+  }
+  .inbox-filters .v-btn {
+    padding-inline: 2px;
+  }
 }
 .inbox-list {
   overflow-y: auto;

@@ -884,7 +884,11 @@ const local: App.I18n.Schema = {
       title: 'Inbox',
       hide: 'Hide message',
       empty: 'No messages in the last 30 days',
-      readAll: 'Mark all as read'
+      status: 'Status',
+      noMatch: 'No {status} messages',
+      markRead: 'Mark as read',
+      readCategory: '{name} only ({count})',
+      readAll: 'All categories ({count})'
     },
     asyncTask: {
       deleteFile: 'Delete file',

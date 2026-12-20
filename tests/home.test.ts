@@ -1,7 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readMessageStream } from '../src/service/api/message-stream';
-import { messageContent, messagePage, messageTitle, visibleQueues } from '../src/hooks/business/message';
+import {
+  defaultMessageCategory,
+  messageContent,
+  messagePage,
+  messageTitle,
+  visibleQueues
+} from '../src/hooks/business/message';
+
+test('消息中心按标签顺序优先展示有未读的分类，没有未读时展示系统', () => {
+  assert.equal(defaultMessageCategory({ system: 0, notice: 0, workflow: 2 }), 'workflow');
+  assert.equal(defaultMessageCategory({ system: 0, notice: 1, workflow: 2 }), 'notice');
+  assert.equal(defaultMessageCategory({ system: 1, notice: 1, workflow: 2 }), 'system');
+  assert.equal(defaultMessageCategory({ system: 0, notice: 0, workflow: 0 }), 'system');
+});
 
 test('首页只加载有菜单且具有查询权限的个人任务', () => {
   assert.deepEqual(
