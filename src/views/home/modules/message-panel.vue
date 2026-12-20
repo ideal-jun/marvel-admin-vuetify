@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UnreadBadge from '@/components/business/unread-badge.vue';
 import MessageDetailDialog from '@/components/business/message-detail-dialog.vue';
 import { messageTitle } from '@/hooks/business/message';
 import { ref } from 'vue';
@@ -8,7 +9,7 @@ import { useInboxStore } from '@/store/modules/inbox';
 
 import { useDashboard } from './use-dashboard';
 const store = useInboxStore();
-const categories = ['noticeList', 'workflowList', 'systemList'] as const;
+const categories = { noticeList: 'notice', workflowList: 'workflow', systemList: 'system' } as const;
 const active = ref<keyof MessageBox>('noticeList');
 const selected = ref<InboxMessage>();
 const { data, loading, failed, refresh } = useDashboard(async () => {
@@ -44,8 +45,9 @@ defineExpose({ refresh });
       </template>
     </VCardItem>
     <VTabs v-model="active" class="shrink-0 px-1" density="compact" color="primary">
-      <VTab v-for="category in categories" :key="category" min-width="0" class="px-3" :value="category">
+      <VTab v-for="(key, category) in categories" :key="category" min-width="0" class="px-2" :value="category">
         {{ $t(`page.home.${category}`) }}
+        <UnreadBadge :count="store.unreadByCategory[key]" />
       </VTab>
     </VTabs>
     <VDivider />

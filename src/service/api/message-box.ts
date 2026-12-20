@@ -2,10 +2,13 @@ import { getAuthorization } from '@/service/request/shared';
 import { readMessageStream } from './message-stream';
 import { request, serviceBaseURL } from '@/service/request';
 
+export type MessageCategory = 'notice' | 'workflow' | 'system';
+export type UnreadCounts = Record<MessageCategory, number>;
+
 export interface InboxMessage {
   messageId: string;
   viewed?: boolean;
-  category?: 'notice' | 'workflow' | 'system';
+  category?: MessageCategory;
   title: string;
   message: string;
   content?: string | null;
@@ -37,8 +40,8 @@ export async function listenForMessages(signal: AbortSignal, notify: (workflow: 
 export function fetchInbox(filter: string, page: number) {
   return request<{ rows: InboxMessage[]; total: number }>({ url: '/resource/message/inbox', params: { filter, page } });
 }
-export function fetchUnread() {
-  return request<number>({ url: '/resource/message/unread' });
+export function fetchUnreadByCategory() {
+  return request<Record<MessageCategory, number | string>>({ url: '/resource/message/unreadByCategory' });
 }
 export function markMessage(id?: string, hide = false) {
   return request<void>({

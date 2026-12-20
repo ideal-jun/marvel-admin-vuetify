@@ -1,12 +1,14 @@
 import { defineStore } from 'pinia';
-import { ref } from 'vue';
-import { fetchUnread, markMessage } from '@/service/api/message-box';
+import { computed, ref } from 'vue';
+import { fetchUnreadByCategory, markMessage, type UnreadCounts } from '@/service/api/message-box';
 import { useAuthStore } from '../auth';
 
 export const useInboxStore = defineStore('inbox', () => {
   const revision = ref(0);
   const workflowRevision = ref(0);
-  const unread = ref(0);
+  const unreadByCategory = ref<UnreadCounts>({ system: 0, notice: 0, workflow: 0 });
+  const unread = computed(() => Object.values(unreadByCategory.value).reduce((sum, count) => sum + count, 0));
+  let currentSession = '';
   let sequence = 0;
 
   async function refresh(workflow = false) {
@@ -15,13 +17,18 @@ export const useInboxStore = defineStore('inbox', () => {
     const id = ++sequence;
     const auth = useAuthStore();
     const session = auth.token;
-    if (!session) {
-      unread.value = 0;
-      return;
+    if (currentSession !== session) {
+      currentSession = session;
+      unreadByCategory.value = { system: 0, notice: 0, workflow: 0 };
     }
-    const { data, error } = await fetchUnread();
+    if (!session) return;
+    const { data, error } = await fetchUnreadByCategory();
     if (id !== sequence || session !== auth.token || error) return;
-    unread.value = Number(data);
+    unreadByCategory.value = {
+      system: Number(data.system),
+      notice: Number(data.notice),
+      workflow: Number(data.workflow)
+    };
   }
 
   async function mark(id?: string, hide = false) {
@@ -31,5 +38,5 @@ export const useInboxStore = defineStore('inbox', () => {
     if (!error && session === useAuthStore().token) await refresh();
   }
 
-  return { unread, revision, workflowRevision, refresh, mark };
+  return { unread, unreadByCategory, revision, workflowRevision, refresh, mark };
 });

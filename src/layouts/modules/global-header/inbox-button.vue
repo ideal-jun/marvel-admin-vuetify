@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UnreadBadge from '@/components/business/unread-badge.vue';
 import MessageDetailDialog from '@/components/business/message-detail-dialog.vue';
 import { messageTitle } from '@/hooks/business/message';
 import { useMessageStream } from '@/hooks/business/use-message-stream';
@@ -58,7 +59,6 @@ watch(
     page.value = 1;
     selected.value = undefined;
     open.value = false;
-    store.unread = 0;
     store.refresh();
   },
   { immediate: true }
@@ -147,7 +147,7 @@ function show(item: InboxMessage) {
           @click="filter = key"
         >
           {{ choices[key] }}
-          <span v-if="key === filter && total" class="inbox-count">{{ total }}</span>
+          <UnreadBadge :count="store.unreadByCategory[key]" />
         </VBtn>
         <VMenu v-model="scopeOpen" location="bottom end" :offset="6" :close-on-content-click="false">
           <template #activator="{ props }">

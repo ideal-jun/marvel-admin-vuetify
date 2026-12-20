@@ -54,6 +54,7 @@ declare module 'vue' {
     TableColumnSetting: typeof import('./../components/advanced/table-column-setting.vue')['default']
     ThemeSchemaSwitch: typeof import('./../components/common/theme-schema-switch.vue')['default']
     TreeSelect: typeof import('./../components/advanced/tree-select.vue')['default']
+    UnreadBadge: typeof import('./../components/business/unread-badge.vue')['default']
     UserSelect: typeof import('./../components/advanced/user-select.vue')['default']
     WaveBg: typeof import('./../components/custom/wave-bg.vue')['default']
   }
@@ -103,6 +104,7 @@ declare global {
   const TableColumnSetting: typeof import('./../components/advanced/table-column-setting.vue')['default']
   const ThemeSchemaSwitch: typeof import('./../components/common/theme-schema-switch.vue')['default']
   const TreeSelect: typeof import('./../components/advanced/tree-select.vue')['default']
+  const UnreadBadge: typeof import('./../components/business/unread-badge.vue')['default']
   const UserSelect: typeof import('./../components/advanced/user-select.vue')['default']
   const WaveBg: typeof import('./../components/custom/wave-bg.vue')['default']
 }
