@@ -30,6 +30,10 @@ export function flowStatusLabel({
   if (Object.hasOwn(statuses, value) && (!fallback || getLocale() === 'en-US')) return $t(statuses[value]);
   return fallback || value || '—';
 }
+export function canResubmit(row: Pick<WorkItem, 'flowStatus' | 'activityStatus'>) {
+  return row.activityStatus === 1 && (row.flowStatus === 'back' || row.flowStatus === 'cancel');
+}
+
 // 只有实例列表的行主键是实例 ID。抄送可能只提供业务编号。
 export function historyInstanceId(source: Queue, row: Pick<WorkItem, 'id' | 'instanceId'>) {
   return ['running', 'finished', 'mine'].includes(source) ? row.id : (row.instanceId ?? undefined);

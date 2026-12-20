@@ -38,6 +38,9 @@ const root = '/workflow/';
 export function fetchWorkItems(queue: Queue, params: object) {
   return request<Api.Common.TableDataInfo<WorkItem>>({ url: root + lists[queue], params });
 }
+export function fetchMyHistory(instanceId: string) {
+  return request<{ list: WorkItem[]; resubmitTaskId?: string }>({ url: root + 'instance/myHistory/' + instanceId });
+}
 export function fetchHistory(instanceId?: string, businessId?: string) {
   return request<{ list: WorkItem[] }>({ url: root + 'instance/flowHisTaskList', params: { instanceId, businessId } });
 }

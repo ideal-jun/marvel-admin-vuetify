@@ -17,7 +17,7 @@ import {
 import { cleanFilters } from '@/views/system/modules/filters';
 import { confirmAction } from '@/views/system/modules/actions';
 import { message } from '@/utils/ui';
-import { flowStatusLabel } from './runtime';
+import { canResubmit, flowStatusLabel } from './runtime';
 import Variables from './variables.vue';
 import TaskAdmin from './task-admin.vue';
 import WorkDialog from './work-dialog.vue';
@@ -54,7 +54,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<WorkItem, 'index' 
       title: $t('common.operate'),
       fixed: 'right',
       align: 'center',
-      width: instances ? 190 : 150,
+      width: instances || props.source === 'mine' ? 190 : 150,
       slots: { default: 'operate' }
     }
   ],
@@ -180,6 +180,15 @@ async function invalidate() {
         <ProTableActions :on-delete="instances && can('remove') ? () => remove(row) : undefined">
           <VBtn variant="text" size="small" slim @click="dialog?.open(row, source)">
             {{ source === 'waiting' ? $t('page.workflow.approve') : $t('common.details') }}
+          </VBtn>
+          <VBtn
+            v-if="source === 'mine' && can('currentList') && canResubmit(row)"
+            variant="text"
+            size="small"
+            slim
+            @click="dialog?.open(row, 'mine', true)"
+          >
+            {{ $t('page.workflow.resubmit') }}
           </VBtn>
           <VBtn
             v-if="source === 'mine' && row.flowStatus === 'waiting' && can('cancel')"

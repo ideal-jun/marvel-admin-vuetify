@@ -663,6 +663,9 @@ declare namespace App {
           invalidateConfirm: string;
           reason: string;
           resubmit: string;
+          resubmitHint: string;
+          resubmitNote: string;
+          resubmitUnavailable: string;
           agree: string;
           returnTask: string;
           terminate: string;
