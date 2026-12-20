@@ -537,6 +537,15 @@ declare namespace App {
           noTasks: string;
           greeting: string;
           links: string;
+          configure: string;
+          available: string;
+          selected: string;
+          findMenu: string;
+          dragHint: string;
+          moveUp: string;
+          moveDown: string;
+          emptyLinks: string;
+          restore: string;
           pages: string;
           roles: string;
           tabs: string;

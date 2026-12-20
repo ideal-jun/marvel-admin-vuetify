@@ -57,3 +57,15 @@ export async function updatePassword(oldPassword: string, newPassword: string) {
   const body = await encodePayload({ oldPassword, newPassword });
   return request({ url: '/system/user/profile/updatePwd', method: 'put', ...body });
 }
+
+const shortcutsUrl = '/system/user/profile/shortcuts';
+
+export function fetchShortcuts() {
+  return request<string[] | null>({ url: shortcutsUrl });
+}
+
+export function saveShortcuts(keys: string[] | null) {
+  return keys === null
+    ? request<void>({ url: shortcutsUrl, method: 'delete' })
+    : request<void>({ url: shortcutsUrl, method: 'put', data: keys });
+}

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, watch, defineAsyncComponent, useTemplateRef } from 'vue';
-import { useRouteStore } from '@/store/modules/route';
+import ShortcutPanel from './modules/shortcut-panel.vue';
 import { $t } from '@/locales';
 import { useAuthStore } from '@/store/modules/auth';
 import { useInboxStore } from '@/store/modules/inbox';
@@ -28,12 +28,6 @@ watch(
 const { hasAuth } = useAuth();
 const { hasPage } = useNavigation();
 const queues = computed(() => visibleQueues(hasPage, hasAuth('workflow:instance:currentList')));
-const routeStore = useRouteStore();
-const links = computed(() => [
-  ...routeStore.searchMenus.filter(menu => !['home', 'user-center'].includes(menu.routeKey)).slice(0, 8),
-  { routeKey: 'user-center', label: $t('common.userCenter'), icon: 'mdi-account-circle-outline' }
-]);
-const accents = ['primary', 'teal', 'blue', 'amber', 'purple', 'teal', 'blue', 'amber', 'primary'];
 </script>
 
 <template>
@@ -46,29 +40,8 @@ const accents = ['primary', 'teal', 'blue', 'amber', 'purple', 'teal', 'blue', '
       class="feed-panel"
       :class="{ 'col-span-full': !queues.length }"
     />
-    <VCard class="shadow-sm">
-      <h2 class="heading">
-        <VIcon icon="mdi-view-grid-outline" />
-        {{ $t('page.home.links') }}
-      </h2>
-      <div class="shortcuts">
-        <VBtn
-          v-for="(item, i) in links"
-          :key="item.routeKey"
-          :stacked="$vuetify.display.xs"
-          variant="text"
-          class="shortcut"
-          :to="{ name: item.routeKey }"
-        >
-          <template #prepend>
-            <span class="tile" :class="accents[i]">
-              <VIcon :icon="item.icon || 'mdi-application-outline'" size="21" />
-            </span>
-          </template>
-          <span class="truncate">{{ item.label }}</span>
-        </VBtn>
-      </div>
-    </VCard>
+
+    <ShortcutPanel :key="'links-' + auth.userInfo.userId" />
     <VCard class="shadow-sm">
       <h2 class="heading">
         <VIcon icon="mdi-chart-donut" />
@@ -108,50 +81,11 @@ const accents = ['primary', 'teal', 'blue', 'amber', 'purple', 'teal', 'blue', '
   color: rgb(var(--v-theme-primary));
   font-size: 21px;
 }
-.shortcuts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  padding: 6px 16px 16px;
-}
-.shortcut {
-  height: 56px;
-  justify-content: flex-start;
-  letter-spacing: 0;
-  padding-inline: 8px;
-  text-transform: none;
-}
-.shortcut :deep(.v-btn__content) {
-  min-width: 0;
-}
-.tile {
-  color: rgb(var(--v-theme-primary));
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: color-mix(in srgb, currentColor 11%, transparent);
-}
-.teal {
-  color: #12ae97;
-}
-.blue {
-  color: #398ae7;
-}
-.amber {
-  color: #ed9826;
-}
-.purple {
-  color: #9965e8;
-}
 @media (min-width: 960px) and (max-height: 760px) {
   .dashboard {
     gap: 12px;
   }
-  .shortcut {
-    height: 44px;
-  }
+
   .heading {
     padding-top: 10px;
   }
@@ -159,19 +93,6 @@ const accents = ['primary', 'teal', 'blue', 'amber', 'purple', 'teal', 'blue', '
 @media (max-width: 959px) {
   .dashboard {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (max-width: 600px) {
-  .shortcuts {
-    padding-inline: 8px;
-  }
-  .shortcut {
-    justify-content: center;
-    font-size: 12px;
-    height: 76px;
-  }
-  .shortcut :deep(.v-btn__prepend) {
-    margin: 0 0 5px;
   }
 }
 </style>
