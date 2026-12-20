@@ -5,11 +5,13 @@ import { useMessageStream } from '@/hooks/business/use-message-stream';
 import { $t } from '@/locales';
 import { computed, ref, watch, useTemplateRef } from 'vue';
 import dayjs from 'dayjs';
+import { useThemeStore } from '@/store/modules/theme';
 import { useAuthStore } from '@/store/modules/auth';
 import { useInboxStore } from '@/store/modules/inbox';
 import { fetchInbox, type InboxMessage } from '@/service/api/message-box';
 
 const auth = useAuthStore();
+const theme = useThemeStore();
 const store = useInboxStore();
 const open = ref(false);
 const selected = ref<InboxMessage>();
@@ -121,7 +123,7 @@ function show(item: InboxMessage) {
         />
       </VBadge>
     </template>
-    <VCard class="inbox-panel" rounded="xl" :elevation="6">
+    <VCard class="inbox-panel" :rounded="theme.themeRadius" :elevation="6">
       <div class="flex-y-center pl-5 pr-3 pt-3 pb-1">
         <h2 class="m-0 text-16px font-semibold">{{ $t('page.inbox.title') }}</h2>
         <VSpacer />
@@ -154,7 +156,7 @@ function show(item: InboxMessage) {
               <span v-if="scope && total" class="inbox-count">{{ total }}</span>
             </VBtn>
           </template>
-          <VList density="compact" min-width="124" rounded="lg">
+          <VList density="compact" min-width="124" :rounded="theme.themeRadius">
             <VListItem
               v-for="key in scopes"
               :key="key"
@@ -223,13 +225,13 @@ function show(item: InboxMessage) {
           :length="Math.ceil(total / 10)"
           :total-visible="4"
           density="compact"
-          rounded="lg"
+          :rounded="theme.themeRadius"
           active-color="primary"
         />
       </footer>
+      <MessageDetailDialog v-model="selected" @navigate="open = false" />
     </VCard>
   </VMenu>
-  <MessageDetailDialog v-model="selected" @navigate="open = false" />
 </template>
 
 <style scoped>
@@ -244,7 +246,7 @@ function show(item: InboxMessage) {
 }
 .inbox-panel {
   width: min(400px, calc(100vw - 24px));
-  max-height: calc(100dvh - 96px);
+  height: min(502px, calc(100dvh - 96px));
   display: flex;
   flex-direction: column;
   border: 1px solid rgba(var(--v-border-color), 0.1);
@@ -277,8 +279,8 @@ function show(item: InboxMessage) {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  min-height: min(190px, 25dvh);
-  max-height: 360px;
+  flex: 1;
+  min-height: 0;
   padding: 5px 8px;
 }
 .inbox-row {
@@ -317,7 +319,7 @@ function show(item: InboxMessage) {
   pointer-events: auto;
 }
 .inbox-empty {
-  min-height: 184px;
+  height: 100%;
   display: grid;
   place-content: center;
   justify-items: center;

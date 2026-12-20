@@ -44,7 +44,8 @@ export function useManagementColumns(key: ManagementKey, spec: ReturnType<typeof
           menuType: 92,
           icon: 64,
           orderNum: 70,
-          visible: 94
+          visible: 94,
+          ...(key === 'data' && { dictSort: 80, isDefault: 96, listClass: 120 })
         };
         if (widths[f.key]) {
           col.width = widths[f.key];

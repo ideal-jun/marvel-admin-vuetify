@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useManagementActions } from './use-management-actions';
+import { watchDebounced } from '@vueuse/core';
 import ManagementDetailDialog from './management-detail-dialog.vue';
 import { useManagementColumns } from './management-columns';
 import { useProPagination } from '@/hooks/common/pro-table';
@@ -52,8 +53,8 @@ const toolbar = computed(() => ({
       ? $t('page.manage.role.title')
       : key === 'menu'
         ? $t('page.manage.menu.title')
-        : props.dictType
-          ? spec.title + ' · ' + props.dictType
+        : key === 'data'
+          ? undefined
           : $t('page.manage.system.list', { name: spec.title }),
   addLabel: editable && access.add ? $t('page.manage.system.add', { name: spec.title }) : undefined,
   batchDelete: batch,
@@ -101,6 +102,7 @@ const { id, selected, change, deleteRow, batchDelete } = useManagementActions(
   key === 'menu'
 );
 watch([() => props.dictType, departmentId], () => getDataByPage());
+if (key === 'data') watchDebounced(() => query.value.dictLabel, search, { debounce: 300 });
 function afterMutation() {
   emit('saved');
   load();
@@ -133,8 +135,8 @@ async function show(row: Row) {
 </script>
 
 <template>
-  <ListPageLayout>
-    <template #search>
+  <ListPageLayout :plain="key === 'data'">
+    <template v-if="key !== 'data'" #search>
       <ProSearchPanel
         v-model:model="query"
         :active-count="activeCount"
@@ -209,6 +211,16 @@ async function show(row: Row) {
       @batch-delete="batchDelete"
       @refresh="load"
     >
+      <template v-if="key === 'data'" #toolbarInfo>
+        <VTextField
+          v-model="query.dictLabel"
+          class="min-w-0 w-full md:max-w-320px"
+          :label="$t('page.manage.system.dictLabel')"
+          prepend-inner-icon="mdi-magnify"
+          clearable
+          hide-details
+        />
+      </template>
       <template #toolbarActions>
         <VBtn
           v-if="exportable && can('export')"
