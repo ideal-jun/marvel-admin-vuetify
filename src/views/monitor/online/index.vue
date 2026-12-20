@@ -7,7 +7,8 @@ import { useColumnStorage } from '@/hooks/common/column-storage';
 import { useProColumns, type ProColumn } from '@/hooks/common/pro-table';
 import { useAuth } from '@/hooks/business/auth';
 import { useAuthStore } from '@/store/modules/auth';
-import { fetchSessions, logoutSession, loginTime, type Session } from '@/service/api/monitor/online';
+import { formatTimestamp } from '@/utils/timestamp';
+import { fetchSessions, logoutSession, type Session } from '@/service/api/monitor/online';
 import { confirmAction } from '../../system/modules/actions';
 import { cleanFilters } from '../../system/modules/filters';
 
@@ -126,7 +127,7 @@ onMounted(load);
         <VChip v-if="row.tokenId === auth.token" size="x-small" color="primary">{{ $t('page.monitor.current') }}</VChip>
       </template>
       <template #loginTime="{ row }">
-        {{ loginTime(row.loginTime) }}
+        {{ formatTimestamp(row.loginTime) }}
       </template>
       <template #operate="{ row }">
         <ProTableActions>

@@ -5,10 +5,13 @@ import { useAuthStore } from '../auth';
 
 export const useInboxStore = defineStore('inbox', () => {
   const revision = ref(0);
+  const workflowRevision = ref(0);
   const unread = ref(0);
   let sequence = 0;
 
-  async function refresh() {
+  async function refresh(workflow = false) {
+    revision.value++;
+    if (workflow) workflowRevision.value++;
     const id = ++sequence;
     const auth = useAuthStore();
     const session = auth.token;
@@ -19,14 +22,14 @@ export const useInboxStore = defineStore('inbox', () => {
     const { data, error } = await fetchUnread();
     if (id !== sequence || session !== auth.token || error) return;
     unread.value = Number(data);
-    revision.value++;
   }
 
   async function mark(id?: string, hide = false) {
     if (id === '') return;
+    const session = useAuthStore().token;
     const { error } = await markMessage(id, hide);
-    if (!error) await refresh();
+    if (!error && session === useAuthStore().token) await refresh();
   }
 
-  return { unread, revision, refresh, mark };
+  return { unread, revision, workflowRevision, refresh, mark };
 });

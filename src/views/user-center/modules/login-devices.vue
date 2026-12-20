@@ -2,7 +2,8 @@
 import { message } from '@/utils/ui';
 import { ref, onMounted } from 'vue';
 import { useAuthStore } from '@/store/modules/auth';
-import { fetchSessions, logoutSession, loginTime, type Session } from '@/service/api/monitor/online';
+import { formatTimestamp } from '@/utils/timestamp';
+import { fetchSessions, logoutSession, type Session } from '@/service/api/monitor/online';
 import { $t } from '@/locales';
 import { confirmAction } from '../../system/modules/actions';
 const auth = useAuthStore();
@@ -58,7 +59,7 @@ onMounted(load);
         <div class="text-body-2 text-medium-emphasis">
           {{ [item.ipaddr, item.loginLocation].filter(Boolean).join(' · ') }}
         </div>
-        <div class="text-body-2 text-medium-emphasis">{{ loginTime(item.loginTime) }}</div>
+        <div class="text-body-2 text-medium-emphasis">{{ formatTimestamp(item.loginTime) }}</div>
         <template #append>
           <VChip v-if="item.tokenId === auth.token" size="small" color="primary">
             {{ $t('page.userCenter.currentDevice') }}

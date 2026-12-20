@@ -7,7 +7,7 @@ import { useInboxStore } from '@/store/modules/inbox';
 import HeaderBanner from './modules/header-banner.vue';
 import { useAuth } from '@/hooks/business/auth';
 import { useNavigation } from '@/hooks/common/navigation';
-import { visibleQueues } from './modules/dashboard';
+import { visibleQueues } from '@/hooks/business/message';
 import TaskPanel from './modules/task-panel.vue';
 import MessagePanel from './modules/message-panel.vue';
 
@@ -19,10 +19,11 @@ const tasks = useTemplateRef('tasks');
 const inbox = useTemplateRef('inbox');
 watch(
   () => inboxStore.revision,
-  () => {
-    tasks.value?.refresh();
-    inbox.value?.refresh();
-  }
+  () => inbox.value?.refresh()
+);
+watch(
+  () => inboxStore.workflowRevision,
+  () => tasks.value?.refresh()
 );
 const { hasAuth } = useAuth();
 const { hasPage } = useNavigation();
@@ -39,7 +40,7 @@ const links = computed(() => routeStore.searchMenus.filter(menu => menu.routeKey
         <TaskPanel ref="tasks" :queues="queues" />
       </VCol>
       <VCol cols="12" :md="queues.length ? 5 : 12">
-        <MessagePanel ref="inbox" :queues="queues" />
+        <MessagePanel ref="inbox" />
       </VCol>
     </VRow>
     <VRow>

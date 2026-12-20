@@ -19,7 +19,7 @@ export function fetchMessageBox() {
 }
 
 // EventSource 不支持自定义鉴权头，使用 fetch 避免令牌进入 URL。
-export async function listenForMessages(signal: AbortSignal, notify: () => void) {
+export async function listenForMessages(signal: AbortSignal, notify: (workflow: boolean) => void) {
   const authorization = getAuthorization();
   if (!authorization) return 'stop';
   const response = await fetch(`${serviceBaseURL.replace(/\/$/, '')}/resource/message`, {

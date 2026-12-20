@@ -1,19 +1,16 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import MessageDetailDialog from '@/components/business/message-detail-dialog.vue';
+import { messageTitle } from '@/hooks/business/message';
+import { ref } from 'vue';
 import { fetchMessageBox, type InboxMessage, type MessageBox } from '@/service/api/message-box';
-import { useNavigation } from '@/hooks/common/navigation';
 import { $t } from '@/locales';
-import { messageContent, messagePage, messageTitle, type visibleQueues } from './dashboard';
 import { useInboxStore } from '@/store/modules/inbox';
-import { useDashboard } from './use-dashboard';
 
+import { useDashboard } from './use-dashboard';
 const store = useInboxStore();
-const props = defineProps<{ queues: ReturnType<typeof visibleQueues> }>();
-const { push } = useNavigation();
 const categories = ['noticeList', 'workflowList', 'systemList'] as const;
 const active = ref<keyof MessageBox>('noticeList');
 const selected = ref<InboxMessage>();
-const destination = computed(() => messagePage(selected.value?.path, props.queues));
 const { data, loading, failed, refresh } = useDashboard(async () => {
   const result = await fetchMessageBox();
   if (result.error) throw result.error;
@@ -22,11 +19,6 @@ const { data, loading, failed, refresh } = useDashboard(async () => {
 function openMessage(item: InboxMessage) {
   selected.value = item;
   if (!item.viewed) store.mark(item.messageId);
-}
-function navigate() {
-  if (!destination.value) return;
-  push(destination.value);
-  selected.value = undefined;
 }
 
 defineExpose({ refresh });
@@ -67,22 +59,6 @@ defineExpose({ refresh });
     <VCardText v-else-if="!loading" class="text-center text-medium-emphasis">
       {{ $t('page.home.noMessages') }}
     </VCardText>
-    <AppDialog
-      :model-value="!!selected"
-      :title="selected?.title || $t('page.home.messages')"
-      @update:model-value="selected = undefined"
-    >
-      <template v-if="selected">
-        <h3 v-if="selected.content || selected.data?.noticeContent" class="text-h6 break-words">
-          {{ messageTitle(selected) }}
-        </h3>
-        <div class="text-body-2 text-medium-emphasis">{{ selected.createTime }}</div>
-        <p class="mt-4 whitespace-pre-wrap break-words">{{ messageContent(selected) }}</p>
-      </template>
-      <template #footer>
-        <VBtn @click="selected = undefined">{{ $t('common.close') }}</VBtn>
-        <VBtn v-if="destination" color="primary" variant="flat" @click="navigate">{{ $t('page.home.openQueue') }}</VBtn>
-      </template>
-    </AppDialog>
+    <MessageDetailDialog v-model="selected" />
   </VCard>
 </template>

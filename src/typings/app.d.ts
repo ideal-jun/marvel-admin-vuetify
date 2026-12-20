@@ -486,6 +486,40 @@ declare namespace App {
             title: string;
           };
         };
+        inbox: {
+          all: string;
+          unread: string;
+          read: string;
+          notice: string;
+          system: string;
+          workflow: string;
+          title: string;
+          hide: string;
+          empty: string;
+          readAll: string;
+        };
+        asyncTask: {
+          deleteFile: string;
+          mail: string;
+          sms: string;
+          waiting: string;
+          running: string;
+          success: string;
+          failed: string;
+          type: string;
+          status: string;
+          count: string;
+          error: string;
+          created: string;
+          finished: string;
+          id: string;
+          actions: string;
+          retryConfirm: string;
+          cleanConfirm: string;
+          title: string;
+          clean: string;
+          retry: string;
+        };
         home: {
           tasks: string;
           messages: string;

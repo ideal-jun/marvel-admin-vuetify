@@ -868,6 +868,40 @@ const local: App.I18n.Schema = {
         title: '密码登录'
       }
     },
+    inbox: {
+      all: '全部',
+      unread: '未读',
+      read: '已读',
+      notice: '公告',
+      system: '系统',
+      workflow: '工作流',
+      title: '消息中心',
+      hide: '隐藏此消息',
+      empty: '近 30 天暂无消息',
+      readAll: '全部已读'
+    },
+    asyncTask: {
+      deleteFile: '删除文件',
+      mail: '邮件',
+      sms: '短信',
+      waiting: '等待执行',
+      running: '执行中',
+      success: '成功',
+      failed: '失败',
+      type: '任务类型',
+      status: '执行状态',
+      count: '失败次数',
+      error: '最近错误',
+      created: '创建时间',
+      finished: '结束时间',
+      id: '任务编号',
+      actions: '操作',
+      retryConfirm: '确认重新执行该任务？请先核对供应商投递结果。',
+      cleanConfirm: '确认清理全部成功任务的记录？',
+      title: '异步任务',
+      clean: '清理成功记录',
+      retry: '重试'
+    },
     home: {
       tasks: '我的任务',
       messages: '最近消息',

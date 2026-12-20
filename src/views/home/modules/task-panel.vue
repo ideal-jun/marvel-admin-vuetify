@@ -6,7 +6,7 @@ import { $t } from '@/locales';
 import { message } from '@/utils/ui';
 import type WorkDialog from '@/views/workflow/modules/work-dialog.vue';
 import { statusLabel } from '@/views/workflow/modules/runtime';
-import type { visibleQueues, PersonalQueue } from './dashboard';
+import type { visibleQueues, PersonalQueue } from '@/hooks/business/message';
 import { useDashboard } from './use-dashboard';
 
 const props = defineProps<{ queues: ReturnType<typeof visibleQueues> }>();

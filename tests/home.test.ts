@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readMessageStream } from '../src/service/api/message-stream';
-import { messageContent, messagePage, messageTitle, visibleQueues } from '../src/views/home/modules/dashboard';
+import { messageContent, messagePage, messageTitle, visibleQueues } from '../src/hooks/business/message';
 
 test('首页只加载有菜单且具有查询权限的个人任务', () => {
   assert.deepEqual(
@@ -57,4 +57,12 @@ test('后端将连接转交给其他窗口时停止监听', async () => {
   const stream = streamOf('event:message\ndata:1\n\nevent:message\ndata: kicked\n\ndata:2\n\n');
   assert.equal(await readMessageStream(stream, () => calls++), 'kicked');
   assert.equal(calls, 1);
+});
+
+test('only workflow changes refresh task queues', async () => {
+  const events: boolean[] = [];
+  await readMessageStream(streamOf('data:{"type":"notice"}\n\ndata:{"type":"workflow"}\n\n'), flag =>
+    events.push(flag)
+  );
+  assert.deepEqual(events, [false, true]);
 });

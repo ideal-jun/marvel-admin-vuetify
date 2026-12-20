@@ -870,6 +870,40 @@ const local: App.I18n.Schema = {
         title: 'Password Login'
       }
     },
+    inbox: {
+      all: 'All',
+      unread: 'Unread',
+      read: 'Read',
+      notice: 'Notices',
+      system: 'System',
+      workflow: 'Workflow',
+      title: 'Inbox',
+      hide: 'Hide message',
+      empty: 'No messages in the last 30 days',
+      readAll: 'Mark all as read'
+    },
+    asyncTask: {
+      deleteFile: 'Delete file',
+      mail: 'Email',
+      sms: 'SMS',
+      waiting: 'Waiting',
+      running: 'Running',
+      success: 'Succeeded',
+      failed: 'Failed',
+      type: 'Task type',
+      status: 'Status',
+      count: 'Failures',
+      error: 'Last error',
+      created: 'Created',
+      finished: 'Finished',
+      id: 'Task ID',
+      actions: 'Actions',
+      retryConfirm: 'Check the provider delivery result first. Retry this task?',
+      cleanConfirm: 'Remove all completed task records?',
+      title: 'Async tasks',
+      clean: 'Clear successful tasks',
+      retry: 'Retry'
+    },
     home: {
       tasks: 'My tasks',
       messages: 'Recent messages',
