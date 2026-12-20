@@ -25,12 +25,17 @@ defineExpose({ refresh });
 </script>
 
 <template>
-  <VCard class="h-full shadow-sm" :loading="loading">
-    <VCardItem :title="$t('page.home.messages')">
+  <VCard class="shadow-sm flex flex-col" :loading="loading">
+    <VCardItem class="shrink-0 pl-4 pr-2 pt-2 pb-0">
+      <div class="flex items-center gap-2 text-16px font-semibold">
+        <VIcon color="primary" icon="mdi-bell-outline" size="20" />
+        {{ $t('page.home.messages') }}
+      </div>
       <template #append>
         <VBtn
           variant="text"
           size="small"
+          density="comfortable"
           icon="mdi-refresh"
           :aria-label="$t('common.refresh')"
           :disabled="loading"
@@ -38,14 +43,22 @@ defineExpose({ refresh });
         />
       </template>
     </VCardItem>
-    <VTabs v-model="active" density="compact" color="primary" show-arrows>
-      <VTab v-for="category in categories" :key="category" :value="category">{{ $t(`page.home.${category}`) }}</VTab>
+    <VTabs v-model="active" class="shrink-0 px-1" density="compact" color="primary">
+      <VTab v-for="category in categories" :key="category" min-width="0" class="px-3" :value="category">
+        {{ $t(`page.home.${category}`) }}
+      </VTab>
     </VTabs>
     <VDivider />
     <VCardText v-if="failed" class="text-center">
       <VBtn variant="text" @click="refresh">{{ $t('page.home.retry') }}</VBtn>
     </VCardText>
-    <VList v-else-if="data?.[active]?.length" :key="active" lines="two" density="compact" max-height="208">
+    <VList
+      v-else-if="data?.[active]?.length"
+      :key="active"
+      class="min-h-0 flex-1 overflow-y-auto"
+      lines="two"
+      density="compact"
+    >
       <VListItem
         v-for="item in data[active]"
         :key="item.messageId"
@@ -56,7 +69,11 @@ defineExpose({ refresh });
         @click="openMessage(item)"
       />
     </VList>
-    <VCardText v-else-if="!loading" class="text-center text-medium-emphasis">
+    <VCardText
+      v-else-if="!loading"
+      class="flex flex-col items-center justify-center gap-2 text-sm text-medium-emphasis"
+    >
+      <VAvatar color="primary" variant="tonal" size="52" icon="mdi-email-open-outline" />
       {{ $t('page.home.noMessages') }}
     </VCardText>
     <MessageDetailDialog v-model="selected" />
