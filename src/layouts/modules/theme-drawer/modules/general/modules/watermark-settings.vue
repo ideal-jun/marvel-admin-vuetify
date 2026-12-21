@@ -12,65 +12,50 @@ defineOptions({
 
 const themeStore = useThemeStore();
 
-const isWatermarkTextVisible = computed(
-  () => themeStore.watermark.visible && !themeStore.watermark.enableUserName && !themeStore.watermark.enableTime
-);
+const isWatermarkTextVisible = computed(() => !themeStore.watermark.enableUserName && !themeStore.watermark.enableTime);
 </script>
 
 <template>
   <SettingSectionTitle>{{ $t('theme.general.watermark.title') }}</SettingSectionTitle>
 
-  <TransitionGroup tag="div" name="setting-list" class="flex-col-stretch gap-4">
-    <SettingItem key="1" :label="$t('theme.general.watermark.visible')">
+  <div>
+    <SettingItem :label="$t('theme.general.watermark.visible')">
       <VSwitch v-model="themeStore.watermark.visible" hide-details />
     </SettingItem>
-    <SettingItem v-if="themeStore.watermark.visible" key="2" :label="$t('theme.general.watermark.enableUserName')">
-      <VSwitch
-        :model-value="themeStore.watermark.enableUserName"
-        hide-details
-        @update:model-value="themeStore.setWatermarkEnableUserName($event ?? false)"
-      />
-    </SettingItem>
-    <SettingItem v-if="themeStore.watermark.visible" key="3" :label="$t('theme.general.watermark.enableTime')">
-      <VSwitch
-        :model-value="themeStore.watermark.enableTime"
-        hide-details
-        @update:model-value="themeStore.setWatermarkEnableTime($event ?? false)"
-      />
-    </SettingItem>
-    <SettingItem
-      v-if="themeStore.watermark.visible && themeStore.watermark.enableTime"
-      key="4"
-      :label="$t('theme.general.watermark.timeFormat')"
-    >
-      <VSelect
-        v-model="themeStore.watermark.timeFormat"
-        :items="watermarkTimeFormatOptions"
-        item-title="label"
-        item-value="value"
-        hide-details
-        class="w-210px"
-      />
-    </SettingItem>
-    <SettingItem v-if="isWatermarkTextVisible" key="5" :label="$t('theme.general.watermark.text')">
-      <VTextField v-model="themeStore.watermark.text" hide-details placeholder="Marvel Admin" class="w-120px" />
-    </SettingItem>
-  </TransitionGroup>
+    <VExpandTransition>
+      <div v-if="themeStore.watermark.visible">
+        <div class="flex-col-stretch gap-4 pt-4">
+          <SettingItem :label="$t('theme.general.watermark.enableUserName')">
+            <VSwitch
+              :model-value="themeStore.watermark.enableUserName"
+              hide-details
+              @update:model-value="themeStore.setWatermarkEnableUserName($event ?? false)"
+            />
+          </SettingItem>
+          <SettingItem :label="$t('theme.general.watermark.enableTime')">
+            <VSwitch
+              :model-value="themeStore.watermark.enableTime"
+              hide-details
+              @update:model-value="themeStore.setWatermarkEnableTime($event ?? false)"
+            />
+          </SettingItem>
+          <VSlideXTransition mode="out-in">
+            <SettingItem v-if="themeStore.watermark.enableTime" :label="$t('theme.general.watermark.timeFormat')">
+              <VSelect
+                v-model="themeStore.watermark.timeFormat"
+                :items="watermarkTimeFormatOptions"
+                item-title="label"
+                item-value="value"
+                hide-details
+                class="w-210px"
+              />
+            </SettingItem>
+            <SettingItem v-else-if="isWatermarkTextVisible" :label="$t('theme.general.watermark.text')">
+              <VTextField v-model="themeStore.watermark.text" hide-details placeholder="Marvel Admin" class="w-120px" />
+            </SettingItem>
+          </VSlideXTransition>
+        </div>
+      </div>
+    </VExpandTransition>
+  </div>
 </template>
-
-<style scoped>
-.setting-list-move,
-.setting-list-enter-active,
-.setting-list-leave-active {
-  --uno: transition-all-300;
-}
-
-.setting-list-enter-from,
-.setting-list-leave-to {
-  --uno: opacity-0 -translate-x-30px;
-}
-
-.setting-list-leave-active {
-  --uno: absolute;
-}
-</style>
