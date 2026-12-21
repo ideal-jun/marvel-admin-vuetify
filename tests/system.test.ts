@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { fileName, fileType } from '../src/views/system/oss/modules/file-display';
 import { cleanFilters, listParams } from '../src/views/system/modules/filters';
 import { permissionIds } from '../src/views/system/modules/permissions';
 import { definition, resources } from '../src/views/system/modules/resources';
@@ -70,4 +71,22 @@ test('同一天覆盖全天，清空日期后不提交时间条件', () => {
     'params[endTime]': '2026-01-01 23:59:59'
   });
   assert.deepEqual(listParams('post', { beginTime: null, endTime: null }), {});
+});
+
+test('文件列表、详情和筛选均不暴露存储字段', () => {
+  const spec = definition('oss');
+  for (const fields of [spec.display, spec.fields, spec.filters]) {
+    assert.ok(fields.some(f => f.key === 'originalName'));
+    assert.ok(!fields.some(f => ['fileName', 'url', 'ext1'].includes(f.key)));
+  }
+});
+
+test('文件展示只取原名，识别图片与文件类型，未知格式回退到普通图标', () => {
+  assert.equal(fileName('private/2026/截图.PNG'), '截图.PNG');
+  assert.equal(fileName('C:\\fakepath\\报告.pdf'), '报告.pdf');
+  assert.equal(fileName(null), '—');
+  assert.ok(fileType('截图.PNG').image);
+  assert.equal(fileType('截图.png.zip').icon, 'mdi-folder-zip-outline');
+  assert.equal(fileType('报告.PDF').icon, 'mdi-file-pdf-box');
+  assert.equal(fileType('unknown').icon, 'mdi-file-outline');
 });

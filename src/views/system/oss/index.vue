@@ -4,6 +4,7 @@ import { $t } from '@/locales';
 import { useNavigation } from '@/hooks/common/navigation';
 import { useAuth } from '@/hooks/business/auth';
 import { download } from '../modules/actions';
+import { fileName, fileType } from './modules/file-display';
 import FilePreview from './modules/file-preview.vue';
 const { push, hasPage } = useNavigation();
 const { hasAuth } = useAuth();
@@ -11,6 +12,16 @@ const { hasAuth } = useAuth();
 
 <template>
   <Management resource="oss">
+    <template #filePreview="{ row, spec, id }">
+      <FilePreview
+        thumbnail
+        :name="fileName(row.originalName)"
+        :url="hasAuth('system:oss:download') ? spec.url + '/download/' + id : undefined"
+      />
+    </template>
+    <template #field-originalName="{ row }">
+      <span :title="fileName(row.originalName)">{{ fileName(row.originalName) }}</span>
+    </template>
     <template #toolbarActions="{ reload }">
       <FileUpload v-if="hasAuth('system:oss:upload')" @uploaded="reload" />
       <VBtn
@@ -23,13 +34,14 @@ const { hasAuth } = useAuth();
     </template>
     <template v-if="hasAuth('system:oss:download')" #more="{ row, spec, id }">
       <VListItem
-        :title="$t('page.manage.system.download')"
-        @click="download(spec.url + '/download/' + id, String(row.originalName))"
+        :title="$t('common.download')"
+        @click="download(spec.url + '/download/' + id, fileName(row.originalName))"
       />
     </template>
     <template v-if="hasAuth('system:oss:download')" #preview="{ row, spec, id }">
       <FilePreview
-        v-if="/\.(png|jpe?g|webp|gif|avif)$/i.test(String(row.originalName))"
+        v-if="fileType(fileName(row.originalName)).image"
+        :name="fileName(row.originalName)"
         :url="spec.url + '/download/' + id"
       />
     </template>

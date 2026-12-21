@@ -21,7 +21,6 @@ export function useManagementColumns(key: ManagementKey, spec: ReturnType<typeof
   function filterLabel(field: string, fallback: string) {
     if (key === 'menu' && field === 'visible') return $t('page.manage.system.visibility');
     if (key === 'notice' && field === 'createByName') return $t('page.manage.system.creatorAccount');
-    if (key === 'oss' && field === 'fileName') return $t('page.manage.system.storedName');
     if (key === 'oss' && field === 'originalName') return $t('page.manage.system.originalFile');
     if (key === 'logininfo' && field === 'status') return $t('page.manage.system.loginResult');
     if (key === 'operlog' && field === 'status') return $t('page.manage.system.operationResult');
@@ -32,6 +31,15 @@ export function useManagementColumns(key: ManagementKey, spec: ReturnType<typeof
       const defs: ProColumn<Row>[] = spec.tree
         ? []
         : [{ field: 'index', type: 'seq', title: $t('common.index'), width: 72, align: 'center' }];
+      if (key === 'oss') {
+        defs.push({
+          field: 'filePreview',
+          title: $t('common.preview'),
+          width: 88,
+          align: 'center',
+          slots: { default: 'filePreview' }
+        });
+      }
       for (const [i, f] of spec.display.entries()) {
         const col: ProColumn<Row> = {
           field: f.key,
@@ -59,6 +67,7 @@ export function useManagementColumns(key: ManagementKey, spec: ReturnType<typeof
                 : f.key === 'path'
                   ? 164
                   : 150;
+        if (key === 'oss' && f.key === 'originalName') col.minWidth = 180;
         if ((key === 'role' && ['roleSort', 'createTime'].includes(f.key)) || (key === 'menu' && f.key === 'perms'))
           col.visible = false;
         defs.push(col);

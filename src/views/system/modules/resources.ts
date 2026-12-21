@@ -208,14 +208,9 @@ export const resources = {
   oss: base(
     'file',
     'ossId',
-    [
-      field('fileName', 'fileName'),
-      field('originalName', 'originalName'),
-      field('fileSuffix', 'suffix'),
-      field('service', 'service')
-    ],
-    ['originalName', 'fileSuffix', 'service', 'fileName'],
-    ['originalName', 'fileName', 'fileSuffix', 'service', 'createTime']
+    [field('originalName', 'originalName'), field('fileSuffix', 'suffix'), field('service', 'service')],
+    ['originalName', 'fileSuffix', 'service'],
+    ['originalName', 'fileSuffix', 'service', 'createTime']
   ),
   ossConfig: base(
     'storage',

@@ -102,6 +102,9 @@ importers:
       tailwind-merge:
         specifier: 3.7.3
         version: 3.7.3
+      viewerjs:
+        specifier: 1.15.2
+        version: 1.15.2
       vue:
         specifier: 3.5.48
         version: 3.5.48(typescript@6.0.3)
@@ -3764,6 +3767,9 @@ packages:
     resolution: {integrity: sha512-mMVzj0TXExtVdlDEq+Mzp0eyOuyznNpFobNM3uAqe3HVm/Ps2c+u17BligMkZjZCA6EiXpoon8iRTer3iu40SQ==}
     engines: {node: '>=18.12.0'}
 
+  viewerjs@1.15.2:
+    resolution: {integrity: sha512-CYEqSFfPUSnmn1PjrhYxXOScaUC7n8+NpSqI+MrOSM8wcKPe35MlwQYwksuD5rjFkYv/ePmY5NsUa51uRNN2jA==}
+
   vite-dev-rpc@2.0.0:
     resolution: {integrity: sha512-yKwbTwdHKSD2k/aGqyWpPHepo45OQc8lH3/6IfT4ZqeKE26ooKvi4WIEKzqWav8v+9Is8u1k8q54hvOmqASazA==}
     peerDependencies:
@@ -7377,6 +7383,8 @@ snapshots:
   varint@6.0.0: {}
 
   verkit@0.4.1: {}
+
+  viewerjs@1.15.2: {}
 
   vite-dev-rpc@2.0.0(vite@8.4.4(@types/node@25.7.0)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.99.0)(sass@1.99.0)(tsx@4.23.16)(yaml@2.9.0)):
     dependencies:

@@ -266,6 +266,13 @@ declare namespace App {
         expandNode: string;
         collapseNode: string;
         uploadImage: string;
+        download: string;
+        preview: string;
+        zoomIn: string;
+        zoomOut: string;
+        actualSize: string;
+        rotateLeft: string;
+        rotateRight: string;
         uploadFile: string;
         uploaded: string;
         remove: string;
@@ -968,7 +975,6 @@ declare namespace App {
             uploaded: string;
             root: string;
             creatorAccount: string;
-            storedName: string;
             originalFile: string;
             loginResult: string;
             operationResult: string;
@@ -994,10 +1000,8 @@ declare namespace App {
             addChild: string;
             assignScope: string;
             assignUsers: string;
-            download: string;
             unlock: string;
             unlockQuestion: string;
-            preview: string;
             scope: string;
             all: string;
             selectedDepts: string;

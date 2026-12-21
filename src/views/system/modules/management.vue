@@ -277,6 +277,9 @@ async function show(row: Row) {
         </VBtn>
         <slot name="toolbarActions" :reload="load" />
       </template>
+      <template v-if="$slots.filePreview" #filePreview="{ row }">
+        <slot :id="id(row)" name="filePreview" :row="row" :spec="spec" />
+      </template>
       <template v-for="f in spec.display" :key="f.key" #[f.key]="{ row }">
         <ProTableStatus v-if="f.key === 'status'" :active="['Y', '0'].includes(String(row.status))">
           {{
