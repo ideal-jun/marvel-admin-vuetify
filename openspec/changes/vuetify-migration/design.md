@@ -171,17 +171,17 @@ UnoCSS: 不分层                                     (天然胜出)
 
 ## Risks / Trade-offs
 
-| 风险                                                                                 | 缓解                                                                                             |
+| 风险 | 缓解 |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
 | `rail` 下内联嵌套 `VListGroup` 不可用（实测：子项被压到 47px、文字裁切、层级不可辨） | spike 已验证替代方案（见 D5）：rail 态一级项改用 `VMenu` 浮层 + 子树平铺缩进，点击三级可正确选中 |
-| `vite-plugin-vuetify` 的 SASS 入口与现有 `additionalData: global.scss` 冲突          | 阶段 0 只加插件不加样式改动，先验证编译通过；必要时把 `global.scss` 的注入改为显式 `@use`        |
-| Vuetify 4 断点变化（md 960→840）导致移动端判定提前                                   | 统一到 `useDisplay()` 一处；如需要，用 `display.thresholds` 恢复旧值                             |
-| `$vuetify` 语言包与 `App.I18n.Schema` 穷举类型冲突                                   | 放宽 `Schema` 为可索引，或给 `$vuetify` 单独的类型声明                                           |
-| `VForm` 校验规则语义变化（naive 的 `pattern`/`asyncValidator` → rule 函数返回 `true  | string`）                                                                                        | 4 个登录屏逐个改写，rules 保持纯函数、便于单测 |
-| MD3 默认间距较大，表单可见字段减少                                                   | 表单控件统一 `density="compact"`（见 D10，由 defaults 集中下发），其余间距交给 Uno               |
-| 数值圆角落在内联样式上，普通 CSS 难以覆盖                                            | 一律通过 defaults 下发，不在样式表里改写组件圆角                                                 |
-| 横向菜单无溢出处理，菜单多时溢出                                                     | 已知限制，记入 proposal；后续候选：收进"⋯"菜单或容器横向滚动                                     |
-| 主题色用 hex 写入 Vuetify 主题，导致 `on-primary` 对比色只按默认算法生成             | 若对比不达标，改用显式 `on-*` 色并补一条可读性检查                                               |
+| `vite-plugin-vuetify` 的 SASS 入口与现有 `additionalData: global.scss` 冲突 | 阶段 0 只加插件不加样式改动，先验证编译通过；必要时把 `global.scss` 的注入改为显式 `@use` |
+| Vuetify 4 断点变化（md 960→840）导致移动端判定提前 | 统一到 `useDisplay()` 一处；如需要，用 `display.thresholds` 恢复旧值 |
+| `$vuetify` 语言包与 `App.I18n.Schema` 穷举类型冲突 | 放宽 `Schema` 为可索引，或给 `$vuetify` 单独的类型声明 |
+| `VForm` 校验规则语义变化（naive 的 `pattern`/`asyncValidator` → rule 函数返回 `true \| string`） | 4 个登录屏逐个改写，rules 保持纯函数、便于单测 |
+| MD3 默认间距较大，表单可见字段减少 | 表单控件统一 `density="compact"`（见 D10，由 defaults 集中下发），其余间距交给 Uno |
+| 数值圆角落在内联样式上，普通 CSS 难以覆盖 | 一律通过 defaults 下发，不在样式表里改写组件圆角 |
+| 横向菜单无溢出处理，菜单多时溢出 | 已知限制，记入 proposal；后续候选：收进"⋯"菜单或容器横向滚动 |
+| 主题色用 hex 写入 Vuetify 主题，导致 `on-primary` 对比色只按默认算法生成 | 若对比不达标，改用显式 `on-*` 色并补一条可读性检查 |
 
 ## Migration Plan
 

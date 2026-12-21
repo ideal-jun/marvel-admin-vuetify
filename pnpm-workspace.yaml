@@ -11,5 +11,4 @@ linkWorkspacePackages: true
 overrides:
   # 仅替换有安全公告的间接依赖，待上游解除旧版约束后移除。
   'typed-css-modules@0.9.1>glob': 14.0.6
-  'sass@1.99.0>immutable': 5.2.1
   'css-what@7.0.0': 8.1.0
