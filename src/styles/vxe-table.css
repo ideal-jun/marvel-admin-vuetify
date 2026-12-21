@@ -27,7 +27,6 @@
   --vxe-ui-table-header-background-color: color-mix(in srgb, #8195b4 12%, var(--surface));
   --vxe-ui-table-header-font-color: color-mix(in srgb, var(--ink) 72%, #8195b4);
   --vxe-ui-table-header-font-weight: 500;
-  --vxe-ui-table-row-height-default: 52px;
   --vxe-ui-table-row-hover-background-color: color-mix(in srgb, var(--accent) 5%, var(--surface));
   --vxe-ui-table-row-checkbox-checked-background-color: color-mix(in srgb, var(--accent) 11%, var(--surface));
   --vxe-ui-table-row-hover-checkbox-checked-background-color: color-mix(in srgb, var(--accent) 16%, var(--surface));

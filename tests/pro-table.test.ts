@@ -1,7 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { effectScope, nextTick, ref } from 'vue';
-import { equalValueSpan, leafChecks, useProColumns, useProPagination } from '../src/hooks/common/pro-table';
+import {
+  normalizeDensity,
+  equalValueSpan,
+  leafChecks,
+  useProColumns,
+  useProPagination
+} from '../src/hooks/common/pro-table';
+
+test('密度仅恢复支持的 VXE 尺寸，首次加载和异常值回退到标准', () => {
+  for (const size of ['large', 'default', 'small']) assert.equal(normalizeDensity(size), size);
+  for (const value of [null, undefined, 'mini', 52, {}, ['large']]) assert.equal(normalizeDensity(value), 'default');
+});
 
 test('树形列保持可见，列设置在切换语言后保留顺序、显隐和固定位置', t => {
   const scope = effectScope();

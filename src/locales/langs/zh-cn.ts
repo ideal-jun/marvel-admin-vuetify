@@ -71,6 +71,7 @@ const local: App.I18n.Schema = {
     check: '勾选',
     selectAll: '全选',
     expandColumn: '展开列',
+    tableDensity: { title: '密度', large: '宽松', default: '标准', small: '紧凑' },
     columnSetting: '列设置',
     config: '配置',
     confirm: '确认',

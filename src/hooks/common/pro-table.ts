@@ -2,6 +2,13 @@ import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import type { TableColumnCheck } from '@marvel/hooks';
 import type { VxeGridPropTypes, VxeTablePropTypes } from 'vxe-table';
 
+export const tableDensities = ['large', 'default', 'small'] as const satisfies readonly VxeTablePropTypes.Size[];
+export type TableDensity = (typeof tableDensities)[number];
+
+export function normalizeDensity(value: unknown): TableDensity {
+  return tableDensities.find(size => size === value) ?? 'default';
+}
+
 export type ProColumn<T, Extra extends string = never> = Omit<VxeGridPropTypes.Column<T>, 'children' | 'field'> & {
   title: string;
 } & ({ field: (keyof T & string) | Extra; children?: never } | { field: string; children: ProColumn<T, Extra>[] });

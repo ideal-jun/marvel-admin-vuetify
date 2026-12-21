@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue';
 import { prepareMediaStream } from '@/service/api/files';
 
-const props = defineProps<{ id: string }>();
+const props = defineProps<{ id: string; size: number }>();
 const cover = ref('');
 
 watch(
@@ -38,13 +38,13 @@ watch(
       () => {
         try {
           const canvas = document.createElement('canvas');
-          canvas.width = 68;
-          canvas.height = 68;
+          canvas.width = props.size * 2;
+          canvas.height = props.size * 2;
           const context = canvas.getContext('2d');
           if (!context) return;
           const { videoWidth: w, videoHeight: h } = video;
           const side = Math.min(w, h);
-          context.drawImage(video, (w - side) / 2, (h - side) / 2, side, side, 0, 0, 68, 68);
+          context.drawImage(video, (w - side) / 2, (h - side) / 2, side, side, 0, 0, canvas.width, canvas.height);
           cover.value = canvas.toDataURL('image/jpeg', 0.85);
         } finally {
           stop();
@@ -62,10 +62,10 @@ watch(
 </script>
 
 <template>
-  <span class="relative flex-center size-34px overflow-hidden rounded-6px">
+  <span class="relative flex-center size-full overflow-hidden rounded-6px">
     <template v-if="cover">
       <img :src="cover" alt="" class="absolute inset-0 size-full" />
-      <VIcon icon="mdi-play" color="#fff" size="18" class="rounded-full bg-black/50" />
+      <VIcon icon="mdi-play" color="#fff" :size="Math.round(size * 0.55)" class="rounded-full bg-black/50" />
     </template>
     <slot v-else />
   </span>

@@ -118,6 +118,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Item, 'detail'>(
 
 管理列表统一使用内置 `toolbar`，复用紧凑按钮的图标、颜色、顺序和间距。不要在表格上方另写同功能的标题和按钮组。
 
+- 工具栏的密度菜单切换 VXE 原生尺寸，宽松、标准、紧凑分别对应 `large`、`default`、`small`。默认标准，同一浏览器内按账号保存，各表格共用。传入 `size` 可固定某张表的尺寸并隐藏密度菜单。
 - title 设置标题。绑定 v-model:column-checks 后显示列设置。
 - search 开启搜索框，配合 v-model:search 读取关键词。页面负责过滤数据，searching 控制搜索期间的树形展开行为。
 - expandLabel 和 collapseLabel 为树形表格提供展开和收起按钮。

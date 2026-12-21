@@ -9,8 +9,9 @@ if (!VxeUI.getConfig().loading) {
 </script>
 
 <script setup lang="ts" generic="T extends object">
-import { computed, shallowRef, watch, useTemplateRef } from 'vue';
-import { equalValueSpan, type ProColumnCheck } from '@/hooks/common/pro-table';
+import { computed, provide, shallowRef, watch, useTemplateRef } from 'vue';
+import { tableDensityKey, useTableDensity } from '@/hooks/common/table-density';
+import { equalValueSpan, tableDensities, type TableDensity, type ProColumnCheck } from '@/hooks/common/pro-table';
 import { useElementSize } from '@vueuse/core';
 import { useLocale } from 'vuetify';
 import { VxeGrid } from 'vxe-table';
@@ -28,6 +29,7 @@ const props = withDefaults(
     data: T[];
     columns: VxeGridPropTypes.Columns<T>;
     rowKey?: string;
+    size?: TableDensity;
     height?: number | string;
     maxHeight?: number | string;
     mergeCells?: VxeTablePropTypes.MergeCells<T>;
@@ -54,6 +56,7 @@ const props = withDefaults(
   }>(),
   {
     rowKey: 'id',
+    size: undefined,
     onResetColumns: undefined,
     selectable: undefined,
     height: undefined,
@@ -79,6 +82,9 @@ defineSlots<
 const emit = defineEmits<{ add: []; batchDelete: []; refresh: [] }>();
 const columnChecks = defineModel<ProColumnCheck[]>('columnChecks');
 const { t } = useLocale();
+const { density, selectDensity } = useTableDensity();
+const tableSize = computed(() => props.size ?? density.value);
+provide(tableDensityKey, tableSize);
 const page = defineModel<number>('page', { default: 1 });
 const pageSize = defineModel<number>('pageSize', { default: 10 });
 const offset = computed(() => (page.value - 1) * pageSize.value);
@@ -272,6 +278,38 @@ defineExpose({ grid, expandAll, collapseAll });
           <template #prepend><VIcon icon="mdi-refresh" :class="{ 'animate-spin': loading }" /></template>
           {{ $t('common.refresh') }}
         </VBtn>
+        <VMenu v-if="!size" location="bottom end" :offset="6">
+          <template #activator="{ props: menuProps }">
+            <VBtn
+              v-bind="menuProps"
+              variant="text"
+              border
+              slim
+              density="comfortable"
+              :aria-label="$t('common.tableDensity.title')"
+              :title="narrow ? $t('common.tableDensity.title') : undefined"
+              :icon="narrow"
+              :prepend-icon="narrow ? undefined : 'mdi-format-line-spacing'"
+              :size="narrow ? 28 : 'default'"
+            >
+              <VIcon v-if="narrow" icon="mdi-format-line-spacing" size="18" />
+              <template v-else>{{ $t('common.tableDensity.title') }}</template>
+            </VBtn>
+          </template>
+          <VList density="compact" min-width="128" color="primary">
+            <VListItem
+              v-for="option in tableDensities"
+              :key="option"
+              :title="$t(`common.tableDensity.${option}`)"
+              :active="tableSize === option"
+              @click="selectDensity(option)"
+            >
+              <template #append>
+                <VIcon v-if="tableSize === option" icon="mdi-check" size="18" />
+              </template>
+            </VListItem>
+          </VList>
+        </VMenu>
         <TableColumnSetting
           v-if="columnChecks"
           v-model:columns="columnChecks"
@@ -283,6 +321,7 @@ defineExpose({ grid, expandAll, collapseAll });
     <div class="pro-table__body" :aria-busy="loading">
       <VxeGrid
         ref="grid"
+        :size="tableSize"
         class="marvel-grid"
         :loading="loading"
         :loading-config="{ icon: 'pro-table-loading-ring', text: t('$vuetify.loading') }"

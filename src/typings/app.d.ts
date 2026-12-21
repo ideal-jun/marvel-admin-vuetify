@@ -304,6 +304,7 @@ declare namespace App {
         check: string;
         selectAll: string;
         expandColumn: string;
+        tableDensity: { title: string; large: string; default: string; small: string };
         columnSetting: string;
         config: string;
         confirm: string;

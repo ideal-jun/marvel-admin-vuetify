@@ -71,6 +71,7 @@ const local: App.I18n.Schema = {
     check: 'Check',
     selectAll: 'Select All',
     expandColumn: 'Expand Column',
+    tableDensity: { title: 'Density', large: 'Comfortable', default: 'Standard', small: 'Compact' },
     columnSetting: 'Column Setting',
     config: 'Config',
     confirm: 'Confirm',
