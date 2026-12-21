@@ -14,6 +14,11 @@
     font-size: var(--app-font-size-body);
   }
 
+  // 顶部消息按视口定位，不为侧栏和顶栏预留空间。
+  .v-snackbar--top {
+    padding: 0;
+  }
+
   .text-page-title {
     font-size: var(--app-font-size-page);
     line-height: 1.4;

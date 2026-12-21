@@ -15,7 +15,7 @@ onMounted(() => toastQueue.value.unshift(...initialToasts));
 </script>
 
 <template>
-  <VSnackbarQueue v-model="toastQueue" location="top" />
+  <VSnackbarQueue v-model="toastQueue" location="top" variant="tonal" />
 
   <VSnackbar
     v-for="notice in noticeQueue"
