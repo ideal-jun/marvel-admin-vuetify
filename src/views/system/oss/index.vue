@@ -1,11 +1,15 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import Management from '@/views/system/modules/management.vue';
 import { $t } from '@/locales';
 import { useNavigation } from '@/hooks/common/navigation';
 import { useAuth } from '@/hooks/business/auth';
 import { download } from '../modules/actions';
-import { fileName, fileType } from './modules/file-display';
+import { fileName } from './modules/file-display';
 import FilePreview from './modules/file-preview.vue';
+import PdfPreview from './modules/pdf-preview.vue';
+
+const pdf = ref<{ name: string; url: string }>();
 const { push, hasPage } = useNavigation();
 const { hasAuth } = useAuth();
 </script>
@@ -17,6 +21,7 @@ const { hasAuth } = useAuth();
         thumbnail
         :name="fileName(row.originalName)"
         :url="hasAuth('system:oss:download') ? spec.url + '/download/' + id : undefined"
+        @preview-pdf="pdf = $event"
       />
     </template>
     <template #field-originalName="{ row }">
@@ -39,11 +44,10 @@ const { hasAuth } = useAuth();
       />
     </template>
     <template v-if="hasAuth('system:oss:download')" #preview="{ row, spec, id }">
-      <FilePreview
-        v-if="fileType(fileName(row.originalName)).image"
-        :name="fileName(row.originalName)"
-        :url="spec.url + '/download/' + id"
-      />
+      <FilePreview :name="fileName(row.originalName)" :url="spec.url + '/download/' + id" @preview-pdf="pdf = $event" />
+    </template>
+    <template #overlay>
+      <PdfPreview v-if="hasAuth('system:oss:download')" v-model="pdf" />
     </template>
   </Management>
 </template>

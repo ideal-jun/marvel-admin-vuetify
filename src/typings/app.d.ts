@@ -920,6 +920,7 @@ declare namespace App {
             keepCredential: string;
             file: string;
             fileName: string;
+            pdfUnavailable: string;
             originalName: string;
             suffix: string;
             service: string;

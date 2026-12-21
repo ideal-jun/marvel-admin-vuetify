@@ -9,7 +9,7 @@ export function fileName(value: unknown) {
 export function fileType(name: string) {
   if (/\.(png|jpe?g|webp|gif|avif|bmp)$/i.test(name))
     return { icon: 'mdi-file-image-outline', color: 'primary', image: true };
-  if (/\.pdf$/i.test(name)) return { icon: 'mdi-file-pdf-box', color: 'error' };
+  if (/\.pdf$/i.test(name)) return { icon: 'mdi-file-pdf-box', color: 'error', pdf: true };
   if (/\.(xlsx?|csv|ods)$/i.test(name)) return { icon: 'mdi-file-excel-outline', color: 'success' };
   if (/\.(docx?|odt|rtf)$/i.test(name)) return { icon: 'mdi-file-word-outline', color: 'info' };
   if (/\.(pptx?|odp)$/i.test(name)) return { icon: 'mdi-file-powerpoint-outline', color: 'warning' };
@@ -18,4 +18,10 @@ export function fileType(name: string) {
   if (/\.(mp3|wav|flac|m4a|ogg|aac)$/i.test(name)) return { icon: 'mdi-file-music-outline', color: 'primary' };
   if (/\.(txt|md|log)$/i.test(name)) return { icon: 'mdi-file-document-outline', color: 'info' };
   return { icon: 'mdi-file-outline', color: 'secondary' };
+}
+
+// 存储服务可能返回通用二进制类型。只将带 PDF 文件头的响应交给浏览器查看器。
+export async function pdfBlob(file: Blob) {
+  if ((await file.slice(0, 5).text()) !== '%PDF-') return null;
+  return file.slice(0, file.size, 'application/pdf');
 }

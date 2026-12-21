@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fileName, fileType } from '../src/views/system/oss/modules/file-display';
+import { fileName, fileType, pdfBlob } from '../src/views/system/oss/modules/file-display';
 import { cleanFilters, listParams } from '../src/views/system/modules/filters';
 import { permissionIds } from '../src/views/system/modules/permissions';
 import { definition, resources } from '../src/views/system/modules/resources';
@@ -89,4 +89,15 @@ test('文件展示只取原名，识别图片与文件类型，未知格式回�
   assert.equal(fileType('截图.png.zip').icon, 'mdi-folder-zip-outline');
   assert.equal(fileType('报告.PDF').icon, 'mdi-file-pdf-box');
   assert.equal(fileType('unknown').icon, 'mdi-file-outline');
+});
+
+test('PDF 预览只接受 PDF 文件，兼容通用下载类型并拒绝 HTML 错误页', async () => {
+  assert.ok(fileType('报告.PDF').pdf);
+  assert.ok(!fileType('报告.pdf.xlsx').pdf);
+  const original = new Blob(['%PDF-1.7\n%%EOF'], { type: 'application/octet-stream' });
+  const pdf = await pdfBlob(original);
+  assert.equal(pdf?.type, 'application/pdf');
+  assert.equal(await pdf?.text(), await original.text());
+  assert.equal(await pdfBlob(new Blob(['<html>登录</html>'], { type: 'application/pdf' })), null);
+  assert.equal(await pdfBlob(new Blob([])), null);
 });

@@ -631,6 +631,7 @@ const local: App.I18n.Schema = {
         keepCredential: '留空保留原值',
         file: '文件',
         fileName: '文件名',
+        pdfUnavailable: '无法在浏览器中预览此 PDF，请下载后查看。',
         originalName: '原始名称',
         suffix: '文件后缀',
         service: '服务商',

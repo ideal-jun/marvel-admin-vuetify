@@ -633,6 +633,7 @@ const local: App.I18n.Schema = {
         keepCredential: 'Leave blank to keep the current value',
         file: 'File',
         fileName: 'File name',
+        pdfUnavailable: 'This PDF cannot be previewed in the browser. Download it to view it.',
         originalName: 'Original name',
         suffix: 'Extension',
         service: 'Provider',
