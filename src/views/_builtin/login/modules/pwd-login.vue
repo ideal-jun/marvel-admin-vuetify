@@ -155,7 +155,7 @@ async function handleSubmit() {
 
 .captcha-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 120px;
+  grid-template-columns: minmax(0, 1fr) 106px;
   align-items: start;
   gap: 12px;
 }
@@ -165,7 +165,7 @@ async function handleSubmit() {
   justify-content: center;
   padding: 0;
   border: 1px solid rgba(var(--v-theme-on-surface), 0.24);
-  border-radius: 6px;
+  border-radius: var(--theme-radius);
   height: 40px;
   background: rgb(var(--v-theme-surface));
   color: rgb(var(--v-theme-primary));
