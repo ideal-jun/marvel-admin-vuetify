@@ -15,7 +15,7 @@ Marvel Admin 是面向 Marvel-Plus 的后台管理前端，使用 Vue 3、Vuetif
 
 登录加密使用环境对应的公钥。在前端根目录的 `.env.local` 配置 `VITE_MARVEL_PUBLIC_KEY`，值为后端 `MARVEL_API_PUBLIC_KEY` 对应的 Base64 公钥。部署时按环境分别设置，变更后重新构建。私钥仅由后端保管。
 
-建议与 CI 一致使用 Node.js 24 和 pnpm 11.28.5。后端对接基线为 Marvel-Plus。没有现成后端时先按[后端启动步骤](docs/operations.md#启动后端)准备数据库、配置和服务。
+支持 Node.js 22.18 及以上的 22.x 版本或 Node.js 24.11 及以上版本，建议与 CI 一致使用 Node.js 24 和 pnpm 11.28.5。后端对接基线为 Marvel-Plus。没有现成后端时先按[后端启动步骤](docs/operations.md#启动后端)准备数据库、配置和服务。
 
 ```sh
 git clone https://github.com/ideal-jun/marvel-admin-vuetify.git

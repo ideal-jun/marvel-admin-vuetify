@@ -1,5 +1,5 @@
 import type { StaticRule } from 'unocss';
-import { borderRadii, elevationPresets, typographyPresets } from 'unocss-preset-vuetify';
+import { defaultBorderRadii, elevationPresets, typographyPresets } from 'unocss-preset-vuetify';
 
 // 只引入 Vuetify 的设计值，布局、间距和响应式工具类统一由 Wind4 生成。
 export const elevations = Object.entries(elevationPresets.md3).map(
@@ -28,7 +28,7 @@ export const typography = Object.entries(typographyPresets.md3).map(
 
 const corners = { t: ['tl', 'tr'], b: ['bl', 'br'], s: ['ss', 'es'], e: ['se', 'ee'] };
 export const rounded = Object.fromEntries(
-  Object.entries(borderRadii).flatMap(([name, radius]) => {
+  Object.entries(defaultBorderRadii).flatMap(([name, radius]) => {
     const suffix = name ? `-${name}` : '';
     const value = radius === '0' ? 'none' : `[${radius.replaceAll(' ', '_')}]`;
     const sides =
