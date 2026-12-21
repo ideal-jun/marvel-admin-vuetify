@@ -48,13 +48,27 @@ export const run: BrowserCheck = (browser, report) =>
     const rows = page.locator('.pro-table tr[rowid]');
     await page.goto('/system/config', { waitUntil: 'domcontentloaded' });
     await rows.first().waitFor();
-    const retry = await page.context().newPage();
-    await retry.route('**/system/user/getInfo', route => route.abort('internetdisconnected'), { times: 1 });
-    await retry.goto('/system/config', { waitUntil: 'domcontentloaded' });
-    await retry.waitForURL('**/500');
-    await retry.getByRole('button', { name: '返回首页' }).click();
-    await retry.waitForURL('**/home');
-    await retry.close();
+    for (const endpoint of ['user/getInfo', 'menu/getRouters']) {
+      const retry = await page.context().newPage();
+      const target = '/system/config?source=retry#list';
+      let attempts = 0;
+      await retry.route('**/system/' + endpoint, route => {
+        attempts++;
+        return attempts === 1 ? route.abort('internetdisconnected') : route.continue();
+      });
+      await retry.goto(target, { waitUntil: 'domcontentloaded' });
+      await retry.getByText('网络连接失败，请检查网络后重试', { exact: true }).waitFor();
+      assert.ok(retry.url().endsWith(target));
+      assert.equal(await retry.getByRole('dialog').count(), 0);
+      await retry.locator('form input[name=username]').waitFor();
+      assert.equal(await retry.locator('.v-skeleton-loader').count(), 0);
+      await retry.getByText('网络连接失败，请检查网络后重试', { exact: true }).waitFor({ state: 'hidden' });
+      assert.equal(attempts, 1);
+      await retry.reload({ waitUntil: 'domcontentloaded' });
+      await retry.locator('.pro-table tr[rowid]').first().waitFor();
+      assert.ok(retry.url().endsWith(target));
+      await retry.close();
+    }
     assert.ok(new URL(page.url()).pathname === '/system/config');
     report.pass('新标签初始化断网时保留其他标签的会话，恢复后无需重新登录');
     const refresh = toolbar.getByRole('button', { name: '刷新', exact: true });

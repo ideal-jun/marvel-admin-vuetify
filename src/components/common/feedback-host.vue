@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted } from 'vue';
 import { $t } from '@/locales';
 import { closeDialog, dialogQueue } from '@/utils/ui/dialog';
 import { toastQueue } from '@/utils/ui/message';
@@ -7,6 +8,10 @@ import { closeNotice, noticeQueue } from '@/utils/ui/notification';
 defineOptions({
   name: 'FeedbackHost'
 });
+
+// VSnackbarQueue 只监听长度变化，挂载后再交给它首屏导航期间产生的消息。
+const initialToasts = toastQueue.value.splice(0);
+onMounted(() => toastQueue.value.unshift(...initialToasts));
 </script>
 
 <template>

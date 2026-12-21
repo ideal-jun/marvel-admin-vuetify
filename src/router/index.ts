@@ -1,6 +1,8 @@
 import type { App } from 'vue';
 import {
   type RouterHistory,
+  NavigationFailureType,
+  isNavigationFailure,
   createMemoryHistory,
   createRouter,
   createWebHashHistory,
@@ -26,5 +28,10 @@ export const router = createRouter({
 export async function setupRouter(app: App) {
   createRouterGuard(router);
   app.use(router);
-  await router.isReady();
+  try {
+    await router.isReady();
+  } catch (error) {
+    // 首次恢复会话失败时没有已挂载的页面，允许应用显示登录表单。
+    if (!isNavigationFailure(error, NavigationFailureType.aborted)) throw error;
+  }
 }

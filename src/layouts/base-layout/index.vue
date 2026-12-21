@@ -17,6 +17,8 @@ defineOptions({
 const appStore = useAppStore();
 const themeStore = useThemeStore();
 
+// 开发环境的 Vue DevTools 入口悬浮在视口底部中央。
+const dev = import.meta.env.DEV;
 const isVertical = computed(() => themeStore.layout.mode === 'vertical');
 
 const showTabs = computed(() => !appStore.isMobile && themeStore.tab.visible);
@@ -50,9 +52,12 @@ const headerProps = computed<App.Global.HeaderProps>(() => {
 
   <VFooter
     v-if="!appStore.fullContent && themeStore.footer.visible"
-    :app="themeStore.footer.fixed"
+    app
+    :absolute="!themeStore.footer.fixed"
+    :order="appStore.isMobile ? -1 : 1"
     :height="themeStore.footer.height"
-    class="grow-0 px-0"
+    class="justify-center px-0"
+    :class="{ 'pt-0 pb-4': dev && themeStore.footer.height >= 48 }"
   >
     <GlobalFooter />
   </VFooter>

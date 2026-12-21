@@ -41,7 +41,8 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
     if (!auth.userInfo.userId) await auth.initUserInfo();
     if (!auth.isLogin || session !== generation) return;
     const { data, error } = await fetchGetUserRoutes();
-    if (session !== generation || error || !Array.isArray(data)) return;
+    if (session !== generation || error) return;
+    if (!Array.isArray(data)) throw new TypeError('Invalid menu response');
     const tree = transformRoutes(data);
     if (import.meta.env.DEV && tree.diagnostics.length) {
       console.groupCollapsed('动态菜单诊断', tree.diagnostics.length);

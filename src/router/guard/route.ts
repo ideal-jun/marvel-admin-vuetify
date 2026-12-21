@@ -1,4 +1,6 @@
 import type { Router } from 'vue-router';
+import { $t } from '@/locales';
+import { message } from '@/utils/ui';
 import { useRouteStore } from '@/store/modules/route';
 import { useAuth } from '@/hooks/business/auth';
 import { getToken } from '@/store/modules/auth/shared';
@@ -18,9 +20,11 @@ export function createRouteGuard(router: Router) {
         await store.initAuthRoute();
       } catch (error) {
         console.error(error);
+        if (getToken()) message.error($t('request.failed'), { deduplicate: true });
       }
       if (!getToken()) return { name: 'login', query: { redirect: to.fullPath } };
-      if (!store.isInitAuthRoute) return { name: '500' };
+      // 请求层已提示失败，取消本次导航并保留原地址和会话。
+      if (!store.isInitAuthRoute) return false;
       return { path: to.path, query: to.query, hash: to.hash, replace: true };
     }
     if (to.name === 'not-found' && knownPagePath(to.path)) return { name: '403' };

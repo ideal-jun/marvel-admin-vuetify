@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, defineAsyncComponent } from 'vue';
 import { useThemeSync } from './hooks/common/theme';
 import { createRoundedDefaults } from './theme/vuetify';
 import AppProvider from './components/common/app-provider.vue';
@@ -11,6 +11,7 @@ defineOptions({
   name: 'App'
 });
 
+const Login = defineAsyncComponent(() => import('./views/_builtin/login/index.vue'));
 const themeStore = useThemeStore();
 
 useThemeSync();
@@ -24,7 +25,8 @@ const roundedDefaults = computed(() => createRoundedDefaults(themeStore.themeRad
     <VApp :style="{ '--theme-radius': `${themeStore.themeRadius}px` }">
       <AppProvider>
         <FeedbackHost />
-        <RouterView />
+        <RouterView v-if="$route.matched.length" />
+        <Login v-else />
         <AppWatermark v-if="themeStore.watermark.visible" />
       </AppProvider>
     </VApp>
