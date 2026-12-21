@@ -127,7 +127,15 @@ defineExpose({ open: (id?: string) => open(id), openScope: (id: string) => open(
     </VRow>
     <div v-if="!form?.roleId || scope">
       <template v-if="scope && dataScope === '2'">
-        <VCheckbox v-model="deptLinked" :label="$t('page.manage.system.linkDept')" />
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 border-t pt-2">
+          <span class="text-body-medium font-medium">{{ $t('page.manage.system.linkDept') }}</span>
+          <VCheckbox
+            v-model="deptLinked"
+            class="grow-0"
+            density="compact"
+            :label="$t('page.manage.system.linkPermissions')"
+          />
+        </div>
         <VTreeview
           :key="'dept' + deptLinked"
           v-model:selected="deptIds"
@@ -143,7 +151,15 @@ defineExpose({ open: (id?: string) => open(id), openScope: (id: string) => open(
           </template>
         </VTreeview>
       </template>
-      <VCheckbox v-model="menuLinked" :label="$t('page.manage.system.linkMenu')" />
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 border-t pt-2">
+        <span class="text-body-medium font-medium">{{ $t('page.manage.system.linkMenu') }}</span>
+        <VCheckbox
+          v-model="menuLinked"
+          class="grow-0"
+          density="compact"
+          :label="$t('page.manage.system.linkPermissions')"
+        />
+      </div>
       <VTreeview
         :key="String(menuLinked)"
         v-model:selected="checked"

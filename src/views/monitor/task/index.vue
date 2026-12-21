@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { taskTone } from '@/hooks/common/table-status';
 import { computed, ref } from 'vue';
 import { useAuth } from '@/hooks/business/auth';
 import { useColumnStorage } from '@/hooks/common/column-storage';
@@ -30,13 +31,20 @@ const { data, loading, page, pageSize, total, getData, getDataByPage } = useProP
 const { columns, columnChecks, resetColumns } = useProColumns<Task, 'operate'>(
   () => [
     { field: 'taskType', title: $t('page.asyncTask.type'), minWidth: 120, slots: { default: 'type' } },
-    { field: 'status', title: $t('page.asyncTask.status'), width: 106, slots: { default: 'status' } },
+    { field: 'status', title: $t('page.asyncTask.status'), width: 106, align: 'center', slots: { default: 'status' } },
     { field: 'retryCount', title: $t('page.asyncTask.count'), width: 88 },
     { field: 'errorMessage', title: $t('page.asyncTask.error'), minWidth: 170 },
     { field: 'createTime', title: $t('page.asyncTask.created'), minWidth: 180, slots: { default: 'created' } },
     { field: 'finishTime', title: $t('page.asyncTask.finished'), minWidth: 180, slots: { default: 'finished' } },
     { field: 'taskId', title: $t('page.asyncTask.id'), minWidth: 300, visible: false },
-    { field: 'operate', title: $t('page.asyncTask.actions'), width: 90, fixed: 'right', slots: { default: 'operate' } }
+    {
+      field: 'operate',
+      title: $t('page.asyncTask.actions'),
+      width: 90,
+      align: 'center',
+      fixed: 'right',
+      slots: { default: 'operate' }
+    }
   ],
   useColumnStorage('monitor.task')
 );
@@ -75,6 +83,7 @@ async function execute(id?: string) {
       v-model:column-checks="columnChecks"
       v-model:page="page"
       v-model:page-size="pageSize"
+      :filtered="Boolean(filters.type || filters.status)"
       :toolbar="{ title: $t('page.asyncTask.title'), refresh: true }"
       :columns="columns"
       :data="data"
@@ -86,15 +95,24 @@ async function execute(id?: string) {
       @reset-columns="resetColumns"
     >
       <template #toolbarActions>
-        <VBtn v-if="hasAuth('monitor:task:clean')" color="error" variant="tonal" :disabled="busy" @click="execute()">
+        <VBtn
+          v-if="hasAuth('monitor:task:clean')"
+          color="error"
+          variant="tonal"
+          prepend-icon="mdi-delete-sweep-outline"
+          :disabled="busy"
+          @click="execute()"
+        >
           {{ $t('page.asyncTask.clean') }}
         </VBtn>
       </template>
       <template #type="{ row }">
-        <ProTableCell>{{ types[row.taskType as keyof typeof types] }}</ProTableCell>
+        <ProTableCell>{{ types[row.taskType as keyof typeof types] ?? row.taskType }}</ProTableCell>
       </template>
       <template #status="{ row }">
-        <ProTableCell>{{ states[row.status as keyof typeof states] }}</ProTableCell>
+        <ProTableStatus :tone="taskTone(row.status)">
+          {{ states[row.status as keyof typeof states] ?? row.status }}
+        </ProTableStatus>
       </template>
       <template #created="{ row }">{{ formatTimestamp(row.createTime) }}</template>
       <template #finished="{ row }">{{ row.finishTime ? formatTimestamp(row.finishTime) : '—' }}</template>
@@ -108,7 +126,7 @@ async function execute(id?: string) {
           >
             {{ $t('page.asyncTask.retry') }}
           </VBtn>
-          <span v-else>—</span>
+          <ProTableCell v-else tone="muted">—</ProTableCell>
         </ProTableActions>
       </template>
     </ProTable>

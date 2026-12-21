@@ -43,7 +43,11 @@ export function editorFields<T>(resource: Resource, labels: Partial<Record<keyof
     if (!config) throw new Error(`未定义表单项 ${resource}.${key}`);
     const labelKey = labels[key];
     const label = labelKey ? $t(labelKey) : config.label;
-    return { label, rules: [(value: unknown) => validateField(resource, { ...config, label }, value)] };
+    return {
+      label,
+      required: config.required,
+      rules: [(value: unknown) => validateField(resource, { ...config, label }, value)]
+    };
   };
   return { field, choices, options };
 }

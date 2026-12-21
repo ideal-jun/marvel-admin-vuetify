@@ -111,6 +111,7 @@ onMounted(load);
     <ProTable
       v-model:page="page"
       v-model:column-checks="columnChecks"
+      :filtered="Object.keys(applied).length > 0"
       :page-size="pageSize"
       :columns="columns"
       :data="visibleRows"
@@ -142,7 +143,7 @@ onMounted(load);
           >
             {{ $t('page.monitor.logout') }}
           </VBtn>
-          <span v-else>—</span>
+          <ProTableCell v-else tone="muted">—</ProTableCell>
         </ProTableActions>
       </template>
     </ProTable>

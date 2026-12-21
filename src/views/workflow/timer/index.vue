@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { taskTone } from '@/hooks/common/table-status';
 import { useDialogContent } from '@/hooks/common/dialog-content';
 import { $t } from '@/locales/core';
 import { computed, ref } from 'vue';
@@ -27,6 +28,16 @@ const query = ref<Filters>({});
 const applied = ref<TimerQuery>({});
 const count = computed(() => Object.keys(applied.value).filter(key => key !== 'nextTriggerAtTo').length);
 const summary = ref<TimerSummary>();
+const summaryItems = computed(
+  () =>
+    [
+      { key: 'waiting', label: $t('page.timer.waiting') },
+      { key: 'running', label: $t('page.timer.running') },
+      { key: 'retry', label: $t('page.timer.retry') },
+      { key: 'dead', label: $t('page.flowDefinition.expired') },
+      { key: 'cancelled', label: $t('page.timer.cancelled') }
+    ] as const
+);
 const selection = ref<TimerRecord>();
 const { content: detail, afterLeave } = useDialogContent(selection);
 const trigger = ref<InstanceType<typeof Trigger>>();
@@ -34,18 +45,24 @@ const busy = ref(false);
 const { columns, columnChecks, resetColumns } = useProColumns<TimerRecord, 'index' | 'operate'>(
   () => [
     { field: 'index', title: $t('common.index'), type: 'seq', align: 'center', width: 56 },
-    { field: 'flowName', title: $t('page.flowDefinition.name'), minWidth: 180, slots: { default: 'flowName' } },
+    { field: 'flowName', title: $t('page.flowDefinition.name'), minWidth: 156, slots: { default: 'flowName' } },
     { field: 'eventTypeName', title: $t('page.timer.event'), minWidth: 118, slots: { default: 'eventTypeName' } },
-    { field: 'nodeCode', title: $t('page.timer.node'), minWidth: 135 },
-    { field: 'statusName', title: $t('page.manage.system.status'), minWidth: 110, slots: { default: 'statusName' } },
+    { field: 'nodeCode', title: $t('page.timer.node'), minWidth: 112 },
+    {
+      field: 'statusName',
+      title: $t('page.manage.system.status'),
+      width: 100,
+      align: 'center',
+      slots: { default: 'statusName' }
+    },
     { field: 'nextTriggerAt', title: $t('page.timer.next'), minWidth: 180 },
-    { field: 'retryCount', title: $t('page.timer.retries'), width: 102, align: 'center' },
+    { field: 'retryCount', title: $t('page.timer.retries'), width: 96, align: 'center' },
     { field: 'businessId', title: $t('page.workflow.businessId'), minWidth: 185, visible: false },
     { field: 'createTime', title: $t('page.manage.system.created'), minWidth: 180, visible: false },
     {
       field: 'operate',
       title: $t('common.operate'),
-      width: 122,
+      width: 104,
       align: 'center',
       fixed: 'right',
       visible: canQuery || canTrigger,
@@ -164,6 +181,7 @@ const fields = computed<[keyof TimerRecord, string][]>(() => [
       v-model:column-checks="columnChecks"
       v-model:page="page"
       v-model:page-size="pageSize"
+      :filtered="count > 0"
       :toolbar="{ title: $t('page.timer.title'), refresh: true }"
       :columns="columns"
       :data="data"
@@ -175,12 +193,11 @@ const fields = computed<[keyof TimerRecord, string][]>(() => [
       @reset-columns="resetColumns"
     >
       <template #toolbarInfo>
-        <div v-if="summary" class="flex flex-wrap gap-3 text-body-medium text-medium-emphasis">
-          <span>{{ $t('page.timer.waiting') }} {{ summary.waiting }}</span>
-          <span>{{ $t('page.timer.running') }} {{ summary.running }}</span>
-          <span>{{ $t('page.timer.retry') }} {{ summary.retry }}</span>
-          <span>{{ $t('page.flowDefinition.expired') }} {{ summary.dead }}</span>
-          <span>{{ $t('page.timer.cancelled') }} {{ summary.cancelled }}</span>
+        <div v-if="summary" class="flex flex-wrap gap-x-4 gap-y-1 text-body-medium">
+          <ProTableStatus v-for="item in summaryItems" :key="item.key" :tone="taskTone(item.key.toUpperCase())">
+            <span class="text-medium-emphasis">{{ item.label }}</span>
+            <strong class="font-medium tabular-nums">{{ summary[item.key] }}</strong>
+          </ProTableStatus>
         </div>
       </template>
       <template #flowName="{ row }">
@@ -188,7 +205,7 @@ const fields = computed<[keyof TimerRecord, string][]>(() => [
       </template>
       <template #eventTypeName="{ row }">{{ timerLabel(row, 'eventTypeName') }}</template>
       <template #statusName="{ row }">
-        <ProTableStatus :active="['WAITING', 'RUNNING', 'SUCCESS'].includes(row.status)">
+        <ProTableStatus :tone="taskTone(row.status)">
           {{ row.status === 'DEAD' ? $t('page.flowDefinition.expired') : timerLabel(row, 'statusName') }}
         </ProTableStatus>
       </template>

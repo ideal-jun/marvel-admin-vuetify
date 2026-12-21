@@ -251,6 +251,14 @@ const actions = computed(() => {
           <VBtn
             v-bind="tip"
             :aria-label="action.text"
+            :class="{
+              'group-start': [
+                'format-header-2',
+                'format-list-bulleted',
+                'link-variant',
+                'table-row-plus-after'
+              ].includes(action.icon)
+            }"
             :icon="'mdi-' + action.icon"
             :active="action.active"
             :disabled="uploading"
@@ -317,6 +325,16 @@ const actions = computed(() => {
   border-bottom: var(--line);
 }
 
+.tools .group-start {
+  margin-inline-start: 12px;
+}
+.tools .group-start::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -6px;
+  height: 16px;
+  border-inline-start: var(--line);
+}
 .body {
   position: relative;
   line-height: 1.65;

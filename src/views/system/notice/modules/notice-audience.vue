@@ -50,6 +50,7 @@ watch(
       <VRadio
         v-for="(label, key) in labels"
         :key="key"
+        class="me-4"
         :value="key"
         :label="label"
         :disabled="key !== 'ALL' && !hasAuth(`system:${key.toLowerCase()}:query`)"
@@ -59,6 +60,7 @@ watch(
     <VAutocomplete
       v-else-if="scope === 'ROLE'"
       v-model="ids"
+      required
       class="mt-4"
       :label="labels[scope]"
       :items="items"

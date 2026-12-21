@@ -92,6 +92,7 @@ async function save() {
         <VBtn variant="text" @click="push('system/user/index')">{{ $t('common.back') }}</VBtn>
         <VBtn
           v-if="canSave"
+          variant="flat"
           color="primary"
           :loading="busy"
           :disabled="!user || params?.userId === '1761100000000000001'"

@@ -41,3 +41,11 @@ async function confirm() {
     </VDefaultsProvider>
   </AppDialog>
 </template>
+
+<style scoped>
+:deep(.v-input:has(input[required], textarea[required]) .v-field-label::after),
+:deep(.v-input[required] .v-field-label::after) {
+  content: ' *';
+  color: rgb(var(--v-theme-error));
+}
+</style>

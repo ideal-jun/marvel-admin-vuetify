@@ -52,6 +52,10 @@ defineProps<{
   gap: 2px;
   color: var(--table-accent, rgb(var(--v-theme-primary)));
 }
+.pro-table-actions:empty::after {
+  content: '—';
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
 .pro-table-actions :deep(.v-btn) {
   min-width: 0;
   padding-inline: 6px;

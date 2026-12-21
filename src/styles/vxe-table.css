@@ -109,6 +109,9 @@
 .marvel-grid .vxe-body--column {
   color: var(--vxe-ui-font-color);
 }
+.marvel-grid .vxe-body--column.is-empty-value {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
 .marvel-grid .vxe-header--column {
   color: var(--vxe-ui-table-header-font-color);
   font-size: var(--app-font-size-body);

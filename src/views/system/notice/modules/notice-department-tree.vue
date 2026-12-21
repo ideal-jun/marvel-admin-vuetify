@@ -40,6 +40,7 @@ onMounted(async () => {
     class="mt-3"
     :model-value="summary"
     :title="summary"
+    required
     :label="$t('page.manage.system.noticeDept')"
     :validation-value="ids"
     :rules="[() => ids.length > 0 || $t('page.manage.system.noticeRequired')]"

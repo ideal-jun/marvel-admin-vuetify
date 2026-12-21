@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { flowTone } from '@/hooks/common/table-status';
 import { $t } from '@/locales/core';
 import { computed, ref } from 'vue';
 import { onReactivated } from '@/hooks/common/on-reactivated';
@@ -45,7 +46,13 @@ const { columns, columnChecks, resetColumns } = useProColumns<WorkItem, 'index' 
     { field: 'flowName', title: $t('page.flowDefinition.name'), minWidth: 175, slots: { default: 'flowName' } },
     { field: 'nodeName', title: $t('page.workflow.node'), minWidth: 135 },
     { field: 'createByName', title: $t('page.workflow.initiator'), minWidth: 118 },
-    { field: 'flowStatus', title: $t('page.workflow.status'), width: 110, slots: { default: 'flowStatus' } },
+    {
+      field: 'flowStatus',
+      title: $t('page.workflow.status'),
+      width: 110,
+      align: 'center',
+      slots: { default: 'flowStatus' }
+    },
     { field: 'createTime', title: $t('page.manage.system.created'), minWidth: 178 },
     { field: 'flowCode', title: $t('page.flowDefinition.code'), minWidth: 160, visible: false },
     { field: 'businessId', title: $t('page.workflow.businessId'), minWidth: 188, visible: false },
@@ -144,6 +151,8 @@ async function invalidate() {
       v-model:column-checks="columnChecks"
       v-model:page="page"
       v-model:page-size="pageSize"
+      :empty-text="instances ? undefined : $t('page.home.noTasks')"
+      :filtered="Object.keys(applied).length > 0"
       :toolbar="{ title, refresh: true }"
       :columns="columns"
       :data="data"
@@ -172,7 +181,7 @@ async function invalidate() {
         <ProTableCell tone="strong">{{ row.flowName }}</ProTableCell>
       </template>
       <template #flowStatus="{ row }">
-        <ProTableStatus :active="row.flowStatus === 'finish' || row.flowStatus === 'waiting'">
+        <ProTableStatus :tone="running && row.activityStatus === 0 ? 'muted' : flowTone(row.flowStatus)">
           {{ running && row.activityStatus === 0 ? $t('page.workflow.suspended') : flowStatusLabel(row) }}
         </ProTableStatus>
       </template>

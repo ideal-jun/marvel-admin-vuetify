@@ -322,8 +322,13 @@ export function departmentCategory(row: Row, creating = false) {
   return creating ? 'dept' : null;
 }
 
+export function isBlankCell(value: unknown) {
+  return value == null || (typeof value === 'string' && !value.trim()) || (Array.isArray(value) && !value.length);
+}
+
 export function formatCell(f: Field, row: Row) {
   const v = row[f.key];
+  if (isBlankCell(v)) return '—';
   return (Array.isArray(v) ? v : [v]).map(x => f.choices?.[String(x)] ?? x ?? '—').join('、');
 }
 

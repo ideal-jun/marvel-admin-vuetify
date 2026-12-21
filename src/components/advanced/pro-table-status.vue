@@ -1,10 +1,19 @@
 <script setup lang="ts">
-defineProps<{ active: boolean | null }>();
+import type { StatusTone } from '@/hooks/common/table-status';
+defineProps<{
+  active?: boolean | null;
+  tone?: StatusTone;
+}>();
 </script>
 
 <template>
   <span class="pro-table-status">
-    <span v-if="active !== null" class="dot" :class="{ inactive: !active }" aria-hidden="true" />
+    <span
+      v-if="tone || active !== null"
+      class="dot"
+      :class="tone ?? (active ? 'success' : 'muted')"
+      aria-hidden="true"
+    />
     <slot />
   </span>
 </template>
@@ -20,9 +29,21 @@ defineProps<{ active: boolean | null }>();
   width: 7px;
   height: 7px;
   border-radius: 50%;
+  flex: none;
+}
+.success {
   background: rgb(var(--v-theme-success));
 }
-.inactive {
+.info {
+  background: rgb(var(--v-theme-info));
+}
+.warning {
+  background: rgb(var(--v-theme-warning));
+}
+.error {
+  background: rgb(var(--v-theme-error));
+}
+.muted {
   background: rgba(var(--v-theme-on-surface), 0.45);
 }
 </style>

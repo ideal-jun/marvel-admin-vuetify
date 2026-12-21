@@ -105,12 +105,8 @@ defineExpose({ refresh });
         </template>
       </VListItem>
     </VList>
-    <VCardText
-      v-else-if="!loading"
-      class="flex flex-col items-center justify-center gap-2 text-sm text-medium-emphasis"
-    >
-      <VAvatar color="primary" variant="tonal" size="52" icon="mdi-clipboard-check-outline" />
-      {{ $t('page.home.noTasks') }}
+    <VCardText v-else-if="!loading" class="flex-center">
+      <AppEmptyState icon="mdi-clipboard-check-outline" :text="$t('page.home.noTasks')" />
     </VCardText>
     <component :is="dialogComponent" v-if="dialogComponent" ref="dialog" @saved="refresh" />
   </VCard>

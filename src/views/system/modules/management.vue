@@ -15,7 +15,7 @@ import { download } from './actions';
 import { useDefinition } from './dictionaries';
 import { treeSearchPaths } from './parent-tree';
 import type { ListPage } from './list-page';
-import { departmentCategory, formatCell, protectedRow, type Resource, type Row } from './resources';
+import { departmentCategory, formatCell, isBlankCell, protectedRow, type Resource, type Row } from './resources';
 import { cleanFilters, dateLabels, listParams, type SearchValues } from './filters';
 import Editor from './editor.vue';
 
@@ -251,6 +251,7 @@ async function show(row: Row) {
       v-model="selected"
       v-model:page="page"
       v-model:page-size="pageSize"
+      :filtered="activeCount > 0 || !!departmentId"
       :toolbar="toolbar"
       :columns="columns"
       :data="rows"
@@ -285,7 +286,12 @@ async function show(row: Row) {
         <slot :id="id(row)" name="filePreview" :row="row" :spec="spec" />
       </template>
       <template v-for="f in spec.display" :key="f.key" #[f.key]="{ row }">
-        <ProTableStatus v-if="f.key === 'status'" :active="['Y', '0'].includes(String(row.status))">
+        <ProTableCell v-if="isBlankCell(row[f.key]) && !$slots[`field-${f.key}`]" tone="muted">—</ProTableCell>
+        <ProTableStatus
+          v-else-if="f.key === 'status'"
+          :tone="spec.log && String(row.status) === '1' ? 'error' : undefined"
+          :active="['Y', '0'].includes(String(row.status))"
+        >
           {{
             ['role', 'menu'].includes(key)
               ? $t(row.status === '0' ? 'page.manage.common.status.enable' : 'page.manage.common.status.disable')
@@ -304,6 +310,7 @@ async function show(row: Row) {
         </ProTableCell>
         <template v-else-if="!custom && f.key === 'icon'">
           <VIcon v-if="row.icon && row.icon !== '#'" :icon="menuIcon(String(row.icon))" size="18" />
+          <ProTableCell v-else tone="muted">—</ProTableCell>
         </template>
         <ProTableCell
           v-else-if="!custom && f.key === 'visible'"

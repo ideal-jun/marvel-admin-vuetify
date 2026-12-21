@@ -2,6 +2,8 @@
 import { VxeUI } from 'vxe-table';
 import 'vxe-pc-ui/es/loading';
 
+VxeUI.setConfig({ emptyCell: '—' });
+
 // 按需加载 VxeLoading 时，补齐独立使用 VxeGrid 缺少的默认配置。
 if (!VxeUI.getConfig().loading) {
   VxeUI.setConfig({ loading: { showIcon: true, showText: true } });
@@ -42,6 +44,8 @@ const props = withDefaults(
     selectable?: (row: T) => boolean;
     loading?: boolean;
     searching?: boolean;
+    filtered?: boolean;
+    emptyText?: string;
     total?: number;
     pageSizes?: number[];
     toolbar?: {
@@ -60,6 +64,7 @@ const props = withDefaults(
     size: undefined,
     onResetColumns: undefined,
     selectable: undefined,
+    emptyText: undefined,
     height: undefined,
     maxHeight: undefined,
     mergeCells: undefined,
@@ -111,6 +116,19 @@ const columns = computed<VxeGridPropTypes.Columns<T>>(() => {
     ? [{ type: 'checkbox', width: narrow.value ? 40 : 44, align: 'center', fixed: 'left', resizable: false }, ...list]
     : list;
 });
+function cellClass({ row, column }: Pick<CellScope, 'row' | 'column'>) {
+  if (
+    column.type ||
+    column.slots?.default ||
+    column.formatter ||
+    column.cellRender ||
+    !column.field ||
+    !(column.field in row)
+  )
+    return '';
+  const value = row[column.field as keyof T];
+  return value == null || value === '' ? 'is-empty-value' : '';
+}
 const grouped = computed(() => props.columns.some(col => col.children?.length));
 const span = computed(() => {
   if (props.mergeCells?.length) return undefined;
@@ -272,6 +290,7 @@ defineExpose({ grid, expandAll, collapseAll });
           slim
           density="comfortable"
           :class="{ 'pro-table__danger': selected.length }"
+          :color="selected.length ? 'error' : undefined"
           :disabled="!selected.length"
           prepend-icon="mdi-delete-sweep-outline"
           @click="emit('batchDelete')"
@@ -402,9 +421,9 @@ defineExpose({ grid, expandAll, collapseAll });
           reserve: true,
           checkMethod: selectable ? ({ row }) => selectable?.(row) ?? true : undefined
         }"
+        :cell-class-name="cellClass"
         :column-config="{ resizable: true }"
         :sort-config="{ multiple: true }"
-        :empty-text="loading ? ' ' : $t('common.noData')"
         show-overflow="title"
         show-header-overflow="title"
         border="default"
@@ -413,6 +432,13 @@ defineExpose({ grid, expandAll, collapseAll });
         @checkbox-change="syncSelection"
         @checkbox-all="syncSelection"
       >
+        <template v-if="!$slots.empty" #empty>
+          <AppEmptyState
+            v-if="!loading"
+            :icon="filtered ? 'mdi-magnify-close' : 'mdi-inbox-outline'"
+            :text="filtered ? $t('common.noMatches') : (emptyText ?? $t('common.emptyList'))"
+          />
+        </template>
         <template
           v-for="name in Object.keys($slots).filter(n => n !== 'toolbarInfo' && n !== 'toolbarActions')"
           :key="name"
@@ -422,7 +448,7 @@ defineExpose({ grid, expandAll, collapseAll });
         </template>
       </VxeGrid>
     </div>
-    <div v-if="total !== undefined" class="pro-table__pagination">
+    <div v-if="total !== undefined && total > 0" class="pro-table__pagination">
       <span v-if="!narrow">{{ t('$vuetify.dataFooter.itemsPerPageText') }}</span>
       <VSelect
         v-model="pageSize"
@@ -434,7 +460,7 @@ defineExpose({ grid, expandAll, collapseAll });
         class="pro-table__size"
       />
       <span>
-        {{ t('$vuetify.dataFooter.pageText', total ? offset + 1 : 0, Math.min(offset + pageSize, total), total) }}
+        {{ t('$vuetify.dataFooter.pageText', offset + 1, Math.min(offset + pageSize, total), total) }}
       </span>
       <VPagination
         v-model="page"
@@ -475,9 +501,6 @@ defineExpose({ grid, expandAll, collapseAll });
 }
 .pro-table__toolbar :deep(.v-btn) {
   letter-spacing: 0;
-}
-.pro-table__danger {
-  color: var(--table-danger);
 }
 .pro-table__pagination {
   display: flex;

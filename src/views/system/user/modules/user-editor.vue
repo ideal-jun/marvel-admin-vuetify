@@ -102,6 +102,7 @@ defineExpose({ open, openPassword });
     <VPasswordInput
       v-if="passwordUser"
       v-model="password"
+      required
       :label="$t('page.manage.user.newPassword')"
       autocomplete="new-password"
       :rules="[value => Boolean(String(value ?? '').trim()) || $t('common.required')]"

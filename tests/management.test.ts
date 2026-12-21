@@ -242,3 +242,12 @@ test('已发布公告禁止删除，取消发布后可编辑和删除', () => {
   assert.equal(protectedRow('notice', { status: '0' }), true);
   assert.equal(protectedRow('notice', { status: '1' }), false);
 });
+
+test('空值显示占位符，保留数字零和有效的字典值', () => {
+  const field = { key: 'value', label: '值' };
+  for (const value of [null, undefined, '', '  ', []]) {
+    assert.equal(formatCell(field, { value }), '—');
+  }
+  assert.equal(formatCell(field, { value: 0 }), '0');
+  assert.equal(formatCell({ ...field, choices: { '0': '正常' } }, { value: '0' }), '正常');
+});

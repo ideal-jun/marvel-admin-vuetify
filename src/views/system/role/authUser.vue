@@ -122,6 +122,7 @@ async function submit() {
       v-model:page="page"
       v-model:page-size="pageSize"
       v-model:column-checks="columnChecks"
+      :filtered="Object.keys(applied).length > 0"
       :toolbar="{ title: $t('page.manage.system.assignUsers'), refresh: true }"
       :columns="columns"
       :data="rows"
@@ -145,12 +146,13 @@ async function submit() {
           v-if="canAssign"
           :loading="busy"
           :disabled="loading || !selected.length || params?.roleId === '1761300000000000001'"
-          color="primary"
+          :color="allocated ? 'error' : 'primary'"
+          :variant="allocated ? 'tonal' : 'flat'"
           @click="submit"
         >
           {{ allocated ? $t('page.manage.system.revoke') : $t('page.manage.system.confirmGrant') }}
         </VBtn>
-        <VBtn prepend-icon="mdi-arrow-left" @click="push('system/role/index')">
+        <VBtn variant="text" prepend-icon="mdi-arrow-left" @click="push('system/role/index')">
           {{ $t('page.manage.system.backRoles') }}
         </VBtn>
       </template>

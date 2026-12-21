@@ -324,6 +324,8 @@ declare namespace App {
         modify: string;
         modifySuccess: string;
         noData: string;
+        emptyList: string;
+        noMatches: string;
         operate: string;
         pleaseCheckValue: string;
         refresh: string;
@@ -1016,6 +1018,7 @@ declare namespace App {
             subDepts: string;
             self: string;
             subDeptsSelf: string;
+            linkPermissions: string;
             linkDept: string;
             linkMenu: string;
             nick: string;

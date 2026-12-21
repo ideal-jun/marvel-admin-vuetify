@@ -58,6 +58,7 @@ function dictValue(value: Row[string]) {
 function selectProps(field: Field) {
   return {
     label: field.label,
+    required: field.required,
     clearable: !field.required,
     rules: [(value: unknown) => validateField(props.resource, field, value)]
   };
@@ -135,6 +136,7 @@ defineExpose({ open });
           v-if="f.kind === 'tags'"
           :model-value="tagValues(form[f.key])"
           :label="f.label"
+          :required="f.required"
           multiple
           chips
           closable-chips
@@ -196,6 +198,7 @@ defineExpose({ open });
           v-else-if="f.kind === 'area'"
           v-model="form[f.key]"
           :label="f.label"
+          :required="f.required"
           :rows="2"
           :rules="[value => validateField(resource, f, value)]"
         />
@@ -203,6 +206,7 @@ defineExpose({ open });
           v-else-if="f.kind === 'secret'"
           v-model="form[f.key]"
           :label="f.label"
+          :required="f.required"
           :placeholder="editing && isCredential(f.key) ? $t('page.manage.system.keepCredential') : undefined"
           autocomplete="new-password"
           hide-toggle
@@ -213,6 +217,7 @@ defineExpose({ open });
           v-model="form[f.key]"
           :type="f.kind === 'number' ? 'number' : 'text'"
           :label="f.label"
+          :required="f.required"
           autocomplete="off"
           :readonly="resource === 'data' && f.key === 'dictType'"
           :rules="[value => validateField(resource, f, value)]"

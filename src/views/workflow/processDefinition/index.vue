@@ -46,11 +46,18 @@ const { columns, columnChecks, resetColumns } = useProColumns<
     { field: 'flowCode', title: $t('page.flowDefinition.code'), minWidth: 155, visible: false },
     { field: 'categoryName', title: $t('page.flowDefinition.category'), minWidth: 130 },
     { field: 'version', title: $t('page.flowDefinition.version'), width: 66, align: 'center' },
-    { field: 'isPublish', title: $t('page.flowDefinition.release'), width: 90, slots: { default: 'isPublish' } },
+    {
+      field: 'isPublish',
+      title: $t('page.flowDefinition.release'),
+      width: 90,
+      align: 'center',
+      slots: { default: 'isPublish' }
+    },
     {
       field: 'activityStatus',
       title: $t('page.flowDefinition.activity'),
       width: 90,
+      align: 'center',
       slots: { default: 'activityStatus' }
     },
     { field: 'createTime', title: $t('page.manage.system.created'), minWidth: 178 },
@@ -155,6 +162,7 @@ async function change(row: Definition, action: DefinitionAction) {
       v-model:column-checks="columnChecks"
       v-model:page="page"
       v-model:page-size="pageSize"
+      :filtered="Object.keys(applied).length > 0"
       :toolbar="{
         title: $t('page.flowDefinition.title'),
         addLabel: !published && can('add') ? $t('page.flowDefinition.add') : undefined,

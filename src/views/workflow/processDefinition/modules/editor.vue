@@ -65,6 +65,7 @@ defineExpose({ open });
             :label="$t('page.flowDefinition.code')"
             :readonly="!!editing"
             maxlength="40"
+            required
             :rules="[required]"
           />
         </VCol>
@@ -73,6 +74,7 @@ defineExpose({ open });
             v-model.trim="form.flowName"
             :label="$t('page.flowDefinition.name')"
             maxlength="100"
+            required
             :rules="[required]"
           />
         </VCol>
@@ -82,11 +84,18 @@ defineExpose({ open });
           v-model="form.category"
           :items="categories"
           :label="$t('page.flowDefinition.category')"
+          required
           :rules="[required]"
         />
       </VCol>
       <VCol v-if="importing" cols="12" sm="6">
-        <VFileInput v-model="file" :label="$t('page.flowDefinition.file')" accept=".json" :rules="[required]" />
+        <VFileInput
+          v-model="file"
+          :label="$t('page.flowDefinition.file')"
+          accept=".json"
+          required
+          :rules="[required]"
+        />
       </VCol>
       <VCol v-else cols="12" sm="6">
         <VTextField v-model.trim="form.formPath" :label="$t('page.flowDefinition.path')" maxlength="100" />

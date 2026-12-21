@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { taskTone, flowTone } from '../src/hooks/common/table-status';
 import { effectScope, nextTick, ref } from 'vue';
 import {
   normalizeDensity,
@@ -373,4 +374,18 @@ test('不分页的树表直接保留节点层级，按根节点计算总数', as
   await nextTick();
   assert.equal(table.data.value[0].children[0].id, '2');
   assert.equal(table.total.value, 1);
+});
+
+test('任务和流程区分运行、等待、完成、异常和未知状态', () => {
+  assert.equal(taskTone('RUNNING'), 'info');
+  assert.equal(taskTone('WAITING'), 'warning');
+  assert.equal(taskTone('RETRY'), 'warning');
+  assert.equal(taskTone('FAILED'), 'error');
+  assert.equal(taskTone('DEAD'), 'error');
+  assert.equal(taskTone('SUCCESS'), 'success');
+  assert.equal(taskTone('CANCELLED'), 'muted');
+  assert.equal(flowTone('waiting'), 'info');
+  assert.equal(flowTone('finish'), 'success');
+  assert.equal(flowTone('reject'), 'error');
+  assert.equal(flowTone('other'), 'muted');
 });

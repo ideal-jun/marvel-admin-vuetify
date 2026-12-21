@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import { $t } from '@/locales/core';
 import NoticeRichText from './notice-rich-text.vue';
 
-defineProps<{ label: string; rules: ((value: unknown) => boolean | string)[] }>();
+defineProps<{ required?: boolean; label: string; rules: ((value: unknown) => boolean | string)[] }>();
 const content = defineModel<string>({ required: true });
 const uploading = defineModel<boolean>('uploading');
 const count = ref(0);
@@ -14,7 +14,10 @@ const count = ref(0);
     <template #default="{ isValid }">
       <section class="composer" :class="{ invalid: isValid.value === false }" :aria-label="label">
         <header class="flex items-center justify-between px-3 py-2">
-          <strong class="text-body-2 font-weight-medium">{{ label }}</strong>
+          <strong class="text-body-2 font-weight-medium">
+            {{ label }}
+            <span v-if="required" class="text-error" aria-hidden="true">*</span>
+          </strong>
           <span class="text-caption text-medium-emphasis">{{ $t('page.manage.system.noticeCount', { count }) }}</span>
         </header>
         <NoticeRichText v-model="content" v-model:uploading="uploading" :label="label" @count="count = $event" />

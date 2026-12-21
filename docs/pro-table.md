@@ -125,14 +125,15 @@ const { columns, columnChecks, resetColumns } = useProColumns<Item, 'detail'>(
 - addLabel、batchDelete、refresh 分别启用新增、批量删除、刷新，监听 @add、@batch-delete、@refresh 处理业务。批量删除需要 show-select，从 v-model 读取选中的主键。
 - `#toolbarInfo` 放当前部门等上下文，`#toolbarActions` 放导入、导出等业务操作。可以收纳的次要操作放入 toolbar.actions，传入 label、icon、run 和可选的 danger。容器宽度小于 760px 时与树的展开、收起一起放入更多菜单，批量删除仅在勾选后出现。
 - 普通分页列表保留序号，文本列左对齐，状态和操作列居中。操作列固定在右侧，窄屏由组件解除固定。菜单树保留图标、类型标签、状态圆点和新增下级入口。
-- ProTableCell 支持 chip、icon 和 tone（accent、danger、muted、strong）。ProTableStatus 的 active 为 true、false 或 null，分别显示启用圆点、停用圆点或仅显示文案。
+- ProTableCell 支持 chip、icon 和 tone（accent、danger、muted、strong）。ProTableStatus 的 active 为 true、false 或 null，分别显示启用圆点、停用圆点或仅显示文案。多状态字段用 tone 指定 success、info、warning、error 或 muted，保留文字说明。
+- 表格使用 AppEmptyState。将 filtered 绑定到已应用的筛选条件，未筛选时可用 empty-text 指定业务提示。自定义单元格通过 ProTableCell 的 muted 样式展示空值 `—`。
 - ProTableActions 根据 @edit、@delete 显示对应按钮，可用 delete-in-menu 将删除移入更多菜单。通过 extra-label 和 @extra 添加业务操作，也可用默认插槽追加自定义按钮。低频操作放在 `#more` 插槽，直接写 `VListItem`。用 `<template v-if="hasActions(row)" #more>` 控制整个菜单的显隐，避免显示空菜单。末尾的普通按钮可放入 `#after`。页面负责权限、确认框和接口调用。
 - 弹窗的 `persistent` 默认为 `false`，需要禁止点击遮罩或按 Esc 关闭时由调用方传入 `persistent`。
 - 可选的 `before-close` 返回布尔值或 Promise，返回 false 阻止用户取消，不拦截父组件直接更新 v-model。按需使用 `confirm-disabled`、`show-close`、`mobile-fullscreen` 和 `#headerActions`，窄屏默认不强制全屏。新增、编辑统一使用 [EditorDialog](../src/views/system/modules/editor-dialog.vue)，内部用 [AppDialog](../src/components/common/app-dialog.vue) 承载表单。
 
 ## 服务端分页
 
-使用 useProPagination(params => fetchGetUserList({ ...searchParams.value, ...params })) 获取当前页数据。params 提供 current 和 size。将 page、pageSize 分别绑定到 v-model:page、v-model:page-size，并传入 :total="total"。省略 total 时隐藏分页栏。每页条数可通过 page-sizes 配置。
+使用 useProPagination(params => fetchGetUserList({ ...searchParams.value, ...params })) 获取当前页数据。params 提供 current 和 size。将 page、pageSize 分别绑定到 v-model:page、v-model:page-size，并传入 :total="total"。省略 total 或总数为零时隐藏分页栏。每页条数可通过 page-sizes 配置。
 
 后端接口可直接返回带 `rows`、`total` 的分页响应，树表可直接返回节点数组。已有的 `records` 分页格式仍可用。页面负责传入已应用的筛选条件和 `pageNum`、`pageSize`，无需逐页转换响应。参考[流程定义](../src/views/workflow/processDefinition/index.vue)。
 

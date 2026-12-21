@@ -71,12 +71,8 @@ defineExpose({ refresh });
         @click="openMessage(item)"
       />
     </VList>
-    <VCardText
-      v-else-if="!loading"
-      class="flex flex-col items-center justify-center gap-2 text-sm text-medium-emphasis"
-    >
-      <VAvatar color="primary" variant="tonal" size="52" icon="mdi-email-open-outline" />
-      {{ $t('page.home.noMessages') }}
+    <VCardText v-else-if="!loading" class="flex-center">
+      <AppEmptyState icon="mdi-email-open-outline" :text="$t('page.home.noMessages')" />
     </VCardText>
     <MessageDetailDialog v-model="selected" />
   </VCard>

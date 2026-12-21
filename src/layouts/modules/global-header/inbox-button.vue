@@ -270,8 +270,10 @@ function show(item: InboxMessage) {
           </div>
         </template>
         <div v-else-if="!loading" class="inbox-empty">
-          <VAvatar size="56" color="primary" variant="tonal" icon="mdi-email-check-outline" />
-          {{ scope === 'all' ? $t('page.inbox.empty') : $t('page.inbox.noMatch', { status: choices[scope] }) }}
+          <AppEmptyState
+            icon="mdi-email-open-outline"
+            :text="scope === 'all' ? $t('page.inbox.empty') : $t('page.inbox.noMatch', { status: choices[scope] })"
+          />
         </div>
       </div>
       <footer v-if="!failed && total > 10" class="py-2">

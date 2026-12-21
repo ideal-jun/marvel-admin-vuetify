@@ -167,6 +167,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
         v-model:column-checks="columnChecks"
         v-model:page="page"
         v-model:page-size="pageSize"
+        :filtered="Object.keys(applied).length > 0"
         :toolbar="{
           title: $t('page.manage.user.title'),
           addLabel: access.add ? $t('page.manage.user.addUser') : undefined,
@@ -236,7 +237,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
           <ProTableCell v-if="row.userGender" chip :tone="row.userGender === '1' ? 'accent' : 'danger'">
             {{ $t(userGenderRecord[row.userGender]) }}
           </ProTableCell>
-          <span v-else>—</span>
+          <ProTableCell v-else tone="muted">—</ProTableCell>
         </template>
         <template #userName="{ row }">
           <button type="button" class="user-link" @click="showDetails(row)">{{ row.userName }}</button>

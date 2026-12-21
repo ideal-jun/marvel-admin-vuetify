@@ -5,9 +5,11 @@ export const searchDefaults = {
   VAutocomplete: searchField
 };
 
-const editField = { hideDetails: false } as const;
+const editField = { hideDetails: 'auto' } as const;
 export const editDefaults = {
-  VRow: { density: 'compact' },
+  VRow: { density: 'comfortable' },
+  VFileInput: editField,
+  VInput: editField,
   VTextField: editField,
   VPasswordInput: editField,
   VTextarea: editField,
