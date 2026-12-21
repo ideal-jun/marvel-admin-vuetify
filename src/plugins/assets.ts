@@ -1,5 +1,4 @@
-// @ts-expect-error ignore type error of svg icons
-import 'virtual:svg-icons-register';
+import 'virtual:svg-icons/register';
 import '../styles/css/global.css';
 import '@fontsource/roboto/latin-400.css';
 import '@fontsource/roboto/latin-500.css';

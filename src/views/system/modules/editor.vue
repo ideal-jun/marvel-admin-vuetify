@@ -49,6 +49,9 @@ function isCredential(key: string) {
 function options(items: Choices = {}) {
   return Object.entries(items).map(([value, title]) => ({ value, title }));
 }
+function tagValues(value: Row[string]): string[] {
+  return Array.isArray(value) ? value : [];
+}
 function dictValue(value: Row[string]) {
   return Array.isArray(value) || value == null ? value : String(value);
 }
@@ -128,7 +131,15 @@ defineExpose({ open });
   >
     <VRow>
       <VCol v-for="f in visibleFields" :key="f.key" cols="12" :sm="f.kind === 'area' ? 12 : 6">
-        <VCombobox v-if="f.kind === 'tags'" v-model="form[f.key]" :label="f.label" multiple chips closable-chips />
+        <VCombobox
+          v-if="f.kind === 'tags'"
+          :model-value="tagValues(form[f.key])"
+          :label="f.label"
+          multiple
+          chips
+          closable-chips
+          @update:model-value="form[f.key] = $event.map(String)"
+        />
         <TreeSelect
           v-else-if="hierarchy?.parent === f.key"
           :model-value="String(form[f.key] ?? hierarchy.root)"

@@ -1,3 +1,5 @@
+/// <reference types="vite-plugin-svg-icons-ng/client" />
+
 /**
  * Namespace Env
  *
