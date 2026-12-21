@@ -25,9 +25,9 @@ const metrics = computed(() => [
 ]);
 const { columns, columnChecks, resetColumns } = useProColumns<ReturnType<typeof commandRows>[number]>(
   () => [
-    { field: 'name', title: $t('page.monitor.command'), minWidth: 150, slots: { default: 'name' } },
-    { field: 'calls', title: $t('page.monitor.calls'), minWidth: 138, align: 'right', slots: { default: 'calls' } },
-    { field: 'percent', title: $t('page.monitor.share'), minWidth: 190, slots: { default: 'percent' } }
+    { field: 'name', title: $t('page.monitor.command'), minWidth: 90, slots: { default: 'name' } },
+    { field: 'calls', title: $t('page.monitor.calls'), minWidth: 108, align: 'right', slots: { default: 'calls' } },
+    { field: 'percent', title: $t('page.monitor.share'), minWidth: 110, slots: { default: 'percent' } }
   ],
   useColumnStorage('monitor.cache')
 );
@@ -86,8 +86,8 @@ onMounted(load);
       </template>
       <template #calls="{ row }">{{ row.calls.toLocaleString() }}</template>
       <template #percent="{ row }">
-        <div class="flex items-center gap-3">
-          <VProgressLinear :model-value="row.percent" color="primary" rounded height="6" />
+        <div class="usage flex items-center gap-2">
+          <VProgressLinear class="min-w-0 flex-1" :model-value="row.percent" color="primary" rounded height="6" />
           <span class="share">{{ row.percent.toFixed(2) }}%</span>
         </div>
       </template>
@@ -100,6 +100,15 @@ onMounted(load);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
   gap: 16px;
+}
+.usage {
+  container-type: inline-size;
+}
+@container (width < 130px) {
+  .usage .share {
+    min-width: auto;
+    font-size: 12px;
+  }
 }
 .share {
   min-width: 68px;

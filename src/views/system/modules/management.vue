@@ -48,22 +48,6 @@ const editable = !spec.log && key !== 'oss';
 
 const exportable = custom?.exportable || spec.log || ['role', 'post', 'dict', 'data', 'config'].includes(key);
 const batch = custom?.batchDelete !== false && key !== 'dept' && can('remove');
-const toolbar = computed(() => ({
-  title:
-    key === 'role'
-      ? $t('page.manage.role.title')
-      : key === 'menu'
-        ? $t('page.manage.menu.title')
-        : key === 'data'
-          ? undefined
-          : $t('page.manage.system.list', { name: spec.title }),
-  addLabel: editable && access.add ? $t('page.manage.system.add', { name: spec.title }) : undefined,
-  batchDelete: batch,
-  refresh: true,
-  expandLabel: spec.tree ? $t('page.manage.menu.expandAll') : undefined,
-  collapseLabel: spec.tree ? $t('page.manage.menu.collapseAll') : undefined
-}));
-
 const filters = computed(() => {
   const params = listParams(key, applied.value, custom?.dateField, custom?.ranges);
   if (departmentId.value) params.deptId = departmentId.value;
@@ -129,6 +113,50 @@ const { id, selected, change, deleteRow, batchDelete } = useManagementActions(
   afterMutation,
   key === 'menu'
 );
+const toolbarActions = computed(() => {
+  const actions = [];
+  if (exportable && can('export')) {
+    actions.push({
+      label: $t('page.manage.system.exportData'),
+      icon: 'mdi-export',
+      run: () => download(spec.url + '/export', spec.title + '.xlsx', filters.value)
+    });
+  }
+  if (['dict', 'config'].includes(key) && can('remove')) {
+    actions.push({
+      label: $t('page.manage.system.refreshCache'),
+      icon: 'mdi-cached',
+      run: () =>
+        change($t('page.manage.system.refreshQuestion', { name: spec.title }), () => refreshResourceCache(spec.url))
+    });
+  }
+  if (spec.log && can('remove')) {
+    actions.push({
+      label: $t('page.manage.system.clearLog'),
+      icon: 'mdi-delete-sweep-outline',
+      danger: true,
+      run: () => change($t('page.manage.system.clearQuestion', { name: spec.title }), () => clearLogs(spec.url))
+    });
+  }
+  return actions;
+});
+const toolbar = computed(() => ({
+  title:
+    key === 'role'
+      ? $t('page.manage.role.title')
+      : key === 'menu'
+        ? $t('page.manage.menu.title')
+        : key === 'data'
+          ? undefined
+          : $t('page.manage.system.list', { name: spec.title }),
+  addLabel: editable && access.add ? $t('page.manage.system.add', { name: spec.title }) : undefined,
+  batchDelete: batch,
+  actions: toolbarActions.value,
+  refresh: true,
+  expandLabel: spec.tree ? $t('page.manage.menu.expandAll') : undefined,
+  collapseLabel: spec.tree ? $t('page.manage.menu.collapseAll') : undefined
+}));
+
 watch([() => props.dictType, departmentId], () => getDataByPage());
 if (key === 'data') watchDebounced(() => query.value.dictLabel, search, { debounce: 300 });
 function afterMutation() {
@@ -204,16 +232,18 @@ async function show(row: Row) {
             :placeholder="$t('page.manage.system.enter', { label: filterLabel(f.key, f.label) })"
           />
         </VCol>
-        <VCol v-if="dateLabel" class="search-range">
-          <DateRange v-model:start="query.beginTime" v-model:end="query.endTime" :label="dateLabel" />
-        </VCol>
-        <VCol v-for="range in custom?.ranges" :key="range.key" class="search-range">
-          <DateRange
-            v-model:start="query[`start:${range.key}`]"
-            v-model:end="query[`end:${range.key}`]"
-            :label="range.label"
-          />
-        </VCol>
+        <template #range>
+          <VCol v-if="dateLabel" class="search-range">
+            <DateRange v-model:start="query.beginTime" v-model:end="query.endTime" :label="dateLabel" />
+          </VCol>
+          <VCol v-for="range in custom?.ranges" :key="range.key" class="search-range">
+            <DateRange
+              v-model:start="query[`start:${range.key}`]"
+              v-model:end="query[`end:${range.key}`]"
+              :label="range.label"
+            />
+          </VCol>
+        </template>
       </ProSearchPanel>
     </template>
     <ProTable
@@ -249,32 +279,6 @@ async function show(row: Row) {
         />
       </template>
       <template #toolbarActions>
-        <VBtn
-          v-if="exportable && can('export')"
-          prepend-icon="mdi-export"
-          @click="download(spec.url + '/export', spec.title + '.xlsx', filters)"
-        >
-          {{ $t('page.manage.system.exportData') }}
-        </VBtn>
-
-        <VBtn
-          v-if="['dict', 'config'].includes(key) && can('remove')"
-          prepend-icon="mdi-cached"
-          @click="
-            change($t('page.manage.system.refreshQuestion', { name: spec.title }), () => refreshResourceCache(spec.url))
-          "
-        >
-          {{ $t('page.manage.system.refreshCache') }}
-        </VBtn>
-        <VBtn
-          v-if="spec.log && can('remove')"
-          prepend-icon="mdi-delete-sweep-outline"
-          color="error"
-          variant="outlined"
-          @click="change($t('page.manage.system.clearQuestion', { name: spec.title }), () => clearLogs(spec.url))"
-        >
-          {{ $t('page.manage.system.clearLog') }}
-        </VBtn>
         <slot name="toolbarActions" :reload="load" />
       </template>
       <template v-if="$slots.filePreview" #filePreview="{ row }">
@@ -321,6 +325,7 @@ async function show(row: Row) {
       </template>
       <template #operate="{ row }">
         <ProTableActions
+          delete-in-menu
           :extra-label="
             spec.tree && access.add
               ? childAction
@@ -336,9 +341,15 @@ async function show(row: Row) {
           "
           :on-delete="!locked(row) && can('remove') ? () => deleteRow(row) : undefined"
         >
+          <VBtn v-if="!editable && canView" variant="text" size="small" slim @click="show(row)">
+            {{ $t('common.details') }}
+          </VBtn>
           <slot :id="id(row)" name="actions" :row="row" :change="change" :access="access" />
-          <template v-if="canView || $slots.more || ($slots.editMore && !locked(row) && can('edit'))" #more>
-            <VListItem v-if="canView" :title="$t('common.details')" @click="show(row)" />
+          <template
+            v-if="(editable && canView) || $slots.more || ($slots.editMore && !locked(row) && can('edit'))"
+            #more
+          >
+            <VListItem v-if="editable && canView" :title="$t('common.details')" @click="show(row)" />
             <slot
               v-if="!locked(row) && can('edit')"
               :id="id(row)"

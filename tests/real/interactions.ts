@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import type { Locator, Page } from 'playwright-core';
 
 const body = '.pro-table__body';
-const fixed = '.vxe-table--fixed-left-wrapper';
+// 列宽未超出容器时，VXE 在主表渲染勾选框，不创建固定列副本。
+const fixed =
+  ':is(.vxe-table--fixed-left-wrapper, .vxe-table--viewport-wrapper:not(:has(.vxe-table--fixed-left-wrapper)) .vxe-table--main-wrapper)';
 const selectAll = fixed + ' .vxe-header--column .vxe-cell--checkbox';
 const button = (root: Locator, name: string) => root.getByRole('button', { name, exact: true });
 
@@ -23,7 +25,20 @@ export async function pagination(page: Page) {
   assert.ok(await next.isEnabled(), '字典类型需至少两页数据');
   const original = page.viewportSize();
   try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const toolbar = page.locator('.pro-table__toolbar');
+    await button(toolbar, '更多列表操作').click();
+    await page.locator('.v-menu:visible').getByText('刷新缓存', { exact: true }).waitFor();
+    await page.keyboard.press('Escape');
+    const tools = toolbar.locator('.pro-table__tools');
+    assert.ok(
+      await tools.evaluate(el => el.scrollWidth <= el.clientWidth && el.clientHeight <= 40),
+      '手机工具栏应在一行内'
+    );
     await page.setViewportSize({ width: 1024, height: 600 });
+    const toggle = page.locator('.v-expansion-panel-title').first();
+    await page.locator('.search-form').waitFor({ state: 'hidden' });
+    await toggle.click();
     await page.locator('.search-form').waitFor();
     await page.waitForFunction(() => {
       const pager = document.querySelector('.pro-table__pagination')!;
@@ -74,7 +89,7 @@ export async function menuTree(page: Page) {
   const remaining = await selected();
   assert.ok(remaining > 0);
   await page.waitForFunction(
-    n => document.querySelectorAll('.vxe-table--fixed-left-wrapper tbody tr[rowid]').length === n,
+    n => document.querySelectorAll('.vxe-table--main-wrapper tbody tr[rowid]').length === n,
     remaining
   );
 }

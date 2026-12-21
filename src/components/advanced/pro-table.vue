@@ -52,6 +52,7 @@ const props = withDefaults(
       addLabel?: string;
       batchDelete?: boolean;
       refresh?: boolean;
+      actions?: { label: string; icon: string; run: () => void; danger?: boolean }[];
     };
   }>(),
   {
@@ -95,11 +96,19 @@ const selected = defineModel<Key[]>({ default: () => [] });
 const grid = shallowRef<VxeGridInstance<T>>();
 const { width } = useElementSize(useTemplateRef<HTMLElement>('container'));
 const narrow = computed(() => width.value > 0 && width.value < 640);
+const compactTools = computed(() => width.value > 0 && width.value < 760);
+const phone = computed(() => width.value > 0 && width.value < 480);
 const columns = computed<VxeGridPropTypes.Columns<T>>(() => {
   // 小尺寸容器中保留横向滚动空间，避免固定操作列遮挡树节点。
-  const list = narrow.value ? props.columns.map(col => ({ ...col, fixed: undefined })) : props.columns;
+  const list = narrow.value
+    ? props.columns.map(col => ({
+        ...col,
+        fixed: undefined,
+        ...(phone.value && col.type === 'seq' && { visible: false })
+      }))
+    : props.columns;
   return props.showSelect
-    ? [{ type: 'checkbox', width: 52, align: 'center', fixed: 'left', resizable: false }, ...list]
+    ? [{ type: 'checkbox', width: narrow.value ? 40 : 44, align: 'center', fixed: 'left', resizable: false }, ...list]
     : list;
 });
 const grouped = computed(() => props.columns.some(col => col.children?.length));
@@ -224,10 +233,9 @@ defineExpose({ grid, expandAll, collapseAll });
         density="compact"
       />
       <slot name="toolbarInfo" />
-      <VSpacer />
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="pro-table__tools flex flex-wrap items-center gap-2">
         <VBtn
-          v-if="tree && toolbar.expandLabel"
+          v-if="!compactTools && tree && toolbar.expandLabel"
           slim
           density="comfortable"
           variant="text"
@@ -238,7 +246,7 @@ defineExpose({ grid, expandAll, collapseAll });
           {{ toolbar.expandLabel }}
         </VBtn>
         <VBtn
-          v-if="tree && toolbar.collapseLabel"
+          v-if="!compactTools && tree && toolbar.collapseLabel"
           slim
           density="comfortable"
           variant="text"
@@ -250,7 +258,7 @@ defineExpose({ grid, expandAll, collapseAll });
         </VBtn>
         <VBtn
           v-if="toolbar.addLabel"
-          variant="outlined"
+          variant="flat"
           color="primary"
           density="comfortable"
           prepend-icon="mdi-plus"
@@ -259,8 +267,8 @@ defineExpose({ grid, expandAll, collapseAll });
           {{ toolbar.addLabel }}
         </VBtn>
         <VBtn
-          v-if="toolbar.batchDelete && showSelect"
-          variant="outlined"
+          v-if="toolbar.batchDelete && showSelect && (!compactTools || selected.length)"
+          variant="tonal"
           slim
           density="comfortable"
           :class="{ 'pro-table__danger': selected.length }"
@@ -271,51 +279,97 @@ defineExpose({ grid, expandAll, collapseAll });
           {{ $t('common.batchDelete') }}
           <span v-if="selected.length">（{{ selected.length }}）</span>
         </VBtn>
-        <VDefaultsProvider :defaults="{ VBtn: { variant: 'outlined', density: 'comfortable', color: 'primary' } }">
+        <VDefaultsProvider :defaults="{ VBtn: { variant: 'outlined', density: 'comfortable' } }">
           <slot name="toolbarActions" />
-        </VDefaultsProvider>
-        <VBtn v-if="toolbar.refresh" variant="text" border slim density="comfortable" @click="emit('refresh')">
-          <template #prepend><VIcon icon="mdi-refresh" :class="{ 'animate-spin': loading }" /></template>
-          {{ $t('common.refresh') }}
-        </VBtn>
-        <VMenu v-if="!size" location="bottom end" :offset="6">
-          <template #activator="{ props: menuProps }">
+          <template v-if="!compactTools">
             <VBtn
-              v-bind="menuProps"
-              variant="text"
-              border
-              slim
-              density="comfortable"
-              :aria-label="$t('common.tableDensity.title')"
-              :title="narrow ? $t('common.tableDensity.title') : undefined"
-              :icon="narrow"
-              :prepend-icon="narrow ? undefined : 'mdi-format-line-spacing'"
-              :size="narrow ? 28 : 'default'"
+              v-for="action in toolbar.actions"
+              :key="action.label"
+              :prepend-icon="action.icon"
+              :variant="action.danger ? 'tonal' : 'outlined'"
+              :color="action.danger ? 'error' : undefined"
+              @click="action.run()"
             >
-              <VIcon v-if="narrow" icon="mdi-format-line-spacing" size="18" />
-              <template v-else>{{ $t('common.tableDensity.title') }}</template>
+              {{ action.label }}
             </VBtn>
           </template>
-          <VList density="compact" min-width="128" color="primary">
+        </VDefaultsProvider>
+        <VMenu
+          v-if="compactTools && (toolbar.actions?.length || (tree && (toolbar.expandLabel || toolbar.collapseLabel)))"
+          location="bottom end"
+        >
+          <template #activator="{ props: trigger }">
+            <ButtonIcon
+              v-bind="trigger"
+              size="32"
+              icon="mdi-dots-horizontal"
+              :tooltip-content="$t('common.moreListActions')"
+            />
+          </template>
+          <VList density="compact">
             <VListItem
-              v-for="option in tableDensities"
-              :key="option"
-              :title="$t(`common.tableDensity.${option}`)"
-              :active="tableSize === option"
-              @click="selectDensity(option)"
-            >
-              <template #append>
-                <VIcon v-if="tableSize === option" icon="mdi-check" size="18" />
-              </template>
-            </VListItem>
+              v-if="tree && toolbar.expandLabel"
+              prepend-icon="mdi-unfold-more-horizontal"
+              :title="toolbar.expandLabel"
+              :disabled="searching"
+              @click="expandAll"
+            />
+            <VListItem
+              v-if="tree && toolbar.collapseLabel"
+              prepend-icon="mdi-unfold-less-horizontal"
+              :title="toolbar.collapseLabel"
+              :disabled="searching"
+              @click="collapseAll"
+            />
+            <VListItem
+              v-for="action in toolbar.actions"
+              :key="action.label"
+              :prepend-icon="action.icon"
+              :class="{ 'text-error': action.danger }"
+              :title="action.label"
+              @click="action.run()"
+            />
           </VList>
         </VMenu>
-        <TableColumnSetting
-          v-if="columnChecks"
-          v-model:columns="columnChecks"
-          :required-columns="requiredColumns"
-          :on-reset="onResetColumns"
-        />
+        <div class="flex items-center">
+          <ButtonIcon
+            v-if="toolbar.refresh"
+            size="32"
+            icon="mdi-refresh"
+            :tooltip-content="$t('common.refresh')"
+            :class="loading ? 'animate-spin' : ''"
+            @click="emit('refresh')"
+          />
+          <VMenu v-if="!size" location="bottom end" :offset="6">
+            <template #activator="{ props: menuProps }">
+              <ButtonIcon
+                v-bind="menuProps"
+                size="32"
+                icon="mdi-format-line-spacing"
+                :tooltip-content="$t('common.tableDensity.title')"
+              />
+            </template>
+            <VList density="compact" min-width="128" color="primary">
+              <VListItem
+                v-for="option in tableDensities"
+                :key="option"
+                :title="$t(`common.tableDensity.${option}`)"
+                :active="tableSize === option"
+                @click="selectDensity(option)"
+              >
+                <template #append>
+                  <VIcon v-if="tableSize === option" icon="mdi-check" size="18" />
+                </template>
+              </VListItem>
+            </VList>
+          </VMenu>
+          <TableColumnSetting
+            v-if="columnChecks"
+            v-model:columns="columnChecks"
+            :required-columns="requiredColumns"
+            :on-reset="onResetColumns"
+          />
+        </div>
       </div>
     </div>
     <div class="pro-table__body" :aria-busy="loading">
@@ -411,8 +465,13 @@ defineExpose({ grid, expandAll, collapseAll });
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding-block: 12px;
+  gap: 8px 12px;
+  padding-block: 10px;
+}
+.pro-table__tools {
+  margin-inline-start: auto;
+  justify-content: flex-end;
+  min-width: 0;
 }
 .pro-table__toolbar :deep(.v-btn) {
   letter-spacing: 0;

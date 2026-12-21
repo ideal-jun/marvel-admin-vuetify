@@ -41,13 +41,13 @@
 </ListPageLayout>
 ```
 
-[ProSearchPanel](../src/components/advanced/pro-search-panel.vue) 内置表单和紧凑栅格，桌面端默认展开，移动端默认收起。点击搜索或按回车触发 search。请用 ref 保存筛选对象，重置时通过 v-model:model 返回初始值的副本，并触发 `reset`。页面在 `@reset` 中清除已应用的条件，再回到第一页查询。若保留单独的已应用条件，搜索时也要先同步它。
+[ProSearchPanel](../src/components/advanced/pro-search-panel.vue) 内置表单和紧凑栅格，桌面端默认展开，移动端或窗口高度不超过 620px 时默认收起，搜索后自动收起。点击搜索或按回车触发 search。请用 ref 保存筛选对象，重置时通过 v-model:model 返回初始值的副本，并触发 `reset`。页面在 `@reset` 中清除已应用的条件，再回到第一页查询。若保留单独的已应用条件，搜索时也要先同步它。
 
 筛选面板展开时显示所有条件，只保留面板本身的折叠开关。日期范围计为一项。分页、切换标签和导出使用已应用条件。
 
 ### 筛选和日期
 
-参考[用户搜索栏](../src/views/system/user/modules/user-search.vue)。直接在面板中放 `VCol`，普通字段等宽，日期范围使用 `class="search-range"`，多列时宽度上限为 300px，单列时填满可用宽度，不单独指定断点列宽。沿用面板右下角的描边重置按钮和主色搜索按钮。只展示接口支持的筛选项。
+参考[用户搜索栏](../src/views/system/user/modules/user-search.vue)。直接在面板中放 `VCol`，普通字段按面板可用宽度分档，桌面端使用 184px、172px 或 156px。日期范围放入 `#range` 插槽，使用 `<VCol class="search-range">` 包裹，宽 280px，跟随操作按钮一起换行。筛选项与按钮从左向右排列，保留右侧留白。容器宽度不足 600px 时按两列排列，日期和按钮可分行，宽度不足 540px 时日期占整行，不足 380px 时改为单列。只展示接口支持的筛选项。
 
 日期使用 Vuetify 的 `VDateInput`。起止日期共用一个 `multiple="range"` 输入框，复用 [DateRange](../src/components/advanced/date-range.vue)，不要手写日历弹层或使用原生日期输入框。
 
@@ -103,7 +103,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Item, 'detail'>(
 - 管理列表通过 `useProColumns` 定义列，为每列指定唯一 field 和 title。叶列的 field 使用行类型中的字段，序号、操作等额外字段通过第二个泛型参数声明，如 `useProColumns<User, 'index' | 'operate'>`。
 - 通过第二个参数 `useColumnStorage(tableKey)` 按账号和表格在当前浏览器保存显隐、固定位置和顺序。tableKey 使用稳定的业务标识，不拼接查询条件或翻译后的标题。列标题和锁定状态始终来自当前定义。绑定 `@reset-columns="resetColumns"` 后列设置菜单提供重置操作。
 - row-key 默认 id，键值必须稳定且在所有层级唯一。v-model 保存勾选的主键。后端长整型 ID 保留字符串。通过 `selectable` 禁选受保护行。列表重新加载及删除后清理失效的选中项。
-- height="100%" 需要父级具有确定高度。在 flex 容器中可使用 class="grow min-h-0"。宽度小于 640px 时解除业务列固定，保留选择列，方便横向滚动。
+- height="100%" 需要父级具有确定高度。在 flex 容器中可使用 class="grow min-h-0"。表格容器宽度小于 640px 时解除业务列固定，保留选择列。小于 480px 时临时隐藏序号，保留桌面偏好。
 - 通过组件实例的 grid 调用原生 VXE 方法。组件还暴露 expandAll() 和 collapseAll()。
 
 ## 树形列表
@@ -123,10 +123,10 @@ const { columns, columnChecks, resetColumns } = useProColumns<Item, 'detail'>(
 - search 开启搜索框，配合 v-model:search 读取关键词。页面负责过滤数据，searching 控制搜索期间的树形展开行为。
 - expandLabel 和 collapseLabel 为树形表格提供展开和收起按钮。
 - addLabel、batchDelete、refresh 分别启用新增、批量删除、刷新，监听 @add、@batch-delete、@refresh 处理业务。批量删除需要 show-select，从 v-model 读取选中的主键。
-- `#toolbarInfo` 放当前部门等上下文，`#toolbarActions` 放导入、导出等业务操作。按钮多时放入更多菜单，避免挤压原有工具栏。
+- `#toolbarInfo` 放当前部门等上下文，`#toolbarActions` 放导入、导出等业务操作。可以收纳的次要操作放入 toolbar.actions，传入 label、icon、run 和可选的 danger。容器宽度小于 760px 时与树的展开、收起一起放入更多菜单，批量删除仅在勾选后出现。
 - 普通分页列表保留序号，文本列左对齐，状态和操作列居中。操作列固定在右侧，窄屏由组件解除固定。菜单树保留图标、类型标签、状态圆点和新增下级入口。
 - ProTableCell 支持 chip、icon 和 tone（accent、danger、muted、strong）。ProTableStatus 的 active 为 true、false 或 null，分别显示启用圆点、停用圆点或仅显示文案。
-- ProTableActions 根据 @edit、@delete 显示对应按钮，通过 extra-label 和 @extra 添加业务操作，也可用默认插槽追加自定义按钮。低频操作放在 `#more` 插槽，直接写 `VListItem`。用 `<template v-if="hasActions(row)" #more>` 控制整个菜单的显隐，避免显示空菜单。末尾的普通按钮可放入 `#after`。页面负责权限、确认框和接口调用。
+- ProTableActions 根据 @edit、@delete 显示对应按钮，可用 delete-in-menu 将删除移入更多菜单。通过 extra-label 和 @extra 添加业务操作，也可用默认插槽追加自定义按钮。低频操作放在 `#more` 插槽，直接写 `VListItem`。用 `<template v-if="hasActions(row)" #more>` 控制整个菜单的显隐，避免显示空菜单。末尾的普通按钮可放入 `#after`。页面负责权限、确认框和接口调用。
 - 弹窗的 `persistent` 默认为 `false`，需要禁止点击遮罩或按 Esc 关闭时由调用方传入 `persistent`。
 - 可选的 `before-close` 返回布尔值或 Promise，返回 false 阻止用户取消，不拦截父组件直接更新 v-model。按需使用 `confirm-disabled`、`show-close`、`mobile-fullscreen` 和 `#headerActions`，窄屏默认不强制全屏。新增、编辑统一使用 [EditorDialog](../src/views/system/modules/editor-dialog.vue)，内部用 [AppDialog](../src/components/common/app-dialog.vue) 承载表单。
 

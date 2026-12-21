@@ -30,12 +30,12 @@ const { data, loading, page, pageSize, total, getData, getDataByPage } = useProP
 const { columns, columnChecks, resetColumns } = useProColumns<Task, 'operate'>(
   () => [
     { field: 'taskType', title: $t('page.asyncTask.type'), minWidth: 120, slots: { default: 'type' } },
-    { field: 'status', title: $t('page.asyncTask.status'), minWidth: 115, slots: { default: 'status' } },
-    { field: 'retryCount', title: $t('page.asyncTask.count'), minWidth: 100 },
+    { field: 'status', title: $t('page.asyncTask.status'), width: 106, slots: { default: 'status' } },
+    { field: 'retryCount', title: $t('page.asyncTask.count'), width: 88 },
     { field: 'errorMessage', title: $t('page.asyncTask.error'), minWidth: 170 },
     { field: 'createTime', title: $t('page.asyncTask.created'), minWidth: 180, slots: { default: 'created' } },
     { field: 'finishTime', title: $t('page.asyncTask.finished'), minWidth: 180, slots: { default: 'finished' } },
-    { field: 'taskId', title: $t('page.asyncTask.id'), minWidth: 300 },
+    { field: 'taskId', title: $t('page.asyncTask.id'), minWidth: 300, visible: false },
     { field: 'operate', title: $t('page.asyncTask.actions'), width: 90, fixed: 'right', slots: { default: 'operate' } }
   ],
   useColumnStorage('monitor.task')

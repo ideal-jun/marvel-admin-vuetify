@@ -41,20 +41,20 @@ const filters = ref<{ flowName?: string; flowCode?: string; nodeName?: string }>
 const applied = ref<typeof filters.value>({});
 const { columns, columnChecks, resetColumns } = useProColumns<WorkItem, 'index' | 'operate'>(
   () => [
-    { field: 'index', title: $t('common.index'), type: 'seq', width: 72, align: 'center' },
+    { field: 'index', title: $t('common.index'), type: 'seq', width: 56, align: 'center' },
     { field: 'flowName', title: $t('page.flowDefinition.name'), minWidth: 175, slots: { default: 'flowName' } },
     { field: 'nodeName', title: $t('page.workflow.node'), minWidth: 135 },
     { field: 'createByName', title: $t('page.workflow.initiator'), minWidth: 118 },
-    { field: 'flowStatus', title: $t('page.workflow.status'), minWidth: 116, slots: { default: 'flowStatus' } },
+    { field: 'flowStatus', title: $t('page.workflow.status'), width: 110, slots: { default: 'flowStatus' } },
     { field: 'createTime', title: $t('page.manage.system.created'), minWidth: 178 },
-    { field: 'flowCode', title: $t('page.flowDefinition.code'), minWidth: 160 },
-    { field: 'businessId', title: $t('page.workflow.businessId'), minWidth: 188 },
+    { field: 'flowCode', title: $t('page.flowDefinition.code'), minWidth: 160, visible: false },
+    { field: 'businessId', title: $t('page.workflow.businessId'), minWidth: 188, visible: false },
     {
       field: 'operate',
       title: $t('common.operate'),
       fixed: 'right',
       align: 'center',
-      width: instances || props.source === 'mine' ? 190 : 150,
+      width: props.source === 'mine' ? 166 : 116,
       slots: { default: 'operate' }
     }
   ],
@@ -177,7 +177,7 @@ async function invalidate() {
         </ProTableStatus>
       </template>
       <template #operate="{ row }">
-        <ProTableActions :on-delete="instances && can('remove') ? () => remove(row) : undefined">
+        <ProTableActions delete-in-menu :on-delete="instances && can('remove') ? () => remove(row) : undefined">
           <VBtn variant="text" size="small" slim @click="dialog?.open(row, source)">
             {{ source === 'waiting' ? $t('page.workflow.approve') : $t('common.details') }}
           </VBtn>

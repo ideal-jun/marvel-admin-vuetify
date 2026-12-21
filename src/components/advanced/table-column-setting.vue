@@ -52,9 +52,12 @@ function toggleSelectAll(checked: boolean | null) {
 <template>
   <VMenu location="bottom end" :close-on-content-click="false" :offset="6">
     <template #activator="{ props: activatorProps }">
-      <VBtn v-bind="activatorProps" density="comfortable" slim variant="text" border prepend-icon="mdi-cog-outline">
-        {{ $t('common.columnSetting') }}
-      </VBtn>
+      <ButtonIcon
+        v-bind="activatorProps"
+        size="32"
+        icon="mdi-cog-outline"
+        :tooltip-content="$t('common.columnSetting')"
+      />
     </template>
 
     <VCard min-width="240" max-height="360" class="overflow-hidden">

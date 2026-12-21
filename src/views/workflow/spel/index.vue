@@ -58,7 +58,7 @@ const page = defineListPage({
     }
   },
   search: ['componentName', 'methodName', 'status', 'remark'],
-  columns: ['viewSpel', 'remark', 'componentName', 'methodName', 'methodParams', 'status', 'createTime']
+  columns: ['viewSpel', 'componentName', 'methodName', 'status', 'createTime', 'methodParams', 'remark']
 });
 </script>
 

@@ -47,11 +47,19 @@ const invalid = computed(() => {
         :placeholder="$t('page.manage.user.form.userStatus')"
       />
     </VCol>
-    <VCol class="search-range">
-      <DateRange v-model:start="model.startDate" v-model:end="model.endDate" :label="$t('page.manage.user.created')" />
-    </VCol>
-    <VCol v-if="invalid" class="search-full text-error text-body-small" role="alert">
-      {{ $t('page.manage.user.dateError') }}
-    </VCol>
+    <template #range>
+      <VCol class="search-range">
+        <DateRange
+          v-model:start="model.startDate"
+          v-model:end="model.endDate"
+          :label="$t('page.manage.user.created')"
+        />
+      </VCol>
+    </template>
+    <template #feedback>
+      <div v-if="invalid" class="mt-2 text-error text-body-small" role="alert">
+        {{ $t('page.manage.user.dateError') }}
+      </div>
+    </template>
   </ProSearchPanel>
 </template>

@@ -86,6 +86,10 @@ async function exercise({ page, api }: Session, spec: (typeof cases)[number], ta
     await form.getByLabel(spec.nameLabel, { exact: true }).first().fill(tag);
     await form.locator('button[type=submit]').click();
     const row = table.locator('tr[rowid="' + id + '"]');
+    const requestDelete = async () => {
+      await button(row, '更多操作').click();
+      await page.locator('.v-menu:visible').getByText('删除', { exact: true }).click();
+    };
     await button(row, '编辑').click();
     assert.equal(await dialog.getByLabel(spec.nameLabel, { exact: true }).first().inputValue(), tag);
     await fill(spec.nameLabel, tag + 'edit');
@@ -95,12 +99,12 @@ async function exercise({ page, api }: Session, spec: (typeof cases)[number], ta
       .getByText(tag + 'edit', { exact: true })
       .first()
       .waitFor();
-    await button(row, '删除').click();
+    await requestDelete();
     await dialog.getByText('确认删除 ' + tag + 'edit？', { exact: true }).waitFor();
     await button(dialog, '取消').click();
     await dialog.waitFor({ state: 'hidden' });
     owned(await find());
-    await button(row, '删除').click();
+    await requestDelete();
     await dialog.getByText('确认删除 ' + tag + 'edit？', { exact: true }).waitFor();
     await save('DELETE', base + '/' + id);
     await row.first().waitFor({ state: 'detached' });

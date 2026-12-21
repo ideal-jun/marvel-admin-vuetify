@@ -28,8 +28,8 @@ const { columns, columnChecks, resetColumns } = useProColumns<Session, 'operate'
     { field: 'deptName', title: $t('page.manage.system.deptId'), minWidth: 130 },
     { field: 'ipaddr', title: $t('page.manage.system.loginIp'), minWidth: 150 },
     { field: 'loginLocation', title: $t('page.manage.system.location'), minWidth: 130 },
-    { field: 'browser', title: $t('page.manage.system.browser'), minWidth: 125 },
-    { field: 'os', title: $t('page.manage.system.os'), minWidth: 130 },
+    { field: 'browser', title: $t('page.manage.system.browser'), minWidth: 125, visible: false },
+    { field: 'os', title: $t('page.manage.system.os'), minWidth: 130, visible: false },
     { field: 'loginTime', title: $t('page.manage.system.loginTime'), minWidth: 180, slots: { default: 'loginTime' } },
     { field: 'deviceType', title: $t('page.manage.system.deviceType'), minWidth: 110 }
   ];

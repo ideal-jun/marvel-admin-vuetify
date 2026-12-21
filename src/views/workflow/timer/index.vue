@@ -33,19 +33,19 @@ const trigger = ref<InstanceType<typeof Trigger>>();
 const busy = ref(false);
 const { columns, columnChecks, resetColumns } = useProColumns<TimerRecord, 'index' | 'operate'>(
   () => [
-    { field: 'index', title: $t('common.index'), type: 'seq', align: 'center', width: 72 },
+    { field: 'index', title: $t('common.index'), type: 'seq', align: 'center', width: 56 },
     { field: 'flowName', title: $t('page.flowDefinition.name'), minWidth: 180, slots: { default: 'flowName' } },
     { field: 'eventTypeName', title: $t('page.timer.event'), minWidth: 118, slots: { default: 'eventTypeName' } },
     { field: 'nodeCode', title: $t('page.timer.node'), minWidth: 135 },
     { field: 'statusName', title: $t('page.manage.system.status'), minWidth: 110, slots: { default: 'statusName' } },
     { field: 'nextTriggerAt', title: $t('page.timer.next'), minWidth: 180 },
     { field: 'retryCount', title: $t('page.timer.retries'), width: 102, align: 'center' },
-    { field: 'businessId', title: $t('page.workflow.businessId'), minWidth: 185 },
-    { field: 'createTime', title: $t('page.manage.system.created'), minWidth: 180 },
+    { field: 'businessId', title: $t('page.workflow.businessId'), minWidth: 185, visible: false },
+    { field: 'createTime', title: $t('page.manage.system.created'), minWidth: 180, visible: false },
     {
       field: 'operate',
       title: $t('common.operate'),
-      width: 155,
+      width: 122,
       align: 'center',
       fixed: 'right',
       visible: canQuery || canTrigger,
@@ -153,9 +153,11 @@ const fields = computed<[keyof TimerRecord, string][]>(() => [
             :items="events"
           />
         </VCol>
-        <VCol class="search-range">
-          <DateRange v-model:start="query.start" v-model:end="query.end" :label="$t('page.timer.next')" />
-        </VCol>
+        <template #range>
+          <VCol class="search-range">
+            <DateRange v-model:start="query.start" v-model:end="query.end" :label="$t('page.timer.next')" />
+          </VCol>
+        </template>
       </ProSearchPanel>
     </template>
     <ProTable

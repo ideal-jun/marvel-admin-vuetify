@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="T extends object">
 import { searchDefaults } from '@/theme/form-defaults';
-import { ref, toRaw, watch } from 'vue';
+import { useMediaQuery } from '@vueuse/core';
+import { computed, ref, toRaw, watch } from 'vue';
 import { useDisplay } from 'vuetify';
 import { jsonClone } from '@marvel/utils';
 import { $t } from '@/locales';
@@ -14,12 +15,14 @@ const model = defineModel<T>('model', { required: true });
 const emit = defineEmits<{ search: []; reset: [] }>();
 const initial = jsonClone(toRaw(model.value));
 const { mdAndUp } = useDisplay();
+const shortScreen = useMediaQuery('(max-height: 620px)');
+const compact = computed(() => !mdAndUp.value || shortScreen.value);
 const opened = ref<string[]>([]);
 
 watch(
-  mdAndUp,
-  desktop => {
-    opened.value = desktop && !props.collapsed ? ['search'] : [];
+  compact,
+  collapsed => {
+    opened.value = !collapsed && !props.collapsed ? ['search'] : [];
   },
   { immediate: true }
 );
@@ -27,7 +30,7 @@ watch(
 function submit() {
   if (props.disabled) return;
   emit('search');
-  if (!mdAndUp.value) opened.value = [];
+  if (compact.value) opened.value = [];
 }
 function reset() {
   model.value = jsonClone(initial);
@@ -45,25 +48,24 @@ function reset() {
         </VChip>
       </VExpansionPanelTitle>
       <VExpansionPanelText>
-        <VForm class="search-form flex flex-col gap-4" @submit.prevent="submit">
+        <VForm class="search-form" @submit.prevent="submit">
           <VDefaultsProvider :defaults="searchDefaults">
-            <div class="search-fields"><slot /></div>
+            <div class="search-fields">
+              <slot />
+              <div class="search-tail">
+                <slot name="range" />
+                <div class="search-actions flex flex-wrap items-center justify-end gap-2">
+                  <VBtn type="button" variant="tonal" prepend-icon="mdi-refresh" @click="reset">
+                    {{ $t('common.reset') }}
+                  </VBtn>
+                  <VBtn :disabled="disabled" type="submit" color="primary" variant="flat" prepend-icon="mdi-magnify">
+                    {{ $t('common.search') }}
+                  </VBtn>
+                </div>
+              </div>
+            </div>
+            <slot name="feedback" />
           </VDefaultsProvider>
-          <div class="flex flex-wrap items-center justify-end gap-2">
-            <VBtn
-              type="button"
-              variant="outlined"
-              color="warning"
-              class="opacity-80"
-              prepend-icon="mdi-refresh"
-              @click="reset"
-            >
-              {{ $t('common.reset') }}
-            </VBtn>
-            <VBtn :disabled="disabled" type="submit" color="primary" variant="flat" prepend-icon="mdi-magnify">
-              {{ $t('common.search') }}
-            </VBtn>
-          </div>
         </VForm>
       </VExpansionPanelText>
     </VExpansionPanel>
@@ -74,52 +76,60 @@ function reset() {
 .search-form {
   container-type: inline-size;
 }
-.search-fields {
-  display: grid;
-  grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
-  gap: 8px;
+.search-fields,
+.search-tail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
 }
 .search-fields :slotted(.v-col) {
+  flex: 0 1 var(--field-width, 184px);
   min-width: 0;
   padding: 0;
 }
-.search-fields :slotted(.search-full) {
-  grid-column: 1 / -1;
+.search-fields :slotted(.search-range) {
+  flex-basis: auto;
+  width: 280px;
 }
-@container (min-width: 352px) {
+.search-tail {
+  flex: 0 0 max-content;
+  max-width: 100%;
+}
+.search-actions {
+  align-self: center;
+}
+
+@container (800px <= width < 1000px) {
   .search-fields {
-    --columns: 2;
+    --field-width: 172px;
   }
+}
+@container (600px <= width < 800px) {
+  .search-fields {
+    --field-width: 156px;
+  }
+}
+/* 窄面板按可用空间排两列或单列，日期范围单独留足宽度。 */
+@container (width < 600px) {
+  .search-fields {
+    gap: 12px;
+  }
+  .search-tail {
+    display: contents;
+  }
+  .search-fields :slotted(.v-col) {
+    flex-basis: calc(50% - 6px);
+  }
+}
+@container (width < 540px) {
   .search-fields :slotted(.search-range) {
-    grid-column: span var(--range-span, 2);
-    max-width: 300px;
+    flex-basis: 100%;
   }
 }
-@container (min-width: 532px) {
-  .search-fields {
-    --columns: 3;
-  }
-}
-@container (min-width: 712px) {
-  .search-fields {
-    --columns: 4;
-  }
-}
-
-/* 普通字段数量和日期能同行显示的最小容器宽度，保持各列表原来的换行位置。 */
-@each $fields, $width in (2: 712px, 3: 892px, 4: 960px, 5: 1252px) {
-  @container (min-width: #{$width}) {
-    .search-fields:has(.search-range:nth-child(#{$fields + 1})) {
-      grid-template-columns: repeat($fields, minmax(0, 1fr)) 300px;
-      --range-span: 1;
-    }
-  }
-}
-
-/* 四个普通字段加日期共占六格，放不下一行时分成两排。 */
-@container (min-width: 532px) and (width < 960px) {
-  .search-fields:has(.search-range:nth-child(5)) {
-    --columns: 3;
+@container (width < 380px) {
+  .search-fields :slotted(.v-col) {
+    flex-basis: 100%;
   }
 }
 </style>

@@ -31,7 +31,14 @@ async function send() {
 
 <template>
   <input ref="input" type="file" hidden :accept="accept" :disabled="disabled || sending" @change="send" />
-  <VBtn prepend-icon="mdi-upload" color="primary" :loading="sending" :disabled="disabled" @click="input?.click()">
+  <VBtn
+    variant="flat"
+    prepend-icon="mdi-upload"
+    color="primary"
+    :loading="sending"
+    :disabled="disabled"
+    @click="input?.click()"
+  >
     {{ label ?? $t('common.uploadFile') }}
   </VBtn>
 </template>

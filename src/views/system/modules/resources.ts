@@ -246,7 +246,7 @@ export const resources = {
       device
     ],
     ['userName', 'ipaddr', 'status'],
-    ['userName', 'ipaddr', 'loginLocation', 'browser', 'os', 'status', 'msg', 'loginTime']
+    ['userName', 'ipaddr', 'status', 'loginTime', 'loginLocation', 'msg', 'browser', 'os']
   ),
   operlog: base(
     'operationLog',
@@ -279,7 +279,7 @@ export const resources = {
       field('errorMsg', 'error')
     ],
     ['title', 'operName', 'status', 'businessType', 'operIp'],
-    ['title', 'businessType', 'requestMethod', 'operName', 'operIp', 'status', 'operTime', 'costTime']
+    ['title', 'businessType', 'operName', 'status', 'operTime', 'costTime', 'operIp', 'requestMethod']
   )
 };
 export type Resource = keyof typeof resources;

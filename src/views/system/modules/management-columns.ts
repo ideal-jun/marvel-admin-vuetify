@@ -30,16 +30,58 @@ export function useManagementColumns(key: ManagementKey, spec: ReturnType<typeof
     () => {
       const defs: ProColumn<Row>[] = spec.tree
         ? []
-        : [{ field: 'index', type: 'seq', title: $t('common.index'), width: 72, align: 'center' }];
+        : [{ field: 'index', type: 'seq', title: $t('common.index'), width: 56, align: 'center' }];
       if (key === 'oss') {
         defs.push({
           field: 'filePreview',
           title: $t('common.preview'),
-          width: 88,
+          width: 76,
           align: 'center',
           slots: { default: 'filePreview' }
         });
       }
+      const centered: Record<string, number> = {
+        status: spec.log ? 76 : 100,
+        menuType: 84,
+        icon: 60,
+        orderNum: 68,
+        visible: 96,
+        postSort: 88,
+        roleSort: 88,
+        dictSort: 80,
+        isDefault: 96,
+        listClass: 120,
+        noticeType: 92,
+        noticeScope: 100,
+        configType: 100,
+        fileSuffix: 92,
+        businessType: 84,
+        requestMethod: 96,
+        costTime: 108,
+        isHttps: 100
+      };
+      const minimums: Record<string, number> = {
+        noticeTitle: 228,
+        originalName: 200,
+        viewSpel: 200,
+        remark: 154,
+        path: 128,
+        operIp: 120,
+        ipaddr: 128,
+        userName: 102,
+        operName: 84,
+        createByName: 92,
+        title: 108
+      };
+      const hidden: Partial<Record<ManagementKey, string[]>> = {
+        role: ['roleSort', 'createTime'],
+        menu: ['perms', 'component'],
+        notice: ['createByName'],
+        dict: ['remark'],
+        logininfo: ['os', 'browser'],
+        operlog: ['requestMethod'],
+        config: ['remark']
+      };
       for (const [i, f] of spec.display.entries()) {
         const col: ProColumn<Row> = {
           field: f.key,
@@ -47,29 +89,15 @@ export function useManagementColumns(key: ManagementKey, spec: ReturnType<typeof
           treeNode: spec.tree && i === 0,
           slots: { default: f.key }
         };
-        const widths: Record<string, number> = {
-          status: key === 'menu' ? 94 : 126,
-          menuType: 92,
-          icon: 64,
-          orderNum: 70,
-          visible: 94,
-          ...(key === 'data' && { dictSort: 80, isDefault: 96, listClass: 120 })
-        };
-        if (widths[f.key]) {
-          col.width = widths[f.key];
+        if (centered[f.key]) {
+          col.width = centered[f.key];
           col.align = 'center';
-        } else
-          col.minWidth =
-            (spec.tree && i === 0) || f.key === 'remark'
-              ? 210
-              : f.key.endsWith('Time')
-                ? 178
-                : f.key === 'path'
-                  ? 164
-                  : 150;
-        if (key === 'oss' && f.key === 'originalName') col.minWidth = 180;
-        if ((key === 'role' && ['roleSort', 'createTime'].includes(f.key)) || (key === 'menu' && f.key === 'perms'))
-          col.visible = false;
+        } else if (f.key.endsWith('Time')) {
+          col.width = 176;
+        } else {
+          col.minWidth = col.treeNode ? 210 : (minimums[f.key] ?? 128);
+        }
+        if (hidden[key]?.includes(f.key)) col.visible = false;
         defs.push(col);
       }
       defs.push({
@@ -79,7 +107,7 @@ export function useManagementColumns(key: ManagementKey, spec: ReturnType<typeof
         align: 'center',
         headerAlign: 'center',
         resizable: false,
-        width: spec.tree || key === 'dict' || key === 'notice' ? 220 : 170,
+        width: spec.tree ? 168 : key === 'dict' || key === 'notice' ? 158 : 104,
         slots: { default: 'operate' }
       });
       return defs;

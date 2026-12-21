@@ -41,23 +41,23 @@ const { columns, columnChecks, resetColumns } = useProColumns<
   'index' | 'operate'
 >(
   () => [
-    { field: 'index', type: 'seq', title: $t('common.index'), width: 72, align: 'center' },
+    { field: 'index', type: 'seq', title: $t('common.index'), width: 56, align: 'center' },
     { field: 'flowName', title: $t('page.flowDefinition.name'), minWidth: 175, slots: { default: 'flowName' } },
-    { field: 'flowCode', title: $t('page.flowDefinition.code'), minWidth: 155 },
+    { field: 'flowCode', title: $t('page.flowDefinition.code'), minWidth: 155, visible: false },
     { field: 'categoryName', title: $t('page.flowDefinition.category'), minWidth: 130 },
-    { field: 'version', title: $t('page.flowDefinition.version'), width: 82, align: 'center' },
-    { field: 'isPublish', title: $t('page.flowDefinition.release'), width: 110, slots: { default: 'isPublish' } },
+    { field: 'version', title: $t('page.flowDefinition.version'), width: 66, align: 'center' },
+    { field: 'isPublish', title: $t('page.flowDefinition.release'), width: 90, slots: { default: 'isPublish' } },
     {
       field: 'activityStatus',
       title: $t('page.flowDefinition.activity'),
-      width: 110,
+      width: 90,
       slots: { default: 'activityStatus' }
     },
     { field: 'createTime', title: $t('page.manage.system.created'), minWidth: 178 },
     {
       field: 'operate',
       title: $t('common.operate'),
-      width: 215,
+      width: 158,
       align: 'center',
       fixed: 'right',
       slots: { default: 'operate' }
@@ -214,6 +214,7 @@ async function change(row: Definition, action: DefinitionAction) {
       </template>
       <template #operate="{ row }">
         <ProTableActions
+          delete-in-menu
           :on-edit="row.actions.edit ? () => editor?.open(row.id) : undefined"
           :on-delete="row.actions.remove ? () => change(row, 'remove') : undefined"
         >

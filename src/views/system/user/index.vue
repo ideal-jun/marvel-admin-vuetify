@@ -112,22 +112,23 @@ async function showDetails(row: Row) {
 
 const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'operate'>(
   () => [
-    { field: 'index', type: 'seq', title: $t('common.index'), width: 72, align: 'center' },
-    { field: 'userName', title: $t('page.manage.user.userName'), minWidth: 136, slots: { default: 'userName' } },
+    { field: 'index', type: 'seq', title: $t('common.index'), width: 56, align: 'center' },
+    { field: 'userName', title: $t('page.manage.user.userName'), minWidth: 115, slots: { default: 'userName' } },
     {
       field: 'userGender',
       title: $t('page.manage.user.userGender'),
-      width: 100,
+      width: 80,
+      visible: false,
       align: 'center',
       slots: { default: 'userGender' }
     },
-    { field: 'nickName', title: $t('page.manage.user.nickName'), minWidth: 130 },
-    { field: 'userPhone', title: $t('page.manage.user.userPhone'), minWidth: 150 },
-    { field: 'userEmail', title: $t('page.manage.user.userEmail'), minWidth: 200 },
+    { field: 'nickName', title: $t('page.manage.user.nickName'), minWidth: 108 },
+    { field: 'userPhone', title: $t('page.manage.user.userPhone'), width: 134 },
+    { field: 'userEmail', title: $t('page.manage.user.userEmail'), minWidth: 185, visible: false },
     {
       field: 'status',
       title: $t('page.manage.user.userStatus'),
-      width: 126,
+      width: 100,
       align: 'center',
       slots: { default: 'status' }
     },
@@ -137,7 +138,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
     {
       field: 'operate',
       title: $t('common.operate'),
-      width: 170,
+      width: 108,
       align: 'center',
       headerAlign: 'center',
       fixed: 'right',
@@ -247,6 +248,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
         </template>
         <template #operate="{ row }">
           <ProTableActions
+            delete-in-menu
             :on-edit="!protectedId(row.id) && access.edit ? () => editor?.open(row.id) : undefined"
             :on-delete="can('remove') && !cannotRemove(row.id) ? () => remove([row.id]) : undefined"
           >
