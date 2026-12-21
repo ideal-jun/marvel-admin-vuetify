@@ -215,6 +215,7 @@ const { columns, columnChecks } = useProColumns<Row>(() => [
 - `DictSelect` 默认使用 VSelect，编辑表单加 `searchable` 启用 VAutocomplete。单选和多选分别传入字符串和字符串数组。单选组、复选组分别用 DictRadio、DictCheckbox。DictTag 默认使用字典颜色，原有文本列用 plain，状态圆点继续用 ProTableStatus。
 - `TreeSelect` 传入含 id、label、disabled、children 的节点。点击箭头折叠，点击名称选择，输入关键词搜索路径。选部门时用 DeptSelect，指定 `source="user"` 或 `source="post"`，岗位筛选加 show-path。编辑表单可传入已加载的 items，用户切换部门时清空岗位并重新请求。角色和负责人使用 RoleSelect、UserSelect，直接传入接口返回的可选项。
 - 详情用 AppDescriptions 和 AppDescriptionsItem。默认自适应分栏，长文本用 full 独占一行。标签与内容左右排列时在父组件传入 rows。现有编辑页继续用 AppDialog，需要侧边面板时使用 AppDrawer。
+- [MediaPreview](../src/components/common/media-preview.vue) 通过 `v-model` 接收 `{ name, type: 'audio' | 'video', src }`，关闭时清空选中项。调用方负责鉴权。文件列表点击预览后调用 `prepareMediaStream(id)`，将返回的同源流地址传入组件。播放器按需发送 Range 请求，不能先将整个文件下载为 Blob。无法播放时可通过 `#fallback` 提供下载入口。
 - [ImagePreview](../src/components/common/image-preview.vue) 点击图片打开预览。传入 `src` 和 `alt`，有独立大图时传入 `preview-src`。用 `width`、`height` 和 `fit` 设置缩略图。默认工具栏依次包含 `rotateLeft`、`rotateRight`、`actualSize`、`zoomOut`、`zoomIn`、`fullscreen`、`close`。传入 `:toolbar="false"` 隐藏工具栏，或用数组选择操作并排序。下载按钮需显式加入，例如 `:toolbar="['zoomIn', 'zoomOut', 'download', 'close']"`。可用 `download-name` 指定文件名。调用方负责鉴权、加载私有文件和释放临时 URL。
 - FileUpload 使用文件服务上传，成功时通过 uploaded 返回 ossId、fileName 和 url。ImageUpload 的 v-model 保存同一对象，移除只解除当前表单引用。ImportDialog 通过 submit 接收业务导入函数，监听 template 下载模板、imported 刷新列表，传入 update-label 才展示更新选项。
 

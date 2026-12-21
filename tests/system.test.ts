@@ -101,3 +101,10 @@ test('PDF 预览只接受 PDF 文件，兼容通用下载类型并拒绝 HTML �
   assert.equal(await pdfBlob(new Blob(['<html>登录</html>'], { type: 'application/pdf' })), null);
   assert.equal(await pdfBlob(new Blob([])), null);
 });
+
+test('音视频文件分类只匹配最后的扩展名，不改变 Office 和 PDF 预览', () => {
+  assert.equal(fileType('音乐.MP3').media, 'audio');
+  assert.equal(fileType('课程.webm').media, 'video');
+  assert.equal(fileType('视频.mp4.docx').media, undefined);
+  assert.equal(fileType('报告.pdf').media, undefined);
+});

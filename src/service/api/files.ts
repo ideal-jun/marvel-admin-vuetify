@@ -1,4 +1,4 @@
-import { request } from '../request';
+import { request, serviceBaseURL } from '../request';
 
 export interface UploadedFile {
   ossId: string;
@@ -26,4 +26,10 @@ export function fetchFile(url: string, params?: object) {
 
 export function fetchUploadedFiles(ids: string[]) {
   return request<UploadedFile[]>({ url: `/resource/oss/listByIds/${ids.join(',')}` });
+}
+
+export async function prepareMediaStream(id: string, signal?: AbortSignal) {
+  const base = `/resource/oss/media/${encodeURIComponent(id)}`;
+  const { error } = await request<void>({ url: `${base}/session`, method: 'post', signal });
+  return error ? undefined : `${serviceBaseURL}${base}/stream`;
 }

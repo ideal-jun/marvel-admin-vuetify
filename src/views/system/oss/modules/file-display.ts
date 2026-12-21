@@ -14,8 +14,10 @@ export function fileType(name: string) {
   if (/\.(docx?|odt|rtf)$/i.test(name)) return { icon: 'mdi-file-word-outline', color: 'info' };
   if (/\.(pptx?|odp)$/i.test(name)) return { icon: 'mdi-file-powerpoint-outline', color: 'warning' };
   if (/\.(zip|rar|7z|tar|gz|bz2|xz)$/i.test(name)) return { icon: 'mdi-folder-zip-outline', color: 'warning' };
-  if (/\.(mp4|mov|avi|mkv|webm|m4v)$/i.test(name)) return { icon: 'mdi-file-video-outline', color: 'primary' };
-  if (/\.(mp3|wav|flac|m4a|ogg|aac)$/i.test(name)) return { icon: 'mdi-file-music-outline', color: 'primary' };
+  if (/\.(mp4|mov|avi|mkv|webm|m4v)$/i.test(name))
+    return { icon: 'mdi-file-video-outline', color: 'primary', media: 'video' as const };
+  if (/\.(mp3|wav|flac|m4a|ogg|aac)$/i.test(name))
+    return { icon: 'mdi-file-music-outline', color: 'primary', media: 'audio' as const };
   if (/\.(txt|md|log)$/i.test(name)) return { icon: 'mdi-file-document-outline', color: 'info' };
   return { icon: 'mdi-file-outline', color: 'secondary' };
 }

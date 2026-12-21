@@ -265,6 +265,11 @@ declare namespace App {
         moreListActions: string;
         expandNode: string;
         collapseNode: string;
+        pictureInPicture: string;
+        exitPictureInPicture: string;
+        pictureInPictureFailed: string;
+        playbackRate: string;
+        mediaUnavailable: string;
         uploadImage: string;
         download: string;
         preview: string;
