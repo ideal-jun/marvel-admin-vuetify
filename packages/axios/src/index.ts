@@ -1,8 +1,7 @@
 import { create, AxiosError } from 'axios';
 import type { AxiosResponse, CreateAxiosDefaults, InternalAxiosRequestConfig } from 'axios';
-import axiosRetry from 'axios-retry';
 import { nanoid } from '@marvel/utils';
-import { createAxiosConfig, createDefaultOptions, createRetryOptions } from './options';
+import { createAxiosConfig, createDefaultOptions } from './options';
 import { isResponseJson, readBinaryJson } from './shared';
 import { BACKEND_ERROR_CODE, REQUEST_ID_KEY } from './constant';
 import type {
@@ -37,10 +36,6 @@ function createCommonRequest<
       pending.delete(controller);
     }
   }
-
-  // config axios retry
-  const retryOptions = createRetryOptions(axiosConf);
-  axiosRetry(instance, retryOptions);
 
   instance.interceptors.request.use(conf => {
     const config: InternalAxiosRequestConfig = { ...conf };
