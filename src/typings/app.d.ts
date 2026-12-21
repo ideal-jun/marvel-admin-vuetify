@@ -304,6 +304,8 @@ declare namespace App {
         check: string;
         selectAll: string;
         expandColumn: string;
+        scrollTabsLeft: string;
+        scrollTabsRight: string;
         tableDensity: { title: string; large: string; default: string; small: string };
         columnSetting: string;
         config: string;
@@ -575,6 +577,7 @@ declare namespace App {
           moveDown: string;
           emptyLinks: string;
           restore: string;
+          unreadMessages: string;
           pages: string;
           roles: string;
           tabs: string;

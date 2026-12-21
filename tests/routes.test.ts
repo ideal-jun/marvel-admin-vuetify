@@ -95,3 +95,28 @@ test('菜单诊断只报告有问题的内部入口，保留原有注册和占�
   assert.equal(records[0].meta?.page, undefined);
   assert.equal(records.at(-1)?.meta?.page, 'system/user/index');
 });
+
+test('工作流缺省图标按目录和页面区分，保留后台指定的图标', () => {
+  const { menus } = transformRoutes([
+    {
+      name: 'Work',
+      path: '/task',
+      component: 'Layout',
+      children: [
+        { name: 'Wait', path: 'wait', component: 'workflow/task/taskWaiting', meta: { title: '待办', icon: '#' } },
+        { name: 'Done', path: 'done', component: 'workflow/task/taskFinish' },
+        {
+          name: 'Copy',
+          path: 'copy',
+          component: 'workflow/task/taskCopyList',
+          meta: { title: '抄送', icon: 'mdi:email' }
+        }
+      ]
+    }
+  ]);
+  assert.equal(menus[0].meta.icon, 'mdi-clipboard-list-outline');
+  assert.deepEqual(
+    menus[0].children?.map(item => item.meta.icon),
+    ['mdi-clipboard-clock-outline', 'mdi-clipboard-check-outline', 'mdi-email']
+  );
+});

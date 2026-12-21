@@ -7,6 +7,7 @@ defineOptions({
 <template>
   <div class="bg-surface h-full flex-center">
     <a
+      class="license"
       href="https://github.com/ideal-jun/marvel-admin-vuetify/blob/main/LICENSE"
       target="_blank"
       rel="noopener noreferrer"
@@ -16,4 +17,15 @@ defineOptions({
   </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+.license {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  font-size: 12px;
+  text-decoration: none;
+}
+.license:hover,
+.license:focus-visible {
+  color: rgb(var(--v-theme-primary));
+  text-decoration: underline;
+}
+</style>

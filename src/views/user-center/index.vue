@@ -50,15 +50,15 @@ const oldPasswordRules = [required($t('form.pwd.required'))];
 const newPasswordRules = formRules.pwd;
 const confirmPasswordRules = createConfirmPwdRule(newPassword);
 
-const genderLabel = computed(() => genderOptions.find(item => item.value === savedProfile.gender)?.label ?? '');
-
-const infoItems = computed(() =>
-  [
-    { icon: 'mdi-gender-male-female', label: $t('page.manage.user.userGender'), value: genderLabel.value },
-    { icon: 'mdi-phone-outline', label: $t('page.manage.user.userPhone'), value: savedProfile.phone },
-    { icon: 'mdi-email-outline', label: $t('page.manage.user.userEmail'), value: savedProfile.email }
-  ].map(item => ({ ...item, value: item.value || $t('page.userCenter.empty') }))
-);
+const infoItems = computed(() => [
+  { icon: 'mdi-account-outline', label: $t('page.manage.system.account'), value: authStore.userInfo.userName },
+  { icon: 'mdi-domain', label: $t('page.manage.system.deptId'), value: profile.deptName },
+  {
+    icon: 'mdi-shield-account-outline',
+    label: $t('page.manage.system.role'),
+    value: authStore.userInfo.roles.join(' · ')
+  }
+]);
 
 async function handleBasicSubmit() {
   if (!(await validateBasic())) return;
@@ -103,51 +103,52 @@ async function handlePwdSubmit() {
 
 <template>
   <div class="flex flex-col grow min-h-0 gap-4">
-    <VRow>
+    <VRow class="grow-0">
       <VCol cols="12" md="4">
         <VCard class="shadow-sm">
-          <VCardText class="flex flex-col items-center gap-3">
-            <VAvatar size="110" class="elevation-2">
-              <VImg :src="profile.avatarUrl || marvelAvatar" alt="avatar" />
-            </VAvatar>
-            <div class="text-center">
-              <div class="text-18px font-600">{{ savedProfile.nickName || authStore.userInfo.userName }}</div>
-              <div class="mt-1 text-body-small opacity-60">
-                {{ profile.deptName || authStore.userInfo.userName }}
-              </div>
+          <VCardText class="profile-card">
+            <div class="identity">
+              <VAvatar size="80" rounded="circle" :image="profile.avatarUrl || marvelAvatar" class="shadow-sm" />
+              <h1 class="m-0 min-w-0 text-page-title font-semibold break-words">
+                {{ savedProfile.nickName || authStore.userInfo.userName }}
+              </h1>
             </div>
-            <VDivider class="w-full" />
-            <div class="w-full flex flex-col gap-3">
-              <div v-for="item in infoItems" :key="item.label" class="flex-y-center gap-2">
-                <VIcon :icon="item.icon" size="18" class="text-primary" />
-                <span class="text-body-small opacity-60">{{ item.label }}</span>
-                <VSpacer />
-                <span class="text-body-medium text-right">{{ item.value }}</span>
+            <VDivider />
+            <dl class="m-0 flex flex-col gap-3">
+              <div
+                v-for="item in infoItems"
+                :key="item.label"
+                class="flex items-start justify-between gap-3 text-body-medium"
+              >
+                <dt class="flex shrink-0 items-center gap-2 text-medium-emphasis">
+                  <VIcon :icon="item.icon" size="18" />
+                  {{ item.label }}
+                </dt>
+                <dd class="m-0 min-w-0 text-end break-words">{{ item.value || $t('page.userCenter.empty') }}</dd>
               </div>
-            </div>
+            </dl>
           </VCardText>
         </VCard>
       </VCol>
 
       <VCol cols="12" md="8">
         <VCard class="shadow-sm">
-          <VTabs v-model="activeTab" color="primary">
-            <VTab value="basic">{{ $t('page.userCenter.basicInfo') }}</VTab>
-            <VTab value="security">{{ $t('page.userCenter.security') }}</VTab>
-            <VTab value="devices">{{ $t('page.userCenter.devices') }}</VTab>
+          <VTabs v-model="activeTab" grow color="primary">
+            <VTab class="px-2" min-width="0" value="basic">{{ $t('page.userCenter.basicInfo') }}</VTab>
+            <VTab class="px-2" min-width="0" value="security">{{ $t('page.userCenter.security') }}</VTab>
+            <VTab class="px-2" min-width="0" value="devices">{{ $t('page.userCenter.devices') }}</VTab>
           </VTabs>
           <VDivider />
           <VWindow v-model="activeTab">
             <VWindowItem value="basic">
               <VCardText>
                 <VForm ref="basicFormRef" @submit.prevent="handleBasicSubmit">
-                  <VRow density="compact">
+                  <VRow>
                     <VCol cols="12">
                       <VTextField
                         v-model="basicModel.nickName"
                         :label="$t('page.manage.user.nickName')"
                         :rules="basicRules.nickName"
-                        :hide-details="false"
                       />
                     </VCol>
                     <VCol cols="12">
@@ -155,7 +156,6 @@ async function handlePwdSubmit() {
                         v-model="basicModel.phone"
                         :label="$t('page.manage.user.userPhone')"
                         :rules="basicRules.phone"
-                        :hide-details="false"
                       />
                     </VCol>
                     <VCol cols="12">
@@ -163,26 +163,26 @@ async function handlePwdSubmit() {
                         v-model="basicModel.email"
                         :label="$t('page.manage.user.userEmail')"
                         :rules="basicRules.email"
-                        :hide-details="false"
                       />
                     </VCol>
                     <VCol cols="12">
-                      <VRadioGroup v-model="basicModel.gender" inline :hide-details="false">
+                      <VRadioGroup v-model="basicModel.gender" inline :label="$t('page.manage.user.userGender')">
                         <VRadio
                           v-for="item in genderOptions"
                           :key="item.value"
+                          class="me-4"
                           :label="item.label"
                           :value="item.value"
                         />
                       </VRadioGroup>
                     </VCol>
                   </VRow>
-                  <div class="mt-4 flex gap-2">
-                    <VBtn variant="outlined" color="primary" @click="resetBasic">
+                  <div class="mt-4 flex justify-end gap-2">
+                    <VBtn variant="tonal" @click="resetBasic">
                       {{ $t('common.reset') }}
                     </VBtn>
                     <VBtn type="submit" color="primary" variant="flat">
-                      {{ $t('common.confirm') }}
+                      {{ $t('common.save') }}
                     </VBtn>
                   </div>
                 </VForm>
@@ -192,12 +192,11 @@ async function handlePwdSubmit() {
             <VWindowItem value="security">
               <VCardText>
                 <VForm ref="pwdFormRef" @submit.prevent="handlePwdSubmit">
-                  <VRow density="compact">
+                  <VRow>
                     <VCol cols="12">
                       <VPasswordInput
                         v-model="oldPassword"
                         autocomplete="current-password"
-                        :hide-details="false"
                         :label="$t('page.userCenter.password.oldPassword')"
                         :rules="oldPasswordRules"
                       />
@@ -206,7 +205,6 @@ async function handlePwdSubmit() {
                       <VPasswordInput
                         v-model="newPassword"
                         autocomplete="new-password"
-                        :hide-details="false"
                         :label="$t('page.userCenter.password.newPassword')"
                         :rules="newPasswordRules"
                       />
@@ -215,13 +213,12 @@ async function handlePwdSubmit() {
                       <VPasswordInput
                         v-model="confirmPassword"
                         autocomplete="new-password"
-                        :hide-details="false"
                         :label="$t('page.userCenter.password.confirmPassword')"
                         :rules="confirmPasswordRules"
                       />
                     </VCol>
                   </VRow>
-                  <div class="mt-4 flex">
+                  <div class="mt-4 flex justify-end">
                     <VBtn type="submit" color="primary" variant="flat">
                       {{ $t('page.userCenter.password.submit') }}
                     </VBtn>
@@ -236,3 +233,28 @@ async function handlePwdSubmit() {
     </VRow>
   </div>
 </template>
+
+<style scoped>
+.profile-card,
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.identity {
+  align-items: center;
+  text-align: center;
+  padding-top: 8px;
+}
+.identity h1 {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 959px) {
+  .identity {
+    flex-direction: row;
+    text-align: start;
+    padding-top: 0;
+  }
+}
+</style>

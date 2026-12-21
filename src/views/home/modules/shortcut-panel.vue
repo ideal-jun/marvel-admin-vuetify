@@ -42,6 +42,7 @@ async function submit(keys: string[] | null) {
         :stacked="$vuetify.display.xs"
         variant="text"
         class="shortcut"
+        :title="item.label"
         :to="{ name: item.routeKey }"
       >
         <template #prepend>
@@ -123,7 +124,7 @@ async function submit(keys: string[] | null) {
   .shortcut {
     justify-content: center;
     font-size: var(--app-font-size-caption);
-    height: 76px;
+    height: 68px;
   }
   .shortcut :deep(.v-btn__prepend) {
     margin: 0 0 5px;

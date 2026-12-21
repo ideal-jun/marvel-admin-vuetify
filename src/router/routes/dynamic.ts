@@ -94,7 +94,7 @@ export function transformRoutes(tree: Api.Route.MenuRoute[]) {
         path,
         meta: {
           title: meta?.title || node.name,
-          icon: menuIcon(meta?.icon),
+          icon: menuIcon(meta?.icon, children?.length ? path : component),
           hideInMenu: hidden,
           activeMenu: meta?.activeMenu,
           query: parseQuery(node.query),

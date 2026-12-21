@@ -41,7 +41,7 @@ const queues = computed(() => visibleQueues(hasPage, hasAuth('workflow:instance:
       :class="{ 'col-span-full': !queues.length }"
     />
 
-    <ShortcutPanel :key="'links-' + auth.userInfo.userId" />
+    <ShortcutPanel :key="'links-' + auth.userInfo.userId" class="shortcuts-panel" />
     <VCard class="shadow-sm">
       <h2 class="heading text-section-title">
         <VIcon icon="mdi-chart-donut" />
@@ -56,11 +56,12 @@ const queues = computed(() => visibleQueues(hasPage, hasAuth('workflow:instance:
 
 <style scoped>
 .feed-panel {
-  height: 286px;
+  min-height: 180px;
+  max-height: 286px;
 }
 @media (max-height: 760px) {
   .feed-panel {
-    height: 230px;
+    max-height: 230px;
   }
 }
 .dashboard {
@@ -92,6 +93,9 @@ const queues = computed(() => visibleQueues(hasPage, hasAuth('workflow:instance:
 @media (max-width: 959px) {
   .dashboard {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .shortcuts-panel {
+    grid-row: 2;
   }
 }
 </style>

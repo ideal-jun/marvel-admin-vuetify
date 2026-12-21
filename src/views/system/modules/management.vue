@@ -309,7 +309,11 @@ async function show(row: Row) {
           {{ row.menuName }}
         </ProTableCell>
         <template v-else-if="!custom && f.key === 'icon'">
-          <VIcon v-if="row.icon && row.icon !== '#'" :icon="menuIcon(String(row.icon))" size="18" />
+          <VIcon
+            v-if="row.icon && row.icon !== '#'"
+            :icon="menuIcon(String(row.icon), String(row.component || row.path || ''))"
+            size="18"
+          />
           <ProTableCell v-else tone="muted">—</ProTableCell>
         </template>
         <ProTableCell

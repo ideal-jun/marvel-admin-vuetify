@@ -84,6 +84,8 @@
   color: #000000;
 }
 
+.chrome-tab:last-child .chrome-tab-divider,
+.chrome-tab:has(+ .chrome-tab_active) .chrome-tab-divider,
 .chrome-tab_active .chrome-tab-divider {
   opacity: 0;
 }

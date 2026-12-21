@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
+import { useElementSize } from '@vueuse/core';
+import { $t } from '@/locales';
 import { useRoute } from 'vue-router';
 import { PageTab } from '@marvel/materials';
 import { useAppStore } from '@/store/modules/app';
@@ -23,6 +25,28 @@ const bsWrapper = ref<HTMLElement>();
 const bsScroll = ref<InstanceType<typeof BetterScroll>>();
 const tabRef = ref<HTMLElement>();
 
+const tabArea = ref<HTMLElement>();
+const { width: areaWidth } = useElementSize(tabArea);
+const { width: stripWidth } = useElementSize(tabRef, undefined, { box: 'border-box' });
+const overflow = computed(() => areaWidth.value > 0 && stripWidth.value > areaWidth.value + 1);
+const atStart = ref(true);
+const atEnd = ref(true);
+
+function updateEdges() {
+  const scroll = bsScroll.value?.instance;
+  if (!scroll) return;
+  atStart.value = scroll.x >= -1;
+  atEnd.value = scroll.x <= scroll.maxScrollX + 1;
+}
+
+function scrollTabs(direction: -1 | 1) {
+  const scroll = bsScroll.value?.instance;
+  const width = bsWrapper.value?.clientWidth;
+  if (!scroll || !width) return;
+  const target = scroll.x - direction * width * 0.75;
+  scroll.scrollTo(Math.max(scroll.maxScrollX, Math.min(0, target)), 0, 180);
+}
+
 const TAB_DATA_ID = 'data-tab-id';
 const MIDDLE_MOUSE_BUTTON = 1;
 
@@ -31,6 +55,7 @@ function revealActiveTab() {
   const strip = tabRef.value;
   const width = bsWrapper.value?.clientWidth;
   if (!scroll || !strip || !width) return;
+  updateEdges();
   const active = Array.from(strip.children).find(el => el.getAttribute(TAB_DATA_ID) === tabStore.activeTabId);
   if (!active) return;
 
@@ -41,6 +66,7 @@ function revealActiveTab() {
   if (left >= 0 && left + rect.width <= width) return;
   const target = (width - rect.width) / 2 - start;
   scroll.scrollTo(Math.max(scroll.maxScrollX, Math.min(0, target)), 0);
+  updateEdges();
 }
 
 function getContextMenuDisabledKeys(tabId: string) {
@@ -144,41 +170,76 @@ init();
 
 <template>
   <div class="bg-surface h-full w-full flex-y-center px-4">
-    <div ref="bsWrapper" class="tab-viewport h-full flex-1-hidden">
-      <BetterScroll
-        ref="bsScroll"
-        :options="{ scrollX: true, scrollY: false, click: true, disableMouse: false }"
-        @refresh="revealActiveTab"
-        @click="removeFocus"
-      >
-        <div
-          ref="tabRef"
-          class="h-full flex pr-18px"
-          :class="[
-            themeStore.tab.mode === 'chrome' || themeStore.tab.mode === 'slider' ? 'items-end' : 'items-center gap-12px'
-          ]"
+    <div ref="tabArea" class="h-full flex-y-center flex-1-hidden">
+      <ButtonIcon
+        v-if="overflow"
+        size="28"
+        icon="mdi-chevron-left"
+        :tooltip-content="$t('common.scrollTabsLeft')"
+        :disabled="atStart"
+        @click="scrollTabs(-1)"
+      />
+      <div ref="bsWrapper" class="tab-viewport h-full flex-1-hidden">
+        <BetterScroll
+          ref="bsScroll"
+          :options="{ scrollX: true, scrollY: false, click: true, disableMouse: false }"
+          @refresh="revealActiveTab"
+          @scroll-end="updateEdges"
+          @click="removeFocus"
         >
-          <PageTab
-            v-for="tab in tabStore.tabs"
-            :key="tab.id"
-            :[TAB_DATA_ID]="tab.id"
-            :mode="themeStore.tab.mode"
-            :dark-mode="isDark"
-            :active="tab.id === tabStore.activeTabId"
-            active-color="rgb(var(--v-theme-primary))"
-            :closable="!tabStore.isTabRetain(tab.id)"
-            @click="tabStore.switchRouteByTab(tab)"
-            @mousedown="handleMousedown($event, tab)"
-            @close="handleCloseTab(tab)"
-            @contextmenu="handleContextMenu($event, tab.id)"
+          <div
+            ref="tabRef"
+            class="h-full flex w-max"
+            :class="[
+              themeStore.tab.mode === 'chrome'
+                ? 'items-end pr-18px'
+                : themeStore.tab.mode === 'slider'
+                  ? 'items-end'
+                  : 'items-center gap-2'
+            ]"
           >
-            <template #prefix>
-              <SvgIcon :icon="tab.icon" :local-icon="tab.localIcon" class="inline-block align-text-top text-16px" />
-            </template>
-            <div class="tab-label ellipsis-text text-body-medium" :title="tab.label">{{ tab.label }}</div>
-          </PageTab>
-        </div>
-      </BetterScroll>
+            <PageTab
+              v-for="tab in tabStore.tabs"
+              :key="tab.id"
+              class="page-tab"
+              :aria-current="tab.id === tabStore.activeTabId ? 'page' : undefined"
+              :[TAB_DATA_ID]="tab.id"
+              :mode="themeStore.tab.mode"
+              :dark-mode="isDark"
+              :active="tab.id === tabStore.activeTabId"
+              :closable="false"
+              active-color="rgb(var(--v-theme-primary))"
+              @click="tabStore.switchRouteByTab(tab)"
+              @mousedown="handleMousedown($event, tab)"
+              @contextmenu="handleContextMenu($event, tab.id)"
+            >
+              <template #prefix>
+                <SvgIcon :icon="tab.icon" :local-icon="tab.localIcon" class="inline-block align-text-top text-16px" />
+              </template>
+              <div class="tab-label ellipsis-text text-body-medium" :title="tab.label">{{ tab.label }}</div>
+              <template #suffix>
+                <button
+                  v-if="!tabStore.isTabRetain(tab.id)"
+                  type="button"
+                  class="tab-close"
+                  :aria-label="$t('common.close') + ' ' + tab.label"
+                  @click.stop="handleCloseTab(tab)"
+                >
+                  <VIcon icon="mdi-close" size="14" />
+                </button>
+              </template>
+            </PageTab>
+          </div>
+        </BetterScroll>
+      </div>
+      <ButtonIcon
+        v-if="overflow"
+        size="28"
+        icon="mdi-chevron-right"
+        :tooltip-content="$t('common.scrollTabsRight')"
+        :disabled="atEnd"
+        @click="scrollTabs(1)"
+      />
     </div>
     <ReloadButton :loading="!appStore.reloadFlag" icon @click="refresh" />
     <FullScreen content-only :full="appStore.fullContent" @click="appStore.toggleFullContent" />
@@ -195,6 +256,31 @@ init();
 <style scoped>
 .tab-viewport {
   container-type: inline-size;
+}
+.page-tab[aria-current] .tab-label {
+  font-weight: 600;
+}
+.tab-close {
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+}
+.tab-close:hover,
+.tab-close:focus-visible {
+  background: rgba(var(--v-theme-on-surface), 0.1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .page-tab:not([aria-current], :hover, :focus-within) .tab-close {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 .tab-label {
   max-width: clamp(4em, 100cqi - 112px, 240px);

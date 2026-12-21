@@ -37,7 +37,7 @@ defineSlots<Slots>();
 
 <template>
   <div
-    class="relative inline-flex cursor-pointer items-center justify-center gap-16px whitespace-nowrap px-24px py-6px -mr-18px"
+    class="relative inline-flex cursor-pointer items-center justify-center gap-8px whitespace-nowrap px-24px py-6px -mr-18px"
     :class="[
       style['chrome-tab'],
       { [style['chrome-tab_dark']]: darkMode },
@@ -51,7 +51,7 @@ defineSlots<Slots>();
     <slot name="prefix"></slot>
     <slot></slot>
     <slot name="suffix"></slot>
-    <div class="absolute right-7px h-16px w-1px bg-#1f2225" :class="[style['chrome-tab-divider']]"></div>
+    <div class="absolute right-7px h-16px w-1px bg-current opacity-15" :class="[style['chrome-tab-divider']]"></div>
   </div>
 </template>
 

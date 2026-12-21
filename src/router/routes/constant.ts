@@ -21,7 +21,13 @@ export const routes = [
         name: 'user-center',
         path: '/user-center',
         component: () => import('@/views/user-center/index.vue'),
-        meta: { title: '个人中心', i18nKey: 'route.user-center', page: 'user-center/index', hideInMenu: true }
+        meta: {
+          title: '个人中心',
+          i18nKey: 'route.user-center',
+          icon: 'mdi-account-circle-outline',
+          page: 'user-center/index',
+          hideInMenu: true
+        }
       }
     ]
   },

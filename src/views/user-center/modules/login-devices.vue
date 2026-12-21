@@ -70,8 +70,11 @@ onMounted(load);
         </template>
       </VListItem>
     </VList>
-    <div v-if="!loading && !sessions.length" class="text-center text-medium-emphasis">
-      {{ $t('page.userCenter.noDevices') }}
-    </div>
+    <AppEmptyState
+      v-if="!loading && !sessions.length"
+      class="py-4"
+      icon="mdi-devices"
+      :text="$t('page.userCenter.noDevices')"
+    />
   </VCardText>
 </template>

@@ -85,7 +85,7 @@ defineExpose({ refresh });
     <VCardText v-if="failed || list === null" class="text-center">
       <VBtn variant="text" @click="refresh">{{ $t('page.home.retry') }}</VBtn>
     </VCardText>
-    <VList v-else-if="list?.rows.length" class="min-h-0 flex-1 overflow-y-auto" lines="two" density="compact">
+    <VList v-else-if="list?.rows.length" class="min-h-0 flex-auto overflow-y-auto" lines="two" density="compact">
       <VListItem
         v-for="item in list.rows"
         :key="item.id"

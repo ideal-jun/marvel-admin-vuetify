@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useTabStore } from '@/store/modules/tab';
-import { useRouteStore } from '@/store/modules/route';
+import { useInboxStore } from '@/store/modules/inbox';
 import { computed } from 'vue';
 import { useAuthStore } from '@/store/modules/auth';
 import avatar from '@/assets/imgs/marvel.jpg';
@@ -12,10 +12,10 @@ defineOptions({
 
 const authStore = useAuthStore();
 
-const routeStore = useRouteStore();
+const inbox = useInboxStore();
 const tabs = useTabStore();
 const statisticData = computed(() => [
-  { id: 0, label: $t('page.home.pages'), value: routeStore.searchMenus.length },
+  { id: 0, label: $t('page.home.unreadMessages'), value: inbox.unread },
   { id: 1, label: $t('page.home.roles'), value: authStore.userInfo.roles.length },
   { id: 2, label: $t('page.home.tabs'), value: tabs.tabs.length }
 ]);

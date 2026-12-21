@@ -57,7 +57,7 @@ defineExpose({ refresh });
     <VList
       v-else-if="data?.[active]?.length"
       :key="active"
-      class="min-h-0 flex-1 overflow-y-auto"
+      class="min-h-0 flex-auto overflow-y-auto"
       lines="two"
       density="compact"
     >

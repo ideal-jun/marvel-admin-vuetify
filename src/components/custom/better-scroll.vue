@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useElementSize } from '@vueuse/core';
 import BScroll from '@better-scroll/core';
 import type { Options } from '@better-scroll/core';
@@ -16,7 +16,7 @@ interface Props {
 }
 
 const props = defineProps<Props>();
-const emit = defineEmits<{ refresh: [] }>();
+const emit = defineEmits<{ refresh: []; scrollEnd: [] }>();
 
 const bsWrapper = ref<HTMLElement>();
 const bsContent = ref<HTMLElement>();
@@ -29,6 +29,7 @@ const isScrollY = computed(() => Boolean(props.options.scrollY));
 function initBetterScroll() {
   if (!bsWrapper.value) return;
   instance.value = new BScroll(bsWrapper.value, props.options);
+  instance.value.on('scrollEnd', () => emit('scrollEnd'));
 }
 
 // refresh BS when scroll element size changed
@@ -41,6 +42,8 @@ watch([wrapWidth, width, height], () => {
 onMounted(() => {
   initBetterScroll();
 });
+
+onBeforeUnmount(() => instance.value?.destroy());
 
 defineExpose({ instance });
 </script>
