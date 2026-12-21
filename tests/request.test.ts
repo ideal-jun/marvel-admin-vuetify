@@ -98,6 +98,7 @@ test('业务错误保留状态，网络异常和超时选择对应的翻译键',
   assert.equal(requestErrorKey('ERR_NETWORK'), 'request.network');
   assert.equal(requestErrorKey('ECONNABORTED'), 'request.timeout');
   assert.equal(requestErrorKey(undefined, 403), 'request.forbidden');
+  assert.equal(requestErrorKey(undefined, 413), 'request.payloadTooLarge');
   assert.equal(requestErrorKey(undefined, 503), 'request.unavailable');
 });
 

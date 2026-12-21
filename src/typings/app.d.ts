@@ -245,6 +245,7 @@ declare namespace App {
         network: string;
         unauthorized: string;
         forbidden: string;
+        payloadTooLarge: string;
         tooMany: string;
         unavailable: string;
         failed: string;
@@ -278,6 +279,8 @@ declare namespace App {
         actualSize: string;
         rotateLeft: string;
         rotateRight: string;
+        uploadTooLarge: string;
+        uploadProcessing: string;
         uploadFile: string;
         uploaded: string;
         remove: string;

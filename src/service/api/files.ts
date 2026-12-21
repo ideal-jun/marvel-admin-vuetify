@@ -1,3 +1,4 @@
+import { uploadPercent } from '@/utils/upload';
 import { request, serviceBaseURL } from '../request';
 
 export interface UploadedFile {
@@ -12,8 +13,14 @@ function fileBody(file: File) {
   return body;
 }
 
-export function uploadFile(file: File) {
-  return request<UploadedFile>({ url: '/resource/oss/upload', method: 'post', data: fileBody(file) });
+export function uploadFile(file: File, onProgress?: (percent: number | undefined) => void) {
+  return request<UploadedFile>({
+    url: '/resource/oss/upload',
+    method: 'post',
+    data: fileBody(file),
+    timeout: 10 * 60 * 1000,
+    onUploadProgress: ({ loaded, total }) => onProgress?.(uploadPercent(loaded, total))
+  });
 }
 
 export function importUsers(file: File, updateSupport: boolean) {

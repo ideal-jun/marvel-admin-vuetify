@@ -9,6 +9,7 @@ import { noticeTables, rowHeight, sizeRow, sizeTable } from './notice-table-tool
 import { useAuth } from '@/hooks/business/auth';
 import { useNoticeImages } from '@/hooks/business/notice-images';
 import { uploadFile } from '@/service/api/files';
+import { exceedsUploadLimit, uploadLimitMB } from '@/utils/upload';
 import { message } from '@/utils/ui';
 import { $t } from '@/locales/core';
 import { renderNotice } from '@/utils/notice-markdown';
@@ -16,6 +17,7 @@ import { renderNotice } from '@/utils/notice-markdown';
 const props = defineProps<{ label: string }>();
 const emit = defineEmits<{ count: [value: number] }>();
 const content = defineModel<string>({ required: true });
+const progress = ref<number>();
 const uploading = defineModel<boolean>('uploading');
 const { hasAuth } = useAuth();
 const { urls, resolveImages } = useNoticeImages();
@@ -63,12 +65,19 @@ async function sendImages(files: File[]) {
     message.error($t('request.failed'));
     return;
   }
+  if (files.some(exceedsUploadLimit)) {
+    message.error($t('common.uploadTooLarge', { limit: uploadLimitMB }));
+    return;
+  }
   const images: JSONContent[] = [];
   uploading.value = true;
   instance.setEditable(false, false);
   try {
     for (const file of files) {
-      const { data, error } = await uploadFile(file);
+      progress.value = 0;
+      const { data, error } = await uploadFile(file, value => {
+        progress.value = value;
+      });
       if (instance.isDestroyed || error) return;
       if (!data?.url || !data.ossId) {
         message.error($t('request.failed'));
@@ -299,6 +308,13 @@ const actions = computed(() => {
       </VBtn>
       <VBtn size="small" type="button" variant="text" @click="linkOpen = false">{{ $t('common.cancel') }}</VBtn>
     </div>
+    <VProgressLinear
+      v-if="uploading"
+      color="primary"
+      :aria-label="$t('common.uploadImage')"
+      :model-value="progress"
+      :indeterminate="progress === undefined || progress === 100"
+    />
     <EditorContent
       class="body"
       :editor="editor"

@@ -12,6 +12,7 @@ const local: App.I18n.Schema = {
     network: 'Check your network connection and try again.',
     unauthorized: 'Your session has expired. Please sign in again.',
     forbidden: 'You do not have permission to perform this action.',
+    payloadTooLarge: 'Upload exceeds the server limit. Choose a smaller file.',
     tooMany: 'Too many requests. Please try again later.',
     unavailable: 'The service is temporarily unavailable. Please try again later.',
     failed: 'The request failed. Please try again.'
@@ -45,6 +46,8 @@ const local: App.I18n.Schema = {
     actualSize: 'Actual size',
     rotateLeft: 'Rotate left',
     rotateRight: 'Rotate right',
+    uploadTooLarge: 'Select a file no larger than {limit} MB.',
+    uploadProcessing: 'Saving',
     uploadFile: 'Upload file',
     uploaded: 'File uploaded',
     remove: 'Remove',

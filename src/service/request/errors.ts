@@ -10,6 +10,7 @@ export function requestErrorKey(code?: string, status?: number) {
   if (code === 'ERR_NETWORK') return 'request.network';
   if (status === 401) return 'request.unauthorized';
   if (status === 403) return 'request.forbidden';
+  if (status === 413) return 'request.payloadTooLarge';
   if (status === 429) return 'request.tooMany';
   if (status && status >= 500) return 'request.unavailable';
   return 'request.failed';

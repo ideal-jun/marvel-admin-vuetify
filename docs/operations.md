@@ -43,11 +43,13 @@ VITE_HTTP_PROXY=N
 ```
 
 3. 执行 `pnpm install --frozen-lockfile` 和 `pnpm build`。将 `dist/` 的内容复制到独立版本目录，令 `/srv/marvel/current` 指向该目录。环境变量在构建时生效。`pnpm preview` 只用于预览产物，联调仍需代理后端。
-4. 在已有 HTTPS 的 Nginx `server` 内加入以下配置。`proxy_pass` 末尾的斜杠会移除 `/api/` 前缀。若使用子目录，需同步调整 `VITE_BASE_URL`、静态文件路径及 History 回退地址。
+4. 文件上传默认单文件 500 MB，单次请求 512 MB，上传超时 10 分钟。调整上限时同步核对 `src/utils/upload.ts`、后端 `spring.servlet.multipart` 和各层代理的请求体限制。请求上限需为 multipart 表单留出额外空间。
+5. 在已有 HTTPS 的 Nginx `server` 内加入以下配置。`proxy_pass` 末尾的斜杠会移除 `/api/` 前缀。若使用子目录，需同步调整 `VITE_BASE_URL`、静态文件路径及 History 回退地址。
 
 ```nginx
 root /srv/marvel/current;
 location /api/ {
+    client_max_body_size 512m;
     proxy_pass http://127.0.0.1:8080/;
     proxy_http_version 1.1;
     proxy_set_header Host $host;
@@ -68,7 +70,7 @@ location / {
 }
 ```
 
-5. 执行 `nginx -t`，成功后重新加载。验证 `/api/auth/code` 返回 JSON，登录后刷新 `/system/user`，检查静态资源、部门筛选、受限角色、文件预览与消息流。首页 HTML 需要及时更新，应用通过它检测新版本。上传大小需同时满足 Nginx、后端的限制。
+6. 执行 `nginx -t`，成功后重新加载。验证 `/api/auth/code` 返回 JSON，登录后刷新 `/system/user`，检查静态资源、部门筛选、受限角色、文件预览与消息流。首页 HTML 需要及时更新，应用通过它检测新版本。上传大小需同时满足 Nginx、后端的限制。
 
 ## 升级与回滚
 

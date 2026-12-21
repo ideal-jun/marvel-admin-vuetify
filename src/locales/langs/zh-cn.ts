@@ -12,6 +12,7 @@ const local: App.I18n.Schema = {
     network: '网络连接失败，请检查网络后重试',
     unauthorized: '登录已失效，请重新登录',
     forbidden: '没有权限执行此操作',
+    payloadTooLarge: '上传内容超过服务器允许的大小，请减小文件后重试',
     tooMany: '操作过于频繁，请稍后重试',
     unavailable: '服务暂时不可用，请稍后重试',
     failed: '请求失败，请重试'
@@ -45,6 +46,8 @@ const local: App.I18n.Schema = {
     actualSize: '原始尺寸',
     rotateLeft: '向左旋转',
     rotateRight: '向右旋转',
+    uploadTooLarge: '单个文件不能超过 {limit} MB，请选择较小的文件',
+    uploadProcessing: '处理中',
     uploadFile: '上传文件',
     uploaded: '文件已上传',
     remove: '移除',
