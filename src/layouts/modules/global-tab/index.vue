@@ -214,7 +214,7 @@ init();
               @contextmenu="handleContextMenu($event, tab.id)"
             >
               <template #prefix>
-                <SvgIcon :icon="tab.icon" :local-icon="tab.localIcon" class="inline-block align-text-top text-16px" />
+                <SvgIcon :icon="tab.icon" :local-icon="tab.localIcon" class="inline-block align-text-top text-18px" />
               </template>
               <div class="tab-label ellipsis-text text-body-medium" :title="tab.label">{{ tab.label }}</div>
               <template #suffix>
@@ -256,9 +256,6 @@ init();
 <style scoped>
 .tab-viewport {
   container-type: inline-size;
-}
-.page-tab[aria-current] .tab-label {
-  font-weight: 600;
 }
 .tab-close {
   display: inline-grid;
