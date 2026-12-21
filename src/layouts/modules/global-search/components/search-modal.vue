@@ -143,8 +143,7 @@ function handleSelect(item: unknown) {
     </template>
 
     <template #no-data>
-      <AppEmptyState
-        class="py-6"
+      <VEmptyState
         :icon="searchReady ? 'mdi-note-remove-outline' : 'mdi-text-box-search-outline'"
         :text="searchReady ? $t('common.noData') : $t('common.searchHint')"
       />
