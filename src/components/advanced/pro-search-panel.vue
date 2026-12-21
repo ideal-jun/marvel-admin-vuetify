@@ -42,7 +42,9 @@ function reset() {
   <VExpansionPanels v-model="opened" multiple static :hover="false" flat>
     <VExpansionPanel value="search" class="shadow-sm">
       <VExpansionPanelTitle>
-        {{ $t('common.search') }}
+        <span class="text-section-title font-semibold">
+          {{ $t('common.search') }}
+        </span>
         <VChip v-if="activeCount" class="ms-2" color="primary" size="x-small">
           {{ $t('common.activeFilters', { count: activeCount }) }}
         </VChip>

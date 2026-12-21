@@ -30,7 +30,15 @@ export async function pagination(page: Page) {
     await button(toolbar, '更多列表操作').click();
     await page.locator('.v-menu:visible').getByText('刷新缓存', { exact: true }).waitFor();
     await page.keyboard.press('Escape');
+    const title = await toolbar.locator('.text-section-title').boundingBox();
+    const refresh = await button(toolbar, '刷新').boundingBox();
+    assert.ok(
+      title && refresh && Math.abs(title.y + title.height / 2 - refresh.y - refresh.height / 2) < 2,
+      '手机列表标题与刷新按钮应垂直居中对齐'
+    );
     const tools = toolbar.locator('.pro-table__tools');
+    const actions = await tools.boundingBox();
+    assert.ok(actions && actions.y >= refresh.y + refresh.height, '手机列表业务操作应在标题下方');
     assert.ok(
       await tools.evaluate(el => el.scrollWidth <= el.clientWidth && el.clientHeight <= 40),
       '手机工具栏应在一行内'

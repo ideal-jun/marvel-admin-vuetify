@@ -52,7 +52,7 @@ onMounted(load);
       <VCard class="shadow-sm pa-4 shrink-0">
         <div class="flex flex-wrap items-center gap-2 mb-4">
           <VIcon icon="mdi-database-outline" color="primary" />
-          <span class="text-section-title">Redis {{ info.redis_version }}</span>
+          <span class="text-section-title font-semibold">Redis {{ info.redis_version }}</span>
           <span class="text-body-small text-medium-emphasis">{{ info.redis_mode }}</span>
           <VSpacer />
           <span v-if="updated" class="text-body-small text-medium-emphasis">

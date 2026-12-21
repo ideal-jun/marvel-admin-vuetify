@@ -325,7 +325,7 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
 .user-layout {
   display: grid;
   grid-template-columns: clamp(220px, 20.83%, 340px) minmax(0, 1fr);
-  gap: 20px;
+  gap: 16px;
   flex: 1 1 0;
   min-height: 0;
   grid-template-rows: minmax(0, 1fr);
@@ -363,7 +363,6 @@ const { columns, columnChecks, resetColumns } = useProColumns<Row, 'index' | 'op
   .user-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
-    gap: 12px;
   }
 }
 </style>

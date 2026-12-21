@@ -235,8 +235,8 @@ defineExpose({ grid, expandAll, collapseAll });
 
 <template>
   <div ref="container" class="pro-table" :class="$attrs.class" :style="$attrs.style">
-    <div v-if="toolbar" class="pro-table__toolbar">
-      <span v-if="toolbar.title" class="text-section-title">{{ toolbar.title }}</span>
+    <div v-if="toolbar" class="pro-table__toolbar" :class="{ 'pro-table__toolbar--phone': phone }">
+      <span v-if="toolbar.title" class="text-section-title font-semibold">{{ toolbar.title }}</span>
       <VTextField
         v-if="toolbar.search"
         v-model="search"
@@ -251,106 +251,109 @@ defineExpose({ grid, expandAll, collapseAll });
         density="compact"
       />
       <slot name="toolbarInfo" />
-      <div class="pro-table__tools flex flex-wrap items-center gap-2">
-        <VBtn
-          v-if="!compactTools && tree && toolbar.expandLabel"
-          slim
-          density="comfortable"
-          variant="text"
-          prepend-icon="mdi-unfold-more-horizontal"
-          :disabled="searching"
-          @click="expandAll"
-        >
-          {{ toolbar.expandLabel }}
-        </VBtn>
-        <VBtn
-          v-if="!compactTools && tree && toolbar.collapseLabel"
-          slim
-          density="comfortable"
-          variant="text"
-          prepend-icon="mdi-unfold-less-horizontal"
-          :disabled="searching"
-          @click="collapseAll"
-        >
-          {{ toolbar.collapseLabel }}
-        </VBtn>
-        <VBtn
-          v-if="toolbar.addLabel"
-          variant="flat"
-          color="primary"
-          density="comfortable"
-          prepend-icon="mdi-plus"
-          @click="emit('add')"
-        >
-          {{ toolbar.addLabel }}
-        </VBtn>
-        <VBtn
-          v-if="toolbar.batchDelete && showSelect && (!compactTools || selected.length)"
-          variant="tonal"
-          slim
-          density="comfortable"
-          :class="{ 'pro-table__danger': selected.length }"
-          :color="selected.length ? 'error' : undefined"
-          :disabled="!selected.length"
-          prepend-icon="mdi-delete-sweep-outline"
-          @click="emit('batchDelete')"
-        >
-          {{ $t('common.batchDelete') }}
-          <span v-if="selected.length">（{{ selected.length }}）</span>
-        </VBtn>
-        <VDefaultsProvider :defaults="{ VBtn: { variant: 'outlined', density: 'comfortable' } }">
-          <slot name="toolbarActions" />
-          <template v-if="!compactTools">
-            <VBtn
-              v-for="action in toolbar.actions"
-              :key="action.label"
-              :prepend-icon="action.icon"
-              :variant="action.danger ? 'tonal' : 'outlined'"
-              :color="action.danger ? 'error' : undefined"
-              @click="action.run()"
-            >
-              {{ action.label }}
-            </VBtn>
-          </template>
-        </VDefaultsProvider>
-        <VMenu
-          v-if="compactTools && (toolbar.actions?.length || (tree && (toolbar.expandLabel || toolbar.collapseLabel)))"
-          location="bottom end"
-        >
-          <template #activator="{ props: trigger }">
-            <ButtonIcon
-              v-bind="trigger"
-              size="32"
-              icon="mdi-dots-horizontal"
-              :tooltip-content="$t('common.moreListActions')"
-            />
-          </template>
-          <VList density="compact">
-            <VListItem
-              v-if="tree && toolbar.expandLabel"
-              prepend-icon="mdi-unfold-more-horizontal"
-              :title="toolbar.expandLabel"
-              :disabled="searching"
-              @click="expandAll"
-            />
-            <VListItem
-              v-if="tree && toolbar.collapseLabel"
-              prepend-icon="mdi-unfold-less-horizontal"
-              :title="toolbar.collapseLabel"
-              :disabled="searching"
-              @click="collapseAll"
-            />
-            <VListItem
-              v-for="action in toolbar.actions"
-              :key="action.label"
-              :prepend-icon="action.icon"
-              :class="{ 'text-error': action.danger }"
-              :title="action.label"
-              @click="action.run()"
-            />
-          </VList>
-        </VMenu>
-        <div class="flex items-center">
+      <div class="pro-table__controls">
+        <div class="pro-table__tools">
+          <VBtn
+            v-if="!compactTools && tree && toolbar.expandLabel"
+            slim
+            density="comfortable"
+            variant="text"
+            prepend-icon="mdi-unfold-more-horizontal"
+            :disabled="searching"
+            @click="expandAll"
+          >
+            {{ toolbar.expandLabel }}
+          </VBtn>
+          <VBtn
+            v-if="!compactTools && tree && toolbar.collapseLabel"
+            slim
+            density="comfortable"
+            variant="text"
+            prepend-icon="mdi-unfold-less-horizontal"
+            :disabled="searching"
+            @click="collapseAll"
+          >
+            {{ toolbar.collapseLabel }}
+          </VBtn>
+          <VBtn
+            v-if="toolbar.addLabel"
+            :slim="phone && selected.length > 0"
+            variant="flat"
+            color="primary"
+            density="comfortable"
+            prepend-icon="mdi-plus"
+            @click="emit('add')"
+          >
+            {{ toolbar.addLabel }}
+          </VBtn>
+          <VBtn
+            v-if="toolbar.batchDelete && showSelect && (!compactTools || selected.length)"
+            variant="tonal"
+            slim
+            density="comfortable"
+            :class="{ 'pro-table__danger': selected.length }"
+            :color="selected.length ? 'error' : undefined"
+            :disabled="!selected.length"
+            prepend-icon="mdi-delete-sweep-outline"
+            @click="emit('batchDelete')"
+          >
+            {{ $t('common.batchDelete') }}
+            <span v-if="selected.length">（{{ selected.length }}）</span>
+          </VBtn>
+          <VDefaultsProvider :defaults="{ VBtn: { variant: 'outlined', density: 'comfortable' } }">
+            <slot name="toolbarActions" />
+            <template v-if="!compactTools">
+              <VBtn
+                v-for="action in toolbar.actions"
+                :key="action.label"
+                :prepend-icon="action.icon"
+                :variant="action.danger ? 'tonal' : 'outlined'"
+                :color="action.danger ? 'error' : undefined"
+                @click="action.run()"
+              >
+                {{ action.label }}
+              </VBtn>
+            </template>
+          </VDefaultsProvider>
+          <VMenu
+            v-if="compactTools && (toolbar.actions?.length || (tree && (toolbar.expandLabel || toolbar.collapseLabel)))"
+            location="bottom end"
+          >
+            <template #activator="{ props: trigger }">
+              <ButtonIcon
+                v-bind="trigger"
+                size="32"
+                icon="mdi-dots-horizontal"
+                :tooltip-content="$t('common.moreListActions')"
+              />
+            </template>
+            <VList density="compact">
+              <VListItem
+                v-if="tree && toolbar.expandLabel"
+                prepend-icon="mdi-unfold-more-horizontal"
+                :title="toolbar.expandLabel"
+                :disabled="searching"
+                @click="expandAll"
+              />
+              <VListItem
+                v-if="tree && toolbar.collapseLabel"
+                prepend-icon="mdi-unfold-less-horizontal"
+                :title="toolbar.collapseLabel"
+                :disabled="searching"
+                @click="collapseAll"
+              />
+              <VListItem
+                v-for="action in toolbar.actions"
+                :key="action.label"
+                :prepend-icon="action.icon"
+                :class="{ 'text-error': action.danger }"
+                :title="action.label"
+                @click="action.run()"
+              />
+            </VList>
+          </VMenu>
+        </div>
+        <div class="pro-table__settings flex items-center">
           <ButtonIcon
             v-if="toolbar.refresh"
             size="32"
@@ -448,7 +451,11 @@ defineExpose({ grid, expandAll, collapseAll });
         </template>
       </VxeGrid>
     </div>
-    <div v-if="total !== undefined && total > 0" class="pro-table__pagination">
+    <div
+      v-if="total !== undefined && total > 0"
+      class="pro-table__pagination"
+      :class="{ 'pro-table__pagination--phone': phone }"
+    >
       <span v-if="!narrow">{{ t('$vuetify.dataFooter.itemsPerPageText') }}</span>
       <VSelect
         v-model="pageSize"
@@ -491,13 +498,48 @@ defineExpose({ grid, expandAll, collapseAll });
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 8px;
   padding-block: 10px;
 }
+.pro-table__controls,
 .pro-table__tools {
-  margin-inline-start: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   min-width: 0;
+  gap: 8px;
+}
+.pro-table__tools:empty {
+  display: none;
+}
+.pro-table__controls {
+  margin-inline-start: auto;
+}
+/* 手机端将图标与标题放在同一行，有文字的业务操作另起一行。 */
+.pro-table__toolbar--phone {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-items: start;
+}
+.pro-table__toolbar--phone > .text-section-title {
+  grid-area: 1 / 1;
+}
+.pro-table__toolbar--phone .pro-table__controls,
+.pro-table__toolbar--phone .pro-table__settings {
+  grid-area: 1 / 2;
+}
+.pro-table__toolbar--phone .pro-table__controls:has(.pro-table__tools > .v-btn:not(.v-btn--icon)) {
+  display: contents;
+}
+.pro-table__toolbar--phone > :slotted(*),
+.pro-table__toolbar--phone > .v-input,
+.pro-table__toolbar--phone .pro-table__tools {
+  grid-column: 1 / -1;
+  max-width: 100%;
+}
+.pro-table__toolbar--phone .pro-table__tools {
+  justify-content: flex-start;
 }
 .pro-table__toolbar :deep(.v-btn) {
   letter-spacing: 0;
@@ -510,6 +552,13 @@ defineExpose({ grid, expandAll, collapseAll });
   gap: 8px;
   padding-top: 12px;
   font-size: var(--app-font-size-body);
+}
+.pro-table__pagination--phone {
+  justify-content: center;
+  gap: 4px;
+}
+.pro-table__pagination--phone .pro-table__size {
+  flex-basis: 76px;
 }
 .pro-table__size {
   flex: 0 0 88px;
