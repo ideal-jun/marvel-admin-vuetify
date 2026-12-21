@@ -18,6 +18,6 @@ defineProps<Props>();
       <MenuList :menus="menu.children" />
     </VListGroup>
 
-    <VListItem v-else :to="{ name: menu.routeKey }" :title="menu.label" :prepend-icon="menu.icon" />
+    <VListItem v-else :to="menu.routePath" :title="menu.label" :prepend-icon="menu.icon" />
   </template>
 </template>

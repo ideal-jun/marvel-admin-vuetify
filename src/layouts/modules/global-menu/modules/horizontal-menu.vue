@@ -61,7 +61,7 @@ function isActive(menu: App.Global.Menu) {
 
       <VBtn
         v-else
-        :to="{ name: menu.routeKey }"
+        :to="menu.routePath"
         variant="text"
         :prepend-icon="menu.icon"
         slim
