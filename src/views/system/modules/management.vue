@@ -26,7 +26,7 @@ const props = defineProps<{
   childAction?: (row: Row) => { label: string; defaults: Row } | undefined;
 }>();
 const departmentId = defineModel<string | null>('departmentId');
-const emit = defineEmits<{ reset: []; saved: [] }>();
+const emit = defineEmits<{ reset: []; saved: []; loaded: [rows: Row[]] }>();
 const custom = typeof props.resource === 'string' ? undefined : props.resource;
 const key = typeof props.resource === 'string' ? props.resource : 'custom';
 const spec = useDefinition(props.resource);
@@ -115,6 +115,7 @@ const {
   if (key !== 'dept') return { data: visible };
   return { data: visible.map(row => ({ ...row, deptCategory: departmentCategory(row) })) };
 });
+watch(rows, data => emit('loaded', data));
 // 和新列表同时切换展开状态，避免搜索时展开旧数据或重置时只恢复部分目录。
 if (spec.tree) {
   watch(rows, () => {
@@ -311,7 +312,9 @@ async function show(row: Row) {
           :fallback="formatCell(f, row)"
           plain
         />
-        <span v-else :title="formatCell(f, row)">{{ formatCell(f, row) }}</span>
+        <slot v-else :name="`field-${f.key}`" :row="row" :detail="false">
+          <span :title="formatCell(f, row)">{{ formatCell(f, row) }}</span>
+        </slot>
       </template>
       <template #operate="{ row }">
         <ProTableActions
@@ -324,11 +327,13 @@ async function show(row: Row) {
           "
           :on-extra="() => addChild(row)"
           :on-edit="
-            editable && access.edit && !(resource === 'role' && locked(row)) ? () => editor?.open(id(row)) : undefined
+            editable && access.edit && !((resource === 'role' || resource === 'notice') && locked(row))
+              ? () => editor?.open(id(row))
+              : undefined
           "
           :on-delete="!locked(row) && can('remove') ? () => deleteRow(row) : undefined"
         >
-          <slot name="actions" :row="row" />
+          <slot :id="id(row)" name="actions" :row="row" :change="change" :access="access" />
           <template v-if="canView || $slots.more || ($slots.editMore && !locked(row) && can('edit'))" #more>
             <VListItem v-if="canView" :title="$t('common.details')" @click="show(row)" />
             <slot
@@ -358,6 +363,13 @@ async function show(row: Row) {
       />
       <ManagementDetailDialog v-model="detail" :spec="spec">
         <template #default="{ row }"><slot :id="id(row)" name="preview" :row="row" :spec="spec" /></template>
+        <template
+          v-for="f in spec.fields.filter(field => $slots[`field-${field.key}`])"
+          :key="f.key"
+          #[`field-${f.key}`]="{ row }"
+        >
+          <slot :name="`field-${f.key}`" :row="row" :detail="true" />
+        </template>
       </ManagementDetailDialog>
       <slot name="overlay" />
     </template>

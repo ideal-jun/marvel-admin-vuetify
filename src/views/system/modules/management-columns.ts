@@ -70,7 +70,7 @@ export function useManagementColumns(key: ManagementKey, spec: ReturnType<typeof
         align: 'center',
         headerAlign: 'center',
         resizable: false,
-        width: spec.tree || key === 'dict' ? 220 : 170,
+        width: spec.tree || key === 'dict' || key === 'notice' ? 220 : 170,
         slots: { default: 'operate' }
       });
       return defs;

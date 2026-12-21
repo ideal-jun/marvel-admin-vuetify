@@ -237,3 +237,8 @@ test('普通编辑、角色权限树和存储配置按各自接口授权', () =>
   assert.equal(notice.edit, false);
   assert.equal(notice.view, false);
 });
+
+test('已发布公告禁止删除，取消发布后可编辑和删除', () => {
+  assert.equal(protectedRow('notice', { status: '0' }), true);
+  assert.equal(protectedRow('notice', { status: '1' }), false);
+});

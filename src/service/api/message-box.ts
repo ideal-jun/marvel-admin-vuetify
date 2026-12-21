@@ -14,7 +14,7 @@ export interface InboxMessage {
   content?: string | null;
   path?: string | null;
   createTime: string;
-  data?: { noticeTitle?: string; noticeContent?: string } | null;
+  data?: { noticeId?: string; noticeTitle?: string; noticeContent?: string } | null;
 }
 export type MessageBox = Record<'noticeList' | 'systemList' | 'workflowList', InboxMessage[]>;
 

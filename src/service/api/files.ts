@@ -23,3 +23,7 @@ export function importUsers(file: File, updateSupport: boolean) {
 export function fetchFile(url: string, params?: object) {
   return request<Blob, 'blob'>({ url, method: params ? 'post' : 'get', params, responseType: 'blob' });
 }
+
+export function fetchUploadedFiles(ids: string[]) {
+  return request<UploadedFile[]>({ url: `/resource/oss/listByIds/${ids.join(',')}` });
+}

@@ -197,12 +197,13 @@ export const resources = {
     [
       required('noticeTitle', 'noticeTitle'),
       select('noticeType', 'noticeType', { '1': 'notification', '2': 'announcement' }, '1'),
-      select('status', 'status', { '0': 'normal', '1': 'closed' }, '0'),
+      select('noticeScope', 'noticeScope', { ALL: 'noticeAll', DEPT: 'noticeDept', ROLE: 'noticeRole' }, 'ALL'),
+      select('status', 'noticeState', { '0': 'noticePublished', '1': 'noticeDraft' }, '1'),
       field('noticeContent', 'content', true, 'area'),
       remark
     ],
     ['noticeTitle', 'createByName', 'noticeType'],
-    ['noticeTitle', 'noticeType', 'status', 'createByName', 'createTime']
+    ['noticeTitle', 'noticeType', 'noticeScope', 'status', 'createByName', 'createTime']
   ),
   oss: base(
     'file',
@@ -332,6 +333,7 @@ export function formatCell(f: Field, row: Row) {
 }
 
 export function protectedRow(key: ManagementKey, row: Row) {
+  if (key === 'notice') return row.status !== '1';
   if (key === 'config') return row.configType === 'Y';
   if (key === 'role') return row.roleKey === 'superadmin' || String(row.roleId) === '1761300000000000001';
   return key === 'ossConfig' && row.status === 'Y';

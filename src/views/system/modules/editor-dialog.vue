@@ -2,9 +2,13 @@
 import { ref } from 'vue';
 import { editDefaults } from '@/theme/form-defaults';
 
-withDefaults(defineProps<{ title: string; loading: boolean; persistent?: boolean; maxWidth?: number }>(), {
-  maxWidth: 740
-});
+withDefaults(
+  defineProps<{ title: string; loading: boolean; persistent?: boolean; confirmText?: string; maxWidth?: number }>(),
+  {
+    maxWidth: 740,
+    confirmText: undefined
+  }
+);
 const visible = defineModel<boolean>({ required: true });
 const emit = defineEmits<{ submit: [] }>();
 const form = ref<{ validate: () => Promise<{ valid: boolean }> }>();
@@ -20,6 +24,7 @@ async function confirm() {
     :loading="loading"
     :persistent="persistent"
     :title="title"
+    :confirm-text="confirmText"
     @confirm="confirm"
   >
     <VDefaultsProvider :defaults="editDefaults">

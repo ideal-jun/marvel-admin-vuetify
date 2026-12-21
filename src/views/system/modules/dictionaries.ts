@@ -22,7 +22,7 @@ export function useDefinition(resource: Resource | ListPage) {
           ? spec.log
             ? 'sys_common_status'
             : resource === 'notice'
-              ? 'sys_notice_status'
+              ? undefined
               : resource === 'ossConfig'
                 ? 'sys_yes_no'
                 : 'sys_normal_disable'

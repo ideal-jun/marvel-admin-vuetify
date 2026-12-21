@@ -1,14 +1,24 @@
 <script setup lang="ts">
+import { defineAsyncComponent } from 'vue';
+import { useDialogContent } from '@/hooks/common/dialog-content';
 import { $t } from '@/locales';
 import { formatCell, type Row } from './resources';
 import type { useDefinition } from './dictionaries';
 
+const NoticeMarkdown = defineAsyncComponent(() => import('@/components/business/notice-markdown.vue'));
 defineProps<{ spec: ReturnType<typeof useDefinition> }>();
-const detail = defineModel<Row>();
+const selection = defineModel<Row>();
+const { content: detail, afterLeave } = useDialogContent(selection);
 </script>
 
 <template>
-  <VDialog :model-value="!!detail" max-width="720" scrollable @update:model-value="detail = undefined">
+  <VDialog
+    :model-value="!!selection"
+    max-width="720"
+    scrollable
+    @update:model-value="selection = undefined"
+    @after-leave="afterLeave"
+  >
     <VCard v-if="detail" :title="$t('page.manage.system.detail', { name: spec.title })">
       <VCardText>
         <slot :row="detail" />
@@ -18,13 +28,16 @@ const detail = defineModel<Row>();
             :key="f.key"
             :label="f.label"
           >
-            <span>{{ f.kind === 'secret' ? '••••••' : formatCell(f, detail) }}</span>
+            <NoticeMarkdown v-if="f.key === 'noticeContent'" :content="String(detail.noticeContent ?? '')" />
+            <slot v-else :name="`field-${f.key}`" :row="detail">
+              <span>{{ f.kind === 'secret' ? '••••••' : formatCell(f, detail) }}</span>
+            </slot>
           </AppDescriptionsItem>
         </AppDescriptions>
       </VCardText>
       <VCardActions>
         <VSpacer />
-        <VBtn @click="detail = undefined">{{ $t('common.close') }}</VBtn>
+        <VBtn @click="selection = undefined">{{ $t('common.close') }}</VBtn>
       </VCardActions>
     </VCard>
   </VDialog>

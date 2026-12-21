@@ -1,0 +1,68 @@
+.notice-markdown {
+  overflow: auto;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.notice-markdown > * + * {
+  margin-top: 0.65em;
+}
+
+.notice-markdown ul,
+.notice-markdown ol {
+  padding-inline-start: 1.5em;
+  list-style: revert;
+}
+
+.notice-markdown blockquote {
+  padding-inline-start: 1em;
+  border-inline-start: 3px solid rgb(var(--v-theme-primary));
+}
+
+.notice-markdown a {
+  color: rgb(var(--v-theme-primary));
+  text-decoration: underline;
+}
+
+.notice-markdown pre {
+  overflow: auto;
+}
+
+.notice-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.notice-markdown th,
+.notice-markdown td {
+  padding: 0.4em 0.75em;
+  position: relative;
+  text-align: start;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.2);
+}
+
+.notice-markdown th,
+.notice-markdown code {
+  background: rgba(var(--v-theme-on-surface), 0.06);
+}
+
+.notice-markdown code {
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+}
+
+.notice-markdown pre code {
+  display: block;
+  padding: 1em;
+}
+
+.notice-markdown img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.notice-markdown :is(th, td) > p {
+  margin-block: 0;
+}

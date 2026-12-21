@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useDialogContent } from '@/hooks/common/dialog-content';
 import { $t } from '@/locales/core';
 import { computed, ref } from 'vue';
 import { onReactivated } from '@/hooks/common/on-reactivated';
@@ -26,7 +27,8 @@ const query = ref<Filters>({});
 const applied = ref<TimerQuery>({});
 const count = computed(() => Object.keys(applied.value).filter(key => key !== 'nextTriggerAtTo').length);
 const summary = ref<TimerSummary>();
-const detail = ref<TimerRecord>();
+const selection = ref<TimerRecord>();
+const { content: detail, afterLeave } = useDialogContent(selection);
 const trigger = ref<InstanceType<typeof Trigger>>();
 const busy = ref(false);
 const { columns, columnChecks, resetColumns } = useProColumns<TimerRecord, 'index' | 'operate'>(
@@ -71,7 +73,7 @@ function search() {
 }
 async function inspect(row: TimerRecord) {
   const result = await fetchTimer(row.id);
-  if (!result.error) detail.value = result.data;
+  if (!result.error) selection.value = result.data;
 }
 async function revive(row: TimerRecord) {
   if (busy.value || !(await confirmAction($t('page.timer.revive', { name: row.flowName, node: row.nodeCode })))) return;
@@ -204,7 +206,12 @@ const fields = computed<[keyof TimerRecord, string][]>(() => [
     </ProTable>
     <template #overlay>
       <Trigger ref="trigger" @saved="getData" />
-      <AppDialog :model-value="!!detail" :title="$t('page.timer.details')" @update:model-value="detail = undefined">
+      <AppDialog
+        :model-value="!!selection"
+        :title="$t('page.timer.details')"
+        @update:model-value="selection = undefined"
+        @after-leave="afterLeave"
+      >
         <VRow v-if="detail">
           <VCol v-if="!detail.timerEnabled" cols="12">
             <VAlert type="warning" variant="tonal">{{ $t('page.timer.off') }}</VAlert>
@@ -224,7 +231,7 @@ const fields = computed<[keyof TimerRecord, string][]>(() => [
           </VCol>
         </VRow>
         <template #footer>
-          <VBtn color="primary" @click="detail = undefined">{{ $t('common.close') }}</VBtn>
+          <VBtn color="primary" @click="selection = undefined">{{ $t('common.close') }}</VBtn>
         </template>
       </AppDialog>
     </template>

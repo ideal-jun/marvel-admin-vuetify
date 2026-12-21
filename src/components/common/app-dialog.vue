@@ -36,7 +36,7 @@ const props = withDefaults(
 );
 
 const visible = defineModel<boolean>({ default: false });
-const emit = defineEmits<{ confirm: []; cancel: [] }>();
+const emit = defineEmits<{ confirm: []; cancel: []; afterLeave: [] }>();
 const expanded = ref(false);
 const origin = { x: 0, y: 0 };
 const position = ref(origin);
@@ -124,6 +124,7 @@ async function cancel() {
     :content-props="{ 'aria-labelledby': titleId }"
     scrollable
     @update:model-value="updateVisible"
+    @after-leave="emit('afterLeave')"
   >
     <VCard v-drag="dragOptions" :rounded="fullscreen ? 0 : undefined" :aria-busy="loading">
       <header class="app-dialog__header flex items-center shrink-0 gap-1">
