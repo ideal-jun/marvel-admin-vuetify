@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { $t } from '@/locales/core';
-import { ref, watch, onActivated, onDeactivated, onBeforeUnmount } from 'vue';
+import { ref, watch, onActivated, onDeactivated } from 'vue';
 import { useEventListener } from '@vueuse/core';
 import { usePageParams } from '@/hooks/common/navigation';
 import { useAuth } from '@/hooks/business/auth';
@@ -21,22 +21,12 @@ const loading = ref(false);
 const base =
   import.meta.env.DEV && import.meta.env.VITE_HTTP_PROXY === 'Y' ? proxyPattern : import.meta.env.VITE_SERVICE_BASE_URL;
 
-// Warm-Flow 2.1.1 按请求头名称读取同源存储，避免令牌进入地址、历史和访问日志。
-let authorization: string | null = null;
-function release() {
-  if (authorization && localStorage.getItem('Warm-Authorization') === authorization) {
-    localStorage.removeItem('Warm-Authorization');
-    localStorage.removeItem('Warm-clientid');
-  }
-  authorization = null;
-}
 watch(
   [active, params],
   async ([enabled, route], _, cleanup) => {
     let stale = false;
     cleanup(() => {
       stale = true;
-      release();
     });
     src.value = '';
     loading.value = false;
@@ -48,9 +38,7 @@ watch(
     if (stale) return;
     loading.value = false;
     if (error || !data) return;
-    authorization = getAuthorization();
-    if (!authorization) return;
-    localStorage.setItem('Warm-Authorization', authorization);
+    if (!getAuthorization()) return;
     url.searchParams.set('id', route.id);
     url.searchParams.set('disabled', String(data.isPublish !== 0 || !hasAuth('workflow:definition:edit')));
     src.value = url.href;
@@ -63,16 +51,18 @@ onActivated(() => {
 onDeactivated(() => {
   active.value = false;
 });
-onBeforeUnmount(release);
-useEventListener(window, 'pagehide', release);
 useEventListener(window, 'message', event => {
-  if (
-    frame.value &&
-    event.origin === location.origin &&
-    event.source === frame.value.contentWindow &&
-    event.data?.method === 'close'
-  )
+  const designer = frame.value?.contentWindow;
+  if (!active.value || !src.value || !designer || event.origin !== location.origin || event.source !== designer) return;
+  if (event.data?.method === 'auth-request') {
+    const authorization = getAuthorization();
+    designer.postMessage(
+      { method: 'auth', headers: authorization ? { Authorization: authorization } : {} },
+      location.origin
+    );
+  } else if (event.data?.method === 'close') {
     tabs.removeActiveTab();
+  }
 });
 </script>
 
